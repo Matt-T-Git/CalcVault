@@ -1,7 +1,16 @@
 import SwiftUI
+import PencilKit
+import UIKit
 
-/// Crop and rotate an encrypted vault photo, then re-encrypt the result in place.
+/// Crop, rotate, and draw on an encrypted vault photo, then re-encrypt in place.
 struct ImageEditView: View {
+    enum EditMode: String, CaseIterable, Identifiable {
+        case crop = "Crop"
+        case draw = "Draw"
+
+        var id: String { rawValue }
+    }
+
     enum AspectPreset: String, CaseIterable, Identifiable {
         case free = "Free"
         case square = "1:1"
@@ -26,6 +35,7 @@ struct ImageEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var sourceImage: UIImage?
     @State private var workingImage: UIImage?
+    @State private var mode: EditMode = .crop
     @State private var cropNormalized = CGRect(x: 0.1, y: 0.1, width: 0.8, height: 0.8)
     @State private var aspect: AspectPreset = .free
     @State private var isLoading = true
@@ -33,6 +43,11 @@ struct ImageEditView: View {
     @State private var errorText: String?
     @State private var dragStartCrop: CGRect?
     @State private var activeHandle: CropDragHandle?
+
+    @State private var canvasView = PKCanvasView()
+    @State private var drawingTool: DrawingToolKind = .pen
+    @State private var drawingColor: Color = .orange
+    @State private var drawingWidth: CGFloat = 8
 
     var body: some View {
         NavigationStack {
@@ -42,25 +57,41 @@ struct ImageEditView: View {
                 if isLoading {
                     ProgressView().tint(CalcTheme.vaultAccent)
                 } else if let image = workingImage {
-                    VStack(spacing: 16) {
-                        cropCanvas(image)
-                            .padding(.horizontal, 16)
-
-                        aspectPicker
-
-                        HStack(spacing: 18) {
-                            editButton("Rotate left", systemImage: "rotate.left") {
-                                rotate(-90)
+                    VStack(spacing: 14) {
+                        Picker("Mode", selection: $mode) {
+                            ForEach(EditMode.allCases) { editMode in
+                                Text(editMode.rawValue).tag(editMode)
                             }
-                            editButton("Rotate right", systemImage: "rotate.right") {
-                                rotate(90)
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal, 16)
+                        .onChange(of: mode) { oldValue, newValue in
+                            if oldValue == .draw, newValue == .crop {
+                                commitDrawingIntoWorkingImage()
                             }
-                            editButton("Reset", systemImage: "arrow.counterclockwise") {
-                                resetCrop()
-                                workingImage = sourceImage
+                        }
+
+                        Group {
+                            if mode == .crop {
+                                cropCanvas(image)
+                            } else {
+                                drawCanvas(image)
                             }
                         }
                         .padding(.horizontal, 16)
+
+                        if mode == .crop {
+                            aspectPicker
+                            cropTools
+                        } else {
+                            DrawingToolbar(
+                                tool: $drawingTool,
+                                color: $drawingColor,
+                                lineWidth: $drawingWidth,
+                                onChange: applyDrawingTool
+                            )
+                            drawTools
+                        }
 
                         if let errorText {
                             Text(errorText)
@@ -103,7 +134,10 @@ struct ImageEditView: View {
             }
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
-        .task { await load() }
+        .task {
+            await load()
+            applyDrawingTool()
+        }
     }
 
     private var aspectPicker: some View {
@@ -117,6 +151,36 @@ struct ImageEditView: View {
         .onChange(of: aspect) { _, newValue in
             applyAspect(newValue)
         }
+    }
+
+    private var cropTools: some View {
+        HStack(spacing: 18) {
+            editButton("Rotate left", systemImage: "rotate.left") {
+                rotate(-90)
+            }
+            editButton("Rotate right", systemImage: "rotate.right") {
+                rotate(90)
+            }
+            editButton("Reset", systemImage: "arrow.counterclockwise") {
+                resetCrop()
+                workingImage = sourceImage
+                canvasView.drawing = PKDrawing()
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var drawTools: some View {
+        HStack(spacing: 18) {
+            editButton("Clear ink", systemImage: "eraser") {
+                canvasView.drawing = PKDrawing()
+                Haptics.keyTap()
+            }
+            editButton("Undo stroke", systemImage: "arrow.uturn.backward") {
+                undoLastStroke()
+            }
+        }
+        .padding(.horizontal, 16)
     }
 
     private func editButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
@@ -147,7 +211,6 @@ struct ImageEditView: View {
                     .frame(width: fitted.width, height: fitted.height)
                     .position(x: fitted.midX, y: fitted.midY)
 
-                // Dim outside crop
                 CropMask(cropRect: cropRect(in: fitted))
                     .fill(style: FillStyle(eoFill: true))
                     .foregroundStyle(.black.opacity(0.55))
@@ -169,6 +232,65 @@ struct ImageEditView: View {
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .frame(maxHeight: .infinity)
+    }
+
+    private func drawCanvas(_ image: UIImage) -> some View {
+        GeometryReader { geo in
+            let fitted = fittedImageRect(imageSize: image.size, in: geo.size)
+            ZStack {
+                Color.black.opacity(0.35)
+
+                ZStack {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+
+                    DrawingCanvasView(canvasView: $canvasView, isEnabled: true)
+                }
+                .frame(width: fitted.width, height: fitted.height)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .position(x: fitted.midX, y: fitted.midY)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .frame(maxHeight: .infinity)
+        .onAppear(perform: applyDrawingTool)
+    }
+
+    private func applyDrawingTool() {
+        switch drawingTool {
+        case .pen:
+            canvasView.tool = PKInkingTool(.pen, color: UIColor(drawingColor), width: drawingWidth)
+        case .marker:
+            canvasView.tool = PKInkingTool(.marker, color: UIColor(drawingColor).withAlphaComponent(0.7), width: drawingWidth * 1.6)
+        case .eraser:
+            canvasView.tool = PKEraserTool(.bitmap)
+        }
+    }
+
+    private func undoLastStroke() {
+        var drawing = canvasView.drawing
+        guard !drawing.strokes.isEmpty else { return }
+        drawing.strokes.removeLast()
+        canvasView.drawing = drawing
+        Haptics.keyTap()
+    }
+
+    private func commitDrawingIntoWorkingImage() {
+        guard let base = workingImage else { return }
+        guard !canvasView.drawing.strokes.isEmpty else { return }
+
+        let canvasBounds = canvasView.bounds
+        guard canvasBounds.width > 1, canvasBounds.height > 1 else { return }
+
+        let overlay = canvasView.drawing.image(from: canvasBounds, scale: base.scale)
+        let renderer = UIGraphicsImageRenderer(size: base.size)
+        let merged = renderer.image { _ in
+            base.draw(in: CGRect(origin: .zero, size: base.size))
+            overlay.draw(in: CGRect(origin: .zero, size: base.size))
+        }
+        workingImage = merged
+        canvasView.drawing = PKDrawing()
     }
 
     private func cropRect(in fitted: CGRect) -> CGRect {
@@ -303,6 +425,9 @@ struct ImageEditView: View {
     }
 
     private func rotate(_ degrees: CGFloat) {
+        if mode == .draw {
+            commitDrawingIntoWorkingImage()
+        }
         guard let image = workingImage else { return }
         workingImage = image.rotated(by: degrees)
         resetCrop()
@@ -321,19 +446,24 @@ struct ImageEditView: View {
             sourceImage = image.normalizedUpOrientation()
             workingImage = sourceImage
             resetCrop()
+            canvasView.drawing = PKDrawing()
         } catch {
             errorText = error.localizedDescription
         }
     }
 
     private func save() async {
-        guard let workingImage else { return }
+        guard workingImage != nil else { return }
         isSaving = true
         errorText = nil
         defer { isSaving = false }
 
         do {
-            let cropped = try croppedImage(from: workingImage, normalizedCrop: cropNormalized)
+            if mode == .draw {
+                commitDrawingIntoWorkingImage()
+            }
+            guard let image = workingImage else { return }
+            let cropped = try croppedImage(from: image, normalizedCrop: cropNormalized)
             guard let jpeg = cropped.jpegData(compressionQuality: 0.92) else {
                 throw SecurityError.encryptionFailed
             }
@@ -444,7 +574,6 @@ private extension UIImage {
             .applying(CGAffineTransform(rotationAngle: radians))
             .integral
             .size
-        // Keep dimensions positive after transform.
         newSize.width = abs(newSize.width)
         newSize.height = abs(newSize.height)
 

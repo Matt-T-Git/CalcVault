@@ -67,12 +67,12 @@ struct VaultHomeView: View {
                                     }
                                     .buttonStyle(.plain)
                                     .contextMenu {
+                                        Button {
+                                            model.infoItem = item
+                                        } label: {
+                                            Label("Info", systemImage: "info.circle")
+                                        }
                                         if item.mediaType == .image {
-                                            Button {
-                                                model.infoItem = item
-                                            } label: {
-                                                Label("Info", systemImage: "info.circle")
-                                            }
                                             Button {
                                                 model.editItem = item
                                             } label: {
@@ -80,7 +80,7 @@ struct VaultHomeView: View {
                                             }
                                         }
                                         Button(role: .destructive) {
-                                            Task { await model.deleteItem(item) }
+                                            model.confirmVaultDelete(item)
                                         } label: {
                                             Label("Delete", systemImage: "trash")
                                         }
@@ -207,7 +207,28 @@ struct VaultHomeView: View {
                 Task { await model.deleteOriginals() }
             }
         } message: {
-            Text("Imported items are stored in encrypted memory. You can remove the originals from the Photos library. iOS will ask you to confirm.")
+            Text("Imported items are stored in encrypted memory. \n\nYou can remove the originals from the Photos library. iOS will ask you to confirm.")
+        }
+        .alert("Empty Recently Deleted", isPresented: $model.showRecentlyDeletedReminder) {
+            Button("Got It", role: .cancel) {}
+        } message: {
+            Text("Photos moved the originals to Recently Deleted. \n\nOpen the Photos app, go to Utilities → Recently Deleted, and delete them there too if you want them gone permanently.")
+        }
+        .alert(
+            "Delete from Memory?",
+            isPresented: Binding(
+                get: { model.pendingVaultDeleteItem != nil },
+                set: { if !$0 { model.pendingVaultDeleteItem = nil } }
+            )
+        ) {
+            Button("Cancel", role: .cancel) {
+                model.pendingVaultDeleteItem = nil
+            }
+            Button("Delete", role: .destructive) {
+                Task { await model.performPendingVaultDelete() }
+            }
+        } message: {
+            Text("This permanently removes the encrypted item from Calc. \n\nThis cannot be undone.")
         }
         .alert("Error", isPresented: Binding(
             get: { model.errorText != nil },

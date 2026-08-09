@@ -41,21 +41,21 @@ struct MediaViewer: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    if item.mediaType == .image {
-                        Menu {
-                            Button {
-                                showInfo = true
-                            } label: {
-                                Label("Info", systemImage: "info.circle")
-                            }
+                    Menu {
+                        Button {
+                            showInfo = true
+                        } label: {
+                            Label("Info", systemImage: "info.circle")
+                        }
+                        if item.mediaType == .image {
                             Button {
                                 showEdit = true
                             } label: {
                                 Label("Edit", systemImage: "crop.rotate")
                             }
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
                         }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {

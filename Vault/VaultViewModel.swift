@@ -12,6 +12,8 @@ final class VaultViewModel {
     var errorText: String?
     var pendingDeleteIdentifiers: [String] = []
     var showDeleteOriginals = false
+    var showRecentlyDeletedReminder = false
+    var pendingVaultDeleteItem: VaultItem?
     var notice: String?
     var selectedItem: VaultItem?
     var infoItem: VaultItem?
@@ -157,11 +159,9 @@ final class VaultViewModel {
         let identifiers = pendingDeleteIdentifiers
         guard !identifiers.isEmpty else { return }
         do {
-            let count = try await PhotoLibraryDeleter.deleteAssets(localIdentifiers: identifiers)
+            _ = try await PhotoLibraryDeleter.deleteAssets(localIdentifiers: identifiers)
             Haptics.success()
-            notice = count == 1
-                ? "Original moved to Recently Deleted in Photos."
-                : "\(count) originals moved to Recently Deleted in Photos."
+            showRecentlyDeletedReminder = true
         } catch PhotoLibraryDeleter.DeletionError.cancelled {
             // User declined the system confirmation.
         } catch {
@@ -169,6 +169,16 @@ final class VaultViewModel {
             errorText = error.localizedDescription
         }
         await clearPendingSourceIDs()
+    }
+
+    func confirmVaultDelete(_ item: VaultItem) {
+        pendingVaultDeleteItem = item
+    }
+
+    func performPendingVaultDelete() async {
+        guard let item = pendingVaultDeleteItem else { return }
+        pendingVaultDeleteItem = nil
+        await deleteItem(item)
     }
 
     func clearPendingSourceIDs() async {
