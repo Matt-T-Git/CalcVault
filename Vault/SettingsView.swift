@@ -19,6 +19,7 @@ struct SettingsView: View {
     @State private var photoSlideshowSeconds: Double = 5
     @State private var videoPlaybackRate: Float = 1
     @State private var clipboardClearSeconds: Int = 60
+    @State private var screenCaptureProtectionEnabled = true
 
     private var biometricLabel: String {
         switch biometricType {
@@ -59,6 +60,17 @@ struct SettingsView: View {
                     Button("Change Code") {
                         showChangePassword = true
                     }
+
+                    Toggle(isOn: Binding(
+                        get: { screenCaptureProtectionEnabled },
+                        set: { enabled in
+                            screenCaptureProtectionEnabled = enabled
+                            saveScreenCaptureSetting()
+                        }
+                    )) {
+                        Label("Screen Capture Protection", systemImage: "eye.slash")
+                    }
+                    .tint(CalcTheme.vaultAccent)
                 } header: {
                     Text("Security")
                 } footer: {
@@ -67,6 +79,7 @@ struct SettingsView: View {
                     } else if biometricType != .none {
                         Text("Unlock Memory with \(biometricLabel) by holding the calculator display. You can turn this off at any time.")
                     }
+                    Text("When enabled, screenshots hide decrypted photos and videos, while screen recording and AirPlay hide all of Memory. App-switcher protection remains enabled separately.")
                 }
 
                 Section {
@@ -166,6 +179,7 @@ struct SettingsView: View {
                 photoSlideshowSeconds = config.photoSlideshowSeconds
                 videoPlaybackRate = config.videoPlaybackRate
                 clipboardClearSeconds = config.clipboardClearSeconds
+                screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
                 refreshBiometricAvailability()
             }
         }
@@ -249,6 +263,21 @@ struct SettingsView: View {
                 : "Clipboard will clear after \(VaultConfig.clipboardTTLOptions.first { $0.seconds == clipboardClearSeconds }?.label.lowercased() ?? "\(clipboardClearSeconds)s")."
         } catch {
             message = "Could not save clipboard settings: \(error.localizedDescription)"
+        }
+    }
+
+    private func saveScreenCaptureSetting() {
+        do {
+            var config = VaultConfig.load()
+            config.screenCaptureProtectionEnabled = screenCaptureProtectionEnabled
+            try config.save()
+            session.refreshConfig()
+            message = screenCaptureProtectionEnabled
+                ? "Screen capture protection enabled."
+                : "Screen capture protection disabled."
+        } catch {
+            screenCaptureProtectionEnabled = session.screenCaptureProtectionEnabled
+            message = "Could not save screen capture protection: \(error.localizedDescription)"
         }
     }
 

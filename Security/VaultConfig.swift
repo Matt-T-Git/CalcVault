@@ -10,6 +10,8 @@ struct VaultConfig: Codable, Sendable {
     var videoVolume: Float
     /// Seconds before a vault image is cleared from the pasteboard. `0` disables auto-clear.
     var clipboardClearSeconds: Int
+    /// Hides decrypted media from screenshots and blanks Memory during recording/mirroring.
+    var screenCaptureProtectionEnabled: Bool
     var isSetup: Bool
     var failedAttempts: Int
     var lockoutUntil: Date?
@@ -21,6 +23,7 @@ struct VaultConfig: Codable, Sendable {
         videoPlaybackRate: Float = 1,
         videoVolume: Float = 1,
         clipboardClearSeconds: Int = 60,
+        screenCaptureProtectionEnabled: Bool = true,
         isSetup: Bool,
         failedAttempts: Int,
         lockoutUntil: Date?
@@ -31,6 +34,7 @@ struct VaultConfig: Codable, Sendable {
         self.videoPlaybackRate = videoPlaybackRate
         self.videoVolume = videoVolume
         self.clipboardClearSeconds = clipboardClearSeconds
+        self.screenCaptureProtectionEnabled = screenCaptureProtectionEnabled
         self.isSetup = isSetup
         self.failedAttempts = failedAttempts
         self.lockoutUntil = lockoutUntil
@@ -43,6 +47,7 @@ struct VaultConfig: Codable, Sendable {
         videoPlaybackRate: 1,
         videoVolume: 1,
         clipboardClearSeconds: 60,
+        screenCaptureProtectionEnabled: true,
         isSetup: false,
         failedAttempts: 0,
         lockoutUntil: nil
@@ -64,6 +69,7 @@ struct VaultConfig: Codable, Sendable {
         case videoPlaybackRate
         case videoVolume
         case clipboardClearSeconds
+        case screenCaptureProtectionEnabled
         case isSetup
         case failedAttempts
         case lockoutUntil
@@ -78,6 +84,10 @@ struct VaultConfig: Codable, Sendable {
         videoPlaybackRate = try values.decodeIfPresent(Float.self, forKey: .videoPlaybackRate) ?? 1
         videoVolume = try values.decodeIfPresent(Float.self, forKey: .videoVolume) ?? 1
         clipboardClearSeconds = try values.decodeIfPresent(Int.self, forKey: .clipboardClearSeconds) ?? 60
+        screenCaptureProtectionEnabled = try values.decodeIfPresent(
+            Bool.self,
+            forKey: .screenCaptureProtectionEnabled
+        ) ?? true
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
         failedAttempts = try values.decode(Int.self, forKey: .failedAttempts)
         lockoutUntil = try values.decodeIfPresent(Date.self, forKey: .lockoutUntil)

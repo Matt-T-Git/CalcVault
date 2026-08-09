@@ -25,6 +25,7 @@ struct VaultSlideshowView: View {
     var startIndex: Int = 0
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSession.self) private var session
     @State private var currentIndex = 0
     @State private var image: UIImage?
     @State private var player: AVPlayer?
@@ -71,7 +72,7 @@ struct VaultSlideshowView: View {
                     .id(currentItem.id)
                     .transition(.opacity)
                 } else if let player {
-                    VideoLayerView(player: player)
+                    ProtectedVideoLayerView(player: player)
                         .contentShape(Rectangle())
                         .onTapGesture(perform: toggleControls)
                 } else if let errorText {
@@ -136,6 +137,7 @@ struct VaultSlideshowView: View {
             OrientationLock.lockPortrait()
             cleanUpVideo()
         }
+        .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
     }
 
     private var controls: some View {

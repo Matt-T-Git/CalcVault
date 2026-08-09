@@ -23,9 +23,8 @@ struct ZoomableImageView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
+            ProtectedImageView(image: image, contentMode: .scaleAspectFit)
+                .aspectRatio(image.size, contentMode: .fit)
                 .scaleEffect(scale)
                 .offset(offset)
                 .frame(width: proxy.size.width, height: proxy.size.height)

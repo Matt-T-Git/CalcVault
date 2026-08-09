@@ -14,6 +14,7 @@
 		1259A7AD2AB9C7101573364D /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E9981483A75C26C30B1FD5 /* RootView.swift */; };
 		1425E573E2E3C2E7BDB9A14F /* SecurePasteboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D57AD4316AD5C1F413E4E26A /* SecurePasteboard.swift */; };
 		1D22611736B6C62E1BCF4B02 /* MediaViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AA1BD96F5399D038D2ABE4 /* MediaViewer.swift */; };
+		2670F9535FF64E5C79AD993F /* ProtectedMediaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7AE3655009E1CDB908B5D69 /* ProtectedMediaView.swift */; };
 		28CAE220B1CD42F8D2476766 /* VaultSlideshowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8683B9517B7522BC317ECC00 /* VaultSlideshowView.swift */; };
 		2B92D7233FAB187FF256F56D /* TextInputDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F5A17BC80DEDF1050B44CE8 /* TextInputDialog.swift */; };
 		2E6C20081D13F8412DC89784 /* OrientationLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60410FA7E82486251E46EDA3 /* OrientationLock.swift */; };
@@ -96,6 +97,7 @@
 		D143E6ECC8A1DBA3226F3716 /* OptionsDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsDialog.swift; sourceTree = "<group>"; };
 		D1FEC804D85F2AF9BCAEF53F /* ImageMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageMetadata.swift; sourceTree = "<group>"; };
 		D57AD4316AD5C1F413E4E26A /* SecurePasteboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurePasteboard.swift; sourceTree = "<group>"; };
+		D7AE3655009E1CDB908B5D69 /* ProtectedMediaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtectedMediaView.swift; sourceTree = "<group>"; };
 		D8AA1BD96F5399D038D2ABE4 /* MediaViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaViewer.swift; sourceTree = "<group>"; };
 		DE7DB1D1DAF9303DE5F47399 /* ZoomableImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableImageView.swift; sourceTree = "<group>"; };
 		E1067DD29875C74E5B314521 /* SecurityError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityError.swift; sourceTree = "<group>"; };
@@ -144,6 +146,7 @@
 				31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */,
 				EC66E5BD2136226FD03F0C8B /* Haptics.swift */,
 				D143E6ECC8A1DBA3226F3716 /* OptionsDialog.swift */,
+				D7AE3655009E1CDB908B5D69 /* ProtectedMediaView.swift */,
 				B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */,
 				3A4040682350C63B8B67C1E0 /* SplashView.swift */,
 				9F5A17BC80DEDF1050B44CE8 /* TextInputDialog.swift */,
@@ -313,6 +316,7 @@
 				2E6C20081D13F8412DC89784 /* OrientationLock.swift in Sources */,
 				5DE4A0B61750022F79CCCB06 /* PasswordKDF.swift in Sources */,
 				AE92B7B4C07775402C27964B /* PhotoLibraryDeleter.swift in Sources */,
+				2670F9535FF64E5C79AD993F /* ProtectedMediaView.swift in Sources */,
 				1259A7AD2AB9C7101573364D /* RootView.swift in Sources */,
 				5185F05904C1D8EED648C3E9 /* ScreenCaptureProtector.swift in Sources */,
 				1425E573E2E3C2E7BDB9A14F /* SecurePasteboard.swift in Sources */,

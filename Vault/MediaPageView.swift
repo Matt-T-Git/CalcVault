@@ -26,9 +26,8 @@ struct MediaPageView: View {
             Color.black
 
             if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
+                ProtectedImageView(image: image, contentMode: .scaleAspectFit)
+                    .aspectRatio(image.size, contentMode: .fit)
                     .scaleEffect(dismissScale)
                     .offset(y: dismissDrag)
                     .transition(.opacity)
@@ -36,7 +35,7 @@ struct MediaPageView: View {
                     // moves on horizontal drags, leaving vertical ones to this gesture.
                     .simultaneousGesture(swipeToDismiss)
             } else if let player {
-                VideoLayerView(player: player)
+                ProtectedVideoLayerView(player: player)
                     .transition(.opacity)
             } else if let errorText {
                 Text(errorText)

@@ -854,9 +854,7 @@ struct VaultCell: View {
             .background(CalcTheme.vaultCard)
             .overlay {
                 if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
+                    ProtectedImageView(image: image, contentMode: .scaleAspectFill)
                 } else {
                     Image(systemName: item.mediaType == .video ? "video" : "photo")
                         .font(.title2)

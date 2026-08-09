@@ -29,6 +29,8 @@ struct ImageEditView: View {
         }
     }
 
+    @Environment(AppSession.self) private var session
+
     let item: VaultItem
     var onSaved: () async -> Void
 
@@ -137,6 +139,7 @@ struct ImageEditView: View {
         .task {
             await load()
         }
+        .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
     }
 
     private var aspectPicker: some View {
@@ -210,9 +213,7 @@ struct ImageEditView: View {
             ZStack {
                 Color.black.opacity(0.35)
 
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
+                ProtectedImageView(image: image, contentMode: .scaleAspectFit)
                     .frame(width: fitted.width, height: fitted.height)
                     .position(x: fitted.midX, y: fitted.midY)
 
@@ -246,9 +247,7 @@ struct ImageEditView: View {
                 Color.black.opacity(0.35)
 
                 ZStack {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
+                    ProtectedImageView(image: image, contentMode: .scaleAspectFit)
 
                     DrawingCanvasView(
                         drawing: $drawing,

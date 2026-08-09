@@ -15,6 +15,7 @@ final class AppSession {
     var isSetup = false
     var biometricsEnabled = false
     var autoLockSeconds = 30
+    var screenCaptureProtectionEnabled = true
     var statusMessage: String?
     var isBusy = false
     /// True while the app is not foreground-active, used to obscure content in snapshots.
@@ -37,6 +38,7 @@ final class AppSession {
         isSetup = config.isSetup
         biometricsEnabled = config.biometricsEnabled
         autoLockSeconds = config.autoLockSeconds
+        screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
     }
 
     func showSetup() {

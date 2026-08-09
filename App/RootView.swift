@@ -17,7 +17,7 @@ struct RootView: View {
             case .vault:
                 VaultHomeView()
                     .transition(.opacity)
-                    .protectFromScreenCapture()
+                    .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
             }
         }
         .animation(CalcTheme.softSpring, value: session.route)

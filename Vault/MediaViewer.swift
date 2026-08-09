@@ -11,6 +11,7 @@ struct MediaViewer: View {
     var onCopy: ((VaultItem) async -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSession.self) private var session
     @State private var items: [VaultItem]
     @State private var currentIndex: Int
     @State private var showInfo = false
@@ -213,6 +214,7 @@ struct MediaViewer: View {
                 UIScreen.main.brightness = systemBrightness
             }
         }
+        .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
     }
 
     private var topBar: some View {
