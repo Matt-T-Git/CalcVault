@@ -55,16 +55,8 @@ struct VaultSlideshowView: View {
                         .scaledToFit()
                         .transition(.opacity)
                 } else if let player {
-                    TappableVideoPlayer(
-                        player: player,
-                        showsControls: false,
-                        onTap: {
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                controlsVisible.toggle()
-                            }
-                        }
-                    )
-                    .ignoresSafeArea()
+                    VideoLayerView(player: player)
+                        .ignoresSafeArea()
                 } else if let errorText {
                     ContentUnavailableView(
                         "Unable to Play",

@@ -1,39 +1,34 @@
 import SwiftUI
-import AVKit
-import UniformTypeIdentifiers
 
 struct MediaViewer: View {
-    let item: VaultItem
-    var onEdited: (() async -> Void)? = nil
-    var onToggleFavorite: (() async -> Void)? = nil
-    var onRename: (() -> Void)? = nil
-    var onMove: (() -> Void)? = nil
-    var onShare: (() -> Void)? = nil
-    var onSaveToPhotos: (() -> Void)? = nil
-    var onCopy: (() async -> Void)? = nil
+    var onEdited: ((VaultItem) async -> Void)? = nil
+    var onToggleFavorite: ((VaultItem) async -> Void)? = nil
+    var onRename: ((VaultItem) -> Void)? = nil
+    var onMove: ((VaultItem) -> Void)? = nil
+    var onShare: ((VaultItem) -> Void)? = nil
+    var onSaveToPhotos: ((VaultItem) -> Void)? = nil
+    var onCopy: ((VaultItem) async -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
-    @State private var image: UIImage?
-    @State private var videoURL: URL?
-    @State private var errorText: String?
-    @State private var isLoading = true
-    @State private var player: AVPlayer?
+    @State private var items: [VaultItem]
+    @State private var currentIndex: Int
     @State private var showInfo = false
     @State private var showEdit = false
-    @State private var isFavorite: Bool
+    @State private var favoriteIDs: Set<UUID>
     @State private var isImmersive = false
+    @State private var reloadToken = UUID()
 
     init(
-        item: VaultItem,
-        onEdited: (() async -> Void)? = nil,
-        onToggleFavorite: (() async -> Void)? = nil,
-        onRename: (() -> Void)? = nil,
-        onMove: (() -> Void)? = nil,
-        onShare: (() -> Void)? = nil,
-        onSaveToPhotos: (() -> Void)? = nil,
-        onCopy: (() async -> Void)? = nil
+        items: [VaultItem],
+        startItem: VaultItem,
+        onEdited: ((VaultItem) async -> Void)? = nil,
+        onToggleFavorite: ((VaultItem) async -> Void)? = nil,
+        onRename: ((VaultItem) -> Void)? = nil,
+        onMove: ((VaultItem) -> Void)? = nil,
+        onShare: ((VaultItem) -> Void)? = nil,
+        onSaveToPhotos: ((VaultItem) -> Void)? = nil,
+        onCopy: ((VaultItem) async -> Void)? = nil
     ) {
-        self.item = item
         self.onEdited = onEdited
         self.onToggleFavorite = onToggleFavorite
         self.onRename = onRename
@@ -41,7 +36,21 @@ struct MediaViewer: View {
         self.onShare = onShare
         self.onSaveToPhotos = onSaveToPhotos
         self.onCopy = onCopy
-        _isFavorite = State(initialValue: item.isFavorite)
+        _items = State(initialValue: items)
+        _currentIndex = State(
+            initialValue: items.firstIndex(where: { $0.id == startItem.id }) ?? 0
+        )
+        _favoriteIDs = State(
+            initialValue: Set(items.filter(\.isFavorite).map(\.id))
+        )
+    }
+
+    private var currentItem: VaultItem {
+        items[currentIndex]
+    }
+
+    private var isCurrentFavorite: Bool {
+        favoriteIDs.contains(currentItem.id)
     }
 
     var body: some View {
@@ -49,63 +58,51 @@ struct MediaViewer: View {
             ZStack {
                 Color.black.ignoresSafeArea()
 
-                if isLoading {
-                    ProgressView().tint(.white)
-                } else if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .transition(.opacity)
-                        .ignoresSafeArea(edges: isImmersive ? .all : [])
-                        .contentShape(Rectangle())
-                        .onTapGesture { toggleImmersive() }
-                } else if let player {
-                    TappableVideoPlayer(
-                        player: player,
-                        showsControls: !isImmersive,
-                        onTap: { toggleImmersive() }
-                    )
-                    .ignoresSafeArea(edges: isImmersive ? .all : .bottom)
-                    .onAppear { player.play() }
-                } else if let errorText {
-                    Text(errorText)
-                        .foregroundStyle(.white)
-                        .padding()
+                TabView(selection: $currentIndex) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                        MediaPageView(
+                            item: item,
+                            isActive: index == currentIndex,
+                            isImmersive: isImmersive,
+                            reloadToken: reloadToken,
+                            onTap: toggleImmersive
+                        )
+                        .tag(index)
+                    }
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .ignoresSafeArea()
             }
-            .navigationTitle(item.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(isImmersive ? .hidden : .visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button {
-                            Task {
-                                await onToggleFavorite?()
-                                isFavorite.toggle()
-                            }
+                            Task { await toggleFavorite() }
                         } label: {
                             Label(
-                                isFavorite ? "Unfavourite" : "Favourite",
-                                systemImage: isFavorite ? "star.slash" : "star"
+                                isCurrentFavorite ? "Unfavourite" : "Favourite",
+                                systemImage: isCurrentFavorite ? "star.slash" : "star"
                             )
                         }
-                        Button { onRename?() } label: {
+                        Button { onRename?(currentItem) } label: {
                             Label("Rename", systemImage: "pencil")
                         }
-                        Button { onMove?() } label: {
+                        Button { onMove?(currentItem) } label: {
                             Label("Move to…", systemImage: "folder")
                         }
                         Divider()
-                        Button { onShare?() } label: {
+                        Button { onShare?(currentItem) } label: {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
-                        Button { onSaveToPhotos?() } label: {
+                        Button { onSaveToPhotos?(currentItem) } label: {
                             Label("Save to Photos", systemImage: "square.and.arrow.down")
                         }
-                        if item.mediaType == .image {
+                        if currentItem.mediaType == .image {
                             Button {
-                                Task { await onCopy?() }
+                                let item = currentItem
+                                Task { await onCopy?(item) }
                             } label: {
                                 Label("Copy", systemImage: "doc.on.doc")
                             }
@@ -114,13 +111,27 @@ struct MediaViewer: View {
                         Button { showInfo = true } label: {
                             Label("Info", systemImage: "info.circle")
                         }
-                        if item.mediaType == .image {
+                        if currentItem.mediaType == .image {
                             Button { showEdit = true } label: {
                                 Label("Edit", systemImage: "crop.rotate")
                             }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 1) {
+                        Text(currentItem.displayName)
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        if items.count > 1 {
+                            Text("\(currentIndex + 1) of \(items.count)")
+                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                                .foregroundStyle(CalcTheme.vaultSecondary)
+                        }
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -131,24 +142,18 @@ struct MediaViewer: View {
         }
         .statusBarHidden(isImmersive)
         .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
-        .task { await load() }
         .onAppear { OrientationLock.allowLandscape() }
         .sheet(isPresented: $showInfo) {
-            ImageInfoView(item: item)
+            ImageInfoView(item: currentItem)
         }
         .fullScreenCover(isPresented: $showEdit) {
-            ImageEditView(item: item) {
-                await load()
-                await onEdited?()
+            let editedItem = currentItem
+            ImageEditView(item: editedItem) {
+                reloadToken = UUID()
+                await onEdited?(editedItem)
             }
         }
-        .onDisappear {
-            OrientationLock.lockPortrait()
-            player?.pause()
-            if let videoURL {
-                try? FileManager.default.removeItem(at: videoURL)
-            }
-        }
+        .onDisappear { OrientationLock.lockPortrait() }
     }
 
     private func toggleImmersive() {
@@ -157,28 +162,14 @@ struct MediaViewer: View {
         }
     }
 
-    private func load() async {
-        isLoading = true
-        defer { isLoading = false }
-        do {
-            let data = try await VaultStore.shared.decryptItemData(item)
-            switch item.mediaType {
-            case .image:
-                image = UIImage(data: data)
-                if image == nil { errorText = "Could not display image." }
-            case .video:
-                let ext = UTType(item.uti)?.preferredFilenameExtension ?? "mov"
-                let url = FileManager.default.temporaryDirectory
-                    .appendingPathComponent(UUID().uuidString)
-                    .appendingPathExtension(ext)
-                try data.write(to: url, options: [.completeFileProtection])
-                videoURL = url
-                player = AVPlayer(url: url)
-            case .file:
-                errorText = "Preview not available for this file type."
-            }
-        } catch {
-            errorText = error.localizedDescription
+    private func toggleFavorite() async {
+        let item = currentItem
+        await onToggleFavorite?(item)
+        if favoriteIDs.contains(item.id) {
+            favoriteIDs.remove(item.id)
+        } else {
+            favoriteIDs.insert(item.id)
         }
+        items[currentIndex].isFavorite.toggle()
     }
 }

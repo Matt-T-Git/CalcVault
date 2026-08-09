@@ -20,6 +20,7 @@
 		4DEE57A31D23937CACB1F402 /* MoveToFolderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC1209D6442F89A2C313766 /* MoveToFolderSheet.swift */; };
 		5185F05904C1D8EED648C3E9 /* ScreenCaptureProtector.swift in Sources */ = {isa = PBXBuildFile; fileRef = B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */; };
 		57E861CCF4ACF75E25EA9C76 /* ImageMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1FEC804D85F2AF9BCAEF53F /* ImageMetadata.swift */; };
+		5A057F543B7D4FFF14582C6C /* VideoPlaybackControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBD3CD0833978B1DE16BE004 /* VideoPlaybackControls.swift */; };
 		5DDB99C99A5204037099CADA /* CalcApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3DC6091B17C9EB9B117AE31 /* CalcApp.swift */; };
 		5DE4A0B61750022F79CCCB06 /* PasswordKDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9691E4152AF2E23C3484921D /* PasswordKDF.swift */; };
 		617E690D562CF4F647D24CDC /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F97747925F4F2FE8663A276 /* VaultModels.swift */; };
@@ -28,7 +29,7 @@
 		7E8F0EA1A31C838A5AA56677 /* CryptoEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */; };
 		850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC66E5BD2136226FD03F0C8B /* Haptics.swift */; };
 		851CD4CA2CBF5527788CA8C4 /* VaultPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FDE98E47240FE488A5C8FDB /* VaultPaths.swift */; };
-		8C150AB3F22AEA0B25FD01A9 /* TappableVideoPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 974DB09C6A0367FE9CCFAE71 /* TappableVideoPlayer.swift */; };
+		93A3DFE47A1FFAB3115B60C3 /* MediaPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FEBFBEC6C7D6DE214569C8D /* MediaPageView.swift */; };
 		9898CD66842718E1AD973620 /* CalculatorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5855CEAA2DD2A5971D67768E /* CalculatorEngine.swift */; };
 		991BC88EDD037100CC1C1C2E /* SnapshotShield.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BEF060962902FC734854857 /* SnapshotShield.swift */; };
 		9E092A45A85E7C15462E7CD8 /* ConfirmDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */; };
@@ -45,10 +46,12 @@
 		E776236EB9DA549CE6637375 /* VaultTempExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1E24ABEE88E9984AC85227 /* VaultTempExport.swift */; };
 		F3C940C0728B8974454EAA08 /* VaultCryptoSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1072BA4A52DF0489D8D7F6A3 /* VaultCryptoSession.swift */; };
 		F488CC16517C75282DBB6F9F /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7958882ADDFD12A13D18E0B8 /* KeychainStore.swift */; };
+		FC7C6E4926D2E43916D3CCCC /* VideoLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0905FED24C4F911AA551B890 /* VideoLayerView.swift */; };
 		FD12D3AE2F6E106D8BEF5987 /* VaultViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A6AC7603908ABB65481044 /* VaultViewModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0905FED24C4F911AA551B890 /* VideoLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoLayerView.swift; sourceTree = "<group>"; };
 		0930A8ABE2D453407D5C69E0 /* ImageInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageInfoView.swift; sourceTree = "<group>"; };
 		0B4E20FFA189486288A72645 /* DrawingCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingCanvasView.swift; sourceTree = "<group>"; };
 		0FDE98E47240FE488A5C8FDB /* VaultPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultPaths.swift; sourceTree = "<group>"; };
@@ -63,6 +66,7 @@
 		54F4CBC155A7DCFFA5159D4E /* ActivityShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityShareSheet.swift; sourceTree = "<group>"; };
 		5855CEAA2DD2A5971D67768E /* CalculatorEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorEngine.swift; sourceTree = "<group>"; };
 		5DC1209D6442F89A2C313766 /* MoveToFolderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveToFolderSheet.swift; sourceTree = "<group>"; };
+		5FEBFBEC6C7D6DE214569C8D /* MediaPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPageView.swift; sourceTree = "<group>"; };
 		60410FA7E82486251E46EDA3 /* OrientationLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrientationLock.swift; sourceTree = "<group>"; };
 		6BEF060962902FC734854857 /* SnapshotShield.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotShield.swift; sourceTree = "<group>"; };
 		6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoEngine.swift; sourceTree = "<group>"; };
@@ -71,7 +75,6 @@
 		93E9981483A75C26C30B1FD5 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		94FF93A98B1DDE7102568B73 /* VaultConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultConfig.swift; sourceTree = "<group>"; };
 		9691E4152AF2E23C3484921D /* PasswordKDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordKDF.swift; sourceTree = "<group>"; };
-		974DB09C6A0367FE9CCFAE71 /* TappableVideoPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TappableVideoPlayer.swift; sourceTree = "<group>"; };
 		991B435961648968F3E87556 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		9A1E24ABEE88E9984AC85227 /* VaultTempExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTempExport.swift; sourceTree = "<group>"; };
 		9D416875002636DA7206C2C9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -81,6 +84,7 @@
 		B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureProtector.swift; sourceTree = "<group>"; };
 		BD7B82EDBCF5651EF8A5A53D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		C3DC6091B17C9EB9B117AE31 /* CalcApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalcApp.swift; sourceTree = "<group>"; };
+		CBD3CD0833978B1DE16BE004 /* VideoPlaybackControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlaybackControls.swift; sourceTree = "<group>"; };
 		CC5D21E9A23DA46DF52C3EA6 /* PhotoLibraryDeleter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryDeleter.swift; sourceTree = "<group>"; };
 		D1FEC804D85F2AF9BCAEF53F /* ImageMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageMetadata.swift; sourceTree = "<group>"; };
 		D57AD4316AD5C1F413E4E26A /* SecurePasteboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurePasteboard.swift; sourceTree = "<group>"; };
@@ -186,18 +190,20 @@
 				3AB740F6A0D3E909582B70BD /* ImageEditView.swift */,
 				0930A8ABE2D453407D5C69E0 /* ImageInfoView.swift */,
 				D1FEC804D85F2AF9BCAEF53F /* ImageMetadata.swift */,
+				5FEBFBEC6C7D6DE214569C8D /* MediaPageView.swift */,
 				D8AA1BD96F5399D038D2ABE4 /* MediaViewer.swift */,
 				5DC1209D6442F89A2C313766 /* MoveToFolderSheet.swift */,
 				D57AD4316AD5C1F413E4E26A /* SecurePasteboard.swift */,
 				991B435961648968F3E87556 /* SettingsView.swift */,
-				974DB09C6A0367FE9CCFAE71 /* TappableVideoPlayer.swift */,
 				4CA6C430F11273CC39869B07 /* VaultHomeView.swift */,
 				9F97747925F4F2FE8663A276 /* VaultModels.swift */,
 				8683B9517B7522BC317ECC00 /* VaultSlideshowView.swift */,
 				419D074204D921DEA8C821AA /* VaultStore.swift */,
 				9A1E24ABEE88E9984AC85227 /* VaultTempExport.swift */,
 				F2A6AC7603908ABB65481044 /* VaultViewModel.swift */,
+				0905FED24C4F911AA551B890 /* VideoLayerView.swift */,
 				E54E2696933CAB03BC87EB03 /* VideoMetadata.swift */,
+				CBD3CD0833978B1DE16BE004 /* VideoPlaybackControls.swift */,
 			);
 			path = Vault;
 			sourceTree = "<group>";
@@ -285,6 +291,7 @@
 				CB10A255D726B1F921CFEAB6 /* ImageInfoView.swift in Sources */,
 				57E861CCF4ACF75E25EA9C76 /* ImageMetadata.swift in Sources */,
 				F488CC16517C75282DBB6F9F /* KeychainStore.swift in Sources */,
+				93A3DFE47A1FFAB3115B60C3 /* MediaPageView.swift in Sources */,
 				1D22611736B6C62E1BCF4B02 /* MediaViewer.swift in Sources */,
 				4DEE57A31D23937CACB1F402 /* MoveToFolderSheet.swift in Sources */,
 				2E6C20081D13F8412DC89784 /* OrientationLock.swift in Sources */,
@@ -297,7 +304,6 @@
 				AE4EF959B55F4559AE9D9F68 /* SettingsView.swift in Sources */,
 				02FEFDADF2F19AAE4B13DE8C /* SetupView.swift in Sources */,
 				991BC88EDD037100CC1C1C2E /* SnapshotShield.swift in Sources */,
-				8C150AB3F22AEA0B25FD01A9 /* TappableVideoPlayer.swift in Sources */,
 				2B92D7233FAB187FF256F56D /* TextInputDialog.swift in Sources */,
 				CEC7E09120C39C8EFCA738ED /* Theme.swift in Sources */,
 				E473536CE9E1BEEB8B386E85 /* VaultConfig.swift in Sources */,
@@ -309,7 +315,9 @@
 				B50ED09BD0B3EC321F4563C4 /* VaultStore.swift in Sources */,
 				E776236EB9DA549CE6637375 /* VaultTempExport.swift in Sources */,
 				FD12D3AE2F6E106D8BEF5987 /* VaultViewModel.swift in Sources */,
+				FC7C6E4926D2E43916D3CCCC /* VideoLayerView.swift in Sources */,
 				C4EEC98D975A33273224780C /* VideoMetadata.swift in Sources */,
+				5A057F543B7D4FFF14582C6C /* VideoPlaybackControls.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

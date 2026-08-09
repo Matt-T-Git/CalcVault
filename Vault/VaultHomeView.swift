@@ -189,26 +189,33 @@ struct VaultHomeView: View {
         }
         .fullScreenCover(item: $model.selectedItem) { item in
             MediaViewer(
-                item: item,
-                onEdited: { await model.refreshAfterEdit(of: item) },
-                onToggleFavorite: { await model.toggleFavorite(item) },
-                onRename: {
-                    model.selectedItem = nil
-                    beginRename(.item(item))
+                items: displayedItems,
+                startItem: item,
+                onEdited: { editedItem in
+                    await model.refreshAfterEdit(of: editedItem)
                 },
-                onMove: {
-                    model.selectedItem = nil
-                    model.pendingMoveItem = item
+                onToggleFavorite: { toggledItem in
+                    await model.toggleFavorite(toggledItem)
                 },
-                onShare: {
+                onRename: { selectedItem in
                     model.selectedItem = nil
-                    model.exportWarning = .share(item)
+                    beginRename(.item(selectedItem))
                 },
-                onSaveToPhotos: {
+                onMove: { selectedItem in
                     model.selectedItem = nil
-                    model.exportWarning = .saveToPhotos(item)
+                    model.pendingMoveItem = selectedItem
                 },
-                onCopy: { await model.copyImageToPasteboard(item) }
+                onShare: { selectedItem in
+                    model.selectedItem = nil
+                    model.exportWarning = .share(selectedItem)
+                },
+                onSaveToPhotos: { selectedItem in
+                    model.selectedItem = nil
+                    model.exportWarning = .saveToPhotos(selectedItem)
+                },
+                onCopy: { selectedItem in
+                    await model.copyImageToPasteboard(selectedItem)
+                }
             )
         }
         .sheet(item: $model.infoItem) { item in
