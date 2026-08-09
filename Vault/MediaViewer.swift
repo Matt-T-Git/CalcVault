@@ -20,12 +20,14 @@ struct MediaViewer: View {
     @State private var reloadToken = UUID()
     @State private var activePlayer: AVPlayer?
     @State private var isVideoPlaying = false
+    @State private var suppressAutoHide = false
 
-    /// Restarting the auto-hide countdown is driven entirely by these two flags: pausing,
-    /// scrubbing or revealing the chrome all change one of them.
+    /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
+    /// opening the volume row or revealing the chrome all change one of them.
     private struct AutoHideKey: Hashable {
         let isImmersive: Bool
         let isVideoPlaying: Bool
+        let suppressAutoHide: Bool
     }
 
     init(
@@ -91,14 +93,24 @@ struct MediaViewer: View {
         }
         .overlay(alignment: .bottom) {
             if let activePlayer, !isImmersive {
-                VideoPlaybackControls(player: activePlayer, isPlaying: $isVideoPlaying)
-                    .id(ObjectIdentifier(activePlayer))
-                    .padding(.bottom, 10)
-                    .transition(.opacity)
+                VideoPlaybackControls(
+                    player: activePlayer,
+                    isPlaying: $isVideoPlaying,
+                    suppressAutoHide: $suppressAutoHide
+                )
+                .id(ObjectIdentifier(activePlayer))
+                .padding(.bottom, 10)
+                .transition(.opacity)
             }
         }
-        .task(id: AutoHideKey(isImmersive: isImmersive, isVideoPlaying: isVideoPlaying)) {
-            guard !isImmersive, isVideoPlaying else { return }
+        .task(
+            id: AutoHideKey(
+                isImmersive: isImmersive,
+                isVideoPlaying: isVideoPlaying,
+                suppressAutoHide: suppressAutoHide
+            )
+        ) {
+            guard !isImmersive, isVideoPlaying, !suppressAutoHide else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 0.45)) {

@@ -6,6 +6,8 @@ struct VaultConfig: Codable, Sendable {
     var autoLockSeconds: Int
     var photoSlideshowSeconds: Double
     var videoPlaybackRate: Float
+    /// Playback volume for vault video, `0...1`. App-level only; the system volume is untouched.
+    var videoVolume: Float
     /// Seconds before a vault image is cleared from the pasteboard. `0` disables auto-clear.
     var clipboardClearSeconds: Int
     var isSetup: Bool
@@ -17,6 +19,7 @@ struct VaultConfig: Codable, Sendable {
         autoLockSeconds: Int,
         photoSlideshowSeconds: Double = 5,
         videoPlaybackRate: Float = 1,
+        videoVolume: Float = 1,
         clipboardClearSeconds: Int = 60,
         isSetup: Bool,
         failedAttempts: Int,
@@ -26,6 +29,7 @@ struct VaultConfig: Codable, Sendable {
         self.autoLockSeconds = autoLockSeconds
         self.photoSlideshowSeconds = photoSlideshowSeconds
         self.videoPlaybackRate = videoPlaybackRate
+        self.videoVolume = videoVolume
         self.clipboardClearSeconds = clipboardClearSeconds
         self.isSetup = isSetup
         self.failedAttempts = failedAttempts
@@ -37,6 +41,7 @@ struct VaultConfig: Codable, Sendable {
         autoLockSeconds: 30,
         photoSlideshowSeconds: 5,
         videoPlaybackRate: 1,
+        videoVolume: 1,
         clipboardClearSeconds: 60,
         isSetup: false,
         failedAttempts: 0,
@@ -57,6 +62,7 @@ struct VaultConfig: Codable, Sendable {
         case autoLockSeconds
         case photoSlideshowSeconds
         case videoPlaybackRate
+        case videoVolume
         case clipboardClearSeconds
         case isSetup
         case failedAttempts
@@ -70,6 +76,7 @@ struct VaultConfig: Codable, Sendable {
         autoLockSeconds = try values.decode(Int.self, forKey: .autoLockSeconds)
         photoSlideshowSeconds = try values.decodeIfPresent(Double.self, forKey: .photoSlideshowSeconds) ?? 5
         videoPlaybackRate = try values.decodeIfPresent(Float.self, forKey: .videoPlaybackRate) ?? 1
+        videoVolume = try values.decodeIfPresent(Float.self, forKey: .videoVolume) ?? 1
         clipboardClearSeconds = try values.decodeIfPresent(Int.self, forKey: .clipboardClearSeconds) ?? 60
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
         failedAttempts = try values.decode(Int.self, forKey: .failedAttempts)

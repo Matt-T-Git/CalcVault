@@ -188,6 +188,7 @@ struct VaultSlideshowView: View {
                 try data.write(to: url, options: [.atomic, .completeFileProtection])
                 videoURL = url
                 let newPlayer = AVPlayer(url: url)
+                newPlayer.volume = VaultConfig.load().videoVolume
                 player = newPlayer
                 if isPlaying {
                     newPlayer.playImmediately(atRate: videoRate)

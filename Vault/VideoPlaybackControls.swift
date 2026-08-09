@@ -10,17 +10,61 @@ struct VideoPlaybackControls: View {
     let player: AVPlayer
     /// Reported upward so the viewer can auto-hide chrome only while playback is actually running.
     @Binding var isPlaying: Bool
+    /// Held while the volume row is open so the chrome cannot fade mid-adjustment.
+    @Binding var suppressAutoHide: Bool
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
     @State private var isScrubbing = false
     @State private var wasPlayingBeforeScrub = false
+    @State private var volume: Float = 1
+    @State private var showVolume = false
     @State private var timeObserver: Any?
     /// A time observer may only be removed from the player that created it, and SwiftUI can hand
     /// this view a new player while reusing its state — so the owner is tracked alongside it.
     @State private var observedPlayer: AVPlayer?
 
     var body: some View {
+        VStack(spacing: 8) {
+            if showVolume {
+                volumeRow
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+            transportRow
+        }
+        .onChange(of: showVolume) { _, isOpen in
+            suppressAutoHide = isOpen
+        }
+        .onDisappear { suppressAutoHide = false }
+    }
+
+    private var volumeRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "speaker.fill")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(CalcTheme.vaultSecondary)
+
+            Slider(value: $volume, in: 0...1) { editing in
+                if !editing {
+                    persistVolume()
+                }
+            }
+            .tint(CalcTheme.vaultAccent)
+
+            Image(systemName: "speaker.wave.3.fill")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(CalcTheme.vaultSecondary)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial, in: Capsule())
+        .padding(.horizontal, 16)
+        .onChange(of: volume) { _, newValue in
+            player.volume = newValue
+        }
+    }
+
+    private var transportRow: some View {
         HStack(spacing: 12) {
             Button {
                 togglePlayback()
@@ -53,6 +97,19 @@ struct VideoPlaybackControls: View {
             Text(timeLabel(duration))
                 .frame(minWidth: 42, alignment: .trailing)
                 .monospacedDigit()
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showVolume.toggle()
+                }
+            } label: {
+                Image(systemName: volumeIcon)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(showVolume ? CalcTheme.vaultAccent : .white)
+                    .frame(width: 30, height: 30)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Volume")
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
         .foregroundStyle(.white)
@@ -67,6 +124,22 @@ struct VideoPlaybackControls: View {
         .onAppear(perform: attachObserver)
         .onChange(of: player) { _, _ in attachObserver() }
         .onDisappear(perform: detachObserver)
+    }
+
+    private var volumeIcon: String {
+        if volume <= 0.001 { return "speaker.slash.fill" }
+        if volume < 0.34 { return "speaker.wave.1.fill" }
+        if volume < 0.67 { return "speaker.wave.2.fill" }
+        return "speaker.wave.3.fill"
+    }
+
+    private func persistVolume() {
+        let level = volume
+        Task {
+            var config = VaultConfig.load()
+            config.videoVolume = level
+            try? config.save()
+        }
     }
 
     private func togglePlayback() {
@@ -119,6 +192,7 @@ struct VideoPlaybackControls: View {
         duration = 0
         displayTime = 0
         isPlaying = target.rate > 0
+        volume = target.volume
 
         let interval = CMTime(seconds: 0.2, preferredTimescale: 600)
         timeObserver = target.addPeriodicTimeObserver(
