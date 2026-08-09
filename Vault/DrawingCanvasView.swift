@@ -2,21 +2,52 @@ import SwiftUI
 import PencilKit
 import UIKit
 
+/// Owns its PKCanvasView and mirrors strokes into `drawing` so the parent stays in sync.
+/// Parent-driven edits (clear / undo) are pushed back down in `updateUIView`.
 struct DrawingCanvasView: UIViewRepresentable {
-    @Binding var canvasView: PKCanvasView
+    @Binding var drawing: PKDrawing
+    var tool: PKTool
     var isEnabled: Bool
 
     func makeUIView(context: Context) -> PKCanvasView {
-        canvasView.backgroundColor = .clear
-        canvasView.isOpaque = false
-        canvasView.drawingPolicy = .anyInput
-        canvasView.tool = PKInkingTool(.pen, color: .systemOrange, width: 8)
-        canvasView.isUserInteractionEnabled = isEnabled
-        return canvasView
+        let canvas = PKCanvasView()
+        canvas.backgroundColor = .clear
+        canvas.isOpaque = false
+        canvas.drawingPolicy = .anyInput
+        canvas.tool = tool
+        canvas.isUserInteractionEnabled = isEnabled
+        canvas.delegate = context.coordinator
+        canvas.drawing = drawing
+        return canvas
     }
 
     func updateUIView(_ uiView: PKCanvasView, context: Context) {
+        uiView.tool = tool
         uiView.isUserInteractionEnabled = isEnabled
+
+        if uiView.drawing.strokes.count != drawing.strokes.count {
+            context.coordinator.isApplyingExternalChange = true
+            uiView.drawing = drawing
+            context.coordinator.isApplyingExternalChange = false
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(drawing: $drawing)
+    }
+
+    final class Coordinator: NSObject, PKCanvasViewDelegate {
+        private let drawing: Binding<PKDrawing>
+        var isApplyingExternalChange = false
+
+        init(drawing: Binding<PKDrawing>) {
+            self.drawing = drawing
+        }
+
+        func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+            guard !isApplyingExternalChange else { return }
+            drawing.wrappedValue = canvasView.drawing
+        }
     }
 }
 
@@ -26,13 +57,23 @@ enum DrawingToolKind: String, CaseIterable, Identifiable {
     case eraser = "Eraser"
 
     var id: String { rawValue }
+
+    func tool(color: Color, width: CGFloat) -> PKTool {
+        switch self {
+        case .pen:
+            PKInkingTool(.pen, color: UIColor(color), width: width)
+        case .marker:
+            PKInkingTool(.marker, color: UIColor(color).withAlphaComponent(0.7), width: width * 1.6)
+        case .eraser:
+            PKEraserTool(.bitmap)
+        }
+    }
 }
 
 struct DrawingToolbar: View {
     @Binding var tool: DrawingToolKind
     @Binding var color: Color
     @Binding var lineWidth: CGFloat
-    var onChange: () -> Void
 
     private let colors: [Color] = [
         .white, .black, .red, .orange, .yellow, .green, .blue, .purple
@@ -46,7 +87,6 @@ struct DrawingToolbar: View {
                 }
             }
             .pickerStyle(.segmented)
-            .onChange(of: tool) { _, _ in onChange() }
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
@@ -62,7 +102,6 @@ struct DrawingToolbar: View {
                             .onTapGesture {
                                 color = swatch
                                 if tool == .eraser { tool = .pen }
-                                onChange()
                             }
                     }
                 }
@@ -77,7 +116,6 @@ struct DrawingToolbar: View {
                     .foregroundStyle(CalcTheme.vaultSecondary)
                 Slider(value: $lineWidth, in: 2...28, step: 1)
                     .tint(CalcTheme.vaultAccent)
-                    .onChange(of: lineWidth) { _, _ in onChange() }
             }
         }
         .padding(.horizontal, 16)

@@ -44,7 +44,8 @@ struct ImageEditView: View {
     @State private var dragStartCrop: CGRect?
     @State private var activeHandle: CropDragHandle?
 
-    @State private var canvasView = PKCanvasView()
+    @State private var drawing = PKDrawing()
+    @State private var canvasSize: CGSize = .zero
     @State private var drawingTool: DrawingToolKind = .pen
     @State private var drawingColor: Color = .orange
     @State private var drawingWidth: CGFloat = 8
@@ -87,8 +88,7 @@ struct ImageEditView: View {
                             DrawingToolbar(
                                 tool: $drawingTool,
                                 color: $drawingColor,
-                                lineWidth: $drawingWidth,
-                                onChange: applyDrawingTool
+                                lineWidth: $drawingWidth
                             )
                             drawTools
                         }
@@ -136,7 +136,6 @@ struct ImageEditView: View {
         }
         .task {
             await load()
-            applyDrawingTool()
         }
     }
 
@@ -164,7 +163,7 @@ struct ImageEditView: View {
             editButton("Reset", systemImage: "arrow.counterclockwise") {
                 resetCrop()
                 workingImage = sourceImage
-                canvasView.drawing = PKDrawing()
+                drawing = PKDrawing()
             }
         }
         .padding(.horizontal, 16)
@@ -173,12 +172,18 @@ struct ImageEditView: View {
     private var drawTools: some View {
         HStack(spacing: 18) {
             editButton("Clear ink", systemImage: "eraser") {
-                canvasView.drawing = PKDrawing()
+                guard !drawing.strokes.isEmpty else { return }
+                drawing = PKDrawing()
                 Haptics.keyTap()
             }
+            .disabled(drawing.strokes.isEmpty)
+            .opacity(drawing.strokes.isEmpty ? 0.45 : 1)
+
             editButton("Undo stroke", systemImage: "arrow.uturn.backward") {
                 undoLastStroke()
             }
+            .disabled(drawing.strokes.isEmpty)
+            .opacity(drawing.strokes.isEmpty ? 0.45 : 1)
         }
         .padding(.horizontal, 16)
     }
@@ -245,52 +250,53 @@ struct ImageEditView: View {
                         .resizable()
                         .scaledToFit()
 
-                    DrawingCanvasView(canvasView: $canvasView, isEnabled: true)
+                    DrawingCanvasView(
+                        drawing: $drawing,
+                        tool: drawingTool.tool(color: drawingColor, width: drawingWidth),
+                        isEnabled: true
+                    )
                 }
                 .frame(width: fitted.width, height: fitted.height)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .position(x: fitted.midX, y: fitted.midY)
             }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .onAppear { canvasSize = fitted.size }
+            .onChange(of: fitted.size) { _, newValue in canvasSize = newValue }
         }
         .frame(maxHeight: .infinity)
-        .onAppear(perform: applyDrawingTool)
-    }
-
-    private func applyDrawingTool() {
-        switch drawingTool {
-        case .pen:
-            canvasView.tool = PKInkingTool(.pen, color: UIColor(drawingColor), width: drawingWidth)
-        case .marker:
-            canvasView.tool = PKInkingTool(.marker, color: UIColor(drawingColor).withAlphaComponent(0.7), width: drawingWidth * 1.6)
-        case .eraser:
-            canvasView.tool = PKEraserTool(.bitmap)
-        }
     }
 
     private func undoLastStroke() {
-        var drawing = canvasView.drawing
         guard !drawing.strokes.isEmpty else { return }
-        drawing.strokes.removeLast()
-        canvasView.drawing = drawing
+        var next = drawing
+        next.strokes.removeLast()
+        drawing = next
         Haptics.keyTap()
     }
 
     private func commitDrawingIntoWorkingImage() {
-        guard let base = workingImage else { return }
-        guard !canvasView.drawing.strokes.isEmpty else { return }
+        guard let base = workingImage, !drawing.strokes.isEmpty else { return }
+        guard canvasSize.width > 1, canvasSize.height > 1 else { return }
 
-        let canvasBounds = canvasView.bounds
-        guard canvasBounds.width > 1, canvasBounds.height > 1 else { return }
+        // Render the ink at the base image's native resolution so quality survives the merge.
+        let renderScale = base.size.width / canvasSize.width
+        let overlay = drawing.image(
+            from: CGRect(origin: .zero, size: canvasSize),
+            scale: renderScale
+        )
 
-        let overlay = canvasView.drawing.image(from: canvasBounds, scale: base.scale)
-        let renderer = UIGraphicsImageRenderer(size: base.size)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = base.scale
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: base.size, format: format)
         let merged = renderer.image { _ in
-            base.draw(in: CGRect(origin: .zero, size: base.size))
-            overlay.draw(in: CGRect(origin: .zero, size: base.size))
+            let bounds = CGRect(origin: .zero, size: base.size)
+            base.draw(in: bounds)
+            overlay.draw(in: bounds)
         }
         workingImage = merged
-        canvasView.drawing = PKDrawing()
+        drawing = PKDrawing()
     }
 
     private func cropRect(in fitted: CGRect) -> CGRect {
@@ -446,7 +452,7 @@ struct ImageEditView: View {
             sourceImage = image.normalizedUpOrientation()
             workingImage = sourceImage
             resetCrop()
-            canvasView.drawing = PKDrawing()
+            drawing = PKDrawing()
         } catch {
             errorText = error.localizedDescription
         }

@@ -228,7 +228,8 @@ struct VaultHomeView: View {
                 Task { await model.performPendingVaultDelete() }
             }
         } message: {
-            Text("This permanently removes the encrypted item from Calc. \n\nThis cannot be undone.")
+            Text("This permanently removes the encrypted item from Calc.\n\n")
+                + Text("This cannot be undone.").bold()
         }
         .alert("Error", isPresented: Binding(
             get: { model.errorText != nil },
