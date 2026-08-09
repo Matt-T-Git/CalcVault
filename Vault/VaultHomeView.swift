@@ -199,48 +199,104 @@ struct VaultHomeView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
-        .alert("Remove from Photos?", isPresented: $model.showDeleteOriginals) {
-            Button("Keep Originals", role: .cancel) {
-                Task { await model.clearPendingSourceIDs() }
-            }
-            Button("Delete Originals", role: .destructive) {
-                Task { await model.deleteOriginals() }
-            }
-        } message: {
-            Text("Imported items are stored in encrypted memory. \n\nYou can remove the originals from the Photos library. iOS will ask you to confirm.")
+        .overlay { dialogOverlay }
+        .animation(CalcTheme.spring, value: activeDialog)
+    }
+
+    /// Every popup shares one overlay so two can never stack on top of each other.
+    private enum Dialog: Equatable {
+        case none
+        case deleteVaultItem
+        case deleteOriginals
+        case recentlyDeleted
+        case error(String)
+    }
+
+    private var activeDialog: Dialog {
+        if model.pendingVaultDeleteItem != nil {
+            .deleteVaultItem
+        } else if model.showDeleteOriginals {
+            .deleteOriginals
+        } else if model.showRecentlyDeletedReminder {
+            .recentlyDeleted
+        } else if let errorText = model.errorText {
+            .error(errorText)
+        } else {
+            .none
         }
-        .alert("Empty Recently Deleted", isPresented: $model.showRecentlyDeletedReminder) {
-            Button("Got It", role: .cancel) {}
-        } message: {
-            Text("Photos moved the originals to Recently Deleted. \n\nOpen the Photos app, go to Utilities → Recently Deleted, and delete them there too if you want them gone permanently.")
-        }
-        .overlay {
-            if model.pendingVaultDeleteItem != nil {
-                ConfirmDialog(
-                    title: "Delete from Memory?",
-                    confirmTitle: "Delete",
-                    message: {
-                        VStack(spacing: 14) {
-                            Text("This permanently removes the encrypted item from Calc.")
-                            Text("This cannot be undone.")
-                                .fontWeight(.bold)
-                                .foregroundStyle(.red)
-                        }
-                    },
-                    onCancel: { model.pendingVaultDeleteItem = nil },
-                    onConfirm: { Task { await model.performPendingVaultDelete() } }
-                )
-                .transition(.opacity.combined(with: .scale(scale: 0.94)))
-            }
-        }
-        .animation(CalcTheme.spring, value: model.pendingVaultDeleteItem?.id)
-        .alert("Error", isPresented: Binding(
-            get: { model.errorText != nil },
-            set: { if !$0 { model.errorText = nil } }
-        )) {
-            Button("OK", role: .cancel) { model.errorText = nil }
-        } message: {
-            Text(model.errorText ?? "")
+    }
+
+    @ViewBuilder
+    private var dialogOverlay: some View {
+        switch activeDialog {
+        case .none:
+            EmptyView()
+
+        case .deleteVaultItem:
+            ConfirmDialog(
+                title: "Delete from Memory?",
+                confirmTitle: "Delete",
+                message: {
+                    VStack(spacing: 14) {
+                        Text("This permanently removes the encrypted item from Calc.")
+                        Text("This cannot be undone.")
+                            .fontWeight(.bold)
+                            .foregroundStyle(.red)
+                    }
+                },
+                onCancel: { model.pendingVaultDeleteItem = nil },
+                onConfirm: { Task { await model.performPendingVaultDelete() } }
+            )
+            .transition(.themedDialog)
+
+        case .deleteOriginals:
+            ConfirmDialog(
+                title: "Remove from Photos?",
+                confirmTitle: "Delete Originals",
+                cancelTitle: "Keep Originals",
+                message: {
+                    VStack(spacing: 14) {
+                        Text("Imported items are stored in encrypted memory.")
+                        Text("You can remove the originals from the Photos library. iOS will ask you to confirm.")
+                    }
+                },
+                onCancel: {
+                    model.showDeleteOriginals = false
+                    Task { await model.clearPendingSourceIDs() }
+                },
+                onConfirm: {
+                    model.showDeleteOriginals = false
+                    Task { await model.deleteOriginals() }
+                }
+            )
+            .transition(.themedDialog)
+
+        case .recentlyDeleted:
+            ConfirmDialog(
+                title: "Empty Recently Deleted",
+                confirmTitle: "Got It",
+                cancelTitle: nil,
+                isDestructive: false,
+                message: {
+                    VStack(spacing: 14) {
+                        Text("Photos moved the originals to Recently Deleted.")
+                        Text("Open the Photos app, go to Utilities → Recently Deleted, and delete them there too if you want them gone permanently.")
+                    }
+                },
+                onConfirm: { model.showRecentlyDeletedReminder = false }
+            )
+            .transition(.themedDialog)
+
+        case .error(let text):
+            ConfirmDialog(
+                title: "Error",
+                confirmTitle: "OK",
+                cancelTitle: nil,
+                isDestructive: false,
+                message: { Text(text) },
+                onConfirm: { model.errorText = nil }
+            )
+            .transition(.themedDialog)
         }
     }
 

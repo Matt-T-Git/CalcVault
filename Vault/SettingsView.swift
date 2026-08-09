@@ -87,14 +87,29 @@ struct SettingsView: View {
             .sheet(isPresented: $showChangePassword) {
                 changePasswordSheet
             }
-            .alert("Erase all memory?", isPresented: $showWipeConfirm) {
-                Button("Cancel", role: .cancel) {}
-                Button("Erase", role: .destructive) {
-                    Task { await wipe() }
+            .overlay {
+                if showWipeConfirm {
+                    ConfirmDialog(
+                        title: "Erase all memory?",
+                        confirmTitle: "Erase",
+                        message: {
+                            VStack(spacing: 14) {
+                                Text("This permanently deletes all encrypted items and resets the calculator.")
+                                Text("This cannot be undone.")
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(.red)
+                            }
+                        },
+                        onCancel: { showWipeConfirm = false },
+                        onConfirm: {
+                            showWipeConfirm = false
+                            Task { await wipe() }
+                        }
+                    )
+                    .transition(.themedDialog)
                 }
-            } message: {
-                Text("This permanently deletes all encrypted items and resets the calculator. This cannot be undone.")
             }
+            .animation(CalcTheme.spring, value: showWipeConfirm)
             .onAppear {
                 biometricsEnabled = session.biometricsEnabled
                 let config = VaultConfig.load()
