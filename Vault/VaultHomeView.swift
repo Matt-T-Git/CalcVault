@@ -187,7 +187,7 @@ struct VaultHomeView: View {
                 endPickerFlow()
             }
         }
-        .sheet(item: $model.selectedItem) { item in
+        .fullScreenCover(item: $model.selectedItem) { item in
             MediaViewer(
                 item: item,
                 onEdited: { await model.refreshAfterEdit(of: item) },

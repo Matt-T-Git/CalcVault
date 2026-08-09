@@ -121,6 +121,7 @@ struct MediaViewer: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .task { await load() }
+        .onAppear { OrientationLock.allowLandscape() }
         .sheet(isPresented: $showInfo) {
             ImageInfoView(item: item)
         }
@@ -131,6 +132,7 @@ struct MediaViewer: View {
             }
         }
         .onDisappear {
+            OrientationLock.lockPortrait()
             player?.pause()
             if let videoURL {
                 try? FileManager.default.removeItem(at: videoURL)

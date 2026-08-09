@@ -80,6 +80,7 @@ struct VaultSlideshowView: View {
         }
         .statusBarHidden(!controlsVisible)
         .onAppear {
+            OrientationLock.allowLandscape()
             let clamped = min(max(startIndex, 0), max(items.count - 1, 0))
             currentIndex = clamped
         }
@@ -99,6 +100,7 @@ struct VaultSlideshowView: View {
             advance()
         }
         .onDisappear {
+            OrientationLock.lockPortrait()
             cleanUpVideo()
         }
     }
