@@ -55,8 +55,16 @@ struct VaultSlideshowView: View {
                         .scaledToFit()
                         .transition(.opacity)
                 } else if let player {
-                    VideoPlayer(player: player)
-                        .ignoresSafeArea()
+                    TappableVideoPlayer(
+                        player: player,
+                        showsControls: false,
+                        onTap: {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                controlsVisible.toggle()
+                            }
+                        }
+                    )
+                    .ignoresSafeArea()
                 } else if let errorText {
                     ContentUnavailableView(
                         "Unable to Play",
@@ -79,6 +87,7 @@ struct VaultSlideshowView: View {
             }
         }
         .statusBarHidden(!controlsVisible)
+        .persistentSystemOverlays(controlsVisible ? .automatic : .hidden)
         .onAppear {
             OrientationLock.allowLandscape()
             let clamped = min(max(startIndex, 0), max(items.count - 1, 0))

@@ -21,6 +21,7 @@ struct MediaViewer: View {
     @State private var showInfo = false
     @State private var showEdit = false
     @State private var isFavorite: Bool
+    @State private var isImmersive = false
 
     init(
         item: VaultItem,
@@ -55,10 +56,17 @@ struct MediaViewer: View {
                         .resizable()
                         .scaledToFit()
                         .transition(.opacity)
+                        .ignoresSafeArea(edges: isImmersive ? .all : [])
+                        .contentShape(Rectangle())
+                        .onTapGesture { toggleImmersive() }
                 } else if let player {
-                    VideoPlayer(player: player)
-                        .ignoresSafeArea(edges: .bottom)
-                        .onAppear { player.play() }
+                    TappableVideoPlayer(
+                        player: player,
+                        showsControls: !isImmersive,
+                        onTap: { toggleImmersive() }
+                    )
+                    .ignoresSafeArea(edges: isImmersive ? .all : .bottom)
+                    .onAppear { player.play() }
                 } else if let errorText {
                     Text(errorText)
                         .foregroundStyle(.white)
@@ -67,6 +75,7 @@ struct MediaViewer: View {
             }
             .navigationTitle(item.displayName)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(isImmersive ? .hidden : .visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
@@ -120,6 +129,8 @@ struct MediaViewer: View {
             }
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
+        .statusBarHidden(isImmersive)
+        .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
         .task { await load() }
         .onAppear { OrientationLock.allowLandscape() }
         .sheet(isPresented: $showInfo) {
@@ -137,6 +148,12 @@ struct MediaViewer: View {
             if let videoURL {
                 try? FileManager.default.removeItem(at: videoURL)
             }
+        }
+    }
+
+    private func toggleImmersive() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            isImmersive.toggle()
         }
     }
 
