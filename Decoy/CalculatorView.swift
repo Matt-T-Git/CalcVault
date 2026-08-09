@@ -8,6 +8,7 @@ struct CalculatorView: View {
     @State private var memoryPassword = ""
     @State private var errorText: String?
     @State private var biometricAvailable = false
+    @State private var sheetDragOffset: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -200,9 +201,7 @@ struct CalculatorView: View {
         ZStack {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
-                .onTapGesture {
-                    withAnimation { showMemoryEntry = false }
-                }
+                .onTapGesture { dismissMemorySheet() }
 
             VStack(spacing: 16) {
                 Capsule()
@@ -230,10 +229,8 @@ struct CalculatorView: View {
                 }
 
                 HStack(spacing: 12) {
-                    Button("Cancel") {
-                        withAnimation { showMemoryEntry = false }
-                    }
-                    .foregroundStyle(CalcTheme.secondaryText)
+                    Button("Cancel") { dismissMemorySheet() }
+                        .foregroundStyle(CalcTheme.secondaryText)
 
                     Button {
                         Task { await submitMemory() }
@@ -258,6 +255,29 @@ struct CalculatorView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
             .frame(maxHeight: .infinity, alignment: .bottom)
+            .offset(y: sheetDragOffset)
+            // Default minimumDistance keeps taps on the field and buttons working.
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        sheetDragOffset = max(0, value.translation.height)
+                    }
+                    .onEnded { value in
+                        let flicked = value.predictedEndTranslation.height > 160
+                        if value.translation.height > 90 || flicked {
+                            dismissMemorySheet()
+                        } else {
+                            withAnimation(CalcTheme.spring) { sheetDragOffset = 0 }
+                        }
+                    }
+            )
+        }
+    }
+
+    private func dismissMemorySheet() {
+        withAnimation(CalcTheme.softSpring) {
+            showMemoryEntry = false
+            sheetDragOffset = 0
         }
     }
 
