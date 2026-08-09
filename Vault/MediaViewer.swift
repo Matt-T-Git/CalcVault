@@ -56,98 +56,37 @@ struct MediaViewer: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
+        ZStack {
+            Color.black.ignoresSafeArea()
 
-                TabView(selection: $currentIndex) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        MediaPageView(
-                            item: item,
-                            isActive: index == currentIndex,
-                            reloadToken: reloadToken,
-                            onTap: toggleImmersive,
-                            activePlayer: $activePlayer
-                        )
-                        .tag(index)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .ignoresSafeArea()
-            }
-            .overlay(alignment: .bottom) {
-                if let activePlayer, !isImmersive {
-                    VideoPlaybackControls(player: activePlayer)
-                        .padding(.bottom, 10)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+            TabView(selection: $currentIndex) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    MediaPageView(
+                        item: item,
+                        isActive: index == currentIndex,
+                        reloadToken: reloadToken,
+                        onTap: toggleImmersive,
+                        activePlayer: $activePlayer
+                    )
+                    .tag(index)
                 }
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(isImmersive ? .hidden : .visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button {
-                            Task { await toggleFavorite() }
-                        } label: {
-                            Label(
-                                isCurrentFavorite ? "Unfavourite" : "Favourite",
-                                systemImage: isCurrentFavorite ? "star.slash" : "star"
-                            )
-                        }
-                        Button { onRename?(currentItem) } label: {
-                            Label("Rename", systemImage: "pencil")
-                        }
-                        Button { onMove?(currentItem) } label: {
-                            Label("Move to…", systemImage: "folder")
-                        }
-                        Divider()
-                        Button { onShare?(currentItem) } label: {
-                            Label("Share…", systemImage: "square.and.arrow.up")
-                        }
-                        Button { onSaveToPhotos?(currentItem) } label: {
-                            Label("Save to Photos", systemImage: "square.and.arrow.down")
-                        }
-                        if currentItem.mediaType == .image {
-                            Button {
-                                let item = currentItem
-                                Task { await onCopy?(item) }
-                            } label: {
-                                Label("Copy", systemImage: "doc.on.doc")
-                            }
-                        }
-                        Divider()
-                        Button { showInfo = true } label: {
-                            Label("Info", systemImage: "info.circle")
-                        }
-                        if currentItem.mediaType == .image {
-                            Button { showEdit = true } label: {
-                                Label("Edit", systemImage: "crop.rotate")
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                    }
-                }
-                ToolbarItem(placement: .principal) {
-                    VStack(spacing: 1) {
-                        Text(currentItem.displayName)
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        if items.count > 1 {
-                            Text("\(currentIndex + 1) of \(items.count)")
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundStyle(CalcTheme.vaultSecondary)
-                        }
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .ignoresSafeArea()
+        }
+        // Chrome is drawn rather than using a navigation bar: hiding a real bar changes the safe
+        // area, which resized the video mid-animation. Fading overlays leaves layout untouched.
+        .overlay(alignment: .top) {
+            if !isImmersive {
+                topBar.transition(.opacity)
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .overlay(alignment: .bottom) {
+            if let activePlayer, !isImmersive {
+                VideoPlaybackControls(player: activePlayer)
+                    .padding(.bottom, 10)
+                    .transition(.opacity)
+            }
         }
         .statusBarHidden(isImmersive)
         .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
@@ -165,8 +104,90 @@ struct MediaViewer: View {
         .onDisappear { OrientationLock.lockPortrait() }
     }
 
+    private var topBar: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Menu {
+                Button {
+                    Task { await toggleFavorite() }
+                } label: {
+                    Label(
+                        isCurrentFavorite ? "Unfavourite" : "Favourite",
+                        systemImage: isCurrentFavorite ? "star.slash" : "star"
+                    )
+                }
+                Button { onRename?(currentItem) } label: {
+                    Label("Rename", systemImage: "pencil")
+                }
+                Button { onMove?(currentItem) } label: {
+                    Label("Move to…", systemImage: "folder")
+                }
+                Divider()
+                Button { onShare?(currentItem) } label: {
+                    Label("Share…", systemImage: "square.and.arrow.up")
+                }
+                Button { onSaveToPhotos?(currentItem) } label: {
+                    Label("Save to Photos", systemImage: "square.and.arrow.down")
+                }
+                if currentItem.mediaType == .image {
+                    Button {
+                        let item = currentItem
+                        Task { await onCopy?(item) }
+                    } label: {
+                        Label("Copy", systemImage: "doc.on.doc")
+                    }
+                }
+                Divider()
+                Button { showInfo = true } label: {
+                    Label("Info", systemImage: "info.circle")
+                }
+                if currentItem.mediaType == .image {
+                    Button { showEdit = true } label: {
+                        Label("Edit", systemImage: "crop.rotate")
+                    }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 38, height: 38)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityLabel("Item options")
+
+            Spacer(minLength: 8)
+
+            VStack(spacing: 1) {
+                Text(currentItem.displayName)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if items.count > 1 {
+                    Text("\(currentIndex + 1) of \(items.count)")
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundStyle(CalcTheme.vaultSecondary)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            Button {
+                dismiss()
+            } label: {
+                Text("Done")
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .frame(height: 38)
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+    }
+
     private func toggleImmersive() {
-        withAnimation(.easeInOut(duration: 0.22)) {
+        withAnimation(.easeInOut(duration: 0.25)) {
             isImmersive.toggle()
         }
     }

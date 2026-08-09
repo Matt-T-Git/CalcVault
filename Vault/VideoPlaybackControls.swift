@@ -2,6 +2,10 @@ import SwiftUI
 import AVFoundation
 
 /// Play/pause and a seekable timeline for vault video playback.
+///
+/// Dragging the timeline seeks the main video live rather than waiting for release. Playback is
+/// suspended for the duration of the drag so it cannot fight the scrub position, and resumes
+/// afterwards only if it was already running.
 struct VideoPlaybackControls: View {
     let player: AVPlayer
 
@@ -9,6 +13,7 @@ struct VideoPlaybackControls: View {
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
     @State private var isScrubbing = false
+    @State private var wasPlayingBeforeScrub = false
     @State private var timeObserver: Any?
 
     var body: some View {
@@ -26,14 +31,16 @@ struct VideoPlaybackControls: View {
 
             Text(timeLabel(displayTime))
                 .frame(minWidth: 42, alignment: .leading)
+                .monospacedDigit()
 
             Slider(
                 value: $displayTime,
                 in: 0...max(duration, 0.1),
                 onEditingChanged: { editing in
-                    isScrubbing = editing
-                    if !editing {
-                        seek(to: displayTime)
+                    if editing {
+                        beginScrub()
+                    } else {
+                        endScrub()
                     }
                 }
             )
@@ -41,6 +48,7 @@ struct VideoPlaybackControls: View {
 
             Text(timeLabel(duration))
                 .frame(minWidth: 42, alignment: .trailing)
+                .monospacedDigit()
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
         .foregroundStyle(.white)
@@ -48,6 +56,10 @@ struct VideoPlaybackControls: View {
         .padding(.vertical, 10)
         .background(.ultraThinMaterial, in: Capsule())
         .padding(.horizontal, 16)
+        .onChange(of: displayTime) { _, newValue in
+            guard isScrubbing else { return }
+            seek(to: newValue, precise: false)
+        }
         .onAppear {
             isPlaying = player.rate > 0
             addTimeObserver()
@@ -69,9 +81,30 @@ struct VideoPlaybackControls: View {
         }
     }
 
-    private func seek(to seconds: Double) {
+    private func beginScrub() {
+        wasPlayingBeforeScrub = player.rate > 0
+        isScrubbing = true
+        player.pause()
+    }
+
+    private func endScrub() {
+        isScrubbing = false
+        seek(to: displayTime, precise: true)
+        if wasPlayingBeforeScrub {
+            player.play()
+            isPlaying = true
+        }
+    }
+
+    /// Coarse tolerance while dragging keeps the preview responsive; the final seek is exact.
+    private func seek(to seconds: Double, precise: Bool) {
         let target = CMTime(seconds: seconds, preferredTimescale: 600)
-        player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+        if precise {
+            player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+        } else {
+            let tolerance = CMTime(seconds: 0.15, preferredTimescale: 600)
+            player.seek(to: target, toleranceBefore: tolerance, toleranceAfter: tolerance)
+        }
     }
 
     private func addTimeObserver() {
@@ -87,9 +120,8 @@ struct VideoPlaybackControls: View {
                    itemDuration > 0 {
                     duration = itemDuration
                 }
-                if !isScrubbing {
-                    displayTime = time.seconds
-                }
+                guard !isScrubbing else { return }
+                displayTime = time.seconds
                 isPlaying = player.rate > 0
             }
         }
