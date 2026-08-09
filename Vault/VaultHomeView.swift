@@ -38,6 +38,16 @@ struct VaultHomeView: View {
     @State private var slideshow: SlideshowPresentation?
     @State private var renameText = ""
     @State private var folderPendingDelete: VaultFolder?
+    @State private var folderDeletePlan: FolderDeletePlan?
+    @State private var folderAwaitingDestination: VaultFolder?
+
+    /// A chosen disposition awaiting final confirmation, for the two that can't be undone.
+    private struct FolderDeletePlan: Identifiable {
+        let id = UUID()
+        let folder: VaultFolder
+        let disposition: VaultViewModel.FolderItemDisposition
+        let count: Int
+    }
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -233,6 +243,19 @@ struct VaultHomeView: View {
                 }
             )
         }
+        .sheet(item: $folderAwaitingDestination) { folder in
+            MoveToFolderSheet(
+                folders: model.folders.filter {
+                    $0.id != folder.id && $0.parentID != folder.id
+                },
+                currentFolderID: nil,
+                onSelect: { destination in
+                    Task {
+                        await model.deleteFolder(folder, disposition: .moveTo(destination))
+                    }
+                }
+            )
+        }
         .sheet(isPresented: Binding(
             get: { model.shareURL != nil },
             set: { if !$0 { model.finishShare() } }
@@ -406,6 +429,11 @@ struct VaultHomeView: View {
         } label: {
             Label("Save to Photos", systemImage: "square.and.arrow.down")
         }
+        Button {
+            model.exportWarning = .restoreToPhotos(item)
+        } label: {
+            Label("Restore to Photos", systemImage: "arrow.uturn.backward")
+        }
         if item.mediaType == .image {
             Button {
                 Task { await model.copyImageToPasteboard(item) }
@@ -442,6 +470,7 @@ struct VaultHomeView: View {
         if model.exportWarning != nil { return "export" }
         if model.renameTarget != nil { return "rename" }
         if folderPendingDelete != nil { return "delete-folder" }
+        if let plan = folderDeletePlan { return "delete-folder-plan-\(plan.id)" }
         if let error = model.errorText { return "error-\(error)" }
         return "none"
     }
@@ -504,13 +533,20 @@ struct VaultHomeView: View {
             ConfirmDialog(
                 title: warning.title,
                 confirmTitle: warning.confirmTitle,
-                isDestructive: false,
+                isDestructive: warning.removesFromVault,
                 message: {
                     VStack(spacing: 14) {
-                        Text("This decrypts a temporary copy outside Memory.")
-                        Text("It will no longer be protected by Calc’s encryption.")
-                            .fontWeight(.bold)
-                            .foregroundStyle(.white)
+                        if warning.removesFromVault {
+                            Text("This puts the file back in the Photos library, where it is no longer protected by Calc’s encryption.")
+                            Text("The encrypted copy is deleted from Memory.")
+                                .fontWeight(.bold)
+                                .foregroundStyle(.white)
+                        } else {
+                            Text("This decrypts a temporary copy outside Memory.")
+                            Text("It will no longer be protected by Calc’s encryption.")
+                                .fontWeight(.bold)
+                                .foregroundStyle(.white)
+                        }
                     }
                 },
                 onCancel: { model.exportWarning = nil },
@@ -537,22 +573,34 @@ struct VaultHomeView: View {
             )
             .transition(.themedDialog)
         } else if let folder = folderPendingDelete {
+            folderDeleteDialog(folder)
+                .transition(.themedDialog)
+        } else if let plan = folderDeletePlan {
             ConfirmDialog(
-                title: "Delete “\(folder.name)”?",
-                confirmTitle: "Delete Folder",
+                title: plan.disposition.isRestore ? "Restore \(plan.count) to Photos?" : "Delete \(plan.count) \(plan.count == 1 ? "item" : "items")?",
+                confirmTitle: plan.disposition.isRestore ? "Restore" : "Delete",
                 message: {
                     VStack(spacing: 14) {
-                        Text("Items in this folder stay in Memory and become unfiled.")
-                        if folder.isRoot, !model.subfolders(of: folder.id).isEmpty {
-                            Text("Subfolders will be deleted too.")
+                        if plan.disposition.isRestore {
+                            Text("The files go back to the Photos library, where they are no longer protected by Calc’s encryption.")
+                            Text("The encrypted copies are deleted from Memory.")
+                                .fontWeight(.bold)
+                                .foregroundStyle(.white)
+                        } else {
+                            Text("This permanently removes “\(plan.folder.name)” and everything filed inside it.")
+                            Text("This cannot be undone.")
+                                .fontWeight(.bold)
+                                .foregroundStyle(.red)
                         }
                     }
                 },
-                onCancel: { folderPendingDelete = nil },
+                onCancel: { folderDeletePlan = nil },
                 onConfirm: {
-                    let doomed = folder
-                    folderPendingDelete = nil
-                    Task { await model.deleteFolder(doomed) }
+                    let confirmed = plan
+                    folderDeletePlan = nil
+                    Task {
+                        await model.deleteFolder(confirmed.folder, disposition: confirmed.disposition)
+                    }
                 }
             )
             .transition(.themedDialog)
@@ -566,6 +614,94 @@ struct VaultHomeView: View {
                 onConfirm: { model.errorText = nil }
             )
             .transition(.themedDialog)
+        }
+    }
+
+    /// An empty folder just needs a yes/no. A folder holding files has to ask what happens to them.
+    @ViewBuilder
+    private func folderDeleteDialog(_ folder: VaultFolder) -> some View {
+        let affected = model.items(in: folder)
+        let hasSubfolders = folder.isRoot && !model.subfolders(of: folder.id).isEmpty
+
+        if affected.isEmpty {
+            ConfirmDialog(
+                title: "Delete “\(folder.name)”?",
+                confirmTitle: "Delete Folder",
+                message: {
+                    VStack(spacing: 14) {
+                        Text("This folder is empty.")
+                        if hasSubfolders {
+                            Text("Its subfolders will be deleted too.")
+                        }
+                    }
+                },
+                onCancel: { folderPendingDelete = nil },
+                onConfirm: {
+                    let doomed = folder
+                    folderPendingDelete = nil
+                    Task { await model.deleteFolder(doomed) }
+                }
+            )
+        } else {
+            let count = affected.count
+            let noun = count == 1 ? "item" : "items"
+            OptionsDialog(
+                title: "Delete “\(folder.name)”?",
+                message: {
+                    VStack(spacing: 8) {
+                        Text("This folder holds \(count) \(noun).")
+                        if hasSubfolders {
+                            Text("Its subfolders will be deleted too.")
+                        }
+                        Text("What should happen to them?")
+                    }
+                },
+                options: [
+                    .init(
+                        title: "Keep in Memory",
+                        subtitle: "Stay encrypted, shown under All",
+                        systemImage: "tray"
+                    ) {
+                        let doomed = folder
+                        folderPendingDelete = nil
+                        Task { await model.deleteFolder(doomed, disposition: .unfile) }
+                    },
+                    .init(
+                        title: "Move to Another Folder…",
+                        subtitle: "Pick a destination",
+                        systemImage: "folder"
+                    ) {
+                        folderPendingDelete = nil
+                        folderAwaitingDestination = folder
+                    },
+                    .init(
+                        title: "Restore to Photos",
+                        subtitle: "Return to the camera roll, then remove from Memory",
+                        systemImage: "arrow.uturn.backward"
+                    ) {
+                        folderPendingDelete = nil
+                        folderDeletePlan = FolderDeletePlan(
+                            folder: folder,
+                            disposition: .restoreToPhotos,
+                            count: count
+                        )
+                    },
+                    .init(
+                        title: "Delete \(noun.capitalized) Too",
+                        subtitle: "Permanently erase all \(count)",
+                        systemImage: "trash",
+                        isDestructive: true
+                    ) {
+                        folderPendingDelete = nil
+                        folderDeletePlan = FolderDeletePlan(
+                            folder: folder,
+                            disposition: .deleteItems,
+                            count: count
+                        )
+                    }
+                ],
+                onCancel: { folderPendingDelete = nil }
+            )
         }
     }
 

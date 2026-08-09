@@ -9,6 +9,7 @@ struct MediaPageView: View {
     let isActive: Bool
     let reloadToken: UUID
     let onTap: () -> Void
+    let onDismiss: () -> Void
     /// Surfaced to the viewer so playback controls can live outside the paging container,
     /// where they respect the safe area.
     @Binding var activePlayer: AVPlayer?
@@ -18,6 +19,7 @@ struct MediaPageView: View {
     @State private var videoURL: URL?
     @State private var errorText: String?
     @State private var isLoading = true
+    @State private var dismissDrag: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -27,7 +29,12 @@ struct MediaPageView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
+                    .scaleEffect(dismissScale)
+                    .offset(y: dismissDrag)
                     .transition(.opacity)
+                    // Simultaneous so a horizontal swipe still pages: the paging container only
+                    // moves on horizontal drags, leaving vertical ones to this gesture.
+                    .simultaneousGesture(swipeToDismiss)
             } else if let player {
                 VideoLayerView(player: player)
                     .transition(.opacity)
@@ -57,6 +64,30 @@ struct MediaPageView: View {
             publishActivePlayer()
         }
         .onDisappear(perform: cleanUp)
+    }
+
+    /// Shrinks slightly as the photo is pulled away, so the drag reads as a dismissal.
+    private var dismissScale: CGFloat {
+        max(1 - abs(dismissDrag) / 1400, 0.88)
+    }
+
+    private var swipeToDismiss: some Gesture {
+        DragGesture(minimumDistance: 18)
+            .onChanged { value in
+                guard abs(value.translation.height) > abs(value.translation.width) else { return }
+                dismissDrag = value.translation.height
+            }
+            .onEnded { value in
+                let isVertical = abs(value.translation.height) > abs(value.translation.width)
+                let flung = value.predictedEndTranslation.height > 260
+                if isVertical, dismissDrag > 130 || flung {
+                    onDismiss()
+                } else {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                        dismissDrag = 0
+                    }
+                }
+            }
     }
 
     @MainActor

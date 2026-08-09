@@ -5,7 +5,9 @@ struct MoveToFolderSheet: View {
     let folders: [VaultFolder]
     let currentFolderID: UUID?
     var onSelect: (UUID?) -> Void
-    var onCreateFolder: () -> Void
+    /// Omitted when the sheet is used to relocate a deleted folder's contents, where creating a
+    /// new folder mid-flow would be confusing.
+    var onCreateFolder: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
 
@@ -71,12 +73,14 @@ struct MoveToFolderSheet: View {
                     }
                 }
 
-                Section {
-                    Button {
-                        dismiss()
-                        onCreateFolder()
-                    } label: {
-                        Label("New Folder", systemImage: "folder.badge.plus")
+                if let onCreateFolder {
+                    Section {
+                        Button {
+                            dismiss()
+                            onCreateFolder()
+                        } label: {
+                            Label("New Folder", systemImage: "folder.badge.plus")
+                        }
                     }
                 }
             }

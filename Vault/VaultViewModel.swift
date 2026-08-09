@@ -74,17 +74,19 @@ final class VaultViewModel {
     enum ExportWarning: Identifiable, Equatable {
         case share(VaultItem)
         case saveToPhotos(VaultItem)
+        case restoreToPhotos(VaultItem)
 
         var id: String {
             switch self {
             case .share(let item): "share-\(item.id)"
             case .saveToPhotos(let item): "save-\(item.id)"
+            case .restoreToPhotos(let item): "restore-\(item.id)"
             }
         }
 
         var item: VaultItem {
             switch self {
-            case .share(let item), .saveToPhotos(let item): item
+            case .share(let item), .saveToPhotos(let item), .restoreToPhotos(let item): item
             }
         }
 
@@ -92,6 +94,7 @@ final class VaultViewModel {
             switch self {
             case .share: "Share outside Memory?"
             case .saveToPhotos: "Save to Photos?"
+            case .restoreToPhotos: "Restore to Photos?"
             }
         }
 
@@ -99,7 +102,28 @@ final class VaultViewModel {
             switch self {
             case .share: "Share"
             case .saveToPhotos: "Save"
+            case .restoreToPhotos: "Restore"
             }
+        }
+
+        /// Restoring hands the file back to Photos and drops the encrypted copy, so it needs a
+        /// stronger warning than a plain export.
+        var removesFromVault: Bool {
+            if case .restoreToPhotos = self { return true }
+            return false
+        }
+    }
+
+    /// What happens to the files inside a folder that is being deleted.
+    enum FolderItemDisposition {
+        case unfile
+        case moveTo(UUID?)
+        case restoreToPhotos
+        case deleteItems
+
+        var isRestore: Bool {
+            if case .restoreToPhotos = self { return true }
+            return false
         }
     }
 
@@ -371,18 +395,80 @@ final class VaultViewModel {
         }
     }
 
-    func deleteFolder(_ doomed: VaultFolder) async {
+    /// Every item filed under a folder, including anything in its subfolders, since deleting a
+    /// root folder takes its children with it.
+    func items(in folder: VaultFolder) -> [VaultItem] {
+        let scope = Set([folder.id] + subfolders(of: folder.id).map(\.id))
+        return items.filter { item in
+            guard let folderID = item.folderID else { return false }
+            return scope.contains(folderID)
+        }
+    }
+
+    func deleteFolder(
+        _ doomed: VaultFolder,
+        disposition: FolderItemDisposition = .unfile
+    ) async {
+        isLoading = true
+        defer { isLoading = false }
+
+        let affected = items(in: doomed)
         do {
+            switch disposition {
+            case .unfile:
+                // `store.deleteFolder` already unfiles anything left behind.
+                break
+
+            case .moveTo(let destination):
+                for item in affected {
+                    try await store.moveItem(id: item.id, folderID: destination)
+                }
+
+            case .restoreToPhotos:
+                for item in affected {
+                    try await VaultTempExport.saveToPhotoLibrary(item: item)
+                    try await store.deleteItem(item.id)
+                    thumbnailCache[item.id] = nil
+                }
+
+            case .deleteItems:
+                for item in affected {
+                    try await store.deleteItem(item.id)
+                    thumbnailCache[item.id] = nil
+                }
+            }
+
             let childIDs = Set(subfolders(of: doomed.id).map(\.id))
             try await store.deleteFolder(id: doomed.id)
             if case .folder(let id) = libraryFilter, id == doomed.id || childIDs.contains(id) {
                 libraryFilter = .all
             }
             await refresh()
-            notice = "Folder deleted. Items were kept in Memory."
+            notice = deletionNotice(for: disposition, count: affected.count)
             Haptics.warning()
         } catch {
+            await refresh()
             errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    private func deletionNotice(for disposition: FolderItemDisposition, count: Int) -> String {
+        let noun = count == 1 ? "item" : "items"
+        switch disposition {
+        case .unfile:
+            return count == 0
+                ? "Folder deleted."
+                : "Folder deleted. \(count) \(noun) kept in Memory."
+        case .moveTo(let destination):
+            if let destination, let folder = folder(withID: destination) {
+                return "Folder deleted. \(count) \(noun) moved to \(folder.name)."
+            }
+            return "Folder deleted. \(count) \(noun) kept in Memory."
+        case .restoreToPhotos:
+            return "Folder deleted. \(count) \(noun) restored to Photos."
+        case .deleteItems:
+            return "Folder and \(count) \(noun) deleted."
         }
     }
 
@@ -396,6 +482,25 @@ final class VaultViewModel {
             await prepareShare(item)
         case .saveToPhotos(let item):
             await saveToPhotos(item)
+        case .restoreToPhotos(let item):
+            await restoreToPhotos(item)
+        }
+    }
+
+    /// Hands the file back to Photos and then drops the encrypted copy.
+    private func restoreToPhotos(_ item: VaultItem) async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try await VaultTempExport.saveToPhotoLibrary(item: item)
+            try await store.deleteItem(item.id)
+            thumbnailCache[item.id] = nil
+            await refresh()
+            notice = "Restored to Photos and removed from Memory."
+            Haptics.success()
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
         }
     }
 

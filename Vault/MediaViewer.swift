@@ -76,6 +76,7 @@ struct MediaViewer: View {
                         isActive: index == currentIndex,
                         reloadToken: reloadToken,
                         onTap: toggleImmersive,
+                        onDismiss: { dismiss() },
                         activePlayer: $activePlayer
                     )
                     .tag(index)
