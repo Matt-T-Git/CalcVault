@@ -7,10 +7,28 @@ struct SetupView: View {
     @State private var confirm: String = ""
     @State private var enableBiometrics = true
     @State private var biometricAvailable = false
+    @State private var biometricType: LABiometryType = .none
     @State private var errorText: String?
     @FocusState private var focused: Field?
 
     private enum Field { case password, confirm }
+
+    private var biometricLabel: String {
+        switch biometricType {
+        case .touchID: "Touch ID"
+        case .faceID: "Face ID"
+        case .opticID: "Optic ID"
+        default: "Biometrics"
+        }
+    }
+
+    private var biometricSymbol: String {
+        switch biometricType {
+        case .touchID: "touchid"
+        case .opticID: "opticid"
+        default: "faceid"
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -59,7 +77,7 @@ struct SetupView: View {
 
                 if biometricAvailable {
                     Toggle(isOn: $enableBiometrics) {
-                        Label("Use Face ID", systemImage: "faceid")
+                        Label("Use \(biometricLabel)", systemImage: biometricSymbol)
                             .foregroundStyle(.white)
                     }
                     .tint(CalcTheme.vaultAccent)
@@ -141,6 +159,7 @@ struct SetupView: View {
         let context = LAContext()
         var error: NSError?
         biometricAvailable = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        biometricType = context.biometryType
     }
 
     private func passwordStrength(_ password: String) -> (fraction: CGFloat, label: String, color: Color) {

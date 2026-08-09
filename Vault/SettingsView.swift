@@ -6,7 +6,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var biometricsEnabled = false
-    @State private var biometricAvailable = false
+    @State private var biometricType: LABiometryType = .none
+    @State private var biometricUnavailableReason: String?
+    @State private var isTogglingBiometrics = false
     @State private var currentPassword = ""
     @State private var newPassword = ""
     @State private var confirmPassword = ""
@@ -17,20 +19,52 @@ struct SettingsView: View {
     @State private var photoSlideshowSeconds: Double = 5
     @State private var videoPlaybackRate: Float = 1
 
+    private var biometricLabel: String {
+        switch biometricType {
+        case .touchID: "Touch ID"
+        case .faceID: "Face ID"
+        case .opticID: "Optic ID"
+        default: "Biometrics"
+        }
+    }
+
+    private var biometricSymbol: String {
+        switch biometricType {
+        case .touchID: "touchid"
+        case .opticID: "opticid"
+        default: "faceid"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                Section("Security") {
-                    if biometricAvailable {
-                        Toggle("Face ID", isOn: $biometricsEnabled)
-                            .tint(CalcTheme.vaultAccent)
-                            .onChange(of: biometricsEnabled) { _, newValue in
+                Section {
+                    if biometricType != .none {
+                        Toggle(isOn: Binding(
+                            get: { biometricsEnabled },
+                            set: { newValue in
+                                guard newValue != biometricsEnabled, !isTogglingBiometrics else { return }
+                                biometricsEnabled = newValue
                                 Task { await toggleBiometrics(newValue) }
                             }
+                        )) {
+                            Label(biometricLabel, systemImage: biometricSymbol)
+                        }
+                        .tint(CalcTheme.vaultAccent)
+                        .disabled(biometricUnavailableReason != nil && !biometricsEnabled)
                     }
 
                     Button("Change Code") {
                         showChangePassword = true
+                    }
+                } header: {
+                    Text("Security")
+                } footer: {
+                    if let biometricUnavailableReason {
+                        Text(biometricUnavailableReason)
+                    } else if biometricType != .none {
+                        Text("Unlock Memory with \(biometricLabel) by holding the calculator display. You can turn this off at any time.")
                     }
                 }
 
@@ -115,10 +149,25 @@ struct SettingsView: View {
                 let config = VaultConfig.load()
                 photoSlideshowSeconds = config.photoSlideshowSeconds
                 videoPlaybackRate = config.videoPlaybackRate
-                let context = LAContext()
-                var error: NSError?
-                biometricAvailable = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+                refreshBiometricAvailability()
             }
+        }
+    }
+
+    private func refreshBiometricAvailability() {
+        let context = LAContext()
+        var error: NSError?
+        let canEvaluate = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        biometricType = context.biometryType
+
+        if canEvaluate {
+            biometricUnavailableReason = nil
+        } else if biometricType != .none {
+            // Hardware exists but isn't usable right now (not enrolled, locked out, etc.).
+            biometricUnavailableReason = error?.localizedDescription
+                ?? "\(biometricLabel) is not available. Check Settings → \(biometricLabel) & Passcode."
+        } else {
+            biometricUnavailableReason = nil
         }
     }
 
@@ -147,10 +196,14 @@ struct SettingsView: View {
     }
 
     private func toggleBiometrics(_ enabled: Bool) async {
+        isTogglingBiometrics = true
+        defer { isTogglingBiometrics = false }
         do {
             try await VaultCryptoSession.shared.setBiometricsEnabled(enabled)
             session.refreshConfig()
-            message = enabled ? "Face ID enabled." : "Face ID disabled."
+            biometricsEnabled = enabled
+            message = enabled ? "\(biometricLabel) enabled." : "\(biometricLabel) disabled."
+            Haptics.success()
         } catch {
             biometricsEnabled = session.biometricsEnabled
             message = error.localizedDescription
