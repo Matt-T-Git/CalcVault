@@ -56,7 +56,7 @@ struct VaultHomeView: View {
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 16)
 
                     folderChipBar
 
@@ -81,7 +81,9 @@ struct VaultHomeView: View {
                                     .contextMenu { itemContextMenu(item) }
                                 }
                             }
-                            .padding(16)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 6)
+                            .padding(.bottom, 16)
                         }
                     }
                 }
@@ -256,7 +258,7 @@ struct VaultHomeView: View {
     // MARK: - Chips
 
     private var folderChipBar: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     filterChip("All", selected: model.libraryFilter == .all) {
@@ -319,7 +321,7 @@ struct VaultHomeView: View {
                 }
             }
         }
-        .padding(.bottom, 6)
+        .padding(.bottom, 10)
     }
 
     /// When a root or one of its children is selected, expose that root for the subchip row.
@@ -696,38 +698,32 @@ struct VaultCell: View {
     let image: UIImage?
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(CalcTheme.vaultCard)
-
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Image(systemName: item.mediaType == .video ? "video" : "photo")
-                    .font(.title2)
-                    .foregroundStyle(CalcTheme.vaultSecondary)
-            }
-
-            if item.isFavorite {
-                VStack {
-                    HStack {
-                        Spacer()
-                        Image(systemName: "star.fill")
-                            .font(.caption2)
-                            .foregroundStyle(CalcTheme.vaultAccent)
-                            .padding(6)
-                            .background(Circle().fill(.black.opacity(0.45)))
-                            .padding(6)
-                    }
-                    Spacer()
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .background(CalcTheme.vaultCard)
+            .overlay {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Image(systemName: item.mediaType == .video ? "video" : "photo")
+                        .font(.title2)
+                        .foregroundStyle(CalcTheme.vaultSecondary)
                 }
             }
-
-            if item.mediaType == .video {
-                VStack {
-                    Spacer()
+            .overlay(alignment: .topTrailing) {
+                if item.isFavorite {
+                    Image(systemName: "star.fill")
+                        .font(.caption2)
+                        .foregroundStyle(CalcTheme.vaultAccent)
+                        .padding(6)
+                        .background(Circle().fill(.black.opacity(0.45)))
+                        .padding(6)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if item.mediaType == .video {
                     HStack {
                         Image(systemName: "play.fill")
                             .font(.caption2)
@@ -735,11 +731,10 @@ struct VaultCell: View {
                     }
                     .padding(8)
                     .foregroundStyle(.white)
-                    .background(LinearGradient(colors: [.clear, .black.opacity(0.5)], startPoint: .top, endPoint: .bottom))
+                    .background(LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom))
                 }
             }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
