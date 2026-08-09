@@ -84,9 +84,16 @@ final class AppSession {
         }
         systemInteractionDepth = 0
         backgroundedAt = nil
-        isUnlocked = false
-        route = .calculator
-        statusMessage = nil
+
+        // No animation: a cross-fade from the vault to the calculator leaves frames with
+        // real content on screen, and those frames can end up in the app-switcher snapshot.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isUnlocked = false
+            route = .calculator
+            statusMessage = nil
+        }
     }
 
     /// Call around system UI we present ourselves (Photos picker, biometric prompt).

@@ -25,6 +25,7 @@
 		850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC66E5BD2136226FD03F0C8B /* Haptics.swift */; };
 		851CD4CA2CBF5527788CA8C4 /* VaultPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FDE98E47240FE488A5C8FDB /* VaultPaths.swift */; };
 		9898CD66842718E1AD973620 /* CalculatorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5855CEAA2DD2A5971D67768E /* CalculatorEngine.swift */; };
+		991BC88EDD037100CC1C1C2E /* SnapshotShield.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BEF060962902FC734854857 /* SnapshotShield.swift */; };
 		9E092A45A85E7C15462E7CD8 /* ConfirmDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */; };
 		AE4EF959B55F4559AE9D9F68 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 991B435961648968F3E87556 /* SettingsView.swift */; };
 		AE92B7B4C07775402C27964B /* PhotoLibraryDeleter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC5D21E9A23DA46DF52C3EA6 /* PhotoLibraryDeleter.swift */; };
@@ -53,6 +54,7 @@
 		515312FA062A0CE89ADC59E8 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		5343914BA42912ECABED3A81 /* AppSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSession.swift; sourceTree = "<group>"; };
 		5855CEAA2DD2A5971D67768E /* CalculatorEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorEngine.swift; sourceTree = "<group>"; };
+		6BEF060962902FC734854857 /* SnapshotShield.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotShield.swift; sourceTree = "<group>"; };
 		6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoEngine.swift; sourceTree = "<group>"; };
 		7958882ADDFD12A13D18E0B8 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		8683B9517B7522BC317ECC00 /* VaultSlideshowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultSlideshowView.swift; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 				5343914BA42912ECABED3A81 /* AppSession.swift */,
 				C3DC6091B17C9EB9B117AE31 /* CalcApp.swift */,
 				93E9981483A75C26C30B1FD5 /* RootView.swift */,
+				6BEF060962902FC734854857 /* SnapshotShield.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -268,6 +271,7 @@
 				3A9511017CF4178B50FD0143 /* SecurityError.swift in Sources */,
 				AE4EF959B55F4559AE9D9F68 /* SettingsView.swift in Sources */,
 				02FEFDADF2F19AAE4B13DE8C /* SetupView.swift in Sources */,
+				991BC88EDD037100CC1C1C2E /* SnapshotShield.swift in Sources */,
 				CEC7E09120C39C8EFCA738ED /* Theme.swift in Sources */,
 				E473536CE9E1BEEB8B386E85 /* VaultConfig.swift in Sources */,
 				F3C940C0728B8974454EAA08 /* VaultCryptoSession.swift in Sources */,

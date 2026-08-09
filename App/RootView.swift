@@ -37,5 +37,12 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, newPhase in
             session.handleScenePhase(newPhase)
         }
+        .task {
+            SnapshotShield.shared.start()
+            SnapshotShield.shared.setArmed(session.route == .vault)
+        }
+        .onChange(of: session.route) { _, newRoute in
+            SnapshotShield.shared.setArmed(newRoute == .vault)
+        }
     }
 }
