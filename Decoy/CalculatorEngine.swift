@@ -119,7 +119,7 @@ final class CalculatorEngine {
     }
 
     private func finish(result: Double?, expression: String) {
-        expressionHint = expression
+        expressionHint = expression.isEmpty ? "" : expression + " ="
         entry = nil
         isShowingResult = true
         tokens = [.number(result ?? 0)]
