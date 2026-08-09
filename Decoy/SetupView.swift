@@ -1,0 +1,161 @@
+import SwiftUI
+import LocalAuthentication
+
+struct SetupView: View {
+    @Environment(AppSession.self) private var session
+    @State private var password: String = SetupPasswordHandoff.password
+    @State private var confirm: String = ""
+    @State private var enableBiometrics = true
+    @State private var biometricAvailable = false
+    @State private var errorText: String?
+    @FocusState private var focused: Field?
+
+    private enum Field { case password, confirm }
+
+    var body: some View {
+        ZStack {
+            CalcTheme.vaultBackground.ignoresSafeArea()
+
+            VStack(alignment: .leading, spacing: 24) {
+                Button {
+                    session.dismissSetupToCalculator()
+                    SetupPasswordHandoff.password = ""
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(CalcTheme.vaultSecondary)
+                }
+                .padding(.top, 8)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Store Memory")
+                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text("Choose a code to protect calculator memory. At least 8 characters.")
+                        .font(.system(size: 15, design: .rounded))
+                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                VStack(spacing: 14) {
+                    SecureField("Code", text: $password)
+                        .focused($focused, equals: .password)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .padding()
+                        .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.vaultCard))
+                        .foregroundStyle(.white)
+
+                    SecureField("Confirm code", text: $confirm)
+                        .focused($focused, equals: .confirm)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .padding()
+                        .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.vaultCard))
+                        .foregroundStyle(.white)
+
+                    strengthMeter
+                }
+
+                if biometricAvailable {
+                    Toggle(isOn: $enableBiometrics) {
+                        Label("Use Face ID", systemImage: "faceid")
+                            .foregroundStyle(.white)
+                    }
+                    .tint(CalcTheme.vaultAccent)
+                }
+
+                if let errorText {
+                    Text(errorText)
+                        .font(.footnote)
+                        .foregroundStyle(.red.opacity(0.9))
+                }
+
+                Spacer()
+
+                Button {
+                    Task { await create() }
+                } label: {
+                    Group {
+                        if session.isBusy {
+                            ProgressView().tint(.white)
+                        } else {
+                            Text("Continue")
+                                .fontWeight(.semibold)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(Capsule().fill(canSubmit ? CalcTheme.vaultAccent : CalcTheme.vaultCard))
+                    .foregroundStyle(.white)
+                }
+                .disabled(!canSubmit || session.isBusy)
+            }
+            .padding(24)
+        }
+        .onAppear {
+            if password.isEmpty == false { focused = .confirm }
+            else { focused = .password }
+            checkBiometrics()
+        }
+    }
+
+    private var canSubmit: Bool {
+        password.count >= 8 && password == confirm
+    }
+
+    private var strengthMeter: some View {
+        let score = passwordStrength(password)
+        return VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(CalcTheme.vaultCard)
+                    Capsule()
+                        .fill(score.color)
+                        .frame(width: geo.size.width * score.fraction)
+                        .animation(CalcTheme.spring, value: score.fraction)
+                }
+            }
+            .frame(height: 6)
+            Text(score.label)
+                .font(.caption)
+                .foregroundStyle(CalcTheme.vaultSecondary)
+        }
+    }
+
+    private func create() async {
+        errorText = nil
+        guard canSubmit else { return }
+        do {
+            try await session.completeSetup(password: password, enableBiometrics: enableBiometrics && biometricAvailable)
+            SetupPasswordHandoff.password = ""
+            password = ""
+            confirm = ""
+        } catch {
+            Haptics.error()
+            errorText = error.localizedDescription
+        }
+    }
+
+    private func checkBiometrics() {
+        let context = LAContext()
+        var error: NSError?
+        biometricAvailable = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+    }
+
+    private func passwordStrength(_ password: String) -> (fraction: CGFloat, label: String, color: Color) {
+        var score = 0
+        if password.count >= 8 { score += 1 }
+        if password.count >= 12 { score += 1 }
+        if password.rangeOfCharacter(from: .decimalDigits) != nil { score += 1 }
+        if password.rangeOfCharacter(from: .letters) != nil { score += 1 }
+        if password.rangeOfCharacter(from: CharacterSet.letters.inverted.intersection(CharacterSet.decimalDigits.inverted)) != nil {
+            score += 1
+        }
+        switch score {
+        case 0...1: return (0.25, "Weak", .red)
+        case 2...3: return (0.55, "Okay", .orange)
+        default: return (1.0, "Strong", .green)
+        }
+    }
+}

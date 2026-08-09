@@ -1,0 +1,39 @@
+import Foundation
+
+enum SecurityError: Error, LocalizedError, Sendable {
+    case keyDerivationFailed
+    case encryptionFailed
+    case decryptionFailed
+    case invalidPassword
+    case keychain(OSStatus)
+    case notSetup
+    case alreadySetup
+    case biometricsUnavailable
+    case biometricsNotEnabled
+    case sessionLocked
+    case fileNotFound
+    case invalidBlob
+    case rateLimited(secondsRemaining: Int)
+    case secureEnclaveUnavailable
+    case accessControlCreationFailed(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .keyDerivationFailed: return "Could not derive encryption key."
+        case .encryptionFailed: return "Encryption failed."
+        case .decryptionFailed: return "Decryption failed."
+        case .invalidPassword: return "Incorrect password."
+        case .keychain(let status): return "Keychain error (\(status))."
+        case .notSetup: return "Vault is not set up."
+        case .alreadySetup: return "Vault is already set up."
+        case .biometricsUnavailable: return "Biometrics unavailable."
+        case .biometricsNotEnabled: return "Biometrics not enabled."
+        case .sessionLocked: return "Session is locked."
+        case .fileNotFound: return "File not found."
+        case .invalidBlob: return "Invalid encrypted data."
+        case .rateLimited(let seconds): return "Too many attempts. Try again in \(seconds)s."
+        case .secureEnclaveUnavailable: return "Secure Enclave unavailable."
+        case .accessControlCreationFailed(let reason): return "Could not create biometric protection: \(reason)"
+        }
+    }
+}

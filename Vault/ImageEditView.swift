@@ -1,0 +1,464 @@
+import SwiftUI
+
+/// Crop and rotate an encrypted vault photo, then re-encrypt the result in place.
+struct ImageEditView: View {
+    enum AspectPreset: String, CaseIterable, Identifiable {
+        case free = "Free"
+        case square = "1:1"
+        case fourThree = "4:3"
+        case sixteenNine = "16:9"
+
+        var id: String { rawValue }
+
+        var ratio: CGFloat? {
+            switch self {
+            case .free: nil
+            case .square: 1
+            case .fourThree: 4 / 3
+            case .sixteenNine: 16 / 9
+            }
+        }
+    }
+
+    let item: VaultItem
+    var onSaved: () async -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var sourceImage: UIImage?
+    @State private var workingImage: UIImage?
+    @State private var cropNormalized = CGRect(x: 0.1, y: 0.1, width: 0.8, height: 0.8)
+    @State private var aspect: AspectPreset = .free
+    @State private var isLoading = true
+    @State private var isSaving = false
+    @State private var errorText: String?
+    @State private var dragStartCrop: CGRect?
+    @State private var activeHandle: CropDragHandle?
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                CalcTheme.vaultBackground.ignoresSafeArea()
+
+                if isLoading {
+                    ProgressView().tint(CalcTheme.vaultAccent)
+                } else if let image = workingImage {
+                    VStack(spacing: 16) {
+                        cropCanvas(image)
+                            .padding(.horizontal, 16)
+
+                        aspectPicker
+
+                        HStack(spacing: 18) {
+                            editButton("Rotate left", systemImage: "rotate.left") {
+                                rotate(-90)
+                            }
+                            editButton("Rotate right", systemImage: "rotate.right") {
+                                rotate(90)
+                            }
+                            editButton("Reset", systemImage: "arrow.counterclockwise") {
+                                resetCrop()
+                                workingImage = sourceImage
+                            }
+                        }
+                        .padding(.horizontal, 16)
+
+                        if let errorText {
+                            Text(errorText)
+                                .font(.footnote)
+                                .foregroundStyle(.red.opacity(0.9))
+                                .padding(.horizontal)
+                        }
+
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.top, 8)
+                } else {
+                    ContentUnavailableView(
+                        "Unable to Edit",
+                        systemImage: "crop",
+                        description: Text(errorText ?? "Could not load this image.")
+                    )
+                }
+            }
+            .navigationTitle("Edit")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                        .disabled(isSaving)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        Task { await save() }
+                    } label: {
+                        if isSaving {
+                            ProgressView().tint(CalcTheme.vaultAccent)
+                        } else {
+                            Text("Save")
+                                .fontWeight(.semibold)
+                        }
+                    }
+                    .disabled(workingImage == nil || isSaving)
+                }
+            }
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .task { await load() }
+    }
+
+    private var aspectPicker: some View {
+        Picker("Aspect", selection: $aspect) {
+            ForEach(AspectPreset.allCases) { preset in
+                Text(preset.rawValue).tag(preset)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 16)
+        .onChange(of: aspect) { _, newValue in
+            applyAspect(newValue)
+        }
+    }
+
+    private func editButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 18, weight: .semibold))
+                Text(title)
+                    .font(.caption2)
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(CalcTheme.vaultCard))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func cropCanvas(_ image: UIImage) -> some View {
+        GeometryReader { geo in
+            let fitted = fittedImageRect(imageSize: image.size, in: geo.size)
+            ZStack {
+                Color.black.opacity(0.35)
+
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: fitted.width, height: fitted.height)
+                    .position(x: fitted.midX, y: fitted.midY)
+
+                // Dim outside crop
+                CropMask(cropRect: cropRect(in: fitted))
+                    .fill(style: FillStyle(eoFill: true))
+                    .foregroundStyle(.black.opacity(0.55))
+                    .allowsHitTesting(false)
+
+                CropRectangle(cropRect: cropRect(in: fitted))
+                    .stroke(CalcTheme.vaultAccent, lineWidth: 2)
+
+                ForEach(CropHandleCorner.allCases) { corner in
+                    Circle()
+                        .fill(.white)
+                        .frame(width: 18, height: 18)
+                        .position(corner.point(in: cropRect(in: fitted)))
+                        .gesture(handleDrag(corner: corner, fitted: fitted))
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(moveDrag(fitted: fitted))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    private func cropRect(in fitted: CGRect) -> CGRect {
+        CGRect(
+            x: fitted.minX + cropNormalized.minX * fitted.width,
+            y: fitted.minY + cropNormalized.minY * fitted.height,
+            width: cropNormalized.width * fitted.width,
+            height: cropNormalized.height * fitted.height
+        )
+    }
+
+    private func moveDrag(fitted: CGRect) -> some Gesture {
+        DragGesture()
+            .onChanged { value in
+                if dragStartCrop == nil {
+                    dragStartCrop = cropNormalized
+                    activeHandle = .move
+                }
+                guard activeHandle == .move, let start = dragStartCrop else { return }
+                let dx = value.translation.width / fitted.width
+                let dy = value.translation.height / fitted.height
+                var next = start
+                next.origin.x = clamp(start.origin.x + dx, min: 0, max: 1 - start.width)
+                next.origin.y = clamp(start.origin.y + dy, min: 0, max: 1 - start.height)
+                cropNormalized = next
+            }
+            .onEnded { _ in
+                dragStartCrop = nil
+                activeHandle = nil
+            }
+    }
+
+    private func handleDrag(corner: CropHandleCorner, fitted: CGRect) -> some Gesture {
+        DragGesture()
+            .onChanged { value in
+                if dragStartCrop == nil {
+                    dragStartCrop = cropNormalized
+                    activeHandle = corner.handle
+                }
+                guard let start = dragStartCrop else { return }
+                let dx = value.translation.width / fitted.width
+                let dy = value.translation.height / fitted.height
+                cropNormalized = resizedCrop(from: start, corner: corner, dx: dx, dy: dy)
+            }
+            .onEnded { _ in
+                dragStartCrop = nil
+                activeHandle = nil
+            }
+    }
+
+    private func resizedCrop(from start: CGRect, corner: CropHandleCorner, dx: CGFloat, dy: CGFloat) -> CGRect {
+        var left = start.minX
+        var top = start.minY
+        var right = start.maxX
+        var bottom = start.maxY
+
+        switch corner {
+        case .topLeft:
+            left += dx
+            top += dy
+        case .topRight:
+            right += dx
+            top += dy
+        case .bottomLeft:
+            left += dx
+            bottom += dy
+        case .bottomRight:
+            right += dx
+            bottom += dy
+        }
+
+        left = clamp(left, min: 0, max: 0.95)
+        top = clamp(top, min: 0, max: 0.95)
+        right = clamp(right, min: left + 0.05, max: 1)
+        bottom = clamp(bottom, min: top + 0.05, max: 1)
+
+        var rect = CGRect(x: left, y: top, width: right - left, height: bottom - top)
+        if let ratio = aspect.ratio {
+            rect = forceAspect(rect, ratio: ratio, anchored: corner)
+        }
+        return rect
+    }
+
+    private func forceAspect(_ rect: CGRect, ratio: CGFloat, anchored: CropHandleCorner) -> CGRect {
+        var width = rect.width
+        var height = width / ratio
+        if height > rect.height {
+            height = rect.height
+            width = height * ratio
+        }
+
+        var x = rect.minX
+        var y = rect.minY
+        switch anchored {
+        case .topLeft:
+            x = rect.maxX - width
+            y = rect.maxY - height
+        case .topRight:
+            y = rect.maxY - height
+        case .bottomLeft:
+            x = rect.maxX - width
+        case .bottomRight:
+            break
+        }
+
+        x = clamp(x, min: 0, max: 1 - width)
+        y = clamp(y, min: 0, max: 1 - height)
+        return CGRect(x: x, y: y, width: width, height: height)
+    }
+
+    private func applyAspect(_ preset: AspectPreset) {
+        guard let ratio = preset.ratio else { return }
+        let center = CGPoint(x: cropNormalized.midX, y: cropNormalized.midY)
+        var width = min(cropNormalized.width, cropNormalized.height * ratio)
+        var height = width / ratio
+        if height > 1 {
+            height = 1
+            width = height * ratio
+        }
+        if width > 1 {
+            width = 1
+            height = width / ratio
+        }
+        let x = clamp(center.x - width / 2, min: 0, max: 1 - width)
+        let y = clamp(center.y - height / 2, min: 0, max: 1 - height)
+        cropNormalized = CGRect(x: x, y: y, width: width, height: height)
+    }
+
+    private func resetCrop() {
+        aspect = .free
+        cropNormalized = CGRect(x: 0.05, y: 0.05, width: 0.9, height: 0.9)
+    }
+
+    private func rotate(_ degrees: CGFloat) {
+        guard let image = workingImage else { return }
+        workingImage = image.rotated(by: degrees)
+        resetCrop()
+        Haptics.keyTap()
+    }
+
+    private func load() async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let data = try await VaultStore.shared.decryptItemData(item)
+            guard let image = UIImage(data: data) else {
+                errorText = "Could not decode this image."
+                return
+            }
+            sourceImage = image.normalizedUpOrientation()
+            workingImage = sourceImage
+            resetCrop()
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+
+    private func save() async {
+        guard let workingImage else { return }
+        isSaving = true
+        errorText = nil
+        defer { isSaving = false }
+
+        do {
+            let cropped = try croppedImage(from: workingImage, normalizedCrop: cropNormalized)
+            guard let jpeg = cropped.jpegData(compressionQuality: 0.92) else {
+                throw SecurityError.encryptionFailed
+            }
+            try await VaultStore.shared.replaceImageData(jpeg, for: item, displayName: item.displayName)
+            Haptics.success()
+            await onSaved()
+            dismiss()
+        } catch {
+            Haptics.error()
+            errorText = error.localizedDescription
+        }
+    }
+
+    private func croppedImage(from image: UIImage, normalizedCrop: CGRect) throws -> UIImage {
+        guard let cgImage = image.cgImage else { throw SecurityError.invalidBlob }
+        let pixelRect = CGRect(
+            x: normalizedCrop.minX * CGFloat(cgImage.width),
+            y: normalizedCrop.minY * CGFloat(cgImage.height),
+            width: normalizedCrop.width * CGFloat(cgImage.width),
+            height: normalizedCrop.height * CGFloat(cgImage.height)
+        ).integral
+
+        guard pixelRect.width > 1, pixelRect.height > 1,
+              let cropped = cgImage.cropping(to: pixelRect) else {
+            throw SecurityError.invalidBlob
+        }
+        return UIImage(cgImage: cropped, scale: image.scale, orientation: .up)
+    }
+
+    private func fittedImageRect(imageSize: CGSize, in container: CGSize) -> CGRect {
+        let imageAspect = imageSize.width / max(imageSize.height, 1)
+        let containerAspect = container.width / max(container.height, 1)
+        if imageAspect > containerAspect {
+            let width = container.width
+            let height = width / imageAspect
+            return CGRect(x: 0, y: (container.height - height) / 2, width: width, height: height)
+        } else {
+            let height = container.height
+            let width = height * imageAspect
+            return CGRect(x: (container.width - width) / 2, y: 0, width: width, height: height)
+        }
+    }
+
+    private func clamp(_ value: CGFloat, min: CGFloat, max: CGFloat) -> CGFloat {
+        Swift.min(Swift.max(value, min), max)
+    }
+}
+
+private enum CropDragHandle {
+    case move
+    case topLeft, topRight, bottomLeft, bottomRight
+}
+
+private enum CropHandleCorner: CaseIterable, Identifiable {
+    case topLeft, topRight, bottomLeft, bottomRight
+
+    var id: Self { self }
+
+    var handle: CropDragHandle {
+        switch self {
+        case .topLeft: .topLeft
+        case .topRight: .topRight
+        case .bottomLeft: .bottomLeft
+        case .bottomRight: .bottomRight
+        }
+    }
+
+    func point(in rect: CGRect) -> CGPoint {
+        switch self {
+        case .topLeft: CGPoint(x: rect.minX, y: rect.minY)
+        case .topRight: CGPoint(x: rect.maxX, y: rect.minY)
+        case .bottomLeft: CGPoint(x: rect.minX, y: rect.maxY)
+        case .bottomRight: CGPoint(x: rect.maxX, y: rect.maxY)
+        }
+    }
+}
+
+private struct CropMask: Shape {
+    let cropRect: CGRect
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        path.addRect(cropRect)
+        return path
+    }
+}
+
+private struct CropRectangle: Shape {
+    let cropRect: CGRect
+
+    func path(in rect: CGRect) -> Path {
+        Path(cropRect)
+    }
+}
+
+private extension UIImage {
+    func normalizedUpOrientation() -> UIImage {
+        guard imageOrientation != .up else { return self }
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { _ in
+            draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+
+    func rotated(by degrees: CGFloat) -> UIImage {
+        let radians = degrees * .pi / 180
+        var newSize = CGRect(origin: .zero, size: size)
+            .applying(CGAffineTransform(rotationAngle: radians))
+            .integral
+            .size
+        // Keep dimensions positive after transform.
+        newSize.width = abs(newSize.width)
+        newSize.height = abs(newSize.height)
+
+        let renderer = UIGraphicsImageRenderer(size: newSize)
+        return renderer.image { context in
+            let ctx = context.cgContext
+            ctx.translateBy(x: newSize.width / 2, y: newSize.height / 2)
+            ctx.rotate(by: radians)
+            draw(in: CGRect(
+                x: -size.width / 2,
+                y: -size.height / 2,
+                width: size.width,
+                height: size.height
+            ))
+        }
+    }
+}
