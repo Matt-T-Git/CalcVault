@@ -16,7 +16,7 @@ settings:
     INFOPLIST_KEY_CFBundleDisplayName: Calc
     INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.utilities"
     INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: NO
     INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
     INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
     INFOPLIST_KEY_NSFaceIDUsageDescription: "Unlock your calculator memory"
@@ -28,6 +28,16 @@ targets:
   Calc:
     type: application
     platform: iOS
+    info:
+      path: Calc-Info.plist
+      properties:
+        # Launch screen matches the splash background so launch never flashes white,
+        # even on a device in light mode. The rest of Info.plist is still generated
+        # from the INFOPLIST_KEY_ settings above.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     sources:
       - path: App
       - path: Decoy

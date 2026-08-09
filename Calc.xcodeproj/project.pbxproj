@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02FEFDADF2F19AAE4B13DE8C /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515312FA062A0CE89ADC59E8 /* SetupView.swift */; };
 		0767666A96D29700D63BEAFA /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4E20FFA189486288A72645 /* DrawingCanvasView.swift */; };
+		0ABB98E29DDE817891DE0298 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4040682350C63B8B67C1E0 /* SplashView.swift */; };
 		0B6D6117ABFE6711D2F88D18 /* OptionsDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D143E6ECC8A1DBA3226F3716 /* OptionsDialog.swift */; };
 		1259A7AD2AB9C7101573364D /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E9981483A75C26C30B1FD5 /* RootView.swift */; };
 		1425E573E2E3C2E7BDB9A14F /* SecurePasteboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D57AD4316AD5C1F413E4E26A /* SecurePasteboard.swift */; };
@@ -63,6 +64,7 @@
 		1072BA4A52DF0489D8D7F6A3 /* VaultCryptoSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCryptoSession.swift; sourceTree = "<group>"; };
 		23471D70DEA26E06CDE75D3B /* CalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorView.swift; sourceTree = "<group>"; };
 		31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmDialog.swift; sourceTree = "<group>"; };
+		3A4040682350C63B8B67C1E0 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		3AB740F6A0D3E909582B70BD /* ImageEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEditView.swift; sourceTree = "<group>"; };
 		419D074204D921DEA8C821AA /* VaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultStore.swift; sourceTree = "<group>"; };
 		4CA6C430F11273CC39869B07 /* VaultHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultHomeView.swift; sourceTree = "<group>"; };
@@ -143,6 +145,7 @@
 				EC66E5BD2136226FD03F0C8B /* Haptics.swift */,
 				D143E6ECC8A1DBA3226F3716 /* OptionsDialog.swift */,
 				B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */,
+				3A4040682350C63B8B67C1E0 /* SplashView.swift */,
 				9F5A17BC80DEDF1050B44CE8 /* TextInputDialog.swift */,
 				BD7B82EDBCF5651EF8A5A53D /* Theme.swift */,
 			);
@@ -318,6 +321,7 @@
 				02FEFDADF2F19AAE4B13DE8C /* SetupView.swift in Sources */,
 				DDE54BB3BCEEB63F42F9A301 /* SlideshowSettingsSheet.swift in Sources */,
 				991BC88EDD037100CC1C1C2E /* SnapshotShield.swift in Sources */,
+				0ABB98E29DDE817891DE0298 /* SplashView.swift in Sources */,
 				2B92D7233FAB187FF256F56D /* TextInputDialog.swift in Sources */,
 				CEC7E09120C39C8EFCA738ED /* Theme.swift in Sources */,
 				E473536CE9E1BEEB8B386E85 /* VaultConfig.swift in Sources */,
@@ -401,7 +405,7 @@
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save items from calculator memory";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Import photos and videos into calculator memory";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -425,6 +429,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 43RG5Y9R6V;
+				INFOPLIST_FILE = "Calc-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -492,7 +497,7 @@
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save items from calculator memory";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Import photos and videos into calculator memory";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -515,6 +520,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 43RG5Y9R6V;
+				INFOPLIST_FILE = "Calc-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

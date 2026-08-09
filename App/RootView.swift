@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
+    @State private var showSplash = true
 
     var body: some View {
         Group {
@@ -28,10 +29,17 @@ struct RootView: View {
                     .ignoresSafeArea()
                     .overlay {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 34, weight: .light))
+                            .font(.system(size: 68, weight: .light))
                             .foregroundStyle(CalcTheme.vaultSecondary)
                     }
                     .transition(.opacity)
+            }
+        }
+        .overlay {
+            if showSplash {
+                SplashView(onFinished: dismissSplash)
+                    .transition(.opacity)
+                    .onTapGesture(perform: dismissSplash)
             }
         }
         .onChange(of: scenePhase) { _, newPhase in
@@ -43,6 +51,13 @@ struct RootView: View {
         }
         .onChange(of: session.route) { _, newRoute in
             SnapshotShield.shared.setArmed(newRoute == .vault)
+        }
+    }
+
+    private func dismissSplash() {
+        guard showSplash else { return }
+        withAnimation(.easeOut(duration: 0.4)) {
+            showSplash = false
         }
     }
 }
