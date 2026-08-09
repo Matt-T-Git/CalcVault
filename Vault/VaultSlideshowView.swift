@@ -16,6 +16,7 @@ struct VaultSlideshowView: View {
         let index: Int
         let isPlaying: Bool
         let isLoading: Bool
+        let isZoomed: Bool
         let settingsToken: UUID
     }
 
@@ -34,6 +35,7 @@ struct VaultSlideshowView: View {
     @State private var controlsVisible = true
     @State private var showSettings = false
     @State private var settingsToken = UUID()
+    @State private var isZoomed = false
 
     private var currentItem: VaultItem {
         items[currentIndex]
@@ -51,19 +53,27 @@ struct VaultSlideshowView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
+            // Media always occupies the whole screen. Insetting it only while the controls show
+            // resized it on every toggle and left the photo off-centre, because the safe area is
+            // not symmetrical.
             Group {
                 if isLoading {
                     ProgressView()
                         .tint(.white)
                 } else if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .transition(.opacity)
-                        .ignoresSafeArea(edges: controlsVisible ? [] : .all)
+                    ZoomableImageView(
+                        image: image,
+                        onTap: toggleControls,
+                        onNext: advance,
+                        onPrevious: previous,
+                        isZoomed: $isZoomed
+                    )
+                    .id(currentItem.id)
+                    .transition(.opacity)
                 } else if let player {
                     VideoLayerView(player: player)
-                        .ignoresSafeArea()
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: toggleControls)
                 } else if let errorText {
                     ContentUnavailableView(
                         "Unable to Play",
@@ -71,14 +81,11 @@ struct VaultSlideshowView: View {
                         description: Text(errorText)
                     )
                     .foregroundStyle(.white)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: toggleControls)
                 }
             }
-            .contentShape(Rectangle())
-            .onTapGesture {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    controlsVisible.toggle()
-                }
-            }
+            .ignoresSafeArea()
 
             if controlsVisible {
                 controls
@@ -100,10 +107,12 @@ struct VaultSlideshowView: View {
                 index: currentIndex,
                 isPlaying: isPlaying,
                 isLoading: isLoading,
+                isZoomed: isZoomed,
                 settingsToken: settingsToken
             )
         ) {
-            guard mode == .photos, isPlaying, !isLoading, errorText == nil else { return }
+            // A zoomed-in photo stays put; advancing out from under an inspection is jarring.
+            guard mode == .photos, isPlaying, !isLoading, !isZoomed, errorText == nil else { return }
             try? await Task.sleep(for: photoDuration)
             guard !Task.isCancelled else { return }
             advance()
@@ -243,6 +252,12 @@ struct VaultSlideshowView: View {
         if let videoURL {
             try? FileManager.default.removeItem(at: videoURL)
             self.videoURL = nil
+        }
+    }
+
+    private func toggleControls() {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            controlsVisible.toggle()
         }
     }
 

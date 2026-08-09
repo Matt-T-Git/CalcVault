@@ -117,8 +117,11 @@ struct VaultHomeView: View {
                             .foregroundStyle(CalcTheme.vaultSecondary)
                     }
                 }
-                // A separate item rather than a second button in the same one, so it keeps its
-                // own circular background instead of joining the lock in one capsule.
+                // Adjacent leading items share one capsule background; a spacer splits them so
+                // the lock and settings each keep their own circle.
+                if #available(iOS 26.0, *) {
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         showSettings = true
