@@ -214,23 +214,26 @@ struct VaultHomeView: View {
         } message: {
             Text("Photos moved the originals to Recently Deleted. \n\nOpen the Photos app, go to Utilities → Recently Deleted, and delete them there too if you want them gone permanently.")
         }
-        .alert(
-            "Delete from Memory?",
-            isPresented: Binding(
-                get: { model.pendingVaultDeleteItem != nil },
-                set: { if !$0 { model.pendingVaultDeleteItem = nil } }
-            )
-        ) {
-            Button("Cancel", role: .cancel) {
-                model.pendingVaultDeleteItem = nil
+        .overlay {
+            if model.pendingVaultDeleteItem != nil {
+                ConfirmDialog(
+                    title: "Delete from Memory?",
+                    confirmTitle: "Delete",
+                    message: {
+                        VStack(spacing: 14) {
+                            Text("This permanently removes the encrypted item from Calc.")
+                            Text("This cannot be undone.")
+                                .fontWeight(.bold)
+                                .foregroundStyle(.red)
+                        }
+                    },
+                    onCancel: { model.pendingVaultDeleteItem = nil },
+                    onConfirm: { Task { await model.performPendingVaultDelete() } }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.94)))
             }
-            Button("Delete", role: .destructive) {
-                Task { await model.performPendingVaultDelete() }
-            }
-        } message: {
-            Text("This permanently removes the encrypted item from Calc.\n\n")
-                + Text("This cannot be undone.").bold()
         }
+        .animation(CalcTheme.spring, value: model.pendingVaultDeleteItem?.id)
         .alert("Error", isPresented: Binding(
             get: { model.errorText != nil },
             set: { if !$0 { model.errorText = nil } }

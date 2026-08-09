@@ -25,6 +25,7 @@
 		850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC66E5BD2136226FD03F0C8B /* Haptics.swift */; };
 		851CD4CA2CBF5527788CA8C4 /* VaultPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FDE98E47240FE488A5C8FDB /* VaultPaths.swift */; };
 		9898CD66842718E1AD973620 /* CalculatorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5855CEAA2DD2A5971D67768E /* CalculatorEngine.swift */; };
+		9E092A45A85E7C15462E7CD8 /* ConfirmDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */; };
 		AE4EF959B55F4559AE9D9F68 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 991B435961648968F3E87556 /* SettingsView.swift */; };
 		AE92B7B4C07775402C27964B /* PhotoLibraryDeleter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC5D21E9A23DA46DF52C3EA6 /* PhotoLibraryDeleter.swift */; };
 		B50ED09BD0B3EC321F4563C4 /* VaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 419D074204D921DEA8C821AA /* VaultStore.swift */; };
@@ -45,6 +46,7 @@
 		0FDE98E47240FE488A5C8FDB /* VaultPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultPaths.swift; sourceTree = "<group>"; };
 		1072BA4A52DF0489D8D7F6A3 /* VaultCryptoSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCryptoSession.swift; sourceTree = "<group>"; };
 		23471D70DEA26E06CDE75D3B /* CalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorView.swift; sourceTree = "<group>"; };
+		31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmDialog.swift; sourceTree = "<group>"; };
 		3AB740F6A0D3E909582B70BD /* ImageEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEditView.swift; sourceTree = "<group>"; };
 		419D074204D921DEA8C821AA /* VaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultStore.swift; sourceTree = "<group>"; };
 		4CA6C430F11273CC39869B07 /* VaultHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultHomeView.swift; sourceTree = "<group>"; };
@@ -109,6 +111,7 @@
 		1C21A13BC3767379F991542F /* Design */ = {
 			isa = PBXGroup;
 			children = (
+				31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */,
 				EC66E5BD2136226FD03F0C8B /* Haptics.swift */,
 				B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */,
 				BD7B82EDBCF5651EF8A5A53D /* Theme.swift */,
@@ -249,6 +252,7 @@
 				5DDB99C99A5204037099CADA /* CalcApp.swift in Sources */,
 				9898CD66842718E1AD973620 /* CalculatorEngine.swift in Sources */,
 				7673AC5B5FE7A73B40296C79 /* CalculatorView.swift in Sources */,
+				9E092A45A85E7C15462E7CD8 /* ConfirmDialog.swift in Sources */,
 				7E8F0EA1A31C838A5AA56677 /* CryptoEngine.swift in Sources */,
 				0767666A96D29700D63BEAFA /* DrawingCanvasView.swift in Sources */,
 				850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */,
