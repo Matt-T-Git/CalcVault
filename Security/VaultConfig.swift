@@ -6,6 +6,8 @@ struct VaultConfig: Codable, Sendable {
     var autoLockSeconds: Int
     var photoSlideshowSeconds: Double
     var videoPlaybackRate: Float
+    /// Seconds before a vault image is cleared from the pasteboard. `0` disables auto-clear.
+    var clipboardClearSeconds: Int
     var isSetup: Bool
     var failedAttempts: Int
     var lockoutUntil: Date?
@@ -15,6 +17,7 @@ struct VaultConfig: Codable, Sendable {
         autoLockSeconds: Int,
         photoSlideshowSeconds: Double = 5,
         videoPlaybackRate: Float = 1,
+        clipboardClearSeconds: Int = 60,
         isSetup: Bool,
         failedAttempts: Int,
         lockoutUntil: Date?
@@ -23,6 +26,7 @@ struct VaultConfig: Codable, Sendable {
         self.autoLockSeconds = autoLockSeconds
         self.photoSlideshowSeconds = photoSlideshowSeconds
         self.videoPlaybackRate = videoPlaybackRate
+        self.clipboardClearSeconds = clipboardClearSeconds
         self.isSetup = isSetup
         self.failedAttempts = failedAttempts
         self.lockoutUntil = lockoutUntil
@@ -33,16 +37,27 @@ struct VaultConfig: Codable, Sendable {
         autoLockSeconds: 30,
         photoSlideshowSeconds: 5,
         videoPlaybackRate: 1,
+        clipboardClearSeconds: 60,
         isSetup: false,
         failedAttempts: 0,
         lockoutUntil: nil
     )
+
+    /// Preset options for the Settings picker.
+    static let clipboardTTLOptions: [(label: String, seconds: Int)] = [
+        ("Off", 0),
+        ("30 seconds", 30),
+        ("1 minute", 60),
+        ("5 minutes", 300),
+        ("15 minutes", 900)
+    ]
 
     private enum CodingKeys: String, CodingKey {
         case biometricsEnabled
         case autoLockSeconds
         case photoSlideshowSeconds
         case videoPlaybackRate
+        case clipboardClearSeconds
         case isSetup
         case failedAttempts
         case lockoutUntil
@@ -55,6 +70,7 @@ struct VaultConfig: Codable, Sendable {
         autoLockSeconds = try values.decode(Int.self, forKey: .autoLockSeconds)
         photoSlideshowSeconds = try values.decodeIfPresent(Double.self, forKey: .photoSlideshowSeconds) ?? 5
         videoPlaybackRate = try values.decodeIfPresent(Float.self, forKey: .videoPlaybackRate) ?? 1
+        clipboardClearSeconds = try values.decodeIfPresent(Int.self, forKey: .clipboardClearSeconds) ?? 60
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
         failedAttempts = try values.decode(Int.self, forKey: .failedAttempts)
         lockoutUntil = try values.decodeIfPresent(Date.self, forKey: .lockoutUntil)

@@ -84,6 +84,7 @@ final class AppSession {
         }
         systemInteractionDepth = 0
         backgroundedAt = nil
+        SecurePasteboard.clear()
 
         // No animation: a cross-fade from the vault to the calculator leaves frames with
         // real content on screen, and those frames can end up in the app-switcher snapshot.
@@ -116,6 +117,7 @@ final class AppSession {
             break
 
         case .background:
+            SecurePasteboard.clear()
             guard isUnlocked else { break }
             if systemInteractionDepth > 0 {
                 // The Photos picker can push us to background; remember when so we can

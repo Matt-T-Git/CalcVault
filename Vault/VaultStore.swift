@@ -15,6 +15,100 @@ actor VaultStore {
         return manifest.items.sorted { $0.createdAt > $1.createdAt }
     }
 
+    func listFolders() async throws -> [VaultFolder] {
+        let manifest = try await session.loadManifest()
+        return manifest.folders.sorted {
+            if $0.parentID != $1.parentID {
+                return ($0.parentID?.uuidString ?? "") < ($1.parentID?.uuidString ?? "")
+            }
+            return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+    }
+
+    @discardableResult
+    func createFolder(name: String, parentID: UUID? = nil) async throws -> VaultFolder {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Folder name can’t be empty.") }
+
+        var manifest = try await session.loadManifest()
+        if let parentID {
+            guard let parent = manifest.folders.first(where: { $0.id == parentID }) else {
+                throw SecurityError.invalidFolder("Parent folder not found.")
+            }
+            guard parent.isRoot else {
+                throw SecurityError.invalidFolder("Folders can only nest one level deep.")
+            }
+        }
+
+        let folder = VaultFolder(name: trimmed, parentID: parentID)
+        manifest.folders.append(folder)
+        try await session.persistManifest(manifest)
+        return folder
+    }
+
+    func renameFolder(id: UUID, name: String) async throws {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Folder name can’t be empty.") }
+
+        var manifest = try await session.loadManifest()
+        guard let index = manifest.folders.firstIndex(where: { $0.id == id }) else {
+            throw SecurityError.invalidFolder("Folder not found.")
+        }
+        manifest.folders[index].name = trimmed
+        try await session.persistManifest(manifest)
+    }
+
+    func deleteFolder(id: UUID) async throws {
+        var manifest = try await session.loadManifest()
+        guard manifest.folders.contains(where: { $0.id == id }) else {
+            throw SecurityError.invalidFolder("Folder not found.")
+        }
+
+        let removedIDs = Set(
+            [id] + manifest.folders.filter { $0.parentID == id }.map(\.id)
+        )
+        manifest.folders.removeAll { removedIDs.contains($0.id) }
+        for i in manifest.items.indices where manifest.items[i].folderID.map(removedIDs.contains) == true {
+            manifest.items[i].folderID = nil
+        }
+        try await session.persistManifest(manifest)
+    }
+
+    func renameItem(id: UUID, displayName: String) async throws {
+        let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Name can’t be empty.") }
+
+        var manifest = try await session.loadManifest()
+        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+            throw SecurityError.fileNotFound
+        }
+        manifest.items[index].displayName = trimmed
+        try await session.persistManifest(manifest)
+    }
+
+    func setFavorite(id: UUID, _ isFavorite: Bool) async throws {
+        var manifest = try await session.loadManifest()
+        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+            throw SecurityError.fileNotFound
+        }
+        manifest.items[index].isFavorite = isFavorite
+        try await session.persistManifest(manifest)
+    }
+
+    func moveItem(id: UUID, folderID: UUID?) async throws {
+        var manifest = try await session.loadManifest()
+        if let folderID {
+            guard manifest.folders.contains(where: { $0.id == folderID }) else {
+                throw SecurityError.invalidFolder("Folder not found.")
+            }
+        }
+        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+            throw SecurityError.fileNotFound
+        }
+        manifest.items[index].folderID = folderID
+        try await session.persistManifest(manifest)
+    }
+
     func importFile(
         from sourceURL: URL,
         displayName: String,

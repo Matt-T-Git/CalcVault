@@ -4,10 +4,17 @@ import PhotosUI
 import UniformTypeIdentifiers
 import AVKit
 
+enum VaultLibraryFilter: Equatable, Hashable {
+    case all
+    case favourites
+    case folder(UUID)
+}
+
 @MainActor
 @Observable
 final class VaultViewModel {
     var items: [VaultItem] = []
+    var folders: [VaultFolder] = []
     var isLoading = false
     var errorText: String?
     var pendingDeleteIdentifiers: [String] = []
@@ -18,9 +25,99 @@ final class VaultViewModel {
     var selectedItem: VaultItem?
     var infoItem: VaultItem?
     var editItem: VaultItem?
+    var pendingMoveItem: VaultItem?
+    var renameTarget: RenameTarget?
+    var exportWarning: ExportWarning?
+    var shareURL: URL?
     var thumbnailCache: [UUID: UIImage] = [:]
+    var libraryFilter: VaultLibraryFilter = .all
 
     private let store = VaultStore.shared
+
+    enum RenameTarget: Identifiable, Equatable {
+        case item(VaultItem)
+        case folder(VaultFolder)
+        case newFolder(parentID: UUID?)
+
+        var id: String {
+            switch self {
+            case .item(let item): "item-\(item.id)"
+            case .folder(let folder): "folder-\(folder.id)"
+            case .newFolder(let parentID): "new-\(parentID?.uuidString ?? "root")"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .item: "Rename"
+            case .folder: "Rename Folder"
+            case .newFolder(let parentID): parentID == nil ? "New Folder" : "New Subfolder"
+            }
+        }
+
+        var initialName: String {
+            switch self {
+            case .item(let item): item.displayName
+            case .folder(let folder): folder.name
+            case .newFolder: ""
+            }
+        }
+
+        var confirmTitle: String {
+            switch self {
+            case .newFolder: "Create"
+            default: "Save"
+            }
+        }
+    }
+
+    enum ExportWarning: Identifiable, Equatable {
+        case share(VaultItem)
+        case saveToPhotos(VaultItem)
+
+        var id: String {
+            switch self {
+            case .share(let item): "share-\(item.id)"
+            case .saveToPhotos(let item): "save-\(item.id)"
+            }
+        }
+
+        var item: VaultItem {
+            switch self {
+            case .share(let item), .saveToPhotos(let item): item
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .share: "Share outside Memory?"
+            case .saveToPhotos: "Save to Photos?"
+            }
+        }
+
+        var confirmTitle: String {
+            switch self {
+            case .share: "Share"
+            case .saveToPhotos: "Save"
+            }
+        }
+    }
+
+    var rootFolders: [VaultFolder] {
+        folders.filter(\.isRoot).sorted {
+            $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+    }
+
+    func subfolders(of rootID: UUID) -> [VaultFolder] {
+        folders.filter { $0.parentID == rootID }.sorted {
+            $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+    }
+
+    func folder(withID id: UUID) -> VaultFolder? {
+        folders.first { $0.id == id }
+    }
 
     /// Read-write access is what lets the picker hand back asset identifiers and lets us
     /// offer to delete the originals afterwards.
@@ -34,10 +131,38 @@ final class VaultViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            items = try await store.listItems()
+            async let loadedItems = store.listItems()
+            async let loadedFolders = store.listFolders()
+            items = try await loadedItems
+            folders = try await loadedFolders
+            pruneInvalidFilter()
             await loadThumbnails(for: Array(items.prefix(40)))
         } catch {
             errorText = error.localizedDescription
+        }
+    }
+
+    private func pruneInvalidFilter() {
+        if case .folder(let id) = libraryFilter, folder(withID: id) == nil {
+            libraryFilter = .all
+        }
+    }
+
+    func displayedItems(mediaType: VaultMediaType) -> [VaultItem] {
+        let filtered = items.filter { item in
+            guard item.mediaType == mediaType else { return false }
+            switch libraryFilter {
+            case .all:
+                return true
+            case .favourites:
+                return item.isFavorite
+            case .folder(let id):
+                return item.folderID == id
+            }
+        }
+        return filtered.sorted {
+            if $0.isFavorite != $1.isFavorite { return $0.isFavorite && !$1.isFavorite }
+            return $0.createdAt > $1.createdAt
         }
     }
 
@@ -46,6 +171,10 @@ final class VaultViewModel {
         isLoading = true
         defer { isLoading = false }
         var importedIDs: [String] = []
+        let destinationFolder: UUID? = {
+            if case .folder(let id) = libraryFilter { return id }
+            return nil
+        }()
 
         do {
             try await withThrowingTaskGroup(of: (VaultItem, String?).self) { group in
@@ -63,8 +192,11 @@ final class VaultViewModel {
                         }
                     }
 
-                    if let (_, localID) = try await group.next() {
+                    if let (vaultItem, localID) = try await group.next() {
                         inFlight -= 1
+                        if let destinationFolder {
+                            try? await store.moveItem(id: vaultItem.id, folderID: destinationFolder)
+                        }
                         if let localID {
                             importedIDs.append(localID)
                         }
@@ -184,6 +316,143 @@ final class VaultViewModel {
     func clearPendingSourceIDs() async {
         pendingDeleteIdentifiers = []
         try? await store.clearSourceIdentifiers()
+    }
+
+    // MARK: - Folders / favourites / rename
+
+    func toggleFavorite(_ item: VaultItem) async {
+        do {
+            try await store.setFavorite(id: item.id, !item.isFavorite)
+            await refresh()
+            notice = item.isFavorite ? "Removed from Favourites." : "Added to Favourites."
+            Haptics.keyTap()
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+
+    func moveItem(_ item: VaultItem, to folderID: UUID?) async {
+        do {
+            try await store.moveItem(id: item.id, folderID: folderID)
+            await refresh()
+            if let folderID, let folder = folder(withID: folderID) {
+                notice = "Moved to \(folder.name)."
+            } else {
+                notice = "Removed from folder."
+            }
+            Haptics.success()
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+
+    func submitRename(name: String) async {
+        guard let target = renameTarget else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        renameTarget = nil
+        do {
+            switch target {
+            case .item(let item):
+                try await store.renameItem(id: item.id, displayName: trimmed)
+                notice = "Renamed."
+            case .folder(let folder):
+                try await store.renameFolder(id: folder.id, name: trimmed)
+                notice = "Folder renamed."
+            case .newFolder(let parentID):
+                let folder = try await store.createFolder(name: trimmed, parentID: parentID)
+                libraryFilter = .folder(folder.id)
+                notice = "Folder created."
+            }
+            await refresh()
+            Haptics.success()
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    func deleteFolder(_ doomed: VaultFolder) async {
+        do {
+            let childIDs = Set(subfolders(of: doomed.id).map(\.id))
+            try await store.deleteFolder(id: doomed.id)
+            if case .folder(let id) = libraryFilter, id == doomed.id || childIDs.contains(id) {
+                libraryFilter = .all
+            }
+            await refresh()
+            notice = "Folder deleted. Items were kept in Memory."
+            Haptics.warning()
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+
+    // MARK: - Export / copy
+
+    func confirmExport() async {
+        guard let warning = exportWarning else { return }
+        exportWarning = nil
+        switch warning {
+        case .share(let item):
+            await prepareShare(item)
+        case .saveToPhotos(let item):
+            await saveToPhotos(item)
+        }
+    }
+
+    private func prepareShare(_ item: VaultItem) async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            shareURL = try await VaultTempExport.decryptToTempFile(item)
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    private func saveToPhotos(_ item: VaultItem) async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try await VaultTempExport.saveToPhotoLibrary(item: item)
+            notice = "Saved to Photos."
+            Haptics.success()
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    func finishShare() {
+        VaultTempExport.removeTempFile(shareURL)
+        shareURL = nil
+    }
+
+    func copyImageToPasteboard(_ item: VaultItem) async {
+        guard item.mediaType == .image else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let data = try await store.decryptItemData(item)
+            guard let image = UIImage(data: data) else { throw SecurityError.invalidBlob }
+            SecurePasteboard.copyImage(image)
+            let seconds = VaultConfig.load().clipboardClearSeconds
+            if seconds > 0 {
+                notice = "Copied. Clipboard clears in \(Self.formatTTL(seconds))."
+            } else {
+                notice = "Copied to clipboard."
+            }
+            Haptics.success()
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    private static func formatTTL(_ seconds: Int) -> String {
+        if seconds < 60 { return "\(seconds)s" }
+        if seconds % 60 == 0 { return "\(seconds / 60)m" }
+        return "\(seconds)s"
     }
 }
 

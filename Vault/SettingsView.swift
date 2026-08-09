@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var isBusy = false
     @State private var photoSlideshowSeconds: Double = 5
     @State private var videoPlaybackRate: Float = 1
+    @State private var clipboardClearSeconds: Int = 60
 
     private var biometricLabel: String {
         switch biometricType {
@@ -94,6 +95,21 @@ struct SettingsView: View {
                     Text("Photo duration controls how long each image remains visible. Video speed changes playback rate.")
                 }
 
+                Section {
+                    Picker("Clear after", selection: $clipboardClearSeconds) {
+                        ForEach(VaultConfig.clipboardTTLOptions, id: \.seconds) { option in
+                            Text(option.label).tag(option.seconds)
+                        }
+                    }
+                    .onChange(of: clipboardClearSeconds) { _, _ in
+                        saveClipboardSettings()
+                    }
+                } header: {
+                    Text("Clipboard")
+                } footer: {
+                    Text("Copied vault images are cleared from the pasteboard after this delay, and always when Memory locks.")
+                }
+
                 Section("Danger Zone") {
                     Button("Erase Memory", role: .destructive) {
                         showWipeConfirm = true
@@ -149,6 +165,7 @@ struct SettingsView: View {
                 let config = VaultConfig.load()
                 photoSlideshowSeconds = config.photoSlideshowSeconds
                 videoPlaybackRate = config.videoPlaybackRate
+                clipboardClearSeconds = config.clipboardClearSeconds
                 refreshBiometricAvailability()
             }
         }
@@ -219,6 +236,19 @@ struct SettingsView: View {
             try config.save()
         } catch {
             message = "Could not save slideshow settings: \(error.localizedDescription)"
+        }
+    }
+
+    private func saveClipboardSettings() {
+        do {
+            var config = VaultConfig.load()
+            config.clipboardClearSeconds = clipboardClearSeconds
+            try config.save()
+            message = clipboardClearSeconds == 0
+                ? "Clipboard auto-clear off. Copies still clear when Memory locks."
+                : "Clipboard will clear after \(VaultConfig.clipboardTTLOptions.first { $0.seconds == clipboardClearSeconds }?.label.lowercased() ?? "\(clipboardClearSeconds)s")."
+        } catch {
+            message = "Could not save clipboard settings: \(error.localizedDescription)"
         }
     }
 

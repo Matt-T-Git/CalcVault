@@ -1,0 +1,86 @@
+import SwiftUI
+
+/// Themed prompt with a text field — system alerts can't host styled editable text.
+struct TextInputDialog: View {
+    let title: String
+    let message: String?
+    let confirmTitle: String
+    var cancelTitle: String = "Cancel"
+    var placeholder: String = ""
+    @Binding var text: String
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+
+    @FocusState private var focused: Bool
+
+    private var canConfirm: Bool {
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.6)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onCancel)
+
+            VStack(spacing: 14) {
+                Text(title)
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+
+                if let message {
+                    Text(message)
+                        .font(.subheadline)
+                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .multilineTextAlignment(.center)
+                }
+
+                TextField(placeholder, text: $text)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(CalcTheme.digitKey))
+                    .foregroundStyle(.white)
+                    .focused($focused)
+
+                HStack(spacing: 10) {
+                    Button(cancelTitle, action: onCancel)
+                        .buttonStyle(PromptButtonStyle(tint: CalcTheme.digitKey))
+
+                    Button(confirmTitle, action: onConfirm)
+                        .buttonStyle(PromptButtonStyle(tint: CalcTheme.vaultAccent))
+                        .disabled(!canConfirm)
+                        .opacity(canConfirm ? 1 : 0.45)
+                }
+            }
+            .padding(22)
+            .frame(maxWidth: 330)
+            .background(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(CalcTheme.vaultCard)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .stroke(.white.opacity(0.08), lineWidth: 1)
+            )
+            .padding(.horizontal, 28)
+        }
+        .onAppear { focused = true }
+    }
+}
+
+private struct PromptButtonStyle: ButtonStyle {
+    let tint: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 16, weight: .semibold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(tint.opacity(configuration.isPressed ? 0.7 : 1))
+            )
+    }
+}

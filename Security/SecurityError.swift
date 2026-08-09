@@ -16,6 +16,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case rateLimited(secondsRemaining: Int)
     case secureEnclaveUnavailable
     case accessControlCreationFailed(String)
+    case invalidFolder(String)
 
     var errorDescription: String? {
         switch self {
@@ -34,6 +35,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .rateLimited(let seconds): return "Too many attempts. Try again in \(seconds)s."
         case .secureEnclaveUnavailable: return "Secure Enclave unavailable."
         case .accessControlCreationFailed(let reason): return "Could not create biometric protection: \(reason)"
+        case .invalidFolder(let reason): return reason
         }
     }
 }

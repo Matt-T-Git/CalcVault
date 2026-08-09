@@ -64,7 +64,7 @@ actor VaultCryptoSession {
         try config.save()
 
         // Empty encrypted manifest
-        let empty = VaultManifest(items: [])
+        let empty = VaultManifest()
         try await persistManifest(empty, vmk: vmk)
 
         vaultMasterKey = vmk
@@ -172,7 +172,7 @@ actor VaultCryptoSession {
     func loadManifest() async throws -> VaultManifest {
         let vmk = try currentVMK()
         guard FileManager.default.fileExists(atPath: VaultPaths.manifestFile.path) else {
-            return VaultManifest(items: [])
+            return VaultManifest()
         }
         let encrypted = try Data(contentsOf: VaultPaths.manifestFile)
         let data = try await crypto.decrypt(encrypted, using: fileKey(for: ManifestID.id, vmk: vmk))

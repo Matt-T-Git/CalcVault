@@ -25,6 +25,7 @@ struct VaultHomeView: View {
         let id = UUID()
         let items: [VaultItem]
         let mode: VaultSlideshowView.Mode
+        let startIndex: Int
     }
 
     @Environment(AppSession.self) private var session
@@ -35,6 +36,8 @@ struct VaultHomeView: View {
     @State private var showSettings = false
     @State private var pickerFlowActive = false
     @State private var slideshow: SlideshowPresentation?
+    @State private var renameText = ""
+    @State private var folderPendingDelete: VaultFolder?
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -52,7 +55,10 @@ struct VaultHomeView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
+                    .padding(.top, 10)
+                    .padding(.bottom, 8)
+
+                    folderChipBar
 
                     if displayedItems.isEmpty && !model.isLoading {
                         emptyState
@@ -66,25 +72,7 @@ struct VaultHomeView: View {
                                         VaultCell(item: item, image: model.thumbnailCache[item.id])
                                     }
                                     .buttonStyle(.plain)
-                                    .contextMenu {
-                                        Button {
-                                            model.infoItem = item
-                                        } label: {
-                                            Label("Info", systemImage: "info.circle")
-                                        }
-                                        if item.mediaType == .image {
-                                            Button {
-                                                model.editItem = item
-                                            } label: {
-                                                Label("Edit", systemImage: "crop.rotate")
-                                            }
-                                        }
-                                        Button(role: .destructive) {
-                                            model.confirmVaultDelete(item)
-                                        } label: {
-                                            Label("Delete", systemImage: "trash")
-                                        }
-                                    }
+                                    .contextMenu { itemContextMenu(item) }
                                 }
                             }
                             .padding(16)
@@ -120,7 +108,7 @@ struct VaultHomeView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 14) {
                         Button {
-                            startSlideshow()
+                            startSlideshow(from: nil)
                         } label: {
                             Image(systemName: "play.rectangle.fill")
                                 .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
@@ -128,17 +116,36 @@ struct VaultHomeView: View {
                         .disabled(displayedItems.isEmpty)
                         .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
 
-                        Button {
-                            Task {
-                                beginPickerFlow()
-                                await model.ensureLibraryAccess()
-                                showPicker = true
+                        Menu {
+                            Button {
+                                Task {
+                                    beginPickerFlow()
+                                    await model.ensureLibraryAccess()
+                                    showPicker = true
+                                }
+                            } label: {
+                                Label("Import", systemImage: "photo.on.rectangle")
+                            }
+                            Button {
+                                presentNewFolder()
+                            } label: {
+                                Label("New Folder", systemImage: "folder.badge.plus")
+                            }
+                            if case .folder(let id) = model.libraryFilter,
+                               let folder = model.folder(withID: id),
+                               folder.isRoot {
+                                Button {
+                                    beginRename(.newFolder(parentID: id))
+                                } label: {
+                                    Label("New Subfolder", systemImage: "folder.badge.plus")
+                                }
                             }
                         } label: {
                             Image(systemName: "plus")
                                 .fontWeight(.semibold)
                                 .foregroundStyle(CalcTheme.vaultAccent)
                         }
+
                         Button {
                             showSettings = true
                         } label: {
@@ -151,8 +158,6 @@ struct VaultHomeView: View {
             .toolbarBackground(CalcTheme.vaultBackground, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
-        // `photoLibrary: .shared()` is required for PhotosPickerItem.itemIdentifier to be
-        // populated; without it we cannot offer to delete the originals.
         .photosPicker(
             isPresented: $showPicker,
             selection: $pickerItems,
@@ -162,12 +167,12 @@ struct VaultHomeView: View {
         )
         .task { await model.refresh() }
         .onChange(of: selectedSection) { _, _ in
-            Task {
-                await model.loadThumbnails(for: displayedItems)
-            }
+            Task { await model.loadThumbnails(for: displayedItems) }
+        }
+        .onChange(of: model.libraryFilter) { _, _ in
+            Task { await model.loadThumbnails(for: displayedItems) }
         }
         .onChange(of: showPicker) { _, isShowing in
-            // Cancelled without picking anything; otherwise the import path ends the flow.
             if !isShowing, pickerItems.isEmpty {
                 endPickerFlow()
             }
@@ -181,12 +186,53 @@ struct VaultHomeView: View {
             }
         }
         .sheet(item: $model.selectedItem) { item in
-            MediaViewer(item: item) {
-                await model.refreshAfterEdit(of: item)
-            }
+            MediaViewer(
+                item: item,
+                onEdited: { await model.refreshAfterEdit(of: item) },
+                onToggleFavorite: { await model.toggleFavorite(item) },
+                onRename: {
+                    model.selectedItem = nil
+                    beginRename(.item(item))
+                },
+                onMove: {
+                    model.selectedItem = nil
+                    model.pendingMoveItem = item
+                },
+                onShare: {
+                    model.selectedItem = nil
+                    model.exportWarning = .share(item)
+                },
+                onSaveToPhotos: {
+                    model.selectedItem = nil
+                    model.exportWarning = .saveToPhotos(item)
+                },
+                onCopy: { await model.copyImageToPasteboard(item) }
+            )
         }
         .sheet(item: $model.infoItem) { item in
             ImageInfoView(item: item)
+        }
+        .sheet(item: $model.pendingMoveItem) { item in
+            MoveToFolderSheet(
+                folders: model.folders,
+                currentFolderID: item.folderID,
+                onSelect: { folderID in
+                    Task { await model.moveItem(item, to: folderID) }
+                },
+                onCreateFolder: {
+                    beginRename(.newFolder(parentID: nil))
+                }
+            )
+        }
+        .sheet(isPresented: Binding(
+            get: { model.shareURL != nil },
+            set: { if !$0 { model.finishShare() } }
+        )) {
+            if let url = model.shareURL {
+                ActivityShareSheet(items: [url]) {
+                    model.finishShare()
+                }
+            }
         }
         .fullScreenCover(item: $model.editItem) { item in
             ImageEditView(item: item) {
@@ -194,45 +240,206 @@ struct VaultHomeView: View {
             }
         }
         .fullScreenCover(item: $slideshow) { presentation in
-            VaultSlideshowView(items: presentation.items, mode: presentation.mode)
+            VaultSlideshowView(
+                items: presentation.items,
+                mode: presentation.mode,
+                startIndex: presentation.startIndex
+            )
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
         .overlay { dialogOverlay }
-        .animation(CalcTheme.spring, value: activeDialog)
+        .animation(CalcTheme.spring, value: activeDialogID)
     }
 
-    /// Every popup shares one overlay so two can never stack on top of each other.
-    private enum Dialog: Equatable {
-        case none
-        case deleteVaultItem
-        case deleteOriginals
-        case recentlyDeleted
-        case error(String)
-    }
+    // MARK: - Chips
 
-    private var activeDialog: Dialog {
-        if model.pendingVaultDeleteItem != nil {
-            .deleteVaultItem
-        } else if model.showDeleteOriginals {
-            .deleteOriginals
-        } else if model.showRecentlyDeletedReminder {
-            .recentlyDeleted
-        } else if let errorText = model.errorText {
-            .error(errorText)
-        } else {
-            .none
+    private var folderChipBar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    filterChip("All", selected: model.libraryFilter == .all) {
+                        model.libraryFilter = .all
+                    }
+                    filterChip("Favourites", selected: model.libraryFilter == .favourites, systemImage: "star.fill") {
+                        model.libraryFilter = .favourites
+                    }
+                    ForEach(model.rootFolders) { folder in
+                        filterChip(folder.name, selected: isSelected(folder), systemImage: "folder.fill") {
+                            model.libraryFilter = .folder(folder.id)
+                        }
+                        .contextMenu {
+                            Button {
+                                beginRename(.folder(folder))
+                            } label: {
+                                Label("Rename", systemImage: "pencil")
+                            }
+                            Button {
+                                beginRename(.newFolder(parentID: folder.id))
+                            } label: {
+                                Label("New Subfolder", systemImage: "folder.badge.plus")
+                            }
+                            Button(role: .destructive) {
+                                folderPendingDelete = folder
+                            } label: {
+                                Label("Delete Folder", systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+
+            if let rootID = selectedRootForSubchips {
+                let children = model.subfolders(of: rootID)
+                if !children.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(children) { child in
+                                filterChip(child.name, selected: isSelected(child), systemImage: "folder") {
+                                    model.libraryFilter = .folder(child.id)
+                                }
+                                .contextMenu {
+                                    Button {
+                                        beginRename(.folder(child))
+                                    } label: {
+                                        Label("Rename", systemImage: "pencil")
+                                    }
+                                    Button(role: .destructive) {
+                                        folderPendingDelete = child
+                                    } label: {
+                                        Label("Delete Folder", systemImage: "trash")
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                }
+            }
         }
+        .padding(.bottom, 6)
+    }
+
+    /// When a root or one of its children is selected, expose that root for the subchip row.
+    private var selectedRootForSubchips: UUID? {
+        guard case .folder(let id) = model.libraryFilter,
+              let folder = model.folder(withID: id) else { return nil }
+        return folder.parentID ?? folder.id
+    }
+
+    private func isSelected(_ folder: VaultFolder) -> Bool {
+        if case .folder(let id) = model.libraryFilter { return id == folder.id }
+        return false
+    }
+
+    private func filterChip(
+        _ title: String,
+        selected: Bool,
+        systemImage: String? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                if let systemImage {
+                    Image(systemName: systemImage)
+                        .font(.caption2.weight(.semibold))
+                }
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+            }
+            .foregroundStyle(selected ? .black : .white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(
+                Capsule().fill(selected ? CalcTheme.vaultAccent : CalcTheme.vaultCard)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Context menu
+
+    @ViewBuilder
+    private func itemContextMenu(_ item: VaultItem) -> some View {
+        Button {
+            Task { await model.toggleFavorite(item) }
+        } label: {
+            Label(
+                item.isFavorite ? "Unfavourite" : "Favourite",
+                systemImage: item.isFavorite ? "star.slash" : "star"
+            )
+        }
+        Button {
+            beginRename(.item(item))
+        } label: {
+            Label("Rename", systemImage: "pencil")
+        }
+        Button {
+            model.pendingMoveItem = item
+        } label: {
+            Label("Move to…", systemImage: "folder")
+        }
+        Button {
+            startSlideshow(from: item)
+        } label: {
+            Label("Start Slideshow", systemImage: "play.rectangle")
+        }
+        Divider()
+        Button {
+            model.exportWarning = .share(item)
+        } label: {
+            Label("Share…", systemImage: "square.and.arrow.up")
+        }
+        Button {
+            model.exportWarning = .saveToPhotos(item)
+        } label: {
+            Label("Save to Photos", systemImage: "square.and.arrow.down")
+        }
+        if item.mediaType == .image {
+            Button {
+                Task { await model.copyImageToPasteboard(item) }
+            } label: {
+                Label("Copy", systemImage: "doc.on.doc")
+            }
+        }
+        Divider()
+        Button {
+            model.infoItem = item
+        } label: {
+            Label("Info", systemImage: "info.circle")
+        }
+        if item.mediaType == .image {
+            Button {
+                model.editItem = item
+            } label: {
+                Label("Edit", systemImage: "crop.rotate")
+            }
+        }
+        Button(role: .destructive) {
+            model.confirmVaultDelete(item)
+        } label: {
+            Label("Delete", systemImage: "trash")
+        }
+    }
+
+    // MARK: - Dialogs
+
+    private var activeDialogID: String {
+        if model.pendingVaultDeleteItem != nil { return "delete-item" }
+        if model.showDeleteOriginals { return "delete-originals" }
+        if model.showRecentlyDeletedReminder { return "recently-deleted" }
+        if model.exportWarning != nil { return "export" }
+        if model.renameTarget != nil { return "rename" }
+        if folderPendingDelete != nil { return "delete-folder" }
+        if let error = model.errorText { return "error-\(error)" }
+        return "none"
     }
 
     @ViewBuilder
     private var dialogOverlay: some View {
-        switch activeDialog {
-        case .none:
-            EmptyView()
-
-        case .deleteVaultItem:
+        if model.pendingVaultDeleteItem != nil {
             ConfirmDialog(
                 title: "Delete from Memory?",
                 confirmTitle: "Delete",
@@ -248,8 +455,7 @@ struct VaultHomeView: View {
                 onConfirm: { Task { await model.performPendingVaultDelete() } }
             )
             .transition(.themedDialog)
-
-        case .deleteOriginals:
+        } else if model.showDeleteOriginals {
             ConfirmDialog(
                 title: "Remove from Photos?",
                 confirmTitle: "Delete Originals",
@@ -270,8 +476,7 @@ struct VaultHomeView: View {
                 }
             )
             .transition(.themedDialog)
-
-        case .recentlyDeleted:
+        } else if model.showRecentlyDeletedReminder {
             ConfirmDialog(
                 title: "Empty Recently Deleted",
                 confirmTitle: "Got It",
@@ -286,22 +491,77 @@ struct VaultHomeView: View {
                 onConfirm: { model.showRecentlyDeletedReminder = false }
             )
             .transition(.themedDialog)
-
-        case .error(let text):
+        } else if let warning = model.exportWarning {
+            ConfirmDialog(
+                title: warning.title,
+                confirmTitle: warning.confirmTitle,
+                isDestructive: false,
+                message: {
+                    VStack(spacing: 14) {
+                        Text("This decrypts a temporary copy outside Memory.")
+                        Text("It will no longer be protected by Calc’s encryption.")
+                            .fontWeight(.bold)
+                            .foregroundStyle(.white)
+                    }
+                },
+                onCancel: { model.exportWarning = nil },
+                onConfirm: {
+                    beginPickerFlow()
+                    Task {
+                        await model.confirmExport()
+                        endPickerFlow()
+                    }
+                }
+            )
+            .transition(.themedDialog)
+        } else if let target = model.renameTarget {
+            TextInputDialog(
+                title: target.title,
+                message: nil,
+                confirmTitle: target.confirmTitle,
+                placeholder: "Name",
+                text: $renameText,
+                onCancel: { model.renameTarget = nil },
+                onConfirm: {
+                    Task { await model.submitRename(name: renameText) }
+                }
+            )
+            .transition(.themedDialog)
+        } else if let folder = folderPendingDelete {
+            ConfirmDialog(
+                title: "Delete “\(folder.name)”?",
+                confirmTitle: "Delete Folder",
+                message: {
+                    VStack(spacing: 14) {
+                        Text("Items in this folder stay in Memory and become unfiled.")
+                        if folder.isRoot, !model.subfolders(of: folder.id).isEmpty {
+                            Text("Subfolders will be deleted too.")
+                        }
+                    }
+                },
+                onCancel: { folderPendingDelete = nil },
+                onConfirm: {
+                    let doomed = folder
+                    folderPendingDelete = nil
+                    Task { await model.deleteFolder(doomed) }
+                }
+            )
+            .transition(.themedDialog)
+        } else if let errorText = model.errorText {
             ConfirmDialog(
                 title: "Error",
                 confirmTitle: "OK",
                 cancelTitle: nil,
                 isDestructive: false,
-                message: { Text(text) },
+                message: { Text(errorText) },
                 onConfirm: { model.errorText = nil }
             )
             .transition(.themedDialog)
         }
     }
 
-    /// Suppresses auto-lock for the whole pick-and-import round trip, which bounces the
-    /// scene through .inactive (and sometimes .background) without the user leaving.
+    // MARK: - Helpers
+
     private func beginPickerFlow() {
         guard !pickerFlowActive else { return }
         pickerFlowActive = true
@@ -315,15 +575,37 @@ struct VaultHomeView: View {
     }
 
     private var displayedItems: [VaultItem] {
-        model.items.filter { $0.mediaType == selectedSection.mediaType }
+        model.displayedItems(mediaType: selectedSection.mediaType)
     }
 
-    private func startSlideshow() {
-        guard !displayedItems.isEmpty else { return }
+    private func startSlideshow(from item: VaultItem?) {
+        let items = displayedItems
+        guard !items.isEmpty else { return }
+        let startIndex = item.flatMap { target in items.firstIndex(where: { $0.id == target.id }) } ?? 0
         slideshow = SlideshowPresentation(
-            items: displayedItems,
-            mode: selectedSection == .photos ? .photos : .videos
+            items: items,
+            mode: selectedSection == .photos ? .photos : .videos,
+            startIndex: startIndex
         )
+    }
+
+    private func beginRename(_ target: VaultViewModel.RenameTarget) {
+        renameText = target.initialName
+        model.renameTarget = target
+    }
+
+    private func presentNewFolder() {
+        if case .folder(let id) = model.libraryFilter,
+           let folder = model.folder(withID: id),
+           folder.isRoot {
+            beginRename(.newFolder(parentID: id))
+        } else if case .folder(let id) = model.libraryFilter,
+                  let folder = model.folder(withID: id),
+                  let parent = folder.parentID {
+            beginRename(.newFolder(parentID: parent))
+        } else {
+            beginRename(.newFolder(parentID: nil))
+        }
     }
 
     private func noticeBanner(_ text: String, dismiss: @escaping () -> Void) -> some View {
@@ -355,13 +637,13 @@ struct VaultHomeView: View {
     private var emptyState: some View {
         VStack(spacing: 14) {
             Spacer()
-            Image(systemName: selectedSection.emptyIcon)
+            Image(systemName: emptyIcon)
                 .font(.system(size: 44, weight: .light))
                 .foregroundStyle(CalcTheme.vaultAccent)
-            Text("No \(selectedSection.rawValue.lowercased()) yet")
+            Text(emptyTitle)
                 .font(.system(size: 22, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("Imported \(selectedSection.rawValue.lowercased()) appear here automatically.")
+            Text(emptySubtitle)
                 .font(.system(size: 15, design: .rounded))
                 .foregroundStyle(CalcTheme.vaultSecondary)
                 .multilineTextAlignment(.center)
@@ -369,6 +651,40 @@ struct VaultHomeView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var emptyIcon: String {
+        switch model.libraryFilter {
+        case .favourites: "star"
+        case .folder: "folder"
+        case .all: selectedSection.emptyIcon
+        }
+    }
+
+    private var emptyTitle: String {
+        switch model.libraryFilter {
+        case .favourites:
+            "No favourites yet"
+        case .folder(let id):
+            if let name = model.folder(withID: id)?.name {
+                "No \(selectedSection.rawValue.lowercased()) in \(name)"
+            } else {
+                "Empty folder"
+            }
+        case .all:
+            "No \(selectedSection.rawValue.lowercased()) yet"
+        }
+    }
+
+    private var emptySubtitle: String {
+        switch model.libraryFilter {
+        case .favourites:
+            "Long-press an item and choose Favourite."
+        case .folder:
+            "Import while this folder is selected, or use Move to…"
+        case .all:
+            "Imported \(selectedSection.rawValue.lowercased()) appear here automatically."
+        }
     }
 }
 
@@ -389,6 +705,21 @@ struct VaultCell: View {
                 Image(systemName: item.mediaType == .video ? "video" : "photo")
                     .font(.title2)
                     .foregroundStyle(CalcTheme.vaultSecondary)
+            }
+
+            if item.isFavorite {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Image(systemName: "star.fill")
+                            .font(.caption2)
+                            .foregroundStyle(CalcTheme.vaultAccent)
+                            .padding(6)
+                            .background(Circle().fill(.black.opacity(0.45)))
+                            .padding(6)
+                    }
+                    Spacer()
+                }
             }
 
             if item.mediaType == .video {

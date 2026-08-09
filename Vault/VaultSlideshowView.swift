@@ -17,6 +17,7 @@ struct VaultSlideshowView: View {
 
     let items: [VaultItem]
     let mode: Mode
+    var startIndex: Int = 0
 
     @Environment(\.dismiss) private var dismiss
     @State private var currentIndex = 0
@@ -78,6 +79,10 @@ struct VaultSlideshowView: View {
             }
         }
         .statusBarHidden(!controlsVisible)
+        .onAppear {
+            let clamped = min(max(startIndex, 0), max(items.count - 1, 0))
+            currentIndex = clamped
+        }
         .task(id: PlaybackKey(index: currentIndex, isPlaying: isPlaying)) {
             await loadCurrentItem()
 

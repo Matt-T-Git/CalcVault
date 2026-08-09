@@ -5,6 +5,12 @@ import UniformTypeIdentifiers
 struct MediaViewer: View {
     let item: VaultItem
     var onEdited: (() async -> Void)? = nil
+    var onToggleFavorite: (() async -> Void)? = nil
+    var onRename: (() -> Void)? = nil
+    var onMove: (() -> Void)? = nil
+    var onShare: (() -> Void)? = nil
+    var onSaveToPhotos: (() -> Void)? = nil
+    var onCopy: (() async -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
@@ -14,6 +20,28 @@ struct MediaViewer: View {
     @State private var player: AVPlayer?
     @State private var showInfo = false
     @State private var showEdit = false
+    @State private var isFavorite: Bool
+
+    init(
+        item: VaultItem,
+        onEdited: (() async -> Void)? = nil,
+        onToggleFavorite: (() async -> Void)? = nil,
+        onRename: (() -> Void)? = nil,
+        onMove: (() -> Void)? = nil,
+        onShare: (() -> Void)? = nil,
+        onSaveToPhotos: (() -> Void)? = nil,
+        onCopy: (() async -> Void)? = nil
+    ) {
+        self.item = item
+        self.onEdited = onEdited
+        self.onToggleFavorite = onToggleFavorite
+        self.onRename = onRename
+        self.onMove = onMove
+        self.onShare = onShare
+        self.onSaveToPhotos = onSaveToPhotos
+        self.onCopy = onCopy
+        _isFavorite = State(initialValue: item.isFavorite)
+    }
 
     var body: some View {
         NavigationStack {
@@ -43,14 +71,42 @@ struct MediaViewer: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button {
-                            showInfo = true
+                            Task {
+                                await onToggleFavorite?()
+                                isFavorite.toggle()
+                            }
                         } label: {
-                            Label("Info", systemImage: "info.circle")
+                            Label(
+                                isFavorite ? "Unfavourite" : "Favourite",
+                                systemImage: isFavorite ? "star.slash" : "star"
+                            )
+                        }
+                        Button { onRename?() } label: {
+                            Label("Rename", systemImage: "pencil")
+                        }
+                        Button { onMove?() } label: {
+                            Label("Move to…", systemImage: "folder")
+                        }
+                        Divider()
+                        Button { onShare?() } label: {
+                            Label("Share…", systemImage: "square.and.arrow.up")
+                        }
+                        Button { onSaveToPhotos?() } label: {
+                            Label("Save to Photos", systemImage: "square.and.arrow.down")
                         }
                         if item.mediaType == .image {
                             Button {
-                                showEdit = true
+                                Task { await onCopy?() }
                             } label: {
+                                Label("Copy", systemImage: "doc.on.doc")
+                            }
+                        }
+                        Divider()
+                        Button { showInfo = true } label: {
+                            Label("Info", systemImage: "info.circle")
+                        }
+                        if item.mediaType == .image {
+                            Button { showEdit = true } label: {
                                 Label("Edit", systemImage: "crop.rotate")
                             }
                         }

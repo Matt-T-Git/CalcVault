@@ -7,6 +7,28 @@ enum VaultMediaType: String, Codable, Sendable {
     case file
 }
 
+struct VaultFolder: Identifiable, Codable, Sendable, Hashable {
+    let id: UUID
+    var name: String
+    /// `nil` = root folder. Non-nil must point at a root folder (one level of nesting only).
+    var parentID: UUID?
+    var createdAt: Date
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        parentID: UUID? = nil,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.name = name
+        self.parentID = parentID
+        self.createdAt = createdAt
+    }
+
+    var isRoot: Bool { parentID == nil }
+}
+
 struct VaultItem: Identifiable, Codable, Sendable, Hashable {
     let id: UUID
     var displayName: String
@@ -17,6 +39,9 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
     var isLarge: Bool
     /// Ephemeral Photo Library id for post-import deletion only; not persisted long-term after import flow.
     var sourceLocalIdentifier: String?
+    var isFavorite: Bool
+    /// `nil` = unfiled (visible under All).
+    var folderID: UUID?
 
     init(
         id: UUID = UUID(),
@@ -26,7 +51,9 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         createdAt: Date = Date(),
         uti: String,
         isLarge: Bool,
-        sourceLocalIdentifier: String? = nil
+        sourceLocalIdentifier: String? = nil,
+        isFavorite: Bool = false,
+        folderID: UUID? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -36,11 +63,48 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         self.uti = uti
         self.isLarge = isLarge
         self.sourceLocalIdentifier = sourceLocalIdentifier
+        self.isFavorite = isFavorite
+        self.folderID = folderID
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, displayName, mediaType, byteSize, createdAt, uti, isLarge
+        case sourceLocalIdentifier, isFavorite, folderID
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        displayName = try values.decode(String.self, forKey: .displayName)
+        mediaType = try values.decode(VaultMediaType.self, forKey: .mediaType)
+        byteSize = try values.decode(Int64.self, forKey: .byteSize)
+        createdAt = try values.decode(Date.self, forKey: .createdAt)
+        uti = try values.decode(String.self, forKey: .uti)
+        isLarge = try values.decode(Bool.self, forKey: .isLarge)
+        sourceLocalIdentifier = try values.decodeIfPresent(String.self, forKey: .sourceLocalIdentifier)
+        isFavorite = try values.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+        folderID = try values.decodeIfPresent(UUID.self, forKey: .folderID)
     }
 }
 
 struct VaultManifest: Codable, Sendable {
     var items: [VaultItem]
+    var folders: [VaultFolder]
+
+    init(items: [VaultItem] = [], folders: [VaultFolder] = []) {
+        self.items = items
+        self.folders = folders
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case items, folders
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        items = try values.decode([VaultItem].self, forKey: .items)
+        folders = try values.decodeIfPresent([VaultFolder].self, forKey: .folders) ?? []
+    }
 }
 
 extension UTType {
