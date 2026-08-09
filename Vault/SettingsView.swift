@@ -56,11 +56,7 @@ struct SettingsView: View {
                         .tint(CalcTheme.vaultAccent)
                         .disabled(biometricUnavailableReason != nil && !biometricsEnabled)
                     }
-
-                    Button("Change Code") {
-                        showChangePassword = true
-                    }
-
+                    
                     Toggle(isOn: Binding(
                         get: { screenCaptureProtectionEnabled },
                         set: { enabled in
@@ -71,6 +67,10 @@ struct SettingsView: View {
                         Label("Screen Capture Protection", systemImage: "eye.slash")
                     }
                     .tint(CalcTheme.vaultAccent)
+
+                    Button("Change Code") {
+                        showChangePassword = true
+                    }
                 } header: {
                     Text("Security")
                 } footer: {
