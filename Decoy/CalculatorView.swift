@@ -164,7 +164,7 @@ struct CalculatorView: View {
             .frame(height: keySize)
             .contentShape(Circle())
             .gesture(
-                LongPressGesture(minimumDuration: 0.55)
+                LongPressGesture(minimumDuration: 0.9)
                     .onEnded { _ in
                         Haptics.warning()
                         withAnimation(CalcTheme.spring) {
