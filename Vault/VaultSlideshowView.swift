@@ -10,9 +10,13 @@ struct VaultSlideshowView: View {
         case videos
     }
 
-    private struct PlaybackKey: Hashable {
+    /// Drives the photo timer only. Loading is keyed separately on the index so pausing no longer
+    /// reloads the item — which used to restart videos from the beginning.
+    private struct AdvanceKey: Hashable {
         let index: Int
         let isPlaying: Bool
+        let isLoading: Bool
+        let settingsToken: UUID
     }
 
     let items: [VaultItem]
@@ -28,6 +32,8 @@ struct VaultSlideshowView: View {
     @State private var isPlaying = true
     @State private var errorText: String?
     @State private var controlsVisible = true
+    @State private var showSettings = false
+    @State private var settingsToken = UUID()
 
     private var currentItem: VaultItem {
         items[currentIndex]
@@ -54,6 +60,7 @@ struct VaultSlideshowView: View {
                         .resizable()
                         .scaledToFit()
                         .transition(.opacity)
+                        .ignoresSafeArea(edges: controlsVisible ? [] : .all)
                 } else if let player {
                     VideoLayerView(player: player)
                         .ignoresSafeArea()
@@ -85,10 +92,18 @@ struct VaultSlideshowView: View {
             let clamped = min(max(startIndex, 0), max(items.count - 1, 0))
             currentIndex = clamped
         }
-        .task(id: PlaybackKey(index: currentIndex, isPlaying: isPlaying)) {
+        .task(id: currentIndex) {
             await loadCurrentItem()
-
-            guard mode == .photos, isPlaying, errorText == nil else { return }
+        }
+        .task(
+            id: AdvanceKey(
+                index: currentIndex,
+                isPlaying: isPlaying,
+                isLoading: isLoading,
+                settingsToken: settingsToken
+            )
+        ) {
+            guard mode == .photos, isPlaying, !isLoading, errorText == nil else { return }
             try? await Task.sleep(for: photoDuration)
             guard !Task.isCancelled else { return }
             advance()
@@ -99,6 +114,14 @@ struct VaultSlideshowView: View {
                   let finished = notification.object as? AVPlayerItem,
                   finished === player?.currentItem else { return }
             advance()
+        }
+        .sheet(isPresented: $showSettings) {
+            SlideshowSettingsSheet(mode: mode) {
+                settingsToken = UUID()
+                if mode == .videos, isPlaying {
+                    player?.rate = videoRate
+                }
+            }
         }
         .onDisappear {
             OrientationLock.lockPortrait()
@@ -125,6 +148,16 @@ struct VaultSlideshowView: View {
                     .padding(.horizontal, 14)
                     .frame(height: 42)
                     .background(.ultraThinMaterial, in: Capsule())
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(width: 42, height: 42)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .accessibilityLabel("Slideshow settings")
             }
             .foregroundStyle(.white)
             .padding()

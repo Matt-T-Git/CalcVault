@@ -117,6 +117,16 @@ struct VaultHomeView: View {
                             .foregroundStyle(CalcTheme.vaultSecondary)
                     }
                 }
+                // A separate item rather than a second button in the same one, so it keeps its
+                // own circular background instead of joining the lock in one capsule.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .foregroundStyle(CalcTheme.vaultSecondary)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 14) {
                         Button {
@@ -157,14 +167,9 @@ struct VaultHomeView: View {
                                 .fontWeight(.semibold)
                                 .foregroundStyle(CalcTheme.vaultAccent)
                         }
-
-                        Button {
-                            showSettings = true
-                        } label: {
-                            Image(systemName: "gearshape")
-                                .foregroundStyle(CalcTheme.vaultSecondary)
-                        }
                     }
+                    // Widens the grouped background so the outer icons sit further from its edges.
+                    .padding(.horizontal, 5)
                 }
             }
             .toolbarBackground(CalcTheme.vaultBackground, for: .navigationBar)

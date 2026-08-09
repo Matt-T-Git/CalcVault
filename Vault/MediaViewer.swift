@@ -22,19 +22,24 @@ struct MediaViewer: View {
     @State private var isVideoPlaying = false
     @State private var volume: Float = 1
     @State private var showVolume = false
+    @State private var brightness: Float = 1
+    @State private var showBrightness = false
+    @State private var systemBrightness: CGFloat?
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
-    /// opening the volume slider or revealing the chrome all change one of them.
+    /// opening a level slider or revealing the chrome all change one of them.
     private struct AutoHideKey: Hashable {
         let isImmersive: Bool
         let isVideoPlaying: Bool
-        let showVolume: Bool
+        let slidersOpen: Bool
     }
 
-    /// Keyed on the level too, so each adjustment restarts the slider's own countdown.
-    private struct VolumeHideKey: Hashable {
+    /// Keyed on the levels too, so each adjustment restarts the sliders' own countdown.
+    private struct LevelHideKey: Hashable {
         let showVolume: Bool
+        let showBrightness: Bool
         let volume: Float
+        let brightness: Float
     }
 
     init(
@@ -105,7 +110,8 @@ struct MediaViewer: View {
                     player: activePlayer,
                     isPlaying: $isVideoPlaying,
                     volume: $volume,
-                    showVolume: $showVolume
+                    showVolume: $showVolume,
+                    showBrightness: $showBrightness
                 )
                 .id(ObjectIdentifier(activePlayer))
                 .padding(.bottom, 10)
@@ -114,31 +120,62 @@ struct MediaViewer: View {
         }
         .overlay(alignment: .trailing) {
             if showVolume, activePlayer != nil, !isImmersive {
-                VerticalVolumeSlider(value: $volume, onCommit: persistVolume)
-                    .padding(.trailing, 18)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                VerticalLevelSlider(
+                    value: $volume,
+                    icon: "speaker.wave.2.fill",
+                    zeroIcon: "speaker.slash.fill",
+                    accessibilityTitle: "Volume",
+                    onCommit: persistVolume
+                )
+                .padding(.trailing, 18)
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        .overlay(alignment: .leading) {
+            if showBrightness, activePlayer != nil, !isImmersive {
+                VerticalLevelSlider(
+                    value: $brightness,
+                    icon: "sun.max.fill",
+                    zeroIcon: "sun.min.fill",
+                    accessibilityTitle: "Brightness"
+                )
+                .padding(.leading, 18)
+                .transition(.move(edge: .leading).combined(with: .opacity))
             }
         }
         .task(
             id: AutoHideKey(
                 isImmersive: isImmersive,
                 isVideoPlaying: isVideoPlaying,
-                showVolume: showVolume
+                slidersOpen: showVolume || showBrightness
             )
         ) {
-            guard !isImmersive, isVideoPlaying, !showVolume else { return }
+            guard !isImmersive, isVideoPlaying, !showVolume, !showBrightness else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 0.45)) {
                 isImmersive = true
             }
         }
-        .task(id: VolumeHideKey(showVolume: showVolume, volume: volume)) {
-            guard showVolume else { return }
+        .task(
+            id: LevelHideKey(
+                showVolume: showVolume,
+                showBrightness: showBrightness,
+                volume: volume,
+                brightness: brightness
+            )
+        ) {
+            guard showVolume || showBrightness else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.3)) {
+            // The idle period counts for the whole chrome, so everything leaves together rather
+            // than the bars lingering for another three seconds.
+            withAnimation(.easeInOut(duration: 0.35)) {
                 showVolume = false
+                showBrightness = false
+                if isVideoPlaying {
+                    isImmersive = true
+                }
             }
         }
         .onChange(of: volume) { _, level in
@@ -147,11 +184,18 @@ struct MediaViewer: View {
         .onChange(of: activePlayer) { _, player in
             player?.volume = volume
         }
+        .onChange(of: brightness) { _, level in
+            UIScreen.main.brightness = CGFloat(level)
+        }
         .statusBarHidden(isImmersive)
         .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
         .onAppear {
             OrientationLock.allowLandscape()
             volume = VaultConfig.load().videoVolume
+            // Brightness is a device-wide setting, so the original level is put back on exit.
+            let current = UIScreen.main.brightness
+            systemBrightness = current
+            brightness = Float(current)
         }
         .sheet(isPresented: $showInfo) {
             ImageInfoView(item: currentItem)
@@ -163,7 +207,12 @@ struct MediaViewer: View {
                 await onEdited?(editedItem)
             }
         }
-        .onDisappear { OrientationLock.lockPortrait() }
+        .onDisappear {
+            OrientationLock.lockPortrait()
+            if let systemBrightness {
+                UIScreen.main.brightness = systemBrightness
+            }
+        }
     }
 
     private var topBar: some View {

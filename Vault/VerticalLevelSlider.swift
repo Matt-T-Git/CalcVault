@@ -1,13 +1,18 @@
 import SwiftUI
 
-/// Vertical volume track that fills from the bottom, in the style of Netflix's brightness control.
+/// Vertical track that fills from the bottom, in the style of Netflix's brightness control.
+/// Used for both volume and screen brightness during playback.
 ///
 /// Built by hand rather than rotating a `Slider`: a rotated slider keeps its original hit area and
 /// gesture axis, which makes dragging feel wrong.
-struct VerticalVolumeSlider: View {
+struct VerticalLevelSlider: View {
     @Binding var value: Float
+    let icon: String
+    /// Shown at the bottom of the range, e.g. a crossed-out speaker at zero volume.
+    var zeroIcon: String?
+    var accessibilityTitle: String
     /// Called when a drag finishes, so the level is only written to disk once per adjustment.
-    var onCommit: () -> Void
+    var onCommit: () -> Void = {}
 
     private let trackWidth: CGFloat = 44
     private let trackHeight: CGFloat = 190
@@ -21,7 +26,7 @@ struct VerticalVolumeSlider: View {
                 .fill(CalcTheme.vaultAccent)
                 .frame(height: max(trackHeight * CGFloat(clamped), 0))
 
-            Image(systemName: icon)
+            Image(systemName: displayIcon)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.5), radius: 2)
@@ -42,7 +47,7 @@ struct VerticalVolumeSlider: View {
                 .onEnded { _ in onCommit() }
         )
         .accessibilityElement()
-        .accessibilityLabel("Volume")
+        .accessibilityLabel(accessibilityTitle)
         .accessibilityValue("\(Int(clamped * 100)) percent")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -61,7 +66,8 @@ struct VerticalVolumeSlider: View {
         min(max(value, 0), 1)
     }
 
-    private var icon: String {
-        clamped <= 0.001 ? "speaker.slash.fill" : "speaker.wave.2.fill"
+    private var displayIcon: String {
+        if let zeroIcon, clamped <= 0.001 { return zeroIcon }
+        return icon
     }
 }

@@ -10,9 +10,10 @@ struct VideoPlaybackControls: View {
     let player: AVPlayer
     /// Reported upward so the viewer can auto-hide chrome only while playback is actually running.
     @Binding var isPlaying: Bool
-    /// Owned by the viewer so the vertical slider can sit outside this bar.
+    /// Owned by the viewer so the vertical sliders can sit outside this bar.
     @Binding var volume: Float
     @Binding var showVolume: Bool
+    @Binding var showBrightness: Bool
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
@@ -26,13 +27,18 @@ struct VideoPlaybackControls: View {
     var body: some View {
         HStack(spacing: 12) {
             Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showBrightness.toggle()
+                }
+            } label: {
+                circularIcon("sun.max.fill", isActive: showBrightness, size: 13)
+            }
+            .accessibilityLabel("Brightness")
+
+            Button {
                 togglePlayback()
             } label: {
-                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .contentShape(Rectangle())
+                circularIcon(isPlaying ? "pause.fill" : "play.fill", isActive: false, size: 15)
             }
             .accessibilityLabel(isPlaying ? "Pause" : "Play")
 
@@ -62,11 +68,7 @@ struct VideoPlaybackControls: View {
                     showVolume.toggle()
                 }
             } label: {
-                Image(systemName: volumeIcon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(showVolume ? CalcTheme.vaultAccent : .white)
-                    .frame(width: 30, height: 30)
-                    .contentShape(Rectangle())
+                circularIcon(volumeIcon, isActive: showVolume, size: 13)
             }
             .accessibilityLabel("Volume")
         }
@@ -83,6 +85,18 @@ struct VideoPlaybackControls: View {
         .onAppear(perform: attachObserver)
         .onChange(of: player) { _, _ in attachObserver() }
         .onDisappear(perform: detachObserver)
+    }
+
+    /// A filled circle makes it obvious these are buttons rather than status glyphs.
+    private func circularIcon(_ systemName: String, isActive: Bool, size: CGFloat) -> some View {
+        Image(systemName: systemName)
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(isActive ? .black : .white)
+            .frame(width: 32, height: 32)
+            .background(
+                Circle().fill(isActive ? CalcTheme.vaultAccent : Color.white.opacity(0.18))
+            )
+            .contentShape(Circle())
     }
 
     private var volumeIcon: String {
