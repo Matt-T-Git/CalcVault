@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 struct MediaViewer: View {
     var onEdited: ((VaultItem) async -> Void)? = nil
@@ -17,6 +18,7 @@ struct MediaViewer: View {
     @State private var favoriteIDs: Set<UUID>
     @State private var isImmersive = false
     @State private var reloadToken = UUID()
+    @State private var activePlayer: AVPlayer?
 
     init(
         items: [VaultItem],
@@ -63,15 +65,22 @@ struct MediaViewer: View {
                         MediaPageView(
                             item: item,
                             isActive: index == currentIndex,
-                            isImmersive: isImmersive,
                             reloadToken: reloadToken,
-                            onTap: toggleImmersive
+                            onTap: toggleImmersive,
+                            activePlayer: $activePlayer
                         )
                         .tag(index)
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .ignoresSafeArea()
+            }
+            .overlay(alignment: .bottom) {
+                if let activePlayer, !isImmersive {
+                    VideoPlaybackControls(player: activePlayer)
+                        .padding(.bottom, 10)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(isImmersive ? .hidden : .visible, for: .navigationBar)

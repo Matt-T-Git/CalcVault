@@ -7,9 +7,11 @@ import UniformTypeIdentifiers
 struct MediaPageView: View {
     let item: VaultItem
     let isActive: Bool
-    let isImmersive: Bool
     let reloadToken: UUID
     let onTap: () -> Void
+    /// Surfaced to the viewer so playback controls can live outside the paging container,
+    /// where they respect the safe area.
+    @Binding var activePlayer: AVPlayer?
 
     @State private var image: UIImage?
     @State private var player: AVPlayer?
@@ -43,21 +45,16 @@ struct MediaPageView: View {
         .animation(.easeInOut(duration: 0.25), value: player != nil)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
-        .overlay(alignment: .bottom) {
-            if let player, !isImmersive {
-                VideoPlaybackControls(player: player)
-                    .padding(.bottom, 24)
-                    .transition(.opacity)
-            }
-        }
         .task(id: reloadToken) { await load() }
         .onChange(of: isActive) { _, active in
-            guard let player else { return }
-            if active {
-                player.play()
-            } else {
-                player.pause()
+            if let player {
+                if active {
+                    player.play()
+                } else {
+                    player.pause()
+                }
             }
+            publishActivePlayer()
         }
         .onDisappear(perform: cleanUp)
     }
@@ -94,6 +91,7 @@ struct MediaPageView: View {
                 if isActive {
                     newPlayer.play()
                 }
+                publishActivePlayer()
 
             case .file:
                 errorText = "Preview not available for this file type."
@@ -107,8 +105,22 @@ struct MediaPageView: View {
         isLoading = false
     }
 
+    /// Only the active page owns the shared control target. The identity check stops a page that
+    /// is being swiped away from clearing the player its successor just published.
+    @MainActor
+    private func publishActivePlayer() {
+        if isActive {
+            activePlayer = player
+        } else if activePlayer === player {
+            activePlayer = nil
+        }
+    }
+
     @MainActor
     private func cleanUp() {
+        if activePlayer === player {
+            activePlayer = nil
+        }
         player?.pause()
         player = nil
         if let videoURL {
