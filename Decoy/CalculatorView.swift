@@ -80,7 +80,7 @@ struct CalculatorView: View {
         // Hidden biometric trigger. Mirrors "hold C to type your code", with nothing on
         // screen to hint that the readout is interactive.
         .gesture(
-            LongPressGesture(minimumDuration: 0.7)
+            LongPressGesture(minimumDuration: 0.9)
                 .onEnded { _ in
                     guard session.isSetup, session.biometricsEnabled, biometricAvailable else { return }
                     Task { await unlockBiometric() }
