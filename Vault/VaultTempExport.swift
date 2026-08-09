@@ -28,9 +28,10 @@ enum VaultTempExport {
         let url = try await decryptToTempFile(item)
         defer { removeTempFile(url) }
 
+        // Prompts on first use; a previous denial returns immediately without a prompt.
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            throw SecurityError.invalidFolder("Photos access was denied.")
+            throw SecurityError.photoLibraryAccessDenied
         }
 
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in

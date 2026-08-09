@@ -17,6 +17,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case secureEnclaveUnavailable
     case accessControlCreationFailed(String)
     case invalidFolder(String)
+    case photoLibraryAccessDenied
 
     var errorDescription: String? {
         switch self {
@@ -36,6 +37,9 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .secureEnclaveUnavailable: return "Secure Enclave unavailable."
         case .accessControlCreationFailed(let reason): return "Could not create biometric protection: \(reason)"
         case .invalidFolder(let reason): return reason
+        case .photoLibraryAccessDenied:
+            // iOS only prompts once, so after a denial the user has to be sent to Settings.
+            return "Photos access is off. Turn it on in Settings › Privacy & Security › Photos to save items back to your library."
         }
     }
 }

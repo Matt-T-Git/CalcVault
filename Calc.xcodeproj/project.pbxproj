@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02477D026A755B9C94DBDD41 /* VerticalVolumeSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFE3F7718D8D180916887D6 /* VerticalVolumeSlider.swift */; };
 		02FEFDADF2F19AAE4B13DE8C /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515312FA062A0CE89ADC59E8 /* SetupView.swift */; };
 		0767666A96D29700D63BEAFA /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4E20FFA189486288A72645 /* DrawingCanvasView.swift */; };
 		0B6D6117ABFE6711D2F88D18 /* OptionsDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D143E6ECC8A1DBA3226F3716 /* OptionsDialog.swift */; };
@@ -57,6 +58,7 @@
 		0B4E20FFA189486288A72645 /* DrawingCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingCanvasView.swift; sourceTree = "<group>"; };
 		0FDE98E47240FE488A5C8FDB /* VaultPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultPaths.swift; sourceTree = "<group>"; };
 		1072BA4A52DF0489D8D7F6A3 /* VaultCryptoSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCryptoSession.swift; sourceTree = "<group>"; };
+		1FFE3F7718D8D180916887D6 /* VerticalVolumeSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalVolumeSlider.swift; sourceTree = "<group>"; };
 		23471D70DEA26E06CDE75D3B /* CalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorView.swift; sourceTree = "<group>"; };
 		31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmDialog.swift; sourceTree = "<group>"; };
 		3AB740F6A0D3E909582B70BD /* ImageEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEditView.swift; sourceTree = "<group>"; };
@@ -204,6 +206,7 @@
 				419D074204D921DEA8C821AA /* VaultStore.swift */,
 				9A1E24ABEE88E9984AC85227 /* VaultTempExport.swift */,
 				F2A6AC7603908ABB65481044 /* VaultViewModel.swift */,
+				1FFE3F7718D8D180916887D6 /* VerticalVolumeSlider.swift */,
 				0905FED24C4F911AA551B890 /* VideoLayerView.swift */,
 				E54E2696933CAB03BC87EB03 /* VideoMetadata.swift */,
 				CBD3CD0833978B1DE16BE004 /* VideoPlaybackControls.swift */,
@@ -319,6 +322,7 @@
 				B50ED09BD0B3EC321F4563C4 /* VaultStore.swift in Sources */,
 				E776236EB9DA549CE6637375 /* VaultTempExport.swift in Sources */,
 				FD12D3AE2F6E106D8BEF5987 /* VaultViewModel.swift in Sources */,
+				02477D026A755B9C94DBDD41 /* VerticalVolumeSlider.swift in Sources */,
 				FC7C6E4926D2E43916D3CCCC /* VideoLayerView.swift in Sources */,
 				C4EEC98D975A33273224780C /* VideoMetadata.swift in Sources */,
 				5A057F543B7D4FFF14582C6C /* VideoPlaybackControls.swift in Sources */,

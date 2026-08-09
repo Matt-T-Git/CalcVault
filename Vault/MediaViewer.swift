@@ -20,14 +20,21 @@ struct MediaViewer: View {
     @State private var reloadToken = UUID()
     @State private var activePlayer: AVPlayer?
     @State private var isVideoPlaying = false
-    @State private var suppressAutoHide = false
+    @State private var volume: Float = 1
+    @State private var showVolume = false
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
-    /// opening the volume row or revealing the chrome all change one of them.
+    /// opening the volume slider or revealing the chrome all change one of them.
     private struct AutoHideKey: Hashable {
         let isImmersive: Bool
         let isVideoPlaying: Bool
-        let suppressAutoHide: Bool
+        let showVolume: Bool
+    }
+
+    /// Keyed on the level too, so each adjustment restarts the slider's own countdown.
+    private struct VolumeHideKey: Hashable {
+        let showVolume: Bool
+        let volume: Float
     }
 
     init(
@@ -97,30 +104,55 @@ struct MediaViewer: View {
                 VideoPlaybackControls(
                     player: activePlayer,
                     isPlaying: $isVideoPlaying,
-                    suppressAutoHide: $suppressAutoHide
+                    volume: $volume,
+                    showVolume: $showVolume
                 )
                 .id(ObjectIdentifier(activePlayer))
                 .padding(.bottom, 10)
                 .transition(.opacity)
             }
         }
+        .overlay(alignment: .trailing) {
+            if showVolume, activePlayer != nil, !isImmersive {
+                VerticalVolumeSlider(value: $volume, onCommit: persistVolume)
+                    .padding(.trailing, 18)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
         .task(
             id: AutoHideKey(
                 isImmersive: isImmersive,
                 isVideoPlaying: isVideoPlaying,
-                suppressAutoHide: suppressAutoHide
+                showVolume: showVolume
             )
         ) {
-            guard !isImmersive, isVideoPlaying, !suppressAutoHide else { return }
+            guard !isImmersive, isVideoPlaying, !showVolume else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 0.45)) {
                 isImmersive = true
             }
         }
+        .task(id: VolumeHideKey(showVolume: showVolume, volume: volume)) {
+            guard showVolume else { return }
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.3)) {
+                showVolume = false
+            }
+        }
+        .onChange(of: volume) { _, level in
+            activePlayer?.volume = level
+        }
+        .onChange(of: activePlayer) { _, player in
+            player?.volume = volume
+        }
         .statusBarHidden(isImmersive)
         .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
-        .onAppear { OrientationLock.allowLandscape() }
+        .onAppear {
+            OrientationLock.allowLandscape()
+            volume = VaultConfig.load().videoVolume
+        }
         .sheet(isPresented: $showInfo) {
             ImageInfoView(item: currentItem)
         }
@@ -214,6 +246,15 @@ struct MediaViewer: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)
+    }
+
+    private func persistVolume() {
+        let level = volume
+        Task {
+            var config = VaultConfig.load()
+            config.videoVolume = level
+            try? config.save()
+        }
     }
 
     private func toggleImmersive() {
