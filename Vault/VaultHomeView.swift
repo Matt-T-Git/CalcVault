@@ -60,6 +60,12 @@ struct VaultHomeView: View {
 
                     folderChipBar
 
+                    if let notice = session.statusMessage {
+                        noticeBanner(notice) { session.statusMessage = nil }
+                    } else if let notice = model.notice {
+                        noticeBanner(notice) { model.notice = nil }
+                    }
+
                     if displayedItems.isEmpty && !model.isLoading {
                         emptyState
                     } else {
@@ -86,12 +92,6 @@ struct VaultHomeView: View {
                         .scaleEffect(1.2)
                         .padding(24)
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-                }
-
-                if let notice = session.statusMessage {
-                    noticeBanner(notice) { session.statusMessage = nil }
-                } else if let notice = model.notice {
-                    noticeBanner(notice) { model.notice = nil }
                 }
             }
             .navigationTitle("Memory")
@@ -609,29 +609,32 @@ struct VaultHomeView: View {
     }
 
     private func noticeBanner(_ text: String, dismiss: @escaping () -> Void) -> some View {
-        VStack {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "info.circle.fill")
-                    .foregroundStyle(CalcTheme.vaultAccent)
-                Text(text)
-                    .font(.footnote)
-                    .foregroundStyle(.white)
-                Spacer(minLength: 0)
-                Button {
-                    withAnimation(CalcTheme.spring) { dismiss() }
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.caption)
-                        .foregroundStyle(CalcTheme.vaultSecondary)
-                }
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(CalcTheme.vaultAccent)
+            Text(text)
+                .font(.footnote)
+                .foregroundStyle(.white)
+            Spacer(minLength: 0)
+            Button {
+                withAnimation(CalcTheme.spring) { dismiss() }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.caption)
+                    .foregroundStyle(CalcTheme.vaultSecondary)
             }
-            .padding(14)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .padding(.horizontal, 16)
-
-            Spacer()
         }
+        .padding(14)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 4)
         .transition(.move(edge: .top).combined(with: .opacity))
+        .task(id: text) {
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            withAnimation(CalcTheme.spring) { dismiss() }
+        }
     }
 
     private var emptyState: some View {
