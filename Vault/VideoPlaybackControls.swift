@@ -8,13 +8,17 @@ import AVFoundation
 /// afterwards only if it was already running.
 struct VideoPlaybackControls: View {
     let player: AVPlayer
+    /// Reported upward so the viewer can auto-hide chrome only while playback is actually running.
+    @Binding var isPlaying: Bool
 
-    @State private var isPlaying = false
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
     @State private var isScrubbing = false
     @State private var wasPlayingBeforeScrub = false
     @State private var timeObserver: Any?
+    /// A time observer may only be removed from the player that created it, and SwiftUI can hand
+    /// this view a new player while reusing its state — so the owner is tracked alongside it.
+    @State private var observedPlayer: AVPlayer?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -60,11 +64,9 @@ struct VideoPlaybackControls: View {
             guard isScrubbing else { return }
             seek(to: newValue, precise: false)
         }
-        .onAppear {
-            isPlaying = player.rate > 0
-            addTimeObserver()
-        }
-        .onDisappear(perform: removeTimeObserver)
+        .onAppear(perform: attachObserver)
+        .onChange(of: player) { _, _ in attachObserver() }
+        .onDisappear(perform: detachObserver)
     }
 
     private func togglePlayback() {
@@ -85,6 +87,7 @@ struct VideoPlaybackControls: View {
         wasPlayingBeforeScrub = player.rate > 0
         isScrubbing = true
         player.pause()
+        isPlaying = false
     }
 
     private func endScrub() {
@@ -107,31 +110,41 @@ struct VideoPlaybackControls: View {
         }
     }
 
-    private func addTimeObserver() {
-        guard timeObserver == nil else { return }
+    private func attachObserver() {
+        guard observedPlayer !== player || timeObserver == nil else { return }
+        detachObserver()
+
+        let target = player
+        isScrubbing = false
+        duration = 0
+        displayTime = 0
+        isPlaying = target.rate > 0
+
         let interval = CMTime(seconds: 0.2, preferredTimescale: 600)
-        timeObserver = player.addPeriodicTimeObserver(
+        timeObserver = target.addPeriodicTimeObserver(
             forInterval: interval,
             queue: .main
         ) { time in
             MainActor.assumeIsolated {
-                if let itemDuration = player.currentItem?.duration.seconds,
+                if let itemDuration = target.currentItem?.duration.seconds,
                    itemDuration.isFinite,
                    itemDuration > 0 {
                     duration = itemDuration
                 }
                 guard !isScrubbing else { return }
                 displayTime = time.seconds
-                isPlaying = player.rate > 0
+                isPlaying = target.rate > 0
             }
         }
+        observedPlayer = target
     }
 
-    private func removeTimeObserver() {
-        if let timeObserver {
-            player.removeTimeObserver(timeObserver)
-            self.timeObserver = nil
+    private func detachObserver() {
+        if let timeObserver, let observedPlayer {
+            observedPlayer.removeTimeObserver(timeObserver)
         }
+        timeObserver = nil
+        observedPlayer = nil
     }
 
     private func timeLabel(_ seconds: Double) -> String {

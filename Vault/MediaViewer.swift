@@ -19,6 +19,14 @@ struct MediaViewer: View {
     @State private var isImmersive = false
     @State private var reloadToken = UUID()
     @State private var activePlayer: AVPlayer?
+    @State private var isVideoPlaying = false
+
+    /// Restarting the auto-hide countdown is driven entirely by these two flags: pausing,
+    /// scrubbing or revealing the chrome all change one of them.
+    private struct AutoHideKey: Hashable {
+        let isImmersive: Bool
+        let isVideoPlaying: Bool
+    }
 
     init(
         items: [VaultItem],
@@ -83,9 +91,18 @@ struct MediaViewer: View {
         }
         .overlay(alignment: .bottom) {
             if let activePlayer, !isImmersive {
-                VideoPlaybackControls(player: activePlayer)
+                VideoPlaybackControls(player: activePlayer, isPlaying: $isVideoPlaying)
+                    .id(ObjectIdentifier(activePlayer))
                     .padding(.bottom, 10)
                     .transition(.opacity)
+            }
+        }
+        .task(id: AutoHideKey(isImmersive: isImmersive, isVideoPlaying: isVideoPlaying)) {
+            guard !isImmersive, isVideoPlaying else { return }
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.45)) {
+                isImmersive = true
             }
         }
         .statusBarHidden(isImmersive)
