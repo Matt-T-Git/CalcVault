@@ -24,10 +24,11 @@ struct CalcKeyStyle: ButtonStyle {
     let fill: Color
     let pressedFill: Color
     let foreground: Color
+    var fontSize: CGFloat = 32
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 32, weight: .medium, design: .rounded))
+            .font(.system(size: fontSize, weight: .medium, design: .rounded))
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
