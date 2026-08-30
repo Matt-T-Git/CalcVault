@@ -35,8 +35,10 @@ final class AccessibilitySmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["calculator.digit.7"].exists)
         XCTAssertTrue(app.buttons["calculator.operator.+"].exists)
         XCTAssertTrue(app.buttons["calculator.function.%"].exists)
+        XCTAssertTrue(app.buttons["calculator.backspace"].exists)
         XCTAssertEqual(app.buttons["calculator.operator.+"].label, "+")
-        XCTAssertTrue(app.buttons["calculator.memory"].label.contains("Memory"))
+        XCTAssertEqual(app.buttons["calculator.backspace"].label, "Backspace")
+        XCTAssertTrue(app.buttons["calculator.memory"].label.contains("All Clear"))
     }
 
     func testHoldingCOpensMemorySetup() {

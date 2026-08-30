@@ -53,6 +53,7 @@
 		C4EEC98D975A33273224780C /* VideoMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54E2696933CAB03BC87EB03 /* VideoMetadata.swift */; };
 		CB10A255D726B1F921CFEAB6 /* ImageInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0930A8ABE2D453407D5C69E0 /* ImageInfoView.swift */; };
 		CEC7E09120C39C8EFCA738ED /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7B82EDBCF5651EF8A5A53D /* Theme.swift */; };
+		D1DAD926270F9B510E6B2CC9 /* IPadCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694C136BF9A0DEA7C507B381 /* IPadCalculatorView.swift */; };
 		DDE54BB3BCEEB63F42F9A301 /* SlideshowSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDE16734EF4A2BF2914998B9 /* SlideshowSettingsSheet.swift */; };
 		E0DA91B3ED6114FEFBA67254 /* ZoomableImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7DB1D1DAF9303DE5F47399 /* ZoomableImageView.swift */; };
 		E473536CE9E1BEEB8B386E85 /* VaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94FF93A98B1DDE7102568B73 /* VaultConfig.swift */; };
@@ -102,6 +103,7 @@
 		5FEBFBEC6C7D6DE214569C8D /* MediaPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPageView.swift; sourceTree = "<group>"; };
 		60410FA7E82486251E46EDA3 /* OrientationLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrientationLock.swift; sourceTree = "<group>"; };
 		6529F2EC5685DC099ACCBC8E /* DocumentPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPreviewView.swift; sourceTree = "<group>"; };
+		694C136BF9A0DEA7C507B381 /* IPadCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCalculatorView.swift; sourceTree = "<group>"; };
 		6BEF060962902FC734854857 /* SnapshotShield.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotShield.swift; sourceTree = "<group>"; };
 		6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoEngine.swift; sourceTree = "<group>"; };
 		72EBA98FC2D733AEC0E739E6 /* CalcUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalcUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -117,7 +119,7 @@
 		9D416875002636DA7206C2C9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9F5A17BC80DEDF1050B44CE8 /* TextInputDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextInputDialog.swift; sourceTree = "<group>"; };
 		9F97747925F4F2FE8663A276 /* VaultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultModels.swift; sourceTree = "<group>"; };
-		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A81CF64D513AC2178A858CBF /* PanicMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicMode.swift; sourceTree = "<group>"; };
 		B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureProtector.swift; sourceTree = "<group>"; };
 		BD7B82EDBCF5651EF8A5A53D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -148,6 +150,7 @@
 			children = (
 				5855CEAA2DD2A5971D67768E /* CalculatorEngine.swift */,
 				23471D70DEA26E06CDE75D3B /* CalculatorView.swift */,
+				694C136BF9A0DEA7C507B381 /* IPadCalculatorView.swift */,
 				515312FA062A0CE89ADC59E8 /* SetupView.swift */,
 			);
 			path = Decoy;
@@ -429,6 +432,7 @@
 				BE567941E11C0413CE348385 /* DocumentPreviewView.swift in Sources */,
 				0767666A96D29700D63BEAFA /* DrawingCanvasView.swift in Sources */,
 				850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */,
+				D1DAD926270F9B510E6B2CC9 /* IPadCalculatorView.swift in Sources */,
 				75766F7FB243F848A2CE960D /* ImageEditView.swift in Sources */,
 				CB10A255D726B1F921CFEAB6 /* ImageInfoView.swift in Sources */,
 				57E861CCF4ACF75E25EA9C76 /* ImageMetadata.swift in Sources */,

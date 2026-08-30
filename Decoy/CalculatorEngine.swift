@@ -71,6 +71,22 @@ final class CalculatorEngine {
         refresh()
     }
 
+    func backspace() {
+        Haptics.keyTap()
+        guard !isShowingResult else { return }
+
+        if let current = entry {
+            entry = current.count > 1 ? String(current.dropLast()) : nil
+        } else if case .op = tokens.last {
+            tokens.removeLast()
+        } else if tokens.count == 1, case .number(let value) = tokens[0] {
+            tokens.removeAll()
+            let current = format(value)
+            entry = current.count > 1 ? String(current.dropLast()) : nil
+        }
+        refresh()
+    }
+
     func clear() {
         Haptics.operatorTap()
         startFresh()

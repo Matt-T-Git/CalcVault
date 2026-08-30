@@ -1,7 +1,19 @@
 import SwiftUI
 import LocalAuthentication
+import UIKit
 
 struct CalculatorView: View {
+    @ViewBuilder
+    var body: some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            IPadCalculatorView()
+        } else {
+            IPhoneCalculatorView()
+        }
+    }
+}
+
+struct IPhoneCalculatorView: View {
     @Environment(AppSession.self) private var session
     @State private var engine = CalculatorEngine()
     @State private var showMemoryEntry = false
@@ -183,19 +195,7 @@ struct CalculatorView: View {
                 operatorKey("+", keySize: keySize) { engine.setOperation(.add) }
             }
             GridRow {
-                Button {
-                    powerOperationActive = false
-                    engine.inputDigit("0")
-                } label: {
-                    Text("0")
-                        .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
-                        .foregroundStyle(.white)
-                        .frame(width: keySize * 2 + horizontalSpacing, height: keySize)
-                        .background(Capsule().fill(CalcTheme.digitKey))
-                }
-                .gridCellColumns(2)
-                .frame(width: keySize * 2 + horizontalSpacing, height: keySize)
-                .accessibilityIdentifier("calculator.digit.0")
+                digitKey("0", keySize: keySize)
 
                 Button {
                     powerOperationActive = false
@@ -206,6 +206,7 @@ struct CalculatorView: View {
                 .buttonStyle(keyStyle(fill: CalcTheme.digitKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .white, keySize: keySize))
                 .frame(width: keySize, height: keySize)
 
+                backspaceKey(keySize: keySize)
                 operatorKey("=", keySize: keySize) { engine.equals() }
             }
         }
@@ -385,7 +386,7 @@ struct CalculatorView: View {
             engine.clear()
             powerOperationActive = false
         } label: {
-            Text("C")
+            Text("AC")
                 .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -398,12 +399,25 @@ struct CalculatorView: View {
                 LongPressGesture(minimumDuration: 0.9)
                     .onEnded { _ in openMemoryEntry() }
             )
-            .accessibilityLabel(session.isSetup ? "Clear or open Memory" : "Clear or set up Memory")
+            .accessibilityLabel(session.isSetup ? "All Clear or open Memory" : "All Clear or set up Memory")
             .accessibilityHint("Double-tap to clear. Use the Open Memory action to access protected memory.")
             .accessibilityIdentifier(CalcAccessibilityID.calculatorMemory)
             .accessibilityAction(named: "Open Memory") {
                 openMemoryEntry()
             }
+    }
+
+    private func backspaceKey(keySize: CGFloat) -> some View {
+        Button {
+            powerOperationActive = false
+            engine.backspace()
+        } label: {
+            Image(systemName: "delete.left")
+        }
+        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityLabel("Backspace")
+        .accessibilityIdentifier("calculator.backspace")
     }
 
     private func digitKey(_ d: String, keySize: CGFloat) -> some View {

@@ -34,6 +34,20 @@ final class PanicModeTests: XCTestCase {
         XCTAssertEqual(engine.display, "16")
     }
 
+    @MainActor
+    func testBackspaceRemovesDigitsAndTrailingOperators() {
+        let engine = CalculatorEngine()
+        engine.inputDigit("1")
+        engine.inputDigit("2")
+        engine.inputDigit("3")
+        engine.backspace()
+        XCTAssertEqual(engine.display, "12")
+
+        engine.setOperation(.add)
+        engine.backspace()
+        XCTAssertEqual(engine.display, "12")
+    }
+
     func testDecoyStorageNamespaceIsSeparateFromPrimary() {
         let primary = VaultPaths(kind: .primary)
         let decoy = VaultPaths(kind: .decoy)

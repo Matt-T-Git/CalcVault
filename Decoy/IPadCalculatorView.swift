@@ -1,0 +1,530 @@
+import SwiftUI
+import LocalAuthentication
+
+/// A spacious iPad calculator layout. The iPhone layout remains in
+/// `IPhoneCalculatorView`; `CalculatorView` selects this view by device idiom.
+struct IPadCalculatorView: View {
+    private static let landscapeScientificScale: CGFloat = 0.80
+
+    @Environment(AppSession.self) private var session
+    @State private var engine = CalculatorEngine()
+    @State private var showMemoryEntry = false
+    @State private var memoryPassword = ""
+    @State private var errorText: String?
+    @State private var biometricErrorText: String?
+    @State private var biometricAvailable = false
+    @State private var scientificInverse = false
+    @State private var angleUnit: CalculatorEngine.AngleUnit = .radians
+    @State private var powerOperationActive = false
+    @AccessibilityFocusState private var memoryFocus: MemoryFocus?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+
+    private enum MemoryFocus: Hashable {
+        case code
+    }
+
+    var body: some View {
+        ZStack {
+            CalcTheme.keypadBackground.ignoresSafeArea()
+
+            GeometryReader { geometry in
+                let landscape = geometry.size.width > geometry.size.height
+                if landscape {
+                    landscapeLayout(size: geometry.size)
+                } else {
+                    portraitLayout(size: geometry.size)
+                }
+            }
+            .accessibilityHidden(showMemoryEntry)
+
+            if showMemoryEntry {
+                memorySheet
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : CalcTheme.softSpring, value: showMemoryEntry)
+        .onAppear { checkBiometrics() }
+    }
+
+    private func landscapeLayout(size: CGSize) -> some View {
+        let surfaceWidth = min(size.width - 48, 1120)
+        let displayHeight: CGFloat = session.scientificModeEnabled ? 140 : 160
+        let keypadHeight = size.height - displayHeight - 72
+        let keySize = landscapeKeySize(width: surfaceWidth, height: keypadHeight)
+
+        return VStack(spacing: 24) {
+            displayPanel
+                .frame(width: surfaceWidth, height: displayHeight, alignment: .bottom)
+
+            if session.scientificModeEnabled {
+                HStack(alignment: .top, spacing: 20) {
+                    scientificKeypad(keySize: max(44, keySize * Self.landscapeScientificScale))
+                    keypad(keySize: keySize)
+                }
+            } else {
+                keypad(keySize: keySize)
+            }
+        }
+        .frame(width: surfaceWidth)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .padding(.top, 24)
+    }
+
+    private func portraitLayout(size: CGSize) -> some View {
+        let surfaceWidth = min(size.width - 48, 900)
+        let keySize = portraitKeySize(width: surfaceWidth, height: size.height)
+
+        return VStack(spacing: 24) {
+            displayPanel
+                .frame(width: surfaceWidth)
+                .frame(minHeight: 180, maxHeight: 260, alignment: .bottom)
+            keypadPanel(keySize: keySize)
+                .frame(width: surfaceWidth)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 28)
+    }
+
+    private func landscapeKeySize(width: CGFloat, height: CGFloat) -> CGFloat {
+        let vertical = (height - 4 * 22) / 5
+        let horizontal: CGFloat
+        if session.scientificModeEnabled {
+            // Scientific and standard keys sit side by side on iPad landscape.
+            let fixedWidth: CGFloat = 20 + 18 * 3 + 10 * 4
+            horizontal = (width - fixedWidth) / (4 + 5 * Self.landscapeScientificScale)
+        } else {
+            horizontal = (width - 18 * 3) / 4
+        }
+        return min(150, max(64, min(horizontal, vertical)))
+    }
+
+    private func portraitScientificKeySize(for standardKeySize: CGFloat) -> CGFloat {
+        let standardWidth = standardKeySize * 4 + 18 * 3
+        let scientificSpacing: CGFloat = 10
+        return max(44, (standardWidth - scientificSpacing * 4) / 5)
+    }
+
+    private func portraitKeySize(width: CGFloat, height: CGFloat) -> CGFloat {
+        let horizontal = (width - 18 * 3) / 4
+        let availableHeight = height - 230 - 24
+        let vertical: CGFloat
+        if session.scientificModeEnabled {
+            let fixedHeight: CGFloat = 3 * 8 + 4 * 22 + 16
+            vertical = (availableHeight - fixedHeight) / (5 + 3 * 0.80)
+        } else {
+            vertical = (availableHeight - 4 * 22) / 5
+        }
+        return min(150, max(64, min(horizontal, vertical)))
+    }
+
+    private var displayFontSize: CGFloat {
+        let base: CGFloat = engine.display.count > 12 ? 86 : 124
+        return dynamicTypeSize.isAccessibilitySize ? base * 1.12 : base
+    }
+
+    private var display: some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            Text(engine.expressionHint)
+                .font(.title3)
+                .foregroundStyle(CalcTheme.secondaryText)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .opacity(engine.expressionHint.isEmpty ? 0 : 1)
+
+            Text(engine.display)
+                .font(.system(size: displayFontSize, weight: .light, design: .rounded))
+                .foregroundStyle(CalcTheme.displayText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+
+            if let biometricErrorText {
+                Text(biometricErrorText)
+                    .font(.body)
+                    .foregroundStyle(CalcTheme.secondaryText)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(.horizontal, 16)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Calculator display")
+        .accessibilityValue(engine.display)
+        .accessibilityHint("Shows the current calculation.")
+        .accessibilityIdentifier(CalcAccessibilityID.calculatorDisplay)
+        .accessibilityAction(named: "Unlock with biometrics") {
+            guard session.isSetup, session.biometricsEnabled, biometricAvailable else { return }
+            Task { await unlockBiometric() }
+        }
+        .gesture(
+            LongPressGesture(minimumDuration: 0.9)
+                .onEnded { _ in
+                    guard session.isSetup, session.biometricsEnabled, biometricAvailable else { return }
+                    Task { await unlockBiometric() }
+                }
+        )
+    }
+
+    private var displayPanel: some View {
+        display
+            .padding(.horizontal, 24)
+            .padding(.vertical, 28)
+            .background(
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(CalcTheme.displayBackground)
+            )
+    }
+
+    private func keypadPanel(keySize: CGFloat) -> some View {
+        VStack(spacing: 16) {
+            if session.scientificModeEnabled {
+                scientificKeypad(keySize: portraitScientificKeySize(for: keySize))
+            }
+            keypad(keySize: keySize)
+        }
+    }
+
+    private func scientificKeypad(keySize: CGFloat) -> some View {
+        VStack(spacing: 8) {
+            scientificRow(keySize: keySize) {
+                scientificToggle("2nd", isActive: scientificInverse, keySize: keySize) {
+                    scientificInverse.toggle()
+                }
+                scientificToggle(angleUnit == .radians ? "RAD" : "DEG", isActive: false, keySize: keySize) {
+                    angleUnit = angleUnit == .radians ? .degrees : .radians
+                }
+                scientificFunction("sin", .sine, keySize: keySize)
+                scientificFunction("cos", .cosine, keySize: keySize)
+                scientificFunction("tan", .tangent, keySize: keySize)
+            }
+            scientificRow(keySize: keySize) {
+                scientificFunction("ln", .naturalLog, keySize: keySize)
+                scientificFunction("log", .commonLog, keySize: keySize)
+                scientificFunction("√x", .squareRoot, keySize: keySize)
+                scientificFunction("x²", .square, keySize: keySize)
+                scientificFunction("1/x", .reciprocal, keySize: keySize)
+            }
+            scientificRow(keySize: keySize) {
+                scientificFunction("eˣ", .exponential, keySize: keySize)
+                scientificFunction("10ˣ", .tenPower, keySize: keySize)
+                Button {
+                    engine.setOperation(.power)
+                    powerOperationActive = true
+                } label: {
+                    Text("xʸ")
+                }
+                .buttonStyle(scientificStyle(fill: powerOperationActive ? CalcTheme.operatorKey : CalcTheme.functionKey, keySize: keySize))
+                .frame(width: keySize, height: keySize)
+                scientificConstant("π", value: .pi, keySize: keySize)
+                scientificFunction("x!", .factorial, keySize: keySize)
+            }
+        }
+    }
+
+    private func scientificRow<Content: View>(keySize: CGFloat, @ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 10, content: content)
+    }
+
+    private func keypad(keySize: CGFloat) -> some View {
+        let spacing: CGFloat = 18
+        return Grid(horizontalSpacing: spacing, verticalSpacing: rowSpacing(keySize: keySize)) {
+            GridRow {
+                clearOrMemoryKey(keySize: keySize)
+                functionKey("±", keySize: keySize) { engine.toggleSign() }
+                functionKey("%", keySize: keySize) { engine.percent() }
+                operatorKey("÷", keySize: keySize) { engine.setOperation(.divide) }
+            }
+            GridRow {
+                digitKey("7", keySize: keySize)
+                digitKey("8", keySize: keySize)
+                digitKey("9", keySize: keySize)
+                operatorKey("×", keySize: keySize) { engine.setOperation(.multiply) }
+            }
+            GridRow {
+                digitKey("4", keySize: keySize)
+                digitKey("5", keySize: keySize)
+                digitKey("6", keySize: keySize)
+                operatorKey("−", keySize: keySize) { engine.setOperation(.subtract) }
+            }
+            GridRow {
+                digitKey("1", keySize: keySize)
+                digitKey("2", keySize: keySize)
+                digitKey("3", keySize: keySize)
+                operatorKey("+", keySize: keySize) { engine.setOperation(.add) }
+            }
+            GridRow {
+                digitKey("0", keySize: keySize)
+
+                Button {
+                    powerOperationActive = false
+                    engine.inputDecimal()
+                } label: {
+                    Text(".")
+                }
+                .buttonStyle(keyStyle(fill: CalcTheme.digitKey, foreground: .white, keySize: keySize))
+                .frame(width: keySize, height: keySize)
+
+                backspaceKey(keySize: keySize)
+                operatorKey("=", keySize: keySize) { engine.equals() }
+            }
+        }
+    }
+
+    private func rowSpacing(keySize: CGFloat) -> CGFloat {
+        min(max(keySize * 0.15, 12), 22)
+    }
+
+    private func scientificToggle(_ title: String, isActive: Bool, keySize: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+        }
+        .buttonStyle(scientificStyle(fill: isActive ? CalcTheme.operatorKey : CalcTheme.functionKey, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityLabel(title)
+        .accessibilityValue(isActive ? "On" : "Off")
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .overlay {
+            if isActive && differentiateWithoutColor {
+                Circle().stroke(.black, lineWidth: 2)
+            }
+        }
+    }
+
+    private func scientificFunction(_ title: String, _ operation: CalculatorEngine.UnaryOperation, keySize: CGFloat) -> some View {
+        Button {
+            engine.applyUnary(operation, inverse: scientificInverse, angleUnit: angleUnit)
+        } label: {
+            Text(scientificTitle(title, operation: operation))
+        }
+        .buttonStyle(scientificStyle(fill: CalcTheme.functionKey, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityIdentifier("calculator.scientific.\(title)")
+    }
+
+    private func scientificConstant(_ title: String, value: Double, keySize: CGFloat) -> some View {
+        Button {
+            engine.inputConstant(value)
+        } label: {
+            Text(title)
+        }
+        .buttonStyle(scientificStyle(fill: CalcTheme.functionKey, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityIdentifier("calculator.constant.\(title)")
+    }
+
+    private func scientificTitle(_ title: String, operation: CalculatorEngine.UnaryOperation) -> String {
+        guard scientificInverse else { return title }
+        switch operation {
+        case .sine: return "sin⁻¹"
+        case .cosine: return "cos⁻¹"
+        case .tangent: return "tan⁻¹"
+        case .squareRoot: return "∛x"
+        case .square: return "√x"
+        case .exponential: return "ln"
+        case .tenPower: return "log"
+        case .naturalLog: return "eˣ"
+        case .commonLog: return "10ˣ"
+        default: return title
+        }
+    }
+
+    private func keyStyle(fill: Color, foreground: Color, keySize: CGFloat) -> CalcKeyStyle {
+        CalcKeyStyle(
+            fill: fill,
+            pressedFill: CalcTheme.digitKeyPressed,
+            foreground: foreground,
+            fontSize: max(28, keySize * 0.42)
+        )
+    }
+
+    private func scientificStyle(fill: Color, keySize: CGFloat) -> CalcKeyStyle {
+        CalcKeyStyle(
+            fill: fill,
+            pressedFill: CalcTheme.digitKeyPressed,
+            foreground: .black,
+            fontSize: max(16, keySize * 0.28)
+        )
+    }
+
+    private func clearOrMemoryKey(keySize: CGFloat) -> some View {
+        Button {
+            engine.clear()
+            powerOperationActive = false
+        } label: {
+            Text("AC")
+        }
+        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, foreground: .black, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .contentShape(Circle())
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.9)
+                .onEnded { _ in openMemoryEntry() }
+        )
+        .accessibilityLabel(session.isSetup ? "All Clear or open Memory" : "All Clear or set up Memory")
+        .accessibilityHint("Double-tap to clear. Use the Open Memory action to access protected memory.")
+        .accessibilityIdentifier(CalcAccessibilityID.calculatorMemory)
+        .accessibilityAction(named: "Open Memory") {
+            openMemoryEntry()
+        }
+    }
+
+    private func backspaceKey(keySize: CGFloat) -> some View {
+        Button {
+            powerOperationActive = false
+            engine.backspace()
+        } label: {
+            Image(systemName: "delete.left")
+        }
+        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, foreground: .black, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityLabel("Backspace")
+        .accessibilityIdentifier("calculator.backspace")
+    }
+
+    private func digitKey(_ digit: String, keySize: CGFloat) -> some View {
+        Button {
+            powerOperationActive = false
+            engine.inputDigit(digit)
+        } label: {
+            Text(digit)
+        }
+        .buttonStyle(keyStyle(fill: CalcTheme.digitKey, foreground: .white, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityIdentifier("calculator.digit.\(digit)")
+    }
+
+    private func functionKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+        }
+        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, foreground: .black, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityIdentifier("calculator.function.\(title)")
+    }
+
+    private func operatorKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
+        Button {
+            powerOperationActive = false
+            action()
+        } label: {
+            Text(title)
+        }
+        .buttonStyle(keyStyle(fill: CalcTheme.operatorKey, foreground: .black, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityIdentifier("calculator.operator.\(title)")
+    }
+
+    private var memorySheet: some View {
+        ZStack {
+            Color.black.opacity(0.6)
+                .ignoresSafeArea()
+                .onTapGesture { dismissMemorySheet() }
+                .accessibilityHidden(true)
+
+            VStack(spacing: 20) {
+                Text("Memory")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.white)
+
+                SecureField("Enter code", text: $memoryPassword)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .font(.title3)
+                    .padding()
+                    .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.digitKey))
+                    .foregroundStyle(.white)
+                    .accessibilityFocused($memoryFocus, equals: .code)
+
+                if let errorText {
+                    Text(errorText)
+                        .font(.body)
+                        .foregroundStyle(.red)
+                }
+
+                HStack(spacing: 16) {
+                    Button("Cancel") { dismissMemorySheet() }
+                        .foregroundStyle(CalcTheme.secondaryText)
+
+                    Button {
+                        Task { await submitMemory() }
+                    } label: {
+                        Text(session.isSetup ? "Recall" : "Store")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Capsule().fill(CalcTheme.operatorKey))
+                            .foregroundStyle(.black)
+                    }
+                    .disabled(memoryPassword.count < 8 || session.isBusy)
+                }
+            }
+            .padding(32)
+            .frame(maxWidth: 560)
+            .background(RoundedRectangle(cornerRadius: 28).fill(CalcTheme.displayBackground))
+            .padding(32)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+        }
+        .onAppear {
+            Task {
+                try? await Task.sleep(for: .milliseconds(100))
+                memoryFocus = .code
+            }
+        }
+    }
+
+    private func dismissMemorySheet() {
+        withAnimation(reduceMotion ? nil : CalcTheme.softSpring) {
+            showMemoryEntry = false
+            memoryPassword = ""
+        }
+    }
+
+    private func openMemoryEntry() {
+        Haptics.warning()
+        withAnimation(reduceMotion ? nil : CalcTheme.spring) {
+            showMemoryEntry = true
+            errorText = nil
+            memoryPassword = ""
+        }
+    }
+
+    private func submitMemory() async {
+        errorText = nil
+        do {
+            if session.isSetup {
+                try await session.unlock(password: memoryPassword)
+            } else {
+                SetupPasswordHandoff.password = memoryPassword
+                session.showSetup()
+                dismissMemorySheet()
+                return
+            }
+            CalcAccessibility.announce("Memory unlocked")
+            dismissMemorySheet()
+        } catch {
+            Haptics.error()
+            errorText = error.localizedDescription
+            CalcAccessibility.announce(error.localizedDescription)
+        }
+    }
+
+    private func unlockBiometric() async {
+        do {
+            try await session.unlockWithBiometrics()
+            biometricErrorText = nil
+        } catch {
+            Haptics.error()
+            biometricErrorText = error.localizedDescription
+            CalcAccessibility.announce(error.localizedDescription)
+        }
+    }
+
+    private func checkBiometrics() {
+        let context = LAContext()
+        var error: NSError?
+        biometricAvailable = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+    }
+}
