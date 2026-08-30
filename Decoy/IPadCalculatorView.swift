@@ -58,10 +58,11 @@ struct IPadCalculatorView: View {
         let displayHeight: CGFloat = session.scientificModeEnabled ? 180 : 170
         let keypadHeight = size.height - displayHeight - 72
         let keySize = landscapeKeySize(width: surfaceWidth, height: keypadHeight)
+        let keypadWidth = landscapeKeypadWidth(keySize: keySize)
 
         return VStack(spacing: 24) {
             landscapeDisplayPanel
-                .frame(width: surfaceWidth, height: displayHeight, alignment: .center)
+                .frame(width: keypadWidth, height: displayHeight, alignment: .center)
 
             if session.scientificModeEnabled {
                 HStack(alignment: .top, spacing: Self.landscapePanelSpacing) {
@@ -75,6 +76,15 @@ struct IPadCalculatorView: View {
         .frame(width: surfaceWidth)
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, 24)
+    }
+
+    private func landscapeKeypadWidth(keySize: CGFloat) -> CGFloat {
+        let standardWidth = keySize * 4 + Self.standardHorizontalSpacing * 3
+        guard session.scientificModeEnabled else { return standardWidth }
+
+        let scientificSize = max(44, keySize * Self.landscapeScientificScale)
+        let scientificWidth = scientificSize * 5 + Self.scientificHorizontalSpacing * 4
+        return scientificWidth + Self.landscapePanelSpacing + standardWidth
     }
 
     private func portraitLayout(size: CGSize) -> some View {
