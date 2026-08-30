@@ -37,8 +37,14 @@ final class VaultViewModel {
     var thumbnailCache: [UUID: UIImage] = [:]
     var libraryFilter: VaultLibraryFilter = .all
 
-    private let store = VaultStore.shared
+    private let store: VaultStore
+    private let paths: VaultPaths
     private var stateGeneration = 0
+
+    init(store: VaultStore = .shared, paths: VaultPaths = VaultPaths()) {
+        self.store = store
+        self.paths = paths
+    }
 
     enum RenameTarget: Identifiable, Equatable {
         case item(VaultItem)
@@ -233,6 +239,7 @@ final class VaultViewModel {
     func importPickerItems(_ results: [PhotosPickerItem]) async {
         guard !results.isEmpty else { return }
         let generation = stateGeneration
+        let store = self.store
         isLoading = true
         defer { isLoading = false }
         var importedIDs: [String] = []
@@ -253,7 +260,7 @@ final class VaultViewModel {
                         index += 1
                         inFlight += 1
                         group.addTask {
-                            try await Self.importOne(result)
+                            try await Self.importOne(result, store: store)
                         }
                     }
 
@@ -287,7 +294,10 @@ final class VaultViewModel {
         }
     }
 
-    private static func importOne(_ item: PhotosPickerItem) async throws -> (VaultItem, String?) {
+    private static func importOne(
+        _ item: PhotosPickerItem,
+        store: VaultStore
+    ) async throws -> (VaultItem, String?) {
         let uti = item.supportedContentTypes.first ?? .data
         let localID = item.itemIdentifier
 
@@ -311,7 +321,7 @@ final class VaultViewModel {
         defer { try? FileManager.default.removeItem(at: temp) }
 
         let name = "Item \(Date().formatted(date: .abbreviated, time: .shortened))"
-        let vaultItem = try await VaultStore.shared.importFile(
+        let vaultItem = try await store.importFile(
             from: temp,
             displayName: name,
             uti: uti,
@@ -323,6 +333,7 @@ final class VaultViewModel {
     func importFileURLs(_ urls: [URL]) async {
         guard !urls.isEmpty else { return }
         let generation = stateGeneration
+        let store = self.store
         isLoading = true
         defer { isLoading = false }
         let destinationFolder: UUID? = {
@@ -343,7 +354,7 @@ final class VaultViewModel {
                         index += 1
                         inFlight += 1
                         group.addTask {
-                            try await Self.importOneFileURL(url)
+                            try await Self.importOneFileURL(url, store: store)
                         }
                     }
 
@@ -377,11 +388,14 @@ final class VaultViewModel {
         }
     }
 
-    private static func importOneFileURL(_ sourceURL: URL) async throws -> (VaultItem, URL) {
+    private static func importOneFileURL(
+        _ sourceURL: URL,
+        store: VaultStore
+    ) async throws -> (VaultItem, URL) {
         try Task.checkCancellation()
         let imported = try await VaultTemporaryFiles.shared.copyImportedFile(from: sourceURL)
         do {
-            let item = try await VaultStore.shared.importFile(
+            let item = try await store.importFile(
                 from: imported.url,
                 displayName: imported.filename,
                 uti: imported.contentType,
@@ -443,11 +457,12 @@ final class VaultViewModel {
 
     func loadThumbnails(for items: [VaultItem]) async {
         let generation = stateGeneration
+        let store = self.store
         await withTaskGroup(of: (UUID, UIImage?).self) { group in
             for item in items {
                 if thumbnailCache[item.id] != nil { continue }
                 group.addTask {
-                    let data = try? await VaultStore.shared.loadThumbnail(item.id)
+                    let data = try? await store.loadThumbnail(item.id)
                     let image = data.flatMap { UIImage(data: $0) }
                     return (item.id, image)
                 }
@@ -591,7 +606,7 @@ final class VaultViewModel {
 
             case .restoreToPhotos:
                 for item in affected {
-                    try await VaultTempExport.saveToPhotoLibrary(item: item)
+                    try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
                     try await store.deleteItem(item.id)
                     thumbnailCache[item.id] = nil
                 }
@@ -657,7 +672,7 @@ final class VaultViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            try await VaultTempExport.saveToPhotoLibrary(item: item)
+            try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
             try await store.deleteItem(item.id)
             thumbnailCache[item.id] = nil
             await refresh()
@@ -673,7 +688,7 @@ final class VaultViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            shareURL = try await VaultTempExport.decryptToTempFile(item)
+            shareURL = try await VaultTempExport.decryptToTempFile(item, store: store)
         } catch {
             errorText = error.localizedDescription
             Haptics.error()
@@ -684,7 +699,7 @@ final class VaultViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            try await VaultTempExport.saveToPhotoLibrary(item: item)
+            try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
             notice = "Saved to Photos."
             Haptics.success()
         } catch {
@@ -705,8 +720,8 @@ final class VaultViewModel {
         do {
             let data = try await store.decryptItemData(item)
             guard let image = UIImage(data: data) else { throw SecurityError.invalidBlob }
-            SecurePasteboard.copyImage(image)
-            let seconds = VaultConfig.load().clipboardClearSeconds
+            let seconds = VaultConfig.load(from: paths).clipboardClearSeconds
+            SecurePasteboard.copyImage(image, clearAfter: seconds)
             if seconds > 0 {
                 notice = "Copied. Clipboard clears in \(Self.formatTTL(seconds))."
             } else {

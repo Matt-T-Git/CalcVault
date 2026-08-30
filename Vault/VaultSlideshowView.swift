@@ -22,6 +22,8 @@ struct VaultSlideshowView: View {
 
     let items: [VaultItem]
     let mode: Mode
+    let store: VaultStore
+    let paths: VaultPaths
     var startIndex: Int = 0
 
     @Environment(\.dismiss) private var dismiss
@@ -43,11 +45,11 @@ struct VaultSlideshowView: View {
     }
 
     private var photoDuration: Duration {
-        .seconds(VaultConfig.load().photoSlideshowSeconds)
+        .seconds(VaultConfig.load(from: paths).photoSlideshowSeconds)
     }
 
     private var videoRate: Float {
-        VaultConfig.load().videoPlaybackRate
+        VaultConfig.load(from: paths).videoPlaybackRate
     }
 
     var body: some View {
@@ -126,7 +128,7 @@ struct VaultSlideshowView: View {
             advance()
         }
         .sheet(isPresented: $showSettings) {
-            SlideshowSettingsSheet(mode: mode) {
+            SlideshowSettingsSheet(mode: mode, paths: paths) {
                 settingsToken = UUID()
                 if mode == .videos, isPlaying {
                     player?.rate = videoRate
@@ -216,7 +218,7 @@ struct VaultSlideshowView: View {
         do {
             switch mode {
             case .photos:
-                let data = try await VaultStore.shared.decryptItemData(currentItem)
+                let data = try await store.decryptItemData(currentItem)
                 try Task.checkCancellation()
                 guard let decoded = UIImage(data: data) else {
                     throw SecurityError.invalidBlob
@@ -224,11 +226,11 @@ struct VaultSlideshowView: View {
                 image = decoded
 
             case .videos:
-                let url = try await VaultTempExport.decryptToTempFile(currentItem)
+                let url = try await VaultTempExport.decryptToTempFile(currentItem, store: store)
                 try Task.checkCancellation()
                 videoURL = url
                 let newPlayer = AVPlayer(url: url)
-                newPlayer.volume = VaultConfig.load().videoVolume
+                newPlayer.volume = VaultConfig.load(from: paths).videoVolume
                 player = newPlayer
                 if isPlaying {
                     newPlayer.playImmediately(atRate: videoRate)

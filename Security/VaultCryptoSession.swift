@@ -6,11 +6,25 @@ import LocalAuthentication
 actor VaultCryptoSession {
     static let shared = VaultCryptoSession()
 
+    let kind: VaultKind
+    let paths: VaultPaths
     private var vaultMasterKey: SymmetricKey?
     private let crypto = CryptoEngine.shared
     private let keychain = KeychainStore.shared
+    private let rateLimitPaths: VaultPaths
+
+    init(
+        kind: VaultKind = .primary,
+        paths: VaultPaths? = nil,
+        rateLimitPaths: VaultPaths? = nil
+    ) {
+        self.kind = kind
+        self.paths = paths ?? VaultPaths(kind: kind)
+        self.rateLimitPaths = rateLimitPaths ?? VaultPaths(kind: .primary)
+    }
 
     var isUnlocked: Bool { vaultMasterKey != nil }
+    var isConfigured: Bool { VaultConfig.load(from: paths).isSetup }
 
     func currentVMK() throws -> SymmetricKey {
         guard let vmk = vaultMasterKey else { throw SecurityError.sessionLocked }
@@ -30,21 +44,23 @@ actor VaultCryptoSession {
 
     @discardableResult
     func setup(password: String, enableBiometrics: Bool) async throws -> SetupOutcome {
-        var config = VaultConfig.load()
+        var config = VaultConfig.load(from: paths)
         guard !config.isSetup else { throw SecurityError.alreadySetup }
 
-        try VaultPaths.ensureDirectories()
+        try paths.ensureDirectories()
 
         // First-launch orphan cleanup
-        try await keychain.wipeAll()
+        if kind == .primary {
+            try await keychain.wipeAll()
+        }
 
         let vmk = await crypto.generateVaultMasterKey()
         let salt = PasswordKDF.randomSalt()
         let kek = try PasswordKDF.deriveKEK(password: password, salt: salt)
         let wrapped = try await crypto.wrapKey(vmk, using: kek)
 
-        try VaultPaths.writeProtected(salt, to: VaultPaths.saltFile)
-        try VaultPaths.writeProtected(wrapped, to: VaultPaths.wrapFile)
+        try VaultPaths.writeProtected(salt, to: paths.saltFile)
+        try VaultPaths.writeProtected(wrapped, to: paths.wrapFile)
 
         // Biometric enrollment is a convenience layer on top of the password.
         // If the keychain refuses it, setup still succeeds password-only.
@@ -61,7 +77,7 @@ actor VaultCryptoSession {
         config.isSetup = true
         config.failedAttempts = 0
         config.lockoutUntil = nil
-        try config.save()
+        try config.save(to: paths)
 
         // Empty encrypted manifest
         let empty = VaultManifest()
@@ -77,15 +93,15 @@ actor VaultCryptoSession {
 
     // MARK: - Unlock
 
-    func unlock(password: String) async throws {
+    func unlock(password: String, recordFailure: Bool = true) async throws {
         try checkRateLimit()
 
-        guard FileManager.default.fileExists(atPath: VaultPaths.wrapFile.path) else {
+        guard FileManager.default.fileExists(atPath: paths.wrapFile.path) else {
             throw SecurityError.notSetup
         }
 
-        let salt = try Data(contentsOf: VaultPaths.saltFile)
-        let wrapped = try Data(contentsOf: VaultPaths.wrapFile)
+        let salt = try Data(contentsOf: paths.saltFile)
+        let wrapped = try Data(contentsOf: paths.wrapFile)
         let kek = try PasswordKDF.deriveKEK(password: password, salt: salt)
 
         do {
@@ -93,14 +109,37 @@ actor VaultCryptoSession {
             vaultMasterKey = vmk
             try clearFailedAttempts()
         } catch {
-            try recordFailedAttempt()
+            if recordFailure {
+                try recordFailedAttempt()
+            }
             throw SecurityError.invalidPassword
         }
     }
 
+    /// Records one failed PIN after both vault credentials have been tried.
+    func recordFailedUnlock() throws {
+        try recordFailedAttempt()
+    }
+
+    func passwordMatches(_ password: String) async throws -> Bool {
+        guard FileManager.default.fileExists(atPath: paths.wrapFile.path) else {
+            throw SecurityError.notSetup
+        }
+        let salt = try Data(contentsOf: paths.saltFile)
+        let wrapped = try Data(contentsOf: paths.wrapFile)
+        let kek = try PasswordKDF.deriveKEK(password: password, salt: salt)
+        do {
+            _ = try await crypto.unwrapKey(wrapped, using: kek)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     func unlockWithBiometrics() async throws {
+        guard kind == .primary else { throw SecurityError.biometricsNotEnabled }
         try checkRateLimit()
-        let config = VaultConfig.load()
+        let config = VaultConfig.load(from: paths)
         guard config.biometricsEnabled else { throw SecurityError.biometricsNotEnabled }
 
         let context = LAContext()
@@ -123,21 +162,22 @@ actor VaultCryptoSession {
     func changePassword(current: String, newPassword: String) async throws {
         let vmk = try currentVMK()
         // Verify current
-        let salt = try Data(contentsOf: VaultPaths.saltFile)
-        let wrapped = try Data(contentsOf: VaultPaths.wrapFile)
+        let salt = try Data(contentsOf: paths.saltFile)
+        let wrapped = try Data(contentsOf: paths.wrapFile)
         let kek = try PasswordKDF.deriveKEK(password: current, salt: salt)
         _ = try await crypto.unwrapKey(wrapped, using: kek)
 
         let newSalt = PasswordKDF.randomSalt()
         let newKEK = try PasswordKDF.deriveKEK(password: newPassword, salt: newSalt)
         let newWrapped = try await crypto.wrapKey(vmk, using: newKEK)
-        try VaultPaths.writeProtected(newSalt, to: VaultPaths.saltFile)
-        try VaultPaths.writeProtected(newWrapped, to: VaultPaths.wrapFile)
+        try VaultPaths.writeProtected(newSalt, to: paths.saltFile)
+        try VaultPaths.writeProtected(newWrapped, to: paths.wrapFile)
     }
 
     func setBiometricsEnabled(_ enabled: Bool) async throws {
+        guard kind == .primary else { throw SecurityError.biometricsNotEnabled }
         let vmk = try currentVMK()
-        var config = VaultConfig.load()
+        var config = VaultConfig.load(from: paths)
         if enabled {
             try await storeBiometricVMK(vmk)
             config.biometricsEnabled = true
@@ -145,19 +185,21 @@ actor VaultCryptoSession {
             try await keychain.deleteBiometricWrappedVMK()
             config.biometricsEnabled = false
         }
-        try config.save()
+        try config.save(to: paths)
     }
 
     func wipeVault() async throws {
         lock()
-        try await keychain.wipeAll()
+        if kind == .primary {
+            try await keychain.wipeAll()
+        }
         let fm = FileManager.default
-        if fm.fileExists(atPath: VaultPaths.root.path) {
-            try fm.removeItem(at: VaultPaths.root)
+        if fm.fileExists(atPath: paths.root.path) {
+            try fm.removeItem(at: paths.root)
         }
         let config = VaultConfig.default
-        try VaultPaths.ensureDirectories()
-        try config.save()
+        try paths.ensureDirectories()
+        try config.save(to: paths)
     }
 
     // MARK: - Manifest / file helpers used by VaultStore
@@ -166,15 +208,15 @@ actor VaultCryptoSession {
         let key = try vmk ?? currentVMK()
         let data = try JSONEncoder().encode(manifest)
         let encrypted = try await crypto.encrypt(data, using: fileKey(for: ManifestID.id, vmk: key))
-        try VaultPaths.writeProtected(encrypted, to: VaultPaths.manifestFile)
+        try VaultPaths.writeProtected(encrypted, to: paths.manifestFile)
     }
 
     func loadManifest() async throws -> VaultManifest {
         let vmk = try currentVMK()
-        guard FileManager.default.fileExists(atPath: VaultPaths.manifestFile.path) else {
+        guard FileManager.default.fileExists(atPath: paths.manifestFile.path) else {
             return VaultManifest()
         }
-        let encrypted = try Data(contentsOf: VaultPaths.manifestFile)
+        let encrypted = try Data(contentsOf: paths.manifestFile)
         let data = try await crypto.decrypt(encrypted, using: fileKey(for: ManifestID.id, vmk: vmk))
         return try JSONDecoder().decode(VaultManifest.self, from: data)
     }
@@ -197,7 +239,7 @@ actor VaultCryptoSession {
     ) async throws {
         let vmk = try currentVMK()
         let key = fileKey(for: fileID, vmk: vmk)
-        let dest = destinationURL ?? VaultPaths.blobURL(for: fileID)
+        let dest = destinationURL ?? paths.blobURL(for: fileID)
         if large {
             try await crypto.encryptLargeFile(at: source, to: dest, using: key)
         } else {
@@ -212,7 +254,7 @@ actor VaultCryptoSession {
     func decryptFile(fileID: UUID, large: Bool) async throws -> Data {
         let vmk = try currentVMK()
         let key = fileKey(for: fileID, vmk: vmk)
-        let url = VaultPaths.blobURL(for: fileID)
+        let url = paths.blobURL(for: fileID)
         if large {
             return try await crypto.decryptLargeFile(at: url, using: key)
         } else {
@@ -223,7 +265,7 @@ actor VaultCryptoSession {
     func decryptFile(fileID: UUID, large: Bool, to destinationURL: URL) async throws {
         let vmk = try currentVMK()
         let key = fileKey(for: fileID, vmk: vmk)
-        let sourceURL = VaultPaths.blobURL(for: fileID)
+        let sourceURL = paths.blobURL(for: fileID)
         if large {
             try await crypto.decryptLargeFile(at: sourceURL, to: destinationURL, using: key)
         } else {
@@ -260,7 +302,7 @@ actor VaultCryptoSession {
     }
 
     private func checkRateLimit() throws {
-        let config = VaultConfig.load()
+        let config = VaultConfig.load(from: rateLimitPaths)
         if let until = config.lockoutUntil, until > Date() {
             let seconds = Int(until.timeIntervalSinceNow.rounded(.up))
             throw SecurityError.rateLimited(secondsRemaining: max(seconds, 1))
@@ -268,19 +310,19 @@ actor VaultCryptoSession {
     }
 
     private func recordFailedAttempt() throws {
-        var config = VaultConfig.load()
+        var config = VaultConfig.load(from: rateLimitPaths)
         config.failedAttempts += 1
         if config.failedAttempts >= 5 {
             let delay = min(pow(2.0, Double(config.failedAttempts - 4)), 300) // cap 5 min
             config.lockoutUntil = Date().addingTimeInterval(delay)
         }
-        try config.save()
+        try config.save(to: rateLimitPaths)
     }
 
     private func clearFailedAttempts() throws {
-        var config = VaultConfig.load()
+        var config = VaultConfig.load(from: rateLimitPaths)
         config.failedAttempts = 0
         config.lockoutUntil = nil
-        try config.save()
+        try config.save(to: rateLimitPaths)
     }
 }

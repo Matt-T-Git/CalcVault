@@ -16,7 +16,7 @@ struct RootView: View {
                 SetupView()
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             case .vault:
-                VaultHomeView()
+                VaultHomeView(store: session.activeStore, paths: session.activePaths)
                     .transition(.opacity)
                     .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
             }

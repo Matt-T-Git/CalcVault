@@ -1,29 +1,53 @@
 import Foundation
 
-enum VaultPaths {
-    private static let folderName = "MemoryStore"
+enum VaultKind: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
+    case primary
+    case decoy
 
-    static var root: URL {
+    var id: String { rawValue }
+}
+
+struct VaultPaths: Sendable {
+    private static let folderName = "MemoryStore"
+    let kind: VaultKind
+    private let baseURL: URL
+
+    init(kind: VaultKind = .primary, baseURL: URL? = nil) {
+        self.kind = kind
+        self.baseURL = baseURL ?? Self.baseRoot
+    }
+
+    /// Existing installs keep the primary vault directly in MemoryStore.
+    private static var baseRoot: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         return base.appendingPathComponent(folderName, isDirectory: true)
     }
 
-    static var blobs: URL { root.appendingPathComponent("blobs", isDirectory: true) }
-    static var thumbs: URL { root.appendingPathComponent("thumbs", isDirectory: true) }
-    static var wrapFile: URL { root.appendingPathComponent("wrap.dat") }
-    static var saltFile: URL { root.appendingPathComponent("salt.dat") }
-    static var manifestFile: URL { root.appendingPathComponent("manifest.enc") }
-    static var configFile: URL { root.appendingPathComponent("config.plist") }
+    var root: URL {
+        switch kind {
+        case .primary:
+            baseURL
+        case .decoy:
+            baseURL.appendingPathComponent("Decoy", isDirectory: true)
+        }
+    }
 
-    static func blobURL(for id: UUID) -> URL {
+    var blobs: URL { root.appendingPathComponent("blobs", isDirectory: true) }
+    var thumbs: URL { root.appendingPathComponent("thumbs", isDirectory: true) }
+    var wrapFile: URL { root.appendingPathComponent("wrap.dat") }
+    var saltFile: URL { root.appendingPathComponent("salt.dat") }
+    var manifestFile: URL { root.appendingPathComponent("manifest.enc") }
+    var configFile: URL { root.appendingPathComponent("config.plist") }
+
+    func blobURL(for id: UUID) -> URL {
         blobs.appendingPathComponent(id.uuidString)
     }
 
-    static func thumbURL(for id: UUID) -> URL {
+    func thumbURL(for id: UUID) -> URL {
         thumbs.appendingPathComponent(id.uuidString)
     }
 
-    static func ensureDirectories() throws {
+    func ensureDirectories() throws {
         let fm = FileManager.default
         for url in [root, blobs, thumbs] {
             try fm.createDirectory(at: url, withIntermediateDirectories: true)
@@ -32,7 +56,7 @@ enum VaultPaths {
             var mutable = url
             try mutable.setResourceValues(values)
         }
-        try applyCompleteProtection(to: root)
+        try Self.applyCompleteProtection(to: root)
     }
 
     static func applyCompleteProtection(to directory: URL) throws {

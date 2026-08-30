@@ -7,6 +7,47 @@ final class PanicModeTests: XCTestCase {
         XCTAssertEqual(PanicTrigger.allCases.count, 4)
         XCTAssertEqual(VaultConfig.default.panicTriggers, Set(PanicTrigger.allCases))
         XCTAssertEqual(VaultConfig.default.panicDestination, .calculator)
+        XCTAssertFalse(VaultConfig.default.decoyModeEnabled)
+    }
+
+    func testDecoyStorageNamespaceIsSeparateFromPrimary() {
+        let primary = VaultPaths(kind: .primary)
+        let decoy = VaultPaths(kind: .decoy)
+
+        XCTAssertNotEqual(primary.root, decoy.root)
+        XCTAssertNotEqual(primary.manifestFile, decoy.manifestFile)
+        let itemID = UUID()
+        XCTAssertNotEqual(primary.blobURL(for: itemID), decoy.blobURL(for: itemID))
+    }
+
+    func testDecoySessionUsesItsOwnKeyAndWipesOnlyItsNamespace() async throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Calc-Decoy-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let paths = VaultPaths(kind: .decoy, baseURL: root)
+        let rateLimitPaths = VaultPaths(kind: .primary, baseURL: root)
+        let session = VaultCryptoSession(
+            kind: .decoy,
+            paths: paths,
+            rateLimitPaths: rateLimitPaths
+        )
+
+        try await session.setup(password: "decoy-password", enableBiometrics: false)
+        XCTAssertTrue(VaultConfig.load(from: paths).isSetup)
+        do {
+            try await session.unlock(password: "wrong-password", recordFailure: false)
+            XCTFail("A wrong decoy password must be rejected.")
+        } catch {
+            // Expected.
+        }
+        try await session.unlock(password: "decoy-password")
+        let isUnlocked = await session.isUnlocked
+        XCTAssertTrue(isUnlocked)
+
+        try await session.wipeVault()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: paths.wrapFile.path))
+        XCTAssertFalse(VaultConfig.load(from: paths).isSetup)
     }
 
     func testPanicSettingsRoundTrip() throws {
@@ -43,5 +84,6 @@ final class PanicModeTests: XCTestCase {
         XCTAssertFalse(decoded.panicModeEnabled)
         XCTAssertEqual(decoded.panicTriggers, Set(PanicTrigger.allCases))
         XCTAssertEqual(decoded.panicDestination, .calculator)
+        XCTAssertFalse(decoded.decoyModeEnabled)
     }
 }

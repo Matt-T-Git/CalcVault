@@ -2,6 +2,8 @@ import SwiftUI
 import AVFoundation
 
 struct MediaViewer: View {
+    let store: VaultStore
+    let paths: VaultPaths
     var onEdited: ((VaultItem) async -> Void)? = nil
     var onToggleFavorite: ((VaultItem) async -> Void)? = nil
     var onToggleHidden: ((VaultItem) async -> Void)? = nil
@@ -48,6 +50,8 @@ struct MediaViewer: View {
     init(
         items: [VaultItem],
         startItem: VaultItem,
+        store: VaultStore = .shared,
+        paths: VaultPaths = VaultPaths(),
         onEdited: ((VaultItem) async -> Void)? = nil,
         onToggleFavorite: ((VaultItem) async -> Void)? = nil,
         onToggleHidden: ((VaultItem) async -> Void)? = nil,
@@ -57,6 +61,8 @@ struct MediaViewer: View {
         onSaveToPhotos: ((VaultItem) -> Void)? = nil,
         onCopy: ((VaultItem) async -> Void)? = nil
     ) {
+        self.store = store
+        self.paths = paths
         self.onEdited = onEdited
         self.onToggleFavorite = onToggleFavorite
         self.onToggleHidden = onToggleHidden
@@ -82,21 +88,41 @@ struct MediaViewer: View {
         favoriteIDs.contains(currentItem.id)
     }
 
+    @ViewBuilder
+    private var brightnessOverlay: some View {
+        if showBrightness, activePlayer != nil, !isImmersive {
+            VerticalLevelSlider(
+                value: $brightness,
+                icon: "sun.max.fill",
+                zeroIcon: "sun.min.fill",
+                accessibilityTitle: "Brightness"
+            )
+            .padding(.leading, 18)
+            .transition(.move(edge: .leading).combined(with: .opacity))
+        }
+    }
+
+    private func mediaPage(item: VaultItem, index: Int) -> some View {
+        MediaPageView(
+            item: item,
+            store: store,
+            paths: paths,
+            isActive: index == currentIndex,
+            reloadToken: reloadToken,
+            onTap: toggleImmersive,
+            onDismiss: { dismiss() },
+            videoFillsScreen: videoFillsScreen,
+            activePlayer: $activePlayer
+        )
+    }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
             TabView(selection: $currentIndex) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    MediaPageView(
-                        item: item,
-                        isActive: index == currentIndex,
-                        reloadToken: reloadToken,
-                        onTap: toggleImmersive,
-                        onDismiss: { dismiss() },
-                        videoFillsScreen: videoFillsScreen,
-                        activePlayer: $activePlayer
-                    )
+                    mediaPage(item: item, index: index)
                     .tag(index)
                 }
             }
@@ -139,16 +165,7 @@ struct MediaViewer: View {
             }
         }
         .overlay(alignment: .leading) {
-            if showBrightness, activePlayer != nil, !isImmersive {
-                VerticalLevelSlider(
-                    value: $brightness,
-                    icon: "sun.max.fill",
-                    zeroIcon: "sun.min.fill",
-                    accessibilityTitle: "Brightness"
-                )
-                .padding(.leading, 18)
-                .transition(.move(edge: .leading).combined(with: .opacity))
-            }
+            brightnessOverlay
         }
         .task(
             id: AutoHideKey(
@@ -215,21 +232,21 @@ struct MediaViewer: View {
         .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
         .onAppear {
             OrientationLock.allowLandscape()
-            volume = VaultConfig.load().videoVolume
+            volume = VaultConfig.load(from: paths).videoVolume
             // Brightness is a device-wide setting, so the original level is put back on exit.
             let current = UIScreen.main.brightness
             systemBrightness = current
             brightness = Float(current)
         }
         .sheet(isPresented: $showInfo) {
-            ImageInfoView(item: currentItem)
+            ImageInfoView(item: currentItem, store: store)
         }
         .fullScreenCover(isPresented: $showEdit) {
             let editedItem = currentItem
-            ImageEditView(item: editedItem) {
+            ImageEditView(item: editedItem, store: store, onSaved: {
                 reloadToken = UUID()
                 await onEdited?(editedItem)
-            }
+            })
         }
         .onDisappear {
             OrientationLock.lockPortrait()
@@ -337,9 +354,9 @@ struct MediaViewer: View {
     private func persistVolume() {
         let level = volume
         Task {
-            var config = VaultConfig.load()
+            var config = VaultConfig.load(from: paths)
             config.videoVolume = level
-            try? config.save()
+            try? config.save(to: paths)
         }
     }
 

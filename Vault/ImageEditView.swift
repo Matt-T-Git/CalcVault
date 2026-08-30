@@ -32,6 +32,7 @@ struct ImageEditView: View {
     @Environment(AppSession.self) private var session
 
     let item: VaultItem
+    let store: VaultStore
     var onSaved: () async -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -51,6 +52,16 @@ struct ImageEditView: View {
     @State private var drawingTool: DrawingToolKind = .pen
     @State private var drawingColor: Color = .orange
     @State private var drawingWidth: CGFloat = 8
+
+    init(
+        item: VaultItem,
+        store: VaultStore = .shared,
+        onSaved: @escaping () async -> Void
+    ) {
+        self.item = item
+        self.store = store
+        self.onSaved = onSaved
+    }
 
     var body: some View {
         NavigationStack {
@@ -443,7 +454,7 @@ struct ImageEditView: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            let data = try await VaultStore.shared.decryptItemData(item)
+            let data = try await store.decryptItemData(item)
             guard let image = UIImage(data: data) else {
                 errorText = "Could not decode this image."
                 return
@@ -472,7 +483,7 @@ struct ImageEditView: View {
             guard let jpeg = cropped.jpegData(compressionQuality: 0.92) else {
                 throw SecurityError.encryptionFailed
             }
-            try await VaultStore.shared.replaceImageData(jpeg, for: item, displayName: item.displayName)
+            try await store.replaceImageData(jpeg, for: item, displayName: item.displayName)
             Haptics.success()
             await onSaved()
             dismiss()

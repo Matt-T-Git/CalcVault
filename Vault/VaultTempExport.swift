@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// Decrypts a vault item to a protected temp file for Share / Save to Photos, then cleans up.
 enum VaultTempExport {
-    static func decryptToTempFile(_ item: VaultItem) async throws -> URL {
+    static func decryptToTempFile(_ item: VaultItem, store: VaultStore = .shared) async throws -> URL {
         var filename = item.displayName
         if (filename as NSString).pathExtension.isEmpty {
             let fallbackExtension = UTType(item.uti)?.preferredFilenameExtension
@@ -20,7 +20,7 @@ enum VaultTempExport {
         }
         let url = try await VaultTemporaryFiles.shared.makeURL(filename: filename)
         do {
-            try await VaultStore.shared.decryptItem(item, to: url)
+            try await store.decryptItem(item, to: url)
         } catch {
             await VaultTemporaryFiles.shared.remove(url)
             throw error
@@ -32,9 +32,9 @@ enum VaultTempExport {
         Task { await VaultTemporaryFiles.shared.remove(url) }
     }
 
-    static func saveToPhotoLibrary(item: VaultItem) async throws {
+    static func saveToPhotoLibrary(item: VaultItem, store: VaultStore = .shared) async throws {
         guard item.mediaType != .file else { throw SecurityError.unsupportedFile }
-        let url = try await decryptToTempFile(item)
+        let url = try await decryptToTempFile(item, store: store)
         defer { removeTempFile(url) }
 
         // Prompts on first use; a previous denial returns immediately without a prompt.

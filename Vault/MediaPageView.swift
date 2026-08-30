@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 /// while a swipe is in flight, and releases its player and temporary file when it scrolls away.
 struct MediaPageView: View {
     let item: VaultItem
+    let store: VaultStore
+    let paths: VaultPaths
     let isActive: Bool
     let reloadToken: UUID
     let onTap: () -> Void
@@ -34,7 +36,7 @@ struct MediaPageView: View {
             Color.black
 
             if item.mediaType == .file {
-                DocumentPreviewView(item: item, isActive: isActive)
+                DocumentPreviewView(item: item, isActive: isActive, store: store)
             } else if let image {
                 ProtectedImageView(image: image, contentMode: .scaleAspectFit)
                     .aspectRatio(image.size, contentMode: .fit)
@@ -122,7 +124,7 @@ struct MediaPageView: View {
         do {
             switch item.mediaType {
             case .image:
-                let data = try await VaultStore.shared.decryptItemData(item)
+                let data = try await store.decryptItemData(item)
                 try Task.checkCancellation()
                 guard let decoded = UIImage(data: data) else {
                     errorText = "Could not display image."
@@ -132,11 +134,11 @@ struct MediaPageView: View {
                 image = decoded
 
             case .video:
-                let url = try await VaultTempExport.decryptToTempFile(item)
+                let url = try await VaultTempExport.decryptToTempFile(item, store: store)
                 try Task.checkCancellation()
                 videoURL = url
                 let newPlayer = AVPlayer(url: url)
-                newPlayer.volume = VaultConfig.load().videoVolume
+                newPlayer.volume = VaultConfig.load(from: paths).videoVolume
                 player = newPlayer
                 if isActive {
                     play(newPlayer)

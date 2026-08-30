@@ -13,23 +13,49 @@ final class AppSession {
     var route: Route = .calculator
     var isUnlocked = false
     var isSetup = false
+    var activeVaultKind: VaultKind = .primary
     var biometricsEnabled = false
     var autoLockSeconds = 30
     var screenCaptureProtectionEnabled = true
     var panicModeEnabled = false
     var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
     var panicDestination: PanicDestination = .calculator
+    var decoyModeEnabled = false
+    var decoyConfigured = false
     var statusMessage: String?
     var isBusy = false
     /// True while the app is not foreground-active, used to obscure content in snapshots.
     var isObscured = false
 
-    private let session = VaultCryptoSession.shared
+    private let primarySession = VaultCryptoSession(kind: .primary)
+    private let decoySession = VaultCryptoSession(kind: .decoy)
+    private let primaryStore: VaultStore
+    private let decoyStore: VaultStore
     /// Non-zero while a system UI flow we initiated (Photos picker, Face ID) is on screen.
     private var systemInteractionDepth = 0
     private var backgroundedAt: Date?
 
+    var activeStore: VaultStore {
+        activeVaultKind == .primary ? primaryStore : decoyStore
+    }
+
+    var activePaths: VaultPaths {
+        VaultPaths(kind: activeVaultKind)
+    }
+
+    private var activeSession: VaultCryptoSession {
+        activeVaultKind == .primary ? primarySession : decoySession
+    }
+
     init() {
+        primaryStore = VaultStore(
+            session: primarySession,
+            paths: VaultPaths(kind: .primary)
+        )
+        decoyStore = VaultStore(
+            session: decoySession,
+            paths: VaultPaths(kind: .decoy)
+        )
         refreshConfig()
         Task { await VaultTemporaryFiles.shared.removeAll() }
         if !isSetup {
@@ -38,7 +64,8 @@ final class AppSession {
     }
 
     func refreshConfig() {
-        let config = VaultConfig.load()
+        let config = VaultConfig.load(from: activePaths)
+        let primaryConfig = VaultConfig.load(from: VaultPaths(kind: .primary))
         isSetup = config.isSetup
         biometricsEnabled = config.biometricsEnabled
         autoLockSeconds = config.autoLockSeconds
@@ -46,6 +73,8 @@ final class AppSession {
         panicModeEnabled = config.panicModeEnabled
         panicTriggers = config.panicTriggers
         panicDestination = config.panicDestination
+        decoyModeEnabled = primaryConfig.decoyModeEnabled
+        decoyConfigured = VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup
     }
 
     func showSetup() {
@@ -59,11 +88,12 @@ final class AppSession {
     func completeSetup(password: String, enableBiometrics: Bool) async throws {
         isBusy = true
         defer { isBusy = false }
-        let outcome = try await session.setup(password: password, enableBiometrics: enableBiometrics)
+        let outcome = try await primarySession.setup(password: password, enableBiometrics: enableBiometrics)
         refreshConfig()
         if enableBiometrics, !outcome.biometricsEnabled {
             statusMessage = "Face ID could not be enabled: \(outcome.biometricFailure ?? "unknown error"). You can retry from Settings."
         }
+        activeVaultKind = .primary
         isUnlocked = true
         route = .vault
         Haptics.success()
@@ -72,7 +102,27 @@ final class AppSession {
     func unlock(password: String) async throws {
         isBusy = true
         defer { isBusy = false }
-        try await session.unlock(password: password)
+        do {
+            try await primarySession.unlock(password: password, recordFailure: false)
+            activeVaultKind = .primary
+        } catch let error as SecurityError {
+            guard case .invalidPassword = error else { throw error }
+            let primaryConfig = VaultConfig.load(from: VaultPaths(kind: .primary))
+            guard primaryConfig.decoyModeEnabled,
+                  VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup else {
+                try await primarySession.recordFailedUnlock()
+                throw error
+            }
+
+            do {
+                try await decoySession.unlock(password: password, recordFailure: false)
+                activeVaultKind = .decoy
+            } catch {
+                try await primarySession.recordFailedUnlock()
+                throw SecurityError.invalidPassword
+            }
+        }
+        refreshConfig()
         isUnlocked = true
         route = .vault
         Haptics.success()
@@ -81,10 +131,83 @@ final class AppSession {
     func unlockWithBiometrics() async throws {
         isBusy = true
         defer { isBusy = false }
-        try await session.unlockWithBiometrics()
+        try await primarySession.unlockWithBiometrics()
+        activeVaultKind = .primary
+        refreshConfig()
         isUnlocked = true
         route = .vault
         Haptics.success()
+    }
+
+    func setupDecoy(password: String) async throws {
+        guard isUnlocked, activeVaultKind == .primary else {
+            throw SecurityError.sessionLocked
+        }
+        isBusy = true
+        defer { isBusy = false }
+        guard !VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup else {
+            throw SecurityError.alreadySetup
+        }
+        if try await primarySession.passwordMatches(password) {
+            throw SecurityError.decoyPasswordMatchesPrimary
+        }
+        try await decoySession.setup(password: password, enableBiometrics: false)
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        config.decoyModeEnabled = true
+        try config.save(to: VaultPaths(kind: .primary))
+        refreshConfig()
+    }
+
+    func changeDecoyPassword(current: String, newPassword: String) async throws {
+        guard isUnlocked, activeVaultKind == .primary else {
+            throw SecurityError.sessionLocked
+        }
+        if try await primarySession.passwordMatches(newPassword) {
+            throw SecurityError.decoyPasswordMatchesPrimary
+        }
+        try await decoySession.unlock(password: current, recordFailure: false)
+        do {
+            try await decoySession.changePassword(current: current, newPassword: newPassword)
+            await decoySession.lock()
+        } catch {
+            await decoySession.lock()
+            throw error
+        }
+    }
+
+    func setDecoyModeEnabled(_ enabled: Bool) throws {
+        guard activeVaultKind == .primary, decoyConfigured || !enabled else {
+            throw SecurityError.notSetup
+        }
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        config.decoyModeEnabled = enabled
+        try config.save(to: VaultPaths(kind: .primary))
+        decoyModeEnabled = enabled
+    }
+
+    func changeActivePassword(current: String, newPassword: String) async throws {
+        try await activeSession.changePassword(current: current, newPassword: newPassword)
+    }
+
+    func setActiveBiometricsEnabled(_ enabled: Bool) async throws {
+        try await activeSession.setBiometricsEnabled(enabled)
+    }
+
+    func wipeActiveVault() async throws {
+        try await activeSession.wipeVault()
+        if activeVaultKind == .primary {
+            activeVaultKind = .primary
+        }
+        refreshConfig()
+    }
+
+    func wipeDecoyVault() async throws {
+        guard activeVaultKind == .primary else { throw SecurityError.sessionLocked }
+        try await decoySession.wipeVault()
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        config.decoyModeEnabled = false
+        try config.save(to: VaultPaths(kind: .primary))
+        refreshConfig()
     }
 
     @discardableResult
@@ -93,7 +216,8 @@ final class AppSession {
         SnapshotShield.shared.setArmed(false)
 
         let cleanupTask = Task {
-            await session.lock()
+            await primarySession.lock()
+            await decoySession.lock()
             await VaultTemporaryFiles.shared.removeAll()
         }
         systemInteractionDepth = 0
@@ -106,6 +230,7 @@ final class AppSession {
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             isUnlocked = false
+            activeVaultKind = .primary
             route = .calculator
             statusMessage = nil
         }
@@ -171,14 +296,14 @@ final class AppSession {
     }
 
     func updateAutoLockSeconds(_ seconds: Int) throws {
-        var config = VaultConfig.load()
+        var config = VaultConfig.load(from: activePaths)
         config.autoLockSeconds = seconds
-        try config.save()
+        try config.save(to: activePaths)
         autoLockSeconds = seconds
     }
 
     private func orphanCleanupIfNeeded() async {
-        let config = VaultConfig.load()
+        let config = VaultConfig.load(from: VaultPaths(kind: .primary))
         if !config.isSetup {
             try? await KeychainStore.shared.wipeAll()
         }

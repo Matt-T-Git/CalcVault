@@ -33,7 +33,8 @@ struct VaultHomeView: View {
     }
 
     @Environment(AppSession.self) private var session
-    @State private var model = VaultViewModel()
+    private let store: VaultStore
+    @State private var model: VaultViewModel
     @State private var selectedSection: Section = .photos
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPicker = false
@@ -56,138 +57,13 @@ struct VaultHomeView: View {
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
+    init(store: VaultStore = .shared, paths: VaultPaths = VaultPaths()) {
+        self.store = store
+        _model = State(initialValue: VaultViewModel(store: store, paths: paths))
+    }
+
     var body: some View {
-        NavigationStack {
-            ZStack {
-                CalcTheme.vaultBackground.ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    Picker("Media", selection: $selectedSection) {
-                        ForEach(Section.allCases, id: \.self) { section in
-                            Text(section.rawValue)
-                                .tag(section)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 16)
-
-                    folderChipBar
-
-                    if let notice = session.statusMessage {
-                        noticeBanner(notice) { session.statusMessage = nil }
-                    } else if let notice = model.notice {
-                        noticeBanner(notice) { model.notice = nil }
-                    }
-
-                    if displayedItems.isEmpty && !model.isLoading {
-                        emptyState
-                    } else {
-                        ScrollView {
-                            LazyVGrid(columns: columns, spacing: 10) {
-                                ForEach(displayedItems) { item in
-                                    Button {
-                                        model.selectedItem = item
-                                    } label: {
-                                        VaultCell(item: item, image: model.thumbnailCache[item.id])
-                                    }
-                                    .buttonStyle(.plain)
-                                    .contextMenu { itemContextMenu(item) }
-                                }
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.top, 6)
-                            .padding(.bottom, 16)
-                        }
-                    }
-                }
-
-                if model.isLoading {
-                    ProgressView()
-                        .tint(CalcTheme.vaultAccent)
-                        .scaleEffect(1.2)
-                        .padding(24)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-                }
-            }
-            .navigationTitle("Vault")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        session.lockNow()
-                    } label: {
-                        Image(systemName: "lock.fill")
-                            .foregroundStyle(CalcTheme.vaultSecondary)
-                    }
-                }
-                // Adjacent leading items share one capsule background; a spacer splits them so
-                // the lock and settings each keep their own circle.
-                if #available(iOS 26.0, *) {
-                    ToolbarSpacer(.fixed, placement: .topBarLeading)
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                            .foregroundStyle(CalcTheme.vaultSecondary)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    if selectedSection != .files {
-                        Button {
-                            startSlideshow(from: nil)
-                        } label: {
-                            Image(systemName: "play.rectangle.fill")
-                                .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
-                        }
-                        .disabled(displayedItems.isEmpty)
-                        .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            Task {
-                                beginPickerFlow()
-                                await model.ensureLibraryAccess()
-                                showPicker = true
-                            }
-                        } label: {
-                            Label("Import from Photos", systemImage: "photo.on.rectangle")
-                        }
-                        Button {
-                            beginPickerFlow()
-                            showFileImporter = true
-                        } label: {
-                            Label("Import from Files", systemImage: "folder")
-                        }
-                        Button {
-                            presentNewFolder()
-                        } label: {
-                            Label("New Folder", systemImage: "folder.badge.plus")
-                        }
-                        if case .folder(let id) = model.libraryFilter,
-                           let folder = model.folder(withID: id),
-                           folder.isRoot {
-                            Button {
-                                beginRename(.newFolder(parentID: id))
-                            } label: {
-                                Label("New Subfolder", systemImage: "folder.badge.plus")
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "plus")
-                            .fontWeight(.semibold)
-                            .foregroundStyle(CalcTheme.vaultAccent)
-                    }
-                }
-            }
-            .toolbarBackground(CalcTheme.vaultBackground, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-        }
+        navigationRoot
         .photosPicker(
             isPresented: $showPicker,
             selection: $pickerItems,
@@ -200,19 +76,7 @@ struct VaultHomeView: View {
             allowedContentTypes: [.data],
             allowsMultipleSelection: true
         ) { result in
-            switch result {
-            case .success(let urls):
-                Task {
-                    await model.importFileURLs(urls)
-                    endPickerFlow()
-                }
-            case .failure(let error):
-                endPickerFlow()
-                let nsError = error as NSError
-                if nsError.code != NSUserCancelledError {
-                    model.errorText = error.localizedDescription
-                }
-            }
+            handleFileImportResult(result)
         }
         .task { await model.refresh() }
         .onChange(of: selectedSection) { _, _ in
@@ -234,90 +98,15 @@ struct VaultHomeView: View {
                 endPickerFlow()
             }
         }
-        .fullScreenCover(item: $model.selectedItem) { item in
-            MediaViewer(
-                items: displayedItems,
-                startItem: item,
-                onEdited: { editedItem in
-                    await model.refreshAfterEdit(of: editedItem)
-                },
-                onToggleFavorite: { toggledItem in
-                    await model.toggleFavorite(toggledItem)
-                },
-                onToggleHidden: { toggledItem in
-                    await model.toggleHiddenFromLibrary(toggledItem)
-                },
-                onRename: { selectedItem in
-                    model.selectedItem = nil
-                    beginRename(.item(selectedItem))
-                },
-                onMove: { selectedItem in
-                    model.selectedItem = nil
-                    model.pendingMoveItem = selectedItem
-                },
-                onShare: { selectedItem in
-                    model.selectedItem = nil
-                    model.exportWarning = .share(selectedItem)
-                },
-                onSaveToPhotos: { selectedItem in
-                    model.selectedItem = nil
-                    model.exportWarning = .saveToPhotos(selectedItem)
-                },
-                onCopy: { selectedItem in
-                    await model.copyImageToPasteboard(selectedItem)
-                }
-            )
+        .fullScreenCover(item: $model.selectedItem, content: mediaViewer)
+        .sheet(item: $model.infoItem, content: infoSheet)
+        .sheet(item: $model.pendingMoveItem, content: moveItemSheet)
+        .sheet(item: $folderAwaitingDestination, content: moveFolderSheet)
+        .sheet(isPresented: sharePresentationBinding) {
+            sharePresentation
         }
-        .sheet(item: $model.infoItem) { item in
-            ImageInfoView(item: item)
-        }
-        .sheet(item: $model.pendingMoveItem) { item in
-            MoveToFolderSheet(
-                folders: model.folders,
-                currentFolderID: item.folderID,
-                onSelect: { folderID in
-                    Task { await model.moveItem(item, to: folderID) }
-                },
-                onCreateFolder: {
-                    beginRename(.newFolder(parentID: nil))
-                }
-            )
-        }
-        .sheet(item: $folderAwaitingDestination) { folder in
-            MoveToFolderSheet(
-                folders: model.folders.filter {
-                    $0.id != folder.id && $0.parentID != folder.id
-                },
-                currentFolderID: nil,
-                onSelect: { destination in
-                    Task {
-                        await model.deleteFolder(folder, disposition: .moveTo(destination))
-                    }
-                }
-            )
-        }
-        .sheet(isPresented: Binding(
-            get: { model.shareURL != nil },
-            set: { if !$0 { model.finishShare() } }
-        )) {
-            if let url = model.shareURL {
-                ActivityShareSheet(items: [url]) {
-                    model.finishShare()
-                }
-            }
-        }
-        .fullScreenCover(item: $model.editItem) { item in
-            ImageEditView(item: item) {
-                await model.refreshAfterEdit(of: item)
-            }
-        }
-        .fullScreenCover(item: $slideshow) { presentation in
-            VaultSlideshowView(
-                items: presentation.items,
-                mode: presentation.mode,
-                startIndex: presentation.startIndex
-            )
-        }
+        .fullScreenCover(item: $model.editItem, content: editSheet)
+        .fullScreenCover(item: $slideshow, content: slideshowView)
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
@@ -330,6 +119,17 @@ struct VaultHomeView: View {
             showFileImporter = false
             showSettings = false
             slideshow = nil
+        }
+    }
+
+    private var navigationRoot: some View {
+        NavigationStack {
+            vaultContent
+            .navigationTitle("Vault")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(content: vaultToolbar)
+            .toolbarBackground(CalcTheme.vaultBackground, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         }
     }
 
@@ -828,14 +628,286 @@ struct VaultHomeView: View {
         session.beginSystemInteraction()
     }
 
+    private func handleFileImportResult(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            Task {
+                await model.importFileURLs(urls)
+                endPickerFlow()
+            }
+        case .failure(let error):
+            endPickerFlow()
+            let nsError = error as NSError
+            if nsError.code != NSUserCancelledError {
+                model.errorText = error.localizedDescription
+            }
+        }
+    }
+
     private func endPickerFlow() {
         guard pickerFlowActive else { return }
         pickerFlowActive = false
         session.endSystemInteraction()
     }
 
+    @ToolbarContentBuilder
+    private func vaultToolbar() -> some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                session.lockNow()
+            } label: {
+                Image(systemName: "lock.fill")
+                    .foregroundStyle(CalcTheme.vaultSecondary)
+            }
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarLeading)
+        }
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .foregroundStyle(CalcTheme.vaultSecondary)
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if selectedSection != .files {
+                Button {
+                    startSlideshow(from: nil)
+                } label: {
+                    Image(systemName: "play.rectangle.fill")
+                        .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
+                }
+                .disabled(displayedItems.isEmpty)
+                .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            importMenu
+        }
+    }
+
+    private var importMenu: some View {
+        Menu {
+            Button {
+                Task {
+                    beginPickerFlow()
+                    await model.ensureLibraryAccess()
+                    showPicker = true
+                }
+            } label: {
+                Label("Import from Photos", systemImage: "photo.on.rectangle")
+            }
+            Button {
+                beginPickerFlow()
+                showFileImporter = true
+            } label: {
+                Label("Import from Files", systemImage: "folder")
+            }
+            Button {
+                presentNewFolder()
+            } label: {
+                Label("New Folder", systemImage: "folder.badge.plus")
+            }
+            if case .folder(let id) = model.libraryFilter,
+               let folder = model.folder(withID: id),
+               folder.isRoot {
+                Button {
+                    beginRename(.newFolder(parentID: id))
+                } label: {
+                    Label("New Subfolder", systemImage: "folder.badge.plus")
+                }
+            }
+        } label: {
+            Image(systemName: "plus")
+                .fontWeight(.semibold)
+                .foregroundStyle(CalcTheme.vaultAccent)
+        }
+    }
+
+    private var vaultContent: AnyView {
+        AnyView(ZStack {
+            CalcTheme.vaultBackground.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                mediaPicker
+                folderChipBar
+                noticeView
+                itemsContent
+            }
+
+            if model.isLoading {
+                loadingOverlay
+            }
+        })
+    }
+
     private var displayedItems: [VaultItem] {
         model.displayedItems(mediaType: selectedSection.mediaType)
+    }
+
+    private var sharePresentationBinding: Binding<Bool> {
+        Binding(
+            get: { model.shareURL != nil },
+            set: { if !$0 { model.finishShare() } }
+        )
+    }
+
+    @ViewBuilder
+    private var sharePresentation: some View {
+        if let url = model.shareURL {
+            shareSheet(url: url)
+        }
+    }
+
+    private var mediaPicker: some View {
+        Picker("Media", selection: $selectedSection) {
+            ForEach(Section.allCases, id: \.self) { section in
+                Text(section.rawValue)
+                    .tag(section)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 16)
+    }
+
+    @ViewBuilder
+    private var noticeView: some View {
+        if let notice = session.statusMessage {
+            noticeBanner(notice) { session.statusMessage = nil }
+        } else if let notice = model.notice {
+            noticeBanner(notice) { model.notice = nil }
+        }
+    }
+
+    @ViewBuilder
+    private var itemsContent: some View {
+        if displayedItems.isEmpty && !model.isLoading {
+            emptyState
+        } else {
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 10) {
+                    ForEach(displayedItems) { item in
+                        vaultGridItem(item)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 16)
+            }
+        }
+    }
+
+    private var loadingOverlay: some View {
+        ProgressView()
+            .tint(CalcTheme.vaultAccent)
+            .scaleEffect(1.2)
+            .padding(24)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func moveItemSheet(_ item: VaultItem) -> AnyView {
+        AnyView(MoveToFolderSheet(
+            folders: model.folders,
+            currentFolderID: item.folderID,
+            onSelect: { folderID in
+                Task { await model.moveItem(item, to: folderID) }
+            },
+            onCreateFolder: {
+                beginRename(.newFolder(parentID: nil))
+            }
+        ))
+    }
+
+    private func slideshowView(_ presentation: SlideshowPresentation) -> AnyView {
+        AnyView(VaultSlideshowView(
+            items: presentation.items,
+            mode: presentation.mode,
+            store: store,
+            paths: session.activePaths,
+            startIndex: presentation.startIndex
+        ))
+    }
+
+    private func infoSheet(item: VaultItem) -> AnyView {
+        AnyView(ImageInfoView(item: item, store: store))
+    }
+
+    private func editSheet(item: VaultItem) -> AnyView {
+        AnyView(ImageEditView(item: item, store: store, onSaved: {
+            await model.refreshAfterEdit(of: item)
+        }))
+    }
+
+    private func shareSheet(url: URL) -> some View {
+        ActivityShareSheet(items: [url]) {
+            model.finishShare()
+        }
+    }
+
+    private func moveFolderSheet(_ folder: VaultFolder) -> AnyView {
+        let availableFolders = model.folders.filter {
+            $0.id != folder.id && $0.parentID != folder.id
+        }
+        return AnyView(MoveToFolderSheet(
+            folders: availableFolders,
+            currentFolderID: nil,
+            onSelect: { destination in
+                Task {
+                    await model.deleteFolder(folder, disposition: .moveTo(destination))
+                }
+            }
+        ))
+    }
+
+    private func vaultGridItem(_ item: VaultItem) -> some View {
+        Button {
+            model.selectedItem = item
+        } label: {
+            VaultCell(item: item, image: model.thumbnailCache[item.id])
+        }
+        .buttonStyle(.plain)
+        .contextMenu { itemContextMenu(item) }
+    }
+
+    private func mediaViewer(item: VaultItem) -> AnyView {
+        AnyView(MediaViewer(
+            items: displayedItems,
+            startItem: item,
+            store: store,
+            paths: session.activePaths,
+            onEdited: { editedItem in
+                await model.refreshAfterEdit(of: editedItem)
+            },
+            onToggleFavorite: { toggledItem in
+                await model.toggleFavorite(toggledItem)
+            },
+            onToggleHidden: { toggledItem in
+                await model.toggleHiddenFromLibrary(toggledItem)
+            },
+            onRename: { selectedItem in
+                model.selectedItem = nil
+                beginRename(.item(selectedItem))
+            },
+            onMove: { selectedItem in
+                model.selectedItem = nil
+                model.pendingMoveItem = selectedItem
+            },
+            onShare: { selectedItem in
+                model.selectedItem = nil
+                model.exportWarning = .share(selectedItem)
+            },
+            onSaveToPhotos: { selectedItem in
+                model.selectedItem = nil
+                model.exportWarning = .saveToPhotos(selectedItem)
+            },
+            onCopy: { selectedItem in
+                await model.copyImageToPasteboard(selectedItem)
+            }
+        ))
     }
 
     private func startSlideshow(from item: VaultItem?) {

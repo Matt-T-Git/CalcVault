@@ -7,14 +7,13 @@ enum SecurePasteboard {
     private static var clearTask: Task<Void, Never>?
     private static var changeCountAtCopy: Int?
 
-    static func copyImage(_ image: UIImage) {
+    static func copyImage(_ image: UIImage, clearAfter seconds: Int? = nil) {
         clear()
         let pasteboard = UIPasteboard.general
         pasteboard.image = image
         changeCountAtCopy = pasteboard.changeCount
 
-        let seconds = VaultConfig.load().clipboardClearSeconds
-        guard seconds > 0 else { return }
+        guard let seconds, seconds > 0 else { return }
 
         clearTask = Task {
             try? await Task.sleep(for: .seconds(seconds))

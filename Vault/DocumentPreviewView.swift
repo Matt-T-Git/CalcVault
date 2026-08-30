@@ -5,6 +5,7 @@ import QuickLook
 struct DocumentPreviewView: View {
     let item: VaultItem
     let isActive: Bool
+    let store: VaultStore
 
     @State private var text: String?
     @State private var previewURL: URL?
@@ -111,7 +112,7 @@ struct DocumentPreviewView: View {
             isLoading = true
             defer { isLoading = false }
             do {
-                previewURL = try await VaultTempExport.decryptToTempFile(item)
+                previewURL = try await VaultTempExport.decryptToTempFile(item, store: store)
             } catch is CancellationError {
                 return
             } catch {
@@ -126,7 +127,7 @@ struct DocumentPreviewView: View {
             isLoading = true
             defer { isLoading = false }
             do {
-                let data = try await VaultStore.shared.decryptItemData(item)
+                let data = try await store.decryptItemData(item)
                 try Task.checkCancellation()
                 guard let decoded = decodeText(data) else {
                     throw SecurityError.previewUnavailable
@@ -152,7 +153,7 @@ struct DocumentPreviewView: View {
         errorText = nil
         defer { isLoading = false }
         do {
-            let url = try await VaultTempExport.decryptToTempFile(item)
+            let url = try await VaultTempExport.decryptToTempFile(item, store: store)
             guard QLPreviewController.canPreview(url as NSURL) else {
                 VaultTempExport.removeTempFile(url)
                 throw SecurityError.previewUnavailable

@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct ImageInfoView: View {
     let item: VaultItem
+    let store: VaultStore
 
     @Environment(\.dismiss) private var dismiss
     @State private var sections: [ImageMetadataSection] = []
@@ -68,10 +69,10 @@ struct ImageInfoView: View {
         do {
             switch item.mediaType {
             case .image:
-                let data = try await VaultStore.shared.decryptItemData(item)
+                let data = try await store.decryptItemData(item)
                 sections = ImageMetadataReader.sections(from: data)
             case .video:
-                let url = try await VaultTempExport.decryptToTempFile(item)
+                let url = try await VaultTempExport.decryptToTempFile(item, store: store)
                 defer { VaultTempExport.removeTempFile(url) }
                 sections = await VideoMetadataReader.sections(from: url, byteCount: item.byteSize)
             case .file:
@@ -96,7 +97,7 @@ struct ImageInfoView: View {
     private func documentSections() async throws -> [ImageMetadataSection] {
         guard let type = UTType(item.uti) else { return [] }
         if type.conforms(to: .pdf) {
-            let url = try await VaultTempExport.decryptToTempFile(item)
+            let url = try await VaultTempExport.decryptToTempFile(item, store: store)
             defer { VaultTempExport.removeTempFile(url) }
             guard let document = PDFDocument(url: url) else { return [] }
             var fields = [
@@ -114,7 +115,7 @@ struct ImageInfoView: View {
         }
 
         if type.conforms(to: .text), item.byteSize <= 5 * 1024 * 1024 {
-            let data = try await VaultStore.shared.decryptItemData(item)
+            let data = try await store.decryptItemData(item)
             guard let text = String(data: data, encoding: .utf8) else { return [] }
             return [
                 ImageMetadataSection(

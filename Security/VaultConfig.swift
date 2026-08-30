@@ -15,6 +15,8 @@ struct VaultConfig: Codable, Sendable {
     var panicModeEnabled: Bool
     var panicTriggers: Set<PanicTrigger>
     var panicDestination: PanicDestination
+    /// Stored in the primary configuration and controls whether the decoy credential is accepted.
+    var decoyModeEnabled: Bool
     var isSetup: Bool
     var failedAttempts: Int
     var lockoutUntil: Date?
@@ -30,6 +32,7 @@ struct VaultConfig: Codable, Sendable {
         panicModeEnabled: Bool = false,
         panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases),
         panicDestination: PanicDestination = .calculator,
+        decoyModeEnabled: Bool = false,
         isSetup: Bool,
         failedAttempts: Int,
         lockoutUntil: Date?
@@ -44,6 +47,7 @@ struct VaultConfig: Codable, Sendable {
         self.panicModeEnabled = panicModeEnabled
         self.panicTriggers = panicTriggers
         self.panicDestination = panicDestination
+        self.decoyModeEnabled = decoyModeEnabled
         self.isSetup = isSetup
         self.failedAttempts = failedAttempts
         self.lockoutUntil = lockoutUntil
@@ -60,6 +64,7 @@ struct VaultConfig: Codable, Sendable {
         panicModeEnabled: false,
         panicTriggers: Set(PanicTrigger.allCases),
         panicDestination: .calculator,
+        decoyModeEnabled: false,
         isSetup: false,
         failedAttempts: 0,
         lockoutUntil: nil
@@ -85,6 +90,7 @@ struct VaultConfig: Codable, Sendable {
         case panicModeEnabled
         case panicTriggers
         case panicDestination
+        case decoyModeEnabled
         case isSetup
         case failedAttempts
         case lockoutUntil
@@ -112,22 +118,23 @@ struct VaultConfig: Codable, Sendable {
         }
         panicDestination = try values.decodeIfPresent(PanicDestination.self, forKey: .panicDestination)
             ?? .calculator
+        decoyModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .decoyModeEnabled) ?? false
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
         failedAttempts = try values.decode(Int.self, forKey: .failedAttempts)
         lockoutUntil = try values.decodeIfPresent(Date.self, forKey: .lockoutUntil)
     }
 
-    static func load() -> VaultConfig {
-        guard let data = try? Data(contentsOf: VaultPaths.configFile),
+    static func load(from paths: VaultPaths = VaultPaths()) -> VaultConfig {
+        guard let data = try? Data(contentsOf: paths.configFile),
               let config = try? PropertyListDecoder().decode(VaultConfig.self, from: data) else {
             return .default
         }
         return config
     }
 
-    func save() throws {
-        try VaultPaths.ensureDirectories()
+    func save(to paths: VaultPaths = VaultPaths()) throws {
+        try paths.ensureDirectories()
         let data = try PropertyListEncoder().encode(self)
-        try VaultPaths.writeProtected(data, to: VaultPaths.configFile)
+        try VaultPaths.writeProtected(data, to: paths.configFile)
     }
 }

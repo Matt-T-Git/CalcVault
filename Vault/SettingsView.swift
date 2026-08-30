@@ -23,6 +23,9 @@ struct SettingsView: View {
     @State private var panicModeEnabled = false
     @State private var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
     @State private var panicDestination: PanicDestination = .calculator
+    @State private var decoyModeEnabled = false
+    @State private var showDecoySetup = false
+    @State private var showDecoyWipeConfirm = false
 
     private var biometricLabel: String {
         switch biometricType {
@@ -45,7 +48,7 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
-                    if biometricType != .none {
+                    if biometricType != .none, session.activeVaultKind == .primary {
                         Toggle(isOn: Binding(
                             get: { biometricsEnabled },
                             set: { newValue in
@@ -83,6 +86,44 @@ struct SettingsView: View {
                         Text("Unlock Memory with \(biometricLabel) by holding the calculator display. You can turn this off at any time.")
                     }
                     Text("When enabled, screenshots hide decrypted photos and videos, while screen recording and AirPlay hide all of Memory. App-switcher protection remains enabled separately.")
+                }
+
+                if session.activeVaultKind == .primary {
+                    Section {
+                        Toggle(isOn: Binding(
+                            get: { decoyModeEnabled },
+                            set: { enabled in
+                                if enabled && !session.decoyConfigured {
+                                    showDecoySetup = true
+                                } else {
+                                    saveDecoyMode(enabled)
+                                }
+                            }
+                        )) {
+                            Label("Enable Decoy Vault", systemImage: "rectangle.on.rectangle")
+                        }
+                        .tint(CalcTheme.vaultAccent)
+
+                        if session.decoyConfigured {
+                            Button {
+                                showDecoySetup = true
+                            } label: {
+                                Label("Change Decoy Code", systemImage: "key")
+                            }
+
+                            Button("Erase Decoy Vault", role: .destructive) {
+                                showDecoyWipeConfirm = true
+                            }
+                        } else {
+                            Text("Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault.")
+                                .font(.footnote)
+                                .foregroundStyle(CalcTheme.vaultSecondary)
+                        }
+                    } header: {
+                        Text("Decoy Vault")
+                    } footer: {
+                        Text("Optional duress mode. Set up and manage it only from the real vault. The decoy is disabled until you enable it.")
+                    }
                 }
 
                 Section {
@@ -169,11 +210,11 @@ struct SettingsView: View {
                 }
 
                 Section("Danger Zone") {
-                    Text("Erasing Memory permanently deletes every encrypted photo, video, and file. This action cannot be undone.")
+                    Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in that vault. This action cannot be undone.")
                         .font(.footnote)
-                        .foregroundStyle(.red.opacity(0.9))
+                        .foregroundStyle(CalcTheme.vaultSecondary)
 
-                    Button("Erase All Content", role: .destructive) {
+                    Button("Erase \(activeVaultName) Content", role: .destructive) {
                         showWipeConfirm = true
                     }
                 }
@@ -199,14 +240,24 @@ struct SettingsView: View {
             .sheet(isPresented: $showChangePassword) {
                 changePasswordSheet
             }
+            .sheet(isPresented: $showDecoySetup) {
+                DecoyCodeSheet(isChange: session.decoyConfigured) { current, password in
+                    if let current {
+                        try await session.changeDecoyPassword(current: current, newPassword: password)
+                    } else {
+                        try await session.setupDecoy(password: password)
+                    }
+                    decoyModeEnabled = true
+                }
+            }
             .overlay {
                 if showWipeConfirm {
                     ConfirmDialog(
-                        title: "Erase all memory?",
+                        title: "Erase \(activeVaultName)?",
                         confirmTitle: "Erase",
                         message: {
                             VStack(spacing: 14) {
-                                Text("This permanently deletes all encrypted items and resets the calculator.")
+                                Text("This permanently deletes all encrypted items in the \(activeVaultName.lowercased()).")
                                 Text("This cannot be undone.")
                                     .fontWeight(.bold)
                                     .foregroundStyle(.red)
@@ -219,12 +270,31 @@ struct SettingsView: View {
                         }
                     )
                     .transition(.themedDialog)
+                } else if showDecoyWipeConfirm {
+                    ConfirmDialog(
+                        title: "Erase decoy vault?",
+                        confirmTitle: "Erase Decoy",
+                        message: {
+                            VStack(spacing: 14) {
+                                Text("This permanently deletes all content stored in the decoy vault.")
+                                Text("The real vault is not affected.")
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(.white)
+                            }
+                        },
+                        onCancel: { showDecoyWipeConfirm = false },
+                        onConfirm: {
+                            showDecoyWipeConfirm = false
+                            Task { await wipeDecoy() }
+                        }
+                    )
+                    .transition(.themedDialog)
                 }
             }
             .animation(CalcTheme.spring, value: showWipeConfirm)
             .onAppear {
                 biometricsEnabled = session.biometricsEnabled
-                let config = VaultConfig.load()
+                let config = VaultConfig.load(from: session.activePaths)
                 photoSlideshowSeconds = config.photoSlideshowSeconds
                 videoPlaybackRate = config.videoPlaybackRate
                 clipboardClearSeconds = config.clipboardClearSeconds
@@ -232,6 +302,7 @@ struct SettingsView: View {
                 panicModeEnabled = config.panicModeEnabled
                 panicTriggers = config.panicTriggers
                 panicDestination = config.panicDestination
+                decoyModeEnabled = session.decoyModeEnabled
                 refreshBiometricAvailability()
             }
         }
@@ -282,7 +353,7 @@ struct SettingsView: View {
         isTogglingBiometrics = true
         defer { isTogglingBiometrics = false }
         do {
-            try await VaultCryptoSession.shared.setBiometricsEnabled(enabled)
+            try await session.setActiveBiometricsEnabled(enabled)
             session.refreshConfig()
             biometricsEnabled = enabled
             message = enabled ? "\(biometricLabel) enabled." : "\(biometricLabel) disabled."
@@ -296,10 +367,10 @@ struct SettingsView: View {
 
     private func saveSlideshowSettings() {
         do {
-            var config = VaultConfig.load()
+            var config = VaultConfig.load(from: session.activePaths)
             config.photoSlideshowSeconds = photoSlideshowSeconds
             config.videoPlaybackRate = videoPlaybackRate
-            try config.save()
+            try config.save(to: session.activePaths)
         } catch {
             message = "Could not save slideshow settings: \(error.localizedDescription)"
         }
@@ -307,9 +378,9 @@ struct SettingsView: View {
 
     private func saveClipboardSettings() {
         do {
-            var config = VaultConfig.load()
+            var config = VaultConfig.load(from: session.activePaths)
             config.clipboardClearSeconds = clipboardClearSeconds
-            try config.save()
+            try config.save(to: session.activePaths)
             message = clipboardClearSeconds == 0
                 ? "Clipboard auto-clear off. Copies still clear when Memory locks."
                 : "Clipboard will clear after \(VaultConfig.clipboardTTLOptions.first { $0.seconds == clipboardClearSeconds }?.label.lowercased() ?? "\(clipboardClearSeconds)s")."
@@ -320,9 +391,9 @@ struct SettingsView: View {
 
     private func saveScreenCaptureSetting() {
         do {
-            var config = VaultConfig.load()
+            var config = VaultConfig.load(from: session.activePaths)
             config.screenCaptureProtectionEnabled = screenCaptureProtectionEnabled
-            try config.save()
+            try config.save(to: session.activePaths)
             session.refreshConfig()
             message = screenCaptureProtectionEnabled
                 ? "Screen capture protection enabled."
@@ -335,14 +406,25 @@ struct SettingsView: View {
 
     private func savePanicSettings() {
         do {
-            var config = VaultConfig.load()
+            var config = VaultConfig.load(from: session.activePaths)
             config.panicModeEnabled = panicModeEnabled
             config.panicTriggers = panicTriggers
             config.panicDestination = panicDestination
-            try config.save()
+            try config.save(to: session.activePaths)
             session.refreshConfig()
         } catch {
             message = "Could not save panic settings: \(error.localizedDescription)"
+        }
+    }
+
+    private func saveDecoyMode(_ enabled: Bool) {
+        do {
+            try session.setDecoyModeEnabled(enabled)
+            decoyModeEnabled = enabled
+            message = enabled ? "Decoy vault enabled." : "Decoy vault disabled."
+        } catch {
+            decoyModeEnabled = session.decoyModeEnabled
+            message = error.localizedDescription
         }
     }
 
@@ -353,11 +435,15 @@ struct SettingsView: View {
         return "\(panicTriggers.count) selected"
     }
 
+    private var activeVaultName: String {
+        session.activeVaultKind == .primary ? "Real Vault" : "Decoy Vault"
+    }
+
     private func changePassword() async {
         isBusy = true
         defer { isBusy = false }
         do {
-            try await VaultCryptoSession.shared.changePassword(current: currentPassword, newPassword: newPassword)
+            try await session.changeActivePassword(current: currentPassword, newPassword: newPassword)
             currentPassword = ""
             newPassword = ""
             confirmPassword = ""
@@ -372,10 +458,21 @@ struct SettingsView: View {
 
     private func wipe() async {
         do {
-            try await VaultCryptoSession.shared.wipeVault()
+            try await session.wipeActiveVault()
             session.refreshConfig()
             session.lockNow()
             dismiss()
+            Haptics.warning()
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func wipeDecoy() async {
+        do {
+            try await session.wipeDecoyVault()
+            decoyModeEnabled = false
+            message = "Decoy vault erased."
             Haptics.warning()
         } catch {
             message = error.localizedDescription
@@ -534,5 +631,77 @@ private struct PanicMotionIllustration: View {
             }
             .foregroundStyle(CalcTheme.vaultAccent)
         }
+    }
+}
+
+private struct DecoyCodeSheet: View {
+    let isChange: Bool
+    let onSave: (String?, String) async throws -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var currentCode = ""
+    @State private var newCode = ""
+    @State private var confirmCode = ""
+    @State private var errorText: String?
+    @State private var isSaving = false
+
+    private var canSave: Bool {
+        newCode.count >= 8 &&
+        newCode == confirmCode &&
+        (!isChange || currentCode.count >= 8)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    if isChange {
+                        SecureField("Current decoy code", text: $currentCode)
+                    }
+                    SecureField("New decoy code", text: $newCode)
+                    SecureField("Confirm new code", text: $confirmCode)
+                } footer: {
+                    Text("Use a code that is different from the real vault code. At least 8 characters.")
+                }
+
+                if let errorText {
+                    Section {
+                        Text(errorText)
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+            .navigationTitle(isChange ? "Change Decoy Code" : "Set Up Decoy Vault")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        Task { await save() }
+                    }
+                    .disabled(!canSave || isSaving)
+                }
+            }
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func save() async {
+        guard canSave else { return }
+        isSaving = true
+        errorText = nil
+        do {
+            try await onSave(isChange ? currentCode : nil, newCode)
+            currentCode = ""
+            newCode = ""
+            confirmCode = ""
+            dismiss()
+        } catch {
+            errorText = error.localizedDescription
+        }
+        isSaving = false
     }
 }

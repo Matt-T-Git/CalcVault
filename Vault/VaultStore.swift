@@ -8,8 +8,17 @@ import PDFKit
 actor VaultStore {
     static let shared = VaultStore()
 
-    private let session = VaultCryptoSession.shared
+    let session: VaultCryptoSession
+    private let paths: VaultPaths
     private let largeThreshold: Int64 = 8 * 1024 * 1024 // 8 MB → chunked path
+
+    init(
+        session: VaultCryptoSession = .shared,
+        paths: VaultPaths = VaultPaths()
+    ) {
+        self.session = session
+        self.paths = paths
+    }
 
     func listItems() async throws -> [VaultItem] {
         let manifest = try await session.loadManifest()
@@ -138,14 +147,14 @@ actor VaultStore {
         let size = Int64(values.fileSize ?? 0)
         let isLarge = size >= largeThreshold || uti.vaultMediaType == .video
         let id = UUID()
-        let blobURL = VaultPaths.blobURL(for: id)
+        let blobURL = paths.blobURL(for: id)
         let stagedBlobURL = blobURL.appendingPathExtension("partial")
         var committed = false
         defer {
             try? FileManager.default.removeItem(at: stagedBlobURL)
             if !committed {
                 try? FileManager.default.removeItem(at: blobURL)
-                try? FileManager.default.removeItem(at: VaultPaths.thumbURL(for: id))
+                try? FileManager.default.removeItem(at: paths.thumbURL(for: id))
             }
         }
 
@@ -159,7 +168,7 @@ actor VaultStore {
 
         if let thumb = await makeThumbnail(from: sourceURL, type: uti.vaultMediaType, uti: uti) {
             let encryptedThumb = try await session.encryptPayload(thumb, fileID: id)
-            try VaultPaths.writeProtected(encryptedThumb, to: VaultPaths.thumbURL(for: id))
+            try VaultPaths.writeProtected(encryptedThumb, to: paths.thumbURL(for: id))
         }
 
         let item = VaultItem(
@@ -197,8 +206,8 @@ actor VaultStore {
         var manifest = try await session.loadManifest()
         manifest.items.removeAll { $0.id == id }
         try await session.persistManifest(manifest)
-        try? FileManager.default.removeItem(at: VaultPaths.blobURL(for: id))
-        try? FileManager.default.removeItem(at: VaultPaths.thumbURL(for: id))
+        try? FileManager.default.removeItem(at: paths.blobURL(for: id))
+        try? FileManager.default.removeItem(at: paths.thumbURL(for: id))
     }
 
     /// Replaces an existing image blob/thumbnail while keeping the same vault id.
@@ -218,7 +227,7 @@ actor VaultStore {
 
         if let thumb = downsampleImage(at: temp, maxPixel: 400) {
             let encryptedThumb = try await session.encryptPayload(thumb, fileID: item.id)
-            try VaultPaths.writeProtected(encryptedThumb, to: VaultPaths.thumbURL(for: item.id))
+            try VaultPaths.writeProtected(encryptedThumb, to: paths.thumbURL(for: item.id))
         }
 
         var updated = item
@@ -247,7 +256,7 @@ actor VaultStore {
     }
 
     func loadThumbnail(_ id: UUID) async throws -> Data? {
-        let url = VaultPaths.thumbURL(for: id)
+        let url = paths.thumbURL(for: id)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         let encrypted = try Data(contentsOf: url)
         return try await session.decryptPayload(encrypted, fileID: id)

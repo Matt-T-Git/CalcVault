@@ -5,6 +5,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case encryptionFailed
     case decryptionFailed
     case invalidPassword
+    case decoyPasswordMatchesPrimary
     case keychain(OSStatus)
     case notSetup
     case alreadySetup
@@ -28,6 +29,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .encryptionFailed: return "Encryption failed."
         case .decryptionFailed: return "Decryption failed."
         case .invalidPassword: return "Incorrect password."
+        case .decoyPasswordMatchesPrimary: return "The decoy code must be different from the real vault code."
         case .keychain(let status): return "Keychain error (\(status))."
         case .notSetup: return "Vault is not set up."
         case .alreadySetup: return "Vault is already set up."

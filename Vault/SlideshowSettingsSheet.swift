@@ -3,6 +3,7 @@ import SwiftUI
 /// Slideshow speed controls, reachable from the slideshow itself rather than only from Settings.
 struct SlideshowSettingsSheet: View {
     let mode: VaultSlideshowView.Mode
+    let paths: VaultPaths
     /// Called after a change is saved so the running slideshow can pick up the new timing.
     var onChange: () -> Void
 
@@ -51,17 +52,17 @@ struct SlideshowSettingsSheet: View {
         }
         .presentationDetents([.height(240), .medium])
         .onAppear {
-            let config = VaultConfig.load()
+            let config = VaultConfig.load(from: paths)
             photoSlideshowSeconds = config.photoSlideshowSeconds
             videoPlaybackRate = config.videoPlaybackRate
         }
     }
 
     private func save() {
-        var config = VaultConfig.load()
+        var config = VaultConfig.load(from: paths)
         config.photoSlideshowSeconds = photoSlideshowSeconds
         config.videoPlaybackRate = videoPlaybackRate
-        try? config.save()
+        try? config.save(to: paths)
         onChange()
     }
 }
