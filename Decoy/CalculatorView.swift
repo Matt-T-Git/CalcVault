@@ -9,6 +9,8 @@ struct CalculatorView: View {
     @State private var errorText: String?
     @State private var biometricAvailable = false
     @State private var sheetDragOffset: CGFloat = 0
+    @State private var scientificInverse = false
+    @State private var angleUnit: CalculatorEngine.AngleUnit = .radians
 
     var body: some View {
         ZStack {
@@ -22,6 +24,9 @@ struct CalculatorView: View {
                     display
                         .frame(maxHeight: .infinity, alignment: .bottom)
 
+                    if session.scientificModeEnabled {
+                        scientificKeypad(keySize: max(42, keySize * 0.58))
+                    }
                     keypad(keySize: keySize)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -140,6 +145,140 @@ struct CalculatorView: View {
         }
         .padding(.horizontal, Self.keypadPadding)
         .frame(maxWidth: Self.keypadMaxWidth)
+    }
+
+    private func scientificKeypad(keySize: CGFloat) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                scientificToggle(
+                    "2nd",
+                    isActive: scientificInverse,
+                    keySize: keySize
+                ) {
+                    scientificInverse.toggle()
+                }
+                scientificToggle(
+                    angleUnit == .radians ? "RAD" : "DEG",
+                    isActive: false,
+                    keySize: keySize
+                ) {
+                    angleUnit = angleUnit == .radians ? .degrees : .radians
+                }
+                scientificFunction("sin", .sine, keySize: keySize)
+                scientificFunction("cos", .cosine, keySize: keySize)
+                scientificFunction("tan", .tangent, keySize: keySize)
+            }
+            HStack(spacing: 8) {
+                scientificFunction("ln", .naturalLog, keySize: keySize)
+                scientificFunction("log", .commonLog, keySize: keySize)
+                scientificFunction("√x", .squareRoot, keySize: keySize)
+                scientificFunction("x²", .square, keySize: keySize)
+                scientificFunction("1/x", .reciprocal, keySize: keySize)
+            }
+            HStack(spacing: 8) {
+                scientificFunction("eˣ", .exponential, keySize: keySize)
+                scientificFunction("10ˣ", .tenPower, keySize: keySize)
+                Button {
+                    engine.setOperation(.power)
+                } label: {
+                    Text("xʸ")
+                }
+                .buttonStyle(keyStyle(
+                    fill: CalcTheme.operatorKey,
+                    pressedFill: CalcTheme.operatorKeyPressed,
+                    foreground: .white,
+                    keySize: keySize
+                ))
+                .frame(maxWidth: .infinity)
+                .frame(height: keySize)
+                scientificConstant("π", value: .pi, keySize: keySize)
+                scientificFunction("x!", .factorial, keySize: keySize)
+            }
+        }
+        .frame(maxWidth: Self.keypadMaxWidth)
+        .padding(.horizontal, Self.keypadPadding)
+    }
+
+    private func scientificToggle(
+        _ title: String,
+        isActive: Bool,
+        keySize: CGFloat,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: max(14, keySize * 0.27), weight: .semibold, design: .rounded))
+                .minimumScaleFactor(0.6)
+        }
+        .buttonStyle(keyStyle(
+            fill: isActive ? CalcTheme.operatorKey : CalcTheme.functionKey,
+            pressedFill: CalcTheme.digitKeyPressed,
+            foreground: isActive ? .white : .black,
+            keySize: keySize
+        ))
+        .frame(maxWidth: .infinity)
+        .frame(height: keySize)
+    }
+
+    private func scientificFunction(
+        _ title: String,
+        _ operation: CalculatorEngine.UnaryOperation,
+        keySize: CGFloat
+    ) -> some View {
+        Button {
+            engine.applyUnary(operation, inverse: scientificInverse, angleUnit: angleUnit)
+        } label: {
+            Text(scientificTitle(title, operation: operation))
+                .font(.system(size: max(14, keySize * 0.27), weight: .semibold, design: .rounded))
+                .minimumScaleFactor(0.55)
+        }
+        .buttonStyle(keyStyle(
+            fill: CalcTheme.functionKey,
+            pressedFill: CalcTheme.digitKeyPressed,
+            foreground: .black,
+            keySize: keySize
+        ))
+        .frame(maxWidth: .infinity)
+        .frame(height: keySize)
+    }
+
+    private func scientificTitle(
+        _ title: String,
+        operation: CalculatorEngine.UnaryOperation
+    ) -> String {
+        guard scientificInverse else { return title }
+        switch operation {
+        case .sine: return "sin⁻¹"
+        case .cosine: return "cos⁻¹"
+        case .tangent: return "tan⁻¹"
+        case .squareRoot: return "∛x"
+        case .square: return "√x"
+        case .exponential: return "ln"
+        case .tenPower: return "log"
+        case .naturalLog: return "eˣ"
+        case .commonLog: return "10ˣ"
+        default: return title
+        }
+    }
+
+    private func scientificConstant(
+        _ title: String,
+        value: Double,
+        keySize: CGFloat
+    ) -> some View {
+        Button {
+            engine.inputConstant(value)
+        } label: {
+            Text(title)
+        }
+        .buttonStyle(keyStyle(
+            fill: CalcTheme.functionKey,
+            pressedFill: CalcTheme.digitKeyPressed,
+            foreground: .black,
+            keySize: keySize
+        ))
+        .frame(maxWidth: .infinity)
+        .frame(height: keySize)
     }
 
     private func keyFontSize(_ keySize: CGFloat) -> CGFloat {

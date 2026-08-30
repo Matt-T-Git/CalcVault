@@ -13,6 +13,27 @@ final class CalculatorEngine {
         case subtract = "−"
         case multiply = "×"
         case divide = "÷"
+        case power = "^"
+    }
+
+    enum AngleUnit: Equatable {
+        case radians
+        case degrees
+    }
+
+    enum UnaryOperation: Equatable {
+        case square
+        case cube
+        case squareRoot
+        case reciprocal
+        case exponential
+        case tenPower
+        case naturalLog
+        case commonLog
+        case sine
+        case cosine
+        case tangent
+        case factorial
     }
 
     private enum Token {
@@ -74,6 +95,68 @@ final class CalculatorEngine {
             entry = format(value / 100)
         } else if let value = lastNumber() {
             replaceLastNumber(value / 100)
+        }
+        refresh()
+    }
+
+    func inputConstant(_ value: Double) {
+        Haptics.keyTap()
+        if isShowingResult { startFresh() }
+        entry = format(value)
+        refresh()
+    }
+
+    func applyUnary(
+        _ operation: UnaryOperation,
+        inverse: Bool = false,
+        angleUnit: AngleUnit = .radians
+    ) {
+        Haptics.operatorTap()
+        guard let value = entry.flatMap(Double.init) ?? lastNumber() else { return }
+
+        let result: Double?
+        switch operation {
+        case .square:
+            result = inverse ? (value >= 0 ? sqrt(value) : nil) : value * value
+        case .cube:
+            result = inverse ? cbrt(value) : value * value * value
+        case .squareRoot:
+            result = inverse ? cbrt(value) : (value >= 0 ? sqrt(value) : nil)
+        case .reciprocal:
+            result = value == 0 ? nil : 1 / value
+        case .exponential:
+            result = inverse ? (value > 0 ? log(value) : nil) : exp(value)
+        case .tenPower:
+            result = inverse ? (value > 0 ? log10(value) : nil) : pow(10, value)
+        case .naturalLog:
+            result = inverse ? exp(value) : (value > 0 ? log(value) : nil)
+        case .commonLog:
+            result = inverse ? pow(10, value) : (value > 0 ? log10(value) : nil)
+        case .sine:
+            result = trig(value, inverse: inverse, unit: angleUnit, forward: Foundation.sin, inverseFunction: Foundation.asin)
+        case .cosine:
+            result = trig(value, inverse: inverse, unit: angleUnit, forward: Foundation.cos, inverseFunction: Foundation.acos)
+        case .tangent:
+            result = trig(value, inverse: inverse, unit: angleUnit, forward: Foundation.tan, inverseFunction: Foundation.atan)
+        case .factorial:
+            result = factorial(value)
+        }
+
+        guard let result, result.isFinite else {
+            entry = nil
+            tokens = [.number(0)]
+            display = "Error"
+            expressionHint = ""
+            isShowingResult = true
+            return
+        }
+
+        if entry != nil {
+            entry = format(result)
+            isShowingResult = false
+        } else {
+            replaceLastNumber(result)
+            isShowingResult = tokens.count == 1
         }
         refresh()
     }
@@ -218,7 +301,7 @@ final class CalculatorEngine {
         var index = 1
         while index + 1 < items.count {
             guard case .op(let op) = items[index], case .number(let value) = items[index + 1] else { break }
-            if op == .multiply || op == .divide {
+            if op == .multiply || op == .divide || op == .power {
                 guard let folded = apply(op, lhs: values.removeLast(), rhs: value) else { return nil }
                 values.append(folded)
             } else {
@@ -242,6 +325,30 @@ final class CalculatorEngine {
         case .subtract: lhs - rhs
         case .multiply: lhs * rhs
         case .divide: rhs == 0 ? nil : lhs / rhs
+        case .power: pow(lhs, rhs)
+        }
+    }
+
+    private func trig(
+        _ value: Double,
+        inverse: Bool,
+        unit: AngleUnit,
+        forward: (Double) -> Double,
+        inverseFunction: (Double) -> Double
+    ) -> Double? {
+        if inverse {
+            let result = inverseFunction(value)
+            return unit == .degrees ? result * 180 / Double.pi : result
+        }
+        let radians = unit == .degrees ? value * Double.pi / 180 : value
+        return forward(radians)
+    }
+
+    private func factorial(_ value: Double) -> Double? {
+        guard value >= 0, value.rounded() == value, value <= 170 else { return nil }
+        if value == 0 { return 1 }
+        return (1...Int(value)).reduce(1) { result, next in
+            result * Double(next)
         }
     }
 

@@ -7,7 +7,31 @@ final class PanicModeTests: XCTestCase {
         XCTAssertEqual(PanicTrigger.allCases.count, 4)
         XCTAssertEqual(VaultConfig.default.panicTriggers, Set(PanicTrigger.allCases))
         XCTAssertEqual(VaultConfig.default.panicDestination, .calculator)
+        XCTAssertFalse(VaultConfig.default.scientificModeEnabled)
         XCTAssertFalse(VaultConfig.default.decoyModeEnabled)
+    }
+
+    @MainActor
+    func testScientificOperationsAreAvailableWithoutChangingBasicMode() {
+        let engine = CalculatorEngine()
+        engine.inputDigit("9")
+        engine.applyUnary(.squareRoot)
+        XCTAssertEqual(engine.display, "3")
+
+        engine.clear()
+        engine.inputDigit("2")
+        engine.setOperation(.add)
+        engine.inputDigit("9")
+        engine.applyUnary(.squareRoot)
+        engine.equals()
+        XCTAssertEqual(engine.display, "5")
+
+        engine.clear()
+        engine.inputDigit("4")
+        engine.setOperation(.power)
+        engine.inputDigit("2")
+        engine.equals()
+        XCTAssertEqual(engine.display, "16")
     }
 
     func testDecoyStorageNamespaceIsSeparateFromPrimary() {
@@ -62,6 +86,7 @@ final class PanicModeTests: XCTestCase {
         XCTAssertTrue(decoded.panicModeEnabled)
         XCTAssertEqual(decoded.panicTriggers, [.flip, .flick])
         XCTAssertEqual(decoded.panicDestination, .weather)
+        XCTAssertFalse(decoded.scientificModeEnabled)
     }
 
     func testOlderConfigDefaultsNewPanicSettings() throws {

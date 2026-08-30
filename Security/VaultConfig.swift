@@ -15,6 +15,7 @@ struct VaultConfig: Codable, Sendable {
     var panicModeEnabled: Bool
     var panicTriggers: Set<PanicTrigger>
     var panicDestination: PanicDestination
+    var scientificModeEnabled: Bool
     /// Stored in the primary configuration and controls whether the decoy credential is accepted.
     var decoyModeEnabled: Bool
     var isSetup: Bool
@@ -32,6 +33,7 @@ struct VaultConfig: Codable, Sendable {
         panicModeEnabled: Bool = false,
         panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases),
         panicDestination: PanicDestination = .calculator,
+        scientificModeEnabled: Bool = false,
         decoyModeEnabled: Bool = false,
         isSetup: Bool,
         failedAttempts: Int,
@@ -47,6 +49,7 @@ struct VaultConfig: Codable, Sendable {
         self.panicModeEnabled = panicModeEnabled
         self.panicTriggers = panicTriggers
         self.panicDestination = panicDestination
+        self.scientificModeEnabled = scientificModeEnabled
         self.decoyModeEnabled = decoyModeEnabled
         self.isSetup = isSetup
         self.failedAttempts = failedAttempts
@@ -64,6 +67,7 @@ struct VaultConfig: Codable, Sendable {
         panicModeEnabled: false,
         panicTriggers: Set(PanicTrigger.allCases),
         panicDestination: .calculator,
+        scientificModeEnabled: false,
         decoyModeEnabled: false,
         isSetup: false,
         failedAttempts: 0,
@@ -90,6 +94,7 @@ struct VaultConfig: Codable, Sendable {
         case panicModeEnabled
         case panicTriggers
         case panicDestination
+        case scientificModeEnabled
         case decoyModeEnabled
         case isSetup
         case failedAttempts
@@ -118,6 +123,7 @@ struct VaultConfig: Codable, Sendable {
         }
         panicDestination = try values.decodeIfPresent(PanicDestination.self, forKey: .panicDestination)
             ?? .calculator
+        scientificModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .scientificModeEnabled) ?? false
         decoyModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .decoyModeEnabled) ?? false
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
         failedAttempts = try values.decode(Int.self, forKey: .failedAttempts)

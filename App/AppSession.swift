@@ -20,6 +20,7 @@ final class AppSession {
     var panicModeEnabled = false
     var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
     var panicDestination: PanicDestination = .calculator
+    var scientificModeEnabled = false
     var decoyModeEnabled = false
     var decoyConfigured = false
     var statusMessage: String?
@@ -73,6 +74,7 @@ final class AppSession {
         panicModeEnabled = config.panicModeEnabled
         panicTriggers = config.panicTriggers
         panicDestination = config.panicDestination
+        scientificModeEnabled = config.scientificModeEnabled
         decoyModeEnabled = primaryConfig.decoyModeEnabled
         decoyConfigured = VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup
     }
@@ -231,6 +233,7 @@ final class AppSession {
         withTransaction(transaction) {
             isUnlocked = false
             activeVaultKind = .primary
+            refreshConfig()
             route = .calculator
             statusMessage = nil
         }

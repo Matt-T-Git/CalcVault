@@ -23,6 +23,7 @@ struct SettingsView: View {
     @State private var panicModeEnabled = false
     @State private var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
     @State private var panicDestination: PanicDestination = .calculator
+    @State private var scientificModeEnabled = false
     @State private var decoyModeEnabled = false
     @State private var showDecoySetup = false
     @State private var showDecoyWipeConfirm = false
@@ -88,6 +89,18 @@ struct SettingsView: View {
                     Text("When enabled, screenshots hide decrypted photos and videos, while screen recording and AirPlay hide all of Memory. App-switcher protection remains enabled separately.")
                 }
 
+                Section {
+                    Toggle("Scientific Mode", isOn: $scientificModeEnabled)
+                        .tint(CalcTheme.vaultAccent)
+                        .onChange(of: scientificModeEnabled) { _, _ in
+                            saveScientificMode()
+                        }
+                } header: {
+                    Text("Calculator")
+                } footer: {
+                    Text("Adds advanced scientific functions to the calculator. It is off by default.")
+                }
+
                 if session.activeVaultKind == .primary {
                     Section {
                         Toggle(isOn: Binding(
@@ -111,7 +124,7 @@ struct SettingsView: View {
                                 Label("Change Decoy Code", systemImage: "key")
                             }
 
-                            Button("Erase Decoy Vault", role: .destructive) {
+                            Button("Erase All Decoy Vault Content", role: .destructive) {
                                 showDecoyWipeConfirm = true
                             }
                         } else {
@@ -219,7 +232,7 @@ struct SettingsView: View {
                         .font(.footnote)
                         .foregroundStyle(CalcTheme.vaultSecondary)
 
-                    Button("Erase \(activeVaultName) Content", role: .destructive) {
+                    Button("Erase All \(activeVaultName) Content", role: .destructive) {
                         showWipeConfirm = true
                     }
                 }
@@ -307,6 +320,7 @@ struct SettingsView: View {
                 panicModeEnabled = config.panicModeEnabled
                 panicTriggers = config.panicTriggers
                 panicDestination = config.panicDestination
+                scientificModeEnabled = config.scientificModeEnabled
                 decoyModeEnabled = session.decoyModeEnabled
                 refreshBiometricAvailability()
             }
@@ -419,6 +433,18 @@ struct SettingsView: View {
             session.refreshConfig()
         } catch {
             message = "Could not save panic settings: \(error.localizedDescription)"
+        }
+    }
+
+    private func saveScientificMode() {
+        do {
+            var config = VaultConfig.load(from: session.activePaths)
+            config.scientificModeEnabled = scientificModeEnabled
+            try config.save(to: session.activePaths)
+            session.refreshConfig()
+        } catch {
+            scientificModeEnabled = session.scientificModeEnabled
+            message = "Could not save calculator settings: \(error.localizedDescription)"
         }
     }
 
