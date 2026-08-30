@@ -44,7 +44,13 @@ struct CalculatorView: View {
                     if session.scientificModeEnabled {
                         scientificKeypad(keySize: max(42, keySize * 0.9))
                     }
-                    keypad(keySize: keySize)
+                    
+                    keypad(
+                        keySize: keySize,
+                        horizontalSpacing: session.scientificModeEnabled
+                            ? standardKeySpacing(for: keySize)
+                            : Self.keySpacing
+                    )
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -98,6 +104,12 @@ struct CalculatorView: View {
         return min(max(keySize * scale, 10), session.scientificModeEnabled ? 18 : 30)
     }
 
+    private func standardKeySpacing(for keySize: CGFloat) -> CGFloat {
+        let scientificSize = max(42, keySize * 0.9)
+        let scientificWidth = scientificSize * 5 + 8 * 4
+        return max(Self.keySpacing, (scientificWidth - keySize * 4) / 3)
+    }
+
     private var display: some View {
         VStack(alignment: .trailing, spacing: 6) {
             Text(engine.expressionHint)
@@ -144,8 +156,8 @@ struct CalculatorView: View {
         )
     }
 
-    private func keypad(keySize: CGFloat) -> some View {
-        Grid(horizontalSpacing: Self.keySpacing, verticalSpacing: rowSpacing(keySize: keySize)) {
+    private func keypad(keySize: CGFloat, horizontalSpacing: CGFloat) -> some View {
+        Grid(horizontalSpacing: horizontalSpacing, verticalSpacing: rowSpacing(keySize: keySize)) {
             GridRow {
                 clearOrMemoryKey(keySize: keySize)
                 functionKey("±", keySize: keySize) { engine.toggleSign() }
@@ -178,11 +190,11 @@ struct CalculatorView: View {
                     Text("0")
                         .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
                         .foregroundStyle(.white)
-                        .frame(width: keySize * 2 + Self.keySpacing, height: keySize)
+                        .frame(width: keySize * 2 + horizontalSpacing, height: keySize)
                         .background(Capsule().fill(CalcTheme.digitKey))
                 }
                 .gridCellColumns(2)
-                .frame(width: keySize * 2 + Self.keySpacing, height: keySize)
+                .frame(width: keySize * 2 + horizontalSpacing, height: keySize)
                 .accessibilityIdentifier("calculator.digit.0")
 
                 Button {
