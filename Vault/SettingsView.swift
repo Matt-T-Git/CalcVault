@@ -169,6 +169,10 @@ struct SettingsView: View {
                 }
 
                 Section("Danger Zone") {
+                    Text("Erasing Memory permanently deletes every encrypted photo, video, and file. This action cannot be undone.")
+                        .font(.footnote)
+                        .foregroundStyle(.red.opacity(0.9))
+
                     Button("Erase All Content", role: .destructive) {
                         showWipeConfirm = true
                     }
@@ -382,28 +386,42 @@ struct SettingsView: View {
 private struct PanicTriggerSettingsView: View {
     @Binding var selection: Set<PanicTrigger>
     let onChange: () -> Void
+    @State private var infoTrigger: PanicTrigger?
 
     var body: some View {
         List {
             Section {
                 ForEach(PanicTrigger.allCases) { trigger in
-                    Toggle(isOn: Binding(
-                        get: { selection.contains(trigger) },
-                        set: { enabled in
-                            if enabled {
-                                selection.insert(trigger)
-                            } else if selection.count > 1 {
-                                selection.remove(trigger)
+                    HStack(spacing: 12) {
+                        Toggle(isOn: Binding(
+                            get: { selection.contains(trigger) },
+                            set: { enabled in
+                                if enabled {
+                                    selection.insert(trigger)
+                                } else if selection.count > 1 {
+                                    selection.remove(trigger)
+                                }
+                                onChange()
                             }
-                            onChange()
+                        )) {
+                            Label(trigger.title, systemImage: trigger.systemImage)
                         }
-                    )) {
-                        Label(trigger.title, systemImage: trigger.systemImage)
+                        .tint(CalcTheme.vaultAccent)
+
+                        Button {
+                            infoTrigger = trigger
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .font(.title3)
+                                .foregroundStyle(CalcTheme.vaultAccent)
+                                .frame(width: 30, height: 30)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("How to use \(trigger.title)")
                     }
-                    .tint(CalcTheme.vaultAccent)
                 }
             } footer: {
-                Text("Choose at least one. Shake and face-down hold are available alongside Flick and Flip.")
+                Text("Choose at least one. Tap the info button beside a trigger to see the required motion.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -411,5 +429,110 @@ private struct PanicTriggerSettingsView: View {
         .navigationTitle("Panic Triggers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .sheet(item: $infoTrigger) { trigger in
+            PanicTriggerInfoView(trigger: trigger)
+        }
+    }
+}
+
+private struct PanicTriggerInfoView: View {
+    let trigger: PanicTrigger
+
+    private var instructions: String {
+        switch trigger {
+        case .shake:
+            "Give the device a firm shake while Memory is open."
+        case .faceDown:
+            "Place the screen face-down and keep it there for about 1.5 seconds."
+        case .flick:
+            "Make one sharp, forceful flick of the device."
+        case .flip:
+            "Turn the screen face-down, then face-up again within about 1.25 seconds."
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 24) {
+                Text(trigger.title)
+                    .font(.system(size: 25, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+
+                PanicMotionIllustration(trigger: trigger)
+                    .frame(height: 160)
+
+                Text(instructions)
+                    .font(.system(size: 16, design: .rounded))
+                    .foregroundStyle(CalcTheme.vaultSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+
+                Spacer()
+            }
+            .padding(.top, 28)
+            .frame(maxWidth: .infinity)
+            .background(CalcTheme.vaultBackground.ignoresSafeArea())
+            .navigationTitle("How to use")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .presentationDetents([.medium])
+    }
+}
+
+private struct PanicMotionIllustration: View {
+    let trigger: PanicTrigger
+
+    var body: some View {
+        switch trigger {
+        case .shake:
+            HStack(spacing: 22) {
+                Image(systemName: "arrow.left")
+                Image(systemName: "iphone.gen3")
+                    .font(.system(size: 62, weight: .light))
+                Image(systemName: "arrow.right")
+            }
+            .font(.system(size: 30, weight: .semibold))
+            .foregroundStyle(CalcTheme.vaultAccent)
+
+        case .faceDown:
+            VStack(spacing: 10) {
+                Image(systemName: "iphone.gen3")
+                    .font(.system(size: 62, weight: .light))
+                Image(systemName: "arrow.down")
+                    .font(.title2.weight(.semibold))
+                Text("Hold")
+                    .font(.headline)
+            }
+            .foregroundStyle(CalcTheme.vaultAccent)
+
+        case .flick:
+            HStack(spacing: 20) {
+                Image(systemName: "iphone.gen3")
+                    .font(.system(size: 62, weight: .light))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 34, weight: .semibold))
+            }
+            .foregroundStyle(CalcTheme.vaultAccent)
+
+        case .flip:
+            HStack(spacing: 14) {
+                VStack(spacing: 8) {
+                    Image(systemName: "iphone.gen3")
+                        .font(.system(size: 52, weight: .light))
+                    Image(systemName: "arrow.down")
+                        .font(.title3.weight(.semibold))
+                }
+                Image(systemName: "arrow.right")
+                    .font(.title2.weight(.semibold))
+                VStack(spacing: 8) {
+                    Image(systemName: "iphone.gen3")
+                        .font(.system(size: 52, weight: .light))
+                    Image(systemName: "arrow.up")
+                        .font(.title3.weight(.semibold))
+                }
+            }
+            .foregroundStyle(CalcTheme.vaultAccent)
+        }
     }
 }

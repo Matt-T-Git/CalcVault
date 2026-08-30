@@ -19,7 +19,7 @@ enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendab
         case .shake: "Shake"
         case .faceDown: "Face-down hold"
         case .flick: "Flick"
-        case .flip: "Flip"
+        case .flip: "Face-down and back"
         }
     }
 
@@ -28,7 +28,7 @@ enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendab
         case .shake: "iphone.gen3.motion"
         case .faceDown: "iphone.gen3"
         case .flick: "hand.point.right"
-        case .flip: "arrow.up.and.down.circle"
+        case .flip: "arrow.down.and.arrow.up.circle"
         }
     }
 }
@@ -97,7 +97,7 @@ final class PanicModeController: NSObject {
     private var triggers: Set<PanicTrigger> = []
     private let motionManager = CMMotionManager()
     private var isMotionMonitoring = false
-    private var flipStartedAt: Date?
+    private var faceDownStartedAt: Date?
     private var cooldownUntil = Date.distantPast
     private var orientationObserver: NSObjectProtocol?
 
@@ -159,7 +159,7 @@ final class PanicModeController: NSObject {
         faceDownTask?.cancel()
         faceDownTask = nil
         lastFaceDown = false
-        flipStartedAt = nil
+        faceDownStartedAt = nil
     }
 
     private var lastFaceDown = false
@@ -172,25 +172,29 @@ final class PanicModeController: NSObject {
         if isFaceDown != lastFaceDown {
             lastFaceDown = isFaceDown
             faceDownTask?.cancel()
-            if isFaceDown, triggers.contains(.faceDown) {
-                faceDownTask = Task { [weak self] in
-                    try? await Task.sleep(for: .milliseconds(500))
-                    guard !Task.isCancelled else { return }
-                    guard UIDevice.current.orientation == .faceDown else { return }
-                    self?.trigger(.faceDown)
+            if isFaceDown, (triggers.contains(.faceDown) || triggers.contains(.flip)) {
+                faceDownStartedAt = Date()
+                if triggers.contains(.faceDown) {
+                    faceDownTask = Task { [weak self] in
+                        // Keep this longer than the face-down-and-back window so a quick
+                        // movement is classified as the latter rather than both triggers.
+                        try? await Task.sleep(for: .milliseconds(1500))
+                        guard !Task.isCancelled else { return }
+                        guard UIDevice.current.orientation == .faceDown else { return }
+                        self?.trigger(.faceDown)
+                    }
                 }
             } else {
                 faceDownTask = nil
             }
         }
 
-        if orientation == .portraitUpsideDown {
-            flipStartedAt = Date()
+        if isFaceDown {
             return
         }
 
-        guard orientation == .portrait, let startedAt = flipStartedAt else { return }
-        flipStartedAt = nil
+        guard orientation == .faceUp, let startedAt = faceDownStartedAt else { return }
+        faceDownStartedAt = nil
         guard Date().timeIntervalSince(startedAt) <= 1.25 else { return }
         trigger(.flip)
     }
