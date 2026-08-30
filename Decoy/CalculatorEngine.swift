@@ -363,7 +363,12 @@ final class CalculatorEngine {
 
     private func runningTotalText() -> String {
         // Mid-entry with no operator yet: echo the keystrokes so "0." and trailing zeros show.
-        if tokens.isEmpty, let entry { return entry }
+        if tokens.isEmpty, let entry {
+            if (entry.contains("e") || entry.contains("E")), let entryValue {
+                return format(entryValue)
+            }
+            return entry
+        }
 
         let working = workingTokens()
         guard !working.isEmpty else { return "0" }
