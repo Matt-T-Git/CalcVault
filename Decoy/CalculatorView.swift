@@ -412,7 +412,8 @@ struct IPhoneCalculatorView: View {
             powerOperationActive = false
             engine.backspace()
         } label: {
-            Image(systemName: "delete.left")
+            Image(systemName: "delete.backward")
+                .frame(width: keySize * 0.42, height: keySize * 0.42)
         }
         .buttonStyle(keyStyle(fill: CalcTheme.functionKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
