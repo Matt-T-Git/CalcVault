@@ -228,7 +228,7 @@ struct SettingsView: View {
                 }
 
                 Section("Danger Zone") {
-                    Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in that vault. \n\nThis action cannot be undone.")
+                    Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault. \n\nThis action cannot be undone.")
                         .font(.footnote)
                         .foregroundStyle(CalcTheme.vaultSecondary)
 
