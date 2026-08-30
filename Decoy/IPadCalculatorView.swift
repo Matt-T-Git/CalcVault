@@ -118,10 +118,10 @@ struct IPadCalculatorView: View {
         let availableHeight = height - 230 - 24
         let vertical: CGFloat
         if session.scientificModeEnabled {
-            let fixedHeight = 3 * Self.scientificVerticalSpacing
+            let fixedHeight = 5 * Self.scientificVerticalSpacing
                 + 4 * 24
                 + Self.keypadSectionSpacing
-            vertical = (availableHeight - fixedHeight) / (5 + 3 * 0.80)
+            vertical = (availableHeight - fixedHeight) / (5 + 5 * 0.80)
         } else {
             vertical = (availableHeight - 4 * 24) / 5
         }
@@ -228,6 +228,20 @@ struct IPadCalculatorView: View {
                 scientificConstant("π", value: .pi, keySize: keySize)
                 scientificFunction("x!", .factorial, keySize: keySize)
             }
+            scientificRow(keySize: keySize) {
+                scientificFunction("x³", .cube, keySize: keySize)
+                scientificFunction("∛x", .cubeRoot, keySize: keySize)
+                scientificFunction("sinh", .hyperbolicSine, keySize: keySize)
+                scientificFunction("cosh", .hyperbolicCosine, keySize: keySize)
+                scientificFunction("tanh", .hyperbolicTangent, keySize: keySize)
+            }
+            scientificRow(keySize: keySize) {
+                scientificConstant("e", value: Foundation.exp(1), keySize: keySize)
+                scientificFunction("abs", .absolute, keySize: keySize)
+                scientificExponentKey(keySize: keySize)
+                scientificRandomKey(keySize: keySize)
+                scientificModuloKey(keySize: keySize)
+            }
         }
     }
 
@@ -322,6 +336,43 @@ struct IPadCalculatorView: View {
         .accessibilityIdentifier("calculator.constant.\(title)")
     }
 
+    private func scientificExponentKey(keySize: CGFloat) -> some View {
+        Button {
+            engine.inputExponent()
+        } label: {
+            Text("EE")
+        }
+        .buttonStyle(scientificStyle(fill: CalcTheme.scientificKey, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityLabel("Scientific exponent")
+        .accessibilityIdentifier("calculator.scientific.EE")
+    }
+
+    private func scientificRandomKey(keySize: CGFloat) -> some View {
+        Button {
+            engine.random()
+        } label: {
+            Text("Rand")
+        }
+        .buttonStyle(scientificStyle(fill: CalcTheme.scientificKey, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityLabel("Random number")
+        .accessibilityIdentifier("calculator.scientific.Rand")
+    }
+
+    private func scientificModuloKey(keySize: CGFloat) -> some View {
+        Button {
+            powerOperationActive = false
+            engine.setOperation(.modulo)
+        } label: {
+            Text("mod")
+        }
+        .buttonStyle(scientificStyle(fill: CalcTheme.scientificKey, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityLabel("Modulus")
+        .accessibilityIdentifier("calculator.scientific.mod")
+    }
+
     private func scientificTitle(_ title: String, operation: CalculatorEngine.UnaryOperation) -> String {
         guard scientificInverse else { return title }
         switch operation {
@@ -330,10 +381,15 @@ struct IPadCalculatorView: View {
         case .tangent: return "tan⁻¹"
         case .squareRoot: return "∛x"
         case .square: return "√x"
+        case .cubeRoot: return "x³"
+        case .cube: return "∛x"
         case .exponential: return "ln"
         case .tenPower: return "log"
         case .naturalLog: return "eˣ"
         case .commonLog: return "10ˣ"
+        case .hyperbolicSine: return "sinh⁻¹"
+        case .hyperbolicCosine: return "cosh⁻¹"
+        case .hyperbolicTangent: return "tanh⁻¹"
         default: return title
         }
     }

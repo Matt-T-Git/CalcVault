@@ -48,6 +48,32 @@ final class PanicModeTests: XCTestCase {
         XCTAssertEqual(engine.display, "12")
     }
 
+    @MainActor
+    func testExpandedScientificOperations() {
+        let engine = CalculatorEngine()
+        engine.inputDigit("2")
+        engine.applyUnary(.cube)
+        XCTAssertEqual(engine.display, "8")
+
+        engine.clear()
+        engine.inputDigit("8")
+        engine.applyUnary(.cubeRoot)
+        XCTAssertEqual(engine.display, "2")
+
+        engine.clear()
+        engine.inputDigit("1")
+        engine.inputExponent()
+        engine.inputDigit("2")
+        XCTAssertEqual(engine.display, "100")
+
+        engine.clear()
+        engine.inputDigit("1")
+        engine.setOperation(.modulo)
+        engine.inputDigit("3")
+        engine.equals()
+        XCTAssertEqual(engine.display, "1")
+    }
+
     func testDecoyStorageNamespaceIsSeparateFromPrimary() {
         let primary = VaultPaths(kind: .primary)
         let decoy = VaultPaths(kind: .decoy)

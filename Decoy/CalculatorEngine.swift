@@ -14,6 +14,7 @@ final class CalculatorEngine {
         case multiply = "×"
         case divide = "÷"
         case power = "^"
+        case modulo = "mod"
     }
 
     enum AngleUnit: Equatable {
@@ -25,6 +26,7 @@ final class CalculatorEngine {
         case square
         case cube
         case squareRoot
+        case cubeRoot
         case reciprocal
         case exponential
         case tenPower
@@ -34,6 +36,10 @@ final class CalculatorEngine {
         case cosine
         case tangent
         case factorial
+        case hyperbolicSine
+        case hyperbolicCosine
+        case hyperbolicTangent
+        case absolute
     }
 
     private enum Token {
@@ -44,6 +50,7 @@ final class CalculatorEngine {
     private var tokens: [Token] = []
     /// Digits being typed right now, kept as text so "0." and trailing zeros survive.
     private var entry: String?
+    private var exponentEntry = false
     private var isShowingResult = false
     private var repeatOperation: Operation?
     private var repeatOperand: Double?
@@ -57,6 +64,7 @@ final class CalculatorEngine {
         if next == "-0" { next = "-" }
         guard next.filter(\.isNumber).count < 12 else { return }
         entry = next + digit
+        if exponentEntry { exponentEntry = false }
         refresh()
     }
 
@@ -64,10 +72,31 @@ final class CalculatorEngine {
         Haptics.keyTap()
         if isShowingResult { startFresh() }
 
+        guard !exponentEntry else { return }
         var next = entry ?? "0"
         if next.isEmpty || next == "-" { next += "0" }
         if !next.contains(".") { next += "." }
         entry = next
+        refresh()
+    }
+
+    func inputExponent() {
+        Haptics.keyTap()
+        if isShowingResult { startFresh() }
+
+        var next = entry ?? "0"
+        guard !next.contains("e"), !next.contains("E") else { return }
+        if next.isEmpty || next == "-" { next += "0" }
+        entry = next + "e"
+        exponentEntry = true
+        refresh()
+    }
+
+    func random() {
+        Haptics.keyTap()
+        if isShowingResult { startFresh() }
+        entry = format(Double.random(in: 0..<1))
+        exponentEntry = false
         refresh()
     }
 
@@ -76,13 +105,16 @@ final class CalculatorEngine {
         guard !isShowingResult else { return }
 
         if let current = entry {
-            entry = current.count > 1 ? String(current.dropLast()) : nil
+            let next = current.count > 1 ? String(current.dropLast()) : nil
+            entry = next
+            exponentEntry = next?.hasSuffix("e") == true
         } else if case .op = tokens.last {
             tokens.removeLast()
         } else if tokens.count == 1, case .number(let value) = tokens[0] {
             tokens.removeAll()
             let current = format(value)
             entry = current.count > 1 ? String(current.dropLast()) : nil
+            exponentEntry = false
         }
         refresh()
     }
@@ -119,6 +151,7 @@ final class CalculatorEngine {
         Haptics.keyTap()
         if isShowingResult { startFresh() }
         entry = format(value)
+        exponentEntry = false
         refresh()
     }
 
@@ -138,6 +171,8 @@ final class CalculatorEngine {
             result = inverse ? cbrt(value) : value * value * value
         case .squareRoot:
             result = inverse ? cbrt(value) : (value >= 0 ? sqrt(value) : nil)
+        case .cubeRoot:
+            result = inverse ? value * value * value : cbrt(value)
         case .reciprocal:
             result = value == 0 ? nil : 1 / value
         case .exponential:
@@ -156,6 +191,14 @@ final class CalculatorEngine {
             result = trig(value, inverse: inverse, unit: angleUnit, forward: Foundation.tan, inverseFunction: Foundation.atan)
         case .factorial:
             result = factorial(value)
+        case .hyperbolicSine:
+            result = inverse ? Foundation.asinh(value) : Foundation.sinh(value)
+        case .hyperbolicCosine:
+            result = inverse ? Foundation.acosh(value) : Foundation.cosh(value)
+        case .hyperbolicTangent:
+            result = inverse ? Foundation.atanh(value) : Foundation.tanh(value)
+        case .absolute:
+            result = abs(value)
         }
 
         guard let result, result.isFinite else {
@@ -220,6 +263,7 @@ final class CalculatorEngine {
     private func finish(result: Double?, expression: String) {
         expressionHint = expression.isEmpty ? "" : expression + " ="
         entry = nil
+        exponentEntry = false
         isShowingResult = true
         tokens = [.number(result ?? 0)]
         display = result.map(format) ?? "Error"
@@ -228,6 +272,7 @@ final class CalculatorEngine {
     private func startFresh() {
         tokens = []
         entry = nil
+        exponentEntry = false
         expressionHint = ""
         isShowingResult = false
     }
@@ -252,6 +297,7 @@ final class CalculatorEngine {
     private func commitEntry() {
         guard let entry, let value = Double(entry) else { return }
         self.entry = nil
+        exponentEntry = false
         if case .number = tokens.last {
             tokens[tokens.count - 1] = .number(value)
         } else {
@@ -317,7 +363,7 @@ final class CalculatorEngine {
         var index = 1
         while index + 1 < items.count {
             guard case .op(let op) = items[index], case .number(let value) = items[index + 1] else { break }
-            if op == .multiply || op == .divide || op == .power {
+            if op == .multiply || op == .divide || op == .power || op == .modulo {
                 guard let folded = apply(op, lhs: values.removeLast(), rhs: value) else { return nil }
                 values.append(folded)
             } else {
@@ -342,6 +388,7 @@ final class CalculatorEngine {
         case .multiply: lhs * rhs
         case .divide: rhs == 0 ? nil : lhs / rhs
         case .power: pow(lhs, rhs)
+        case .modulo: rhs == 0 ? nil : lhs.truncatingRemainder(dividingBy: rhs)
         }
     }
 
