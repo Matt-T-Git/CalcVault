@@ -1,0 +1,52 @@
+import XCTest
+
+final class AccessibilitySmokeTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = launchArguments
+        app.launch()
+    }
+
+    private var launchArguments: [String] {
+        var arguments = ["--accessibility-smoke"]
+        if name.contains("LargeText") {
+            arguments += [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        } else if name.contains("RTL") {
+            arguments += [
+                "-AppleLanguages",
+                "(ar)",
+                "-AppleLocale",
+                "ar_SA"
+            ]
+        }
+        return arguments
+    }
+
+    func testCalculatorHasDiscoverablePrimaryControls() {
+        XCTAssertTrue(app.buttons["0"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["calculator.memory"].exists)
+        XCTAssertTrue(app.buttons["calculator.digit.7"].exists)
+        XCTAssertTrue(app.buttons["calculator.operator.+"].exists)
+        XCTAssertTrue(app.buttons["calculator.function.%"].exists)
+        XCTAssertEqual(app.buttons["calculator.operator.+"].label, "+")
+        XCTAssertTrue(app.buttons["calculator.memory"].label.contains("Memory"))
+    }
+
+    func testCalculatorControlsRemainReachableWithLargeText() {
+        XCTAssertTrue(app.buttons["calculator.digit.0"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["calculator.memory"].exists)
+        XCTAssertTrue(app.buttons["calculator.function.%"].exists)
+    }
+
+    func testCalculatorControlsRemainReachableInRTL() {
+        XCTAssertTrue(app.buttons["calculator.digit.0"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["calculator.operator.+"].exists)
+    }
+}

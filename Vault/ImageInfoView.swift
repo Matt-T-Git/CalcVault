@@ -18,12 +18,14 @@ struct ImageInfoView: View {
                     ProgressView()
                         .tint(CalcTheme.vaultAccent)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .accessibilityLabel("Loading details for \(item.displayName)")
                 } else if let errorText {
                     ContentUnavailableView(
                         "No Details",
                         systemImage: "info.circle",
                         description: Text(errorText)
                     )
+                    .accessibilityLabel("Unable to load details for \(item.displayName). \(errorText)")
                 } else {
                     List {
                         Section {

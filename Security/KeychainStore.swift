@@ -12,8 +12,6 @@ actor KeychainStore {
     private let seBlobAccount = "se.keyagreement.blob"
 
     func saveBiometricWrappedVMK(_ data: Data) throws {
-        try deleteBiometricWrappedVMK()
-
         var error: Unmanaged<CFError>?
         guard let access = SecAccessControlCreateWithFlags(
             nil,
@@ -37,7 +35,20 @@ actor KeychainStore {
         ]
 
         let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess else {
+        if status == errSecDuplicateItem {
+            let identity: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: biometricAccount
+            ]
+            let updateStatus = SecItemUpdate(
+                identity as CFDictionary,
+                [kSecValueData as String: data] as CFDictionary
+            )
+            guard updateStatus == errSecSuccess else {
+                throw SecurityError.keychain(updateStatus)
+            }
+        } else if status != errSecSuccess {
             throw SecurityError.keychain(status)
         }
     }
@@ -66,8 +77,10 @@ actor KeychainStore {
             throw SecurityError.biometricsNotEnabled
         case errSecInteractionNotAllowed:
             throw SecurityError.keychain(status)
-        case errSecUserCanceled, errSecAuthFailed:
-            throw SecurityError.invalidPassword
+        case errSecUserCanceled:
+            throw SecurityError.biometricsCancelled
+        case errSecAuthFailed:
+            throw SecurityError.biometricsFailed
         default:
             throw SecurityError.keychain(status)
         }
@@ -104,7 +117,6 @@ actor KeychainStore {
     }
 
     func saveSEKeyBlob(_ data: Data) throws {
-        try deleteSEKeyBlob()
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -113,7 +125,22 @@ actor KeychainStore {
             kSecValueData as String: data
         ]
         let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess else { throw SecurityError.keychain(status) }
+        if status == errSecDuplicateItem {
+            let identity: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: seBlobAccount
+            ]
+            let updateStatus = SecItemUpdate(
+                identity as CFDictionary,
+                [kSecValueData as String: data] as CFDictionary
+            )
+            guard updateStatus == errSecSuccess else {
+                throw SecurityError.keychain(updateStatus)
+            }
+        } else if status != errSecSuccess {
+            throw SecurityError.keychain(status)
+        }
     }
 
     func loadSEKeyBlob() throws -> Data {

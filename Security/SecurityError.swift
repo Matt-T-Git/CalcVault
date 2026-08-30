@@ -11,6 +11,8 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case alreadySetup
     case biometricsUnavailable
     case biometricsNotEnabled
+    case biometricsCancelled
+    case biometricsFailed
     case sessionLocked
     case fileNotFound
     case invalidBlob
@@ -35,6 +37,8 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .alreadySetup: return "Vault is already set up."
         case .biometricsUnavailable: return "Biometrics unavailable."
         case .biometricsNotEnabled: return "Biometrics not enabled."
+        case .biometricsCancelled: return "Biometric unlock was cancelled."
+        case .biometricsFailed: return "Biometric unlock failed. Try again or use your code."
         case .sessionLocked: return "Session is locked."
         case .fileNotFound: return "File not found."
         case .invalidBlob: return "Invalid encrypted data."

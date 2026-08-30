@@ -28,6 +28,7 @@ struct VaultSlideshowView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSession.self) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var currentIndex = 0
     @State private var image: UIImage?
     @State private var player: AVPlayer?
@@ -66,6 +67,7 @@ struct VaultSlideshowView: View {
                 } else if let image {
                     ZoomableImageView(
                         image: image,
+                        accessibilityTitle: currentItem.displayName,
                         onTap: toggleControls,
                         onNext: advance,
                         onPrevious: previous,
@@ -153,14 +155,18 @@ struct VaultSlideshowView: View {
                         .frame(width: 42, height: 42)
                         .background(.ultraThinMaterial, in: Circle())
                 }
+                .accessibilityLabel("Close slideshow")
+                .accessibilityIdentifier("slideshow.close")
 
                 Spacer()
 
                 Text("\(currentIndex + 1) of \(items.count)")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.body.weight(.semibold))
                     .padding(.horizontal, 14)
                     .frame(height: 42)
                     .background(.ultraThinMaterial, in: Capsule())
+                    .accessibilityLabel("Slideshow position")
+                    .accessibilityValue("\(currentIndex + 1) of \(items.count)")
 
                 Button {
                     showSettings = true
@@ -171,6 +177,7 @@ struct VaultSlideshowView: View {
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel("Slideshow settings")
+                .accessibilityIdentifier("slideshow.settings")
             }
             .foregroundStyle(.white)
             .padding()
@@ -183,6 +190,8 @@ struct VaultSlideshowView: View {
                 } label: {
                     Image(systemName: "backward.fill")
                 }
+                .accessibilityLabel("Previous item")
+                .accessibilityIdentifier("slideshow.previous")
 
                 Button {
                     togglePlayback()
@@ -192,14 +201,18 @@ struct VaultSlideshowView: View {
                         .frame(width: 58, height: 58)
                         .background(.ultraThinMaterial, in: Circle())
                 }
+                .accessibilityLabel(isPlaying ? "Pause slideshow" : "Play slideshow")
+                .accessibilityIdentifier("slideshow.playPause")
 
                 Button {
                     advance()
                 } label: {
                     Image(systemName: "forward.fill")
                 }
+                .accessibilityLabel("Next item")
+                .accessibilityIdentifier("slideshow.next")
             }
-            .font(.system(size: 20, weight: .semibold))
+            .font(.title3.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 28)
             .padding(.vertical, 14)
@@ -256,7 +269,7 @@ struct VaultSlideshowView: View {
     }
 
     private func toggleControls() {
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
             controlsVisible.toggle()
         }
     }
@@ -273,13 +286,13 @@ struct VaultSlideshowView: View {
     }
 
     private func advance() {
-        withAnimation(.easeInOut(duration: 0.25)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             currentIndex = (currentIndex + 1) % items.count
         }
     }
 
     private func previous() {
-        withAnimation(.easeInOut(duration: 0.25)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             currentIndex = (currentIndex - 1 + items.count) % items.count
         }
     }

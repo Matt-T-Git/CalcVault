@@ -39,6 +39,8 @@ struct MoveToFolderSheet: View {
                         }
                     }
                 }
+                .accessibilityValue(currentFolderID == nil ? "Selected" : "Not selected")
+                .accessibilityAddTraits(currentFolderID == nil ? .isSelected : [])
 
                 ForEach(roots) { root in
                     Button {
@@ -54,6 +56,8 @@ struct MoveToFolderSheet: View {
                             }
                         }
                     }
+                    .accessibilityValue(currentFolderID == root.id ? "Selected" : "Not selected")
+                    .accessibilityAddTraits(currentFolderID == root.id ? .isSelected : [])
 
                     ForEach(children(of: root)) { child in
                         Button {
@@ -70,6 +74,8 @@ struct MoveToFolderSheet: View {
                                 }
                             }
                         }
+                        .accessibilityValue(currentFolderID == child.id ? "Selected" : "Not selected")
+                        .accessibilityAddTraits(currentFolderID == child.id ? .isSelected : [])
                     }
                 }
 

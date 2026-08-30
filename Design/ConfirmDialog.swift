@@ -13,20 +13,27 @@ struct ConfirmDialog<Message: View>: View {
     @ViewBuilder var message: () -> Message
     var onCancel: (() -> Void)?
     let onConfirm: () -> Void
+    @AccessibilityFocusState private var focused: DialogElement?
+
+    private enum DialogElement: Hashable {
+        case title
+    }
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture { (onCancel ?? onConfirm)() }
+                .accessibilityHidden(true)
 
             VStack(spacing: 12) {
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .font(.headline)
                     .foregroundStyle(.white)
+                    .accessibilityFocused($focused, equals: .title)
 
                 message()
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(CalcTheme.vaultSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -35,9 +42,10 @@ struct ConfirmDialog<Message: View>: View {
                     if let cancelTitle {
                         Button(cancelTitle) { (onCancel ?? {})() }
                             .buttonStyle(DialogButtonStyle(tint: CalcTheme.digitKey))
+                            .accessibilityHint("Closes this dialog without making changes.")
                     }
 
-                    Button(confirmTitle, action: onConfirm)
+                    Button(confirmTitle, role: isDestructive ? .destructive : nil, action: onConfirm)
                         .buttonStyle(DialogButtonStyle(
                             tint: isDestructive ? Color(red: 0.85, green: 0.22, blue: 0.19) : CalcTheme.vaultAccent
                         ))
@@ -56,6 +64,16 @@ struct ConfirmDialog<Message: View>: View {
             )
             .shadow(color: .black.opacity(0.55), radius: 28, y: 14)
             .padding(.horizontal, 28)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityIdentifier("dialog.confirm")
+        }
+        .onAppear {
+            CalcAccessibility.announce(title)
+            Task {
+                try? await Task.sleep(for: .milliseconds(100))
+                focused = .title
+            }
         }
     }
 }
@@ -68,10 +86,11 @@ extension AnyTransition {
 
 private struct DialogButtonStyle: ButtonStyle {
     let tint: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .semibold, design: .rounded))
+            .font(.body.weight(.semibold))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
@@ -79,7 +98,7 @@ private struct DialogButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(tint.opacity(configuration.isPressed ? 0.7 : 1))
             )
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.97 : 1))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

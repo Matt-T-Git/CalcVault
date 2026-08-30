@@ -10,8 +10,14 @@ struct SetupView: View {
     @State private var biometricType: LABiometryType = .none
     @State private var errorText: String?
     @FocusState private var focused: Field?
+    @AccessibilityFocusState private var accessibilityFocus: AccessibilityElement?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Field { case password, confirm }
+    private enum AccessibilityElement: Hashable {
+        case title
+        case password
+    }
 
     private var biometricLabel: String {
         switch biometricType {
@@ -44,13 +50,16 @@ struct SetupView: View {
                         .foregroundStyle(CalcTheme.vaultSecondary)
                 }
                 .padding(.top, 8)
+                .accessibilityLabel("Back to calculator")
+                .accessibilityHint("Cancels vault setup.")
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Store Memory")
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .font(.largeTitle.weight(.bold))
                         .foregroundStyle(.white)
+                        .accessibilityFocused($accessibilityFocus, equals: .title)
                     Text("Choose a code to protect calculator memory. At least 8 characters.")
-                        .font(.system(size: 15, design: .rounded))
+                        .font(.body)
                         .foregroundStyle(CalcTheme.vaultSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -63,6 +72,9 @@ struct SetupView: View {
                         .padding()
                         .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.vaultCard))
                         .foregroundStyle(.white)
+                        .accessibilityLabel("Vault code")
+                        .accessibilityHint("At least 8 characters.")
+                        .accessibilityFocused($accessibilityFocus, equals: .password)
 
                     SecureField("Confirm code", text: $confirm)
                         .focused($focused, equals: .confirm)
@@ -71,6 +83,7 @@ struct SetupView: View {
                         .padding()
                         .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.vaultCard))
                         .foregroundStyle(.white)
+                        .accessibilityLabel("Confirm vault code")
 
                     strengthMeter
                 }
@@ -87,6 +100,7 @@ struct SetupView: View {
                     Text(errorText)
                         .font(.footnote)
                         .foregroundStyle(.red.opacity(0.9))
+                        .accessibilityAddTraits(.isStaticText)
                 }
 
                 Spacer()
@@ -108,6 +122,8 @@ struct SetupView: View {
                     .foregroundStyle(.white)
                 }
                 .disabled(!canSubmit || session.isBusy)
+                .accessibilityIdentifier("setup.continue")
+                .accessibilityHint(canSubmit ? "Creates the encrypted vault." : "Enter matching codes of at least 8 characters.")
             }
             .padding(24)
         }
@@ -115,6 +131,13 @@ struct SetupView: View {
             if password.isEmpty == false { focused = .confirm }
             else { focused = .password }
             checkBiometrics()
+            Task {
+                try? await Task.sleep(for: .milliseconds(250))
+                accessibilityFocus = password.isEmpty ? .password : .title
+            }
+        }
+        .onDisappear {
+            SetupPasswordHandoff.password = ""
         }
     }
 
@@ -131,14 +154,17 @@ struct SetupView: View {
                     Capsule()
                         .fill(score.color)
                         .frame(width: geo.size.width * score.fraction)
-                        .animation(CalcTheme.spring, value: score.fraction)
+                        .animation(reduceMotion ? nil : CalcTheme.spring, value: score.fraction)
                 }
             }
             .frame(height: 6)
             Text(score.label)
-                .font(.caption)
+                .font(.callout)
                 .foregroundStyle(CalcTheme.vaultSecondary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Password strength")
+        .accessibilityValue(score.label)
     }
 
     private func create() async {
@@ -149,9 +175,11 @@ struct SetupView: View {
             SetupPasswordHandoff.password = ""
             password = ""
             confirm = ""
+            CalcAccessibility.announce("Vault setup complete")
         } catch {
             Haptics.error()
             errorText = error.localizedDescription
+            CalcAccessibility.announce(error.localizedDescription)
         }
     }
 

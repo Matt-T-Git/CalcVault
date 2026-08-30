@@ -40,6 +40,8 @@ struct MediaPageView: View {
             } else if let image {
                 ProtectedImageView(image: image, contentMode: .scaleAspectFit)
                     .aspectRatio(image.size, contentMode: .fit)
+                    .accessibilityLabel("Photo, \(item.displayName)")
+                    .accessibilityAddTraits(.isImage)
                     .scaleEffect(dismissScale)
                     .offset(y: dismissDrag)
                     .transition(.opacity)
@@ -51,6 +53,8 @@ struct MediaPageView: View {
                     player: player,
                     videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect
                 )
+                    .accessibilityLabel("Video, \(item.displayName)")
+                    .accessibilityHint("Double-tap to play or pause.")
                     .transition(.opacity)
             } else if let errorText {
                 Text(errorText)
@@ -59,7 +63,9 @@ struct MediaPageView: View {
                     .multilineTextAlignment(.center)
                     .padding()
             } else if isLoading {
-                ProgressView().tint(.white)
+                ProgressView()
+                    .tint(.white)
+                    .accessibilityLabel("Loading \(item.displayName)")
             }
         }
         .animation(.easeInOut(duration: 0.25), value: image != nil)

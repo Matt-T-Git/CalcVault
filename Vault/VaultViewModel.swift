@@ -287,10 +287,21 @@ final class VaultViewModel {
             }
             Haptics.success()
         } catch is CancellationError {
-            // Ignore
+            await refresh()
+            if !importedIDs.isEmpty {
+                notice = "Imported \(importedIDs.count) item(s) before the import was cancelled."
+            }
         } catch {
+            let completed = importedIDs.count
+            await refresh()
             Haptics.error()
-            errorText = error.localizedDescription
+            if completed > 0 {
+                notice = "Imported \(completed) item(s). Some selected items could not be imported."
+                pendingDeleteIdentifiers = importedIDs
+                showDeleteOriginals = true
+            } else {
+                errorText = error.localizedDescription
+            }
         }
     }
 
@@ -381,10 +392,20 @@ final class VaultViewModel {
             }
         } catch is CancellationError {
             await refresh()
+            if !importedSources.isEmpty {
+                notice = "Imported \(importedSources.count) file(s) before the import was cancelled."
+            }
         } catch {
+            let completed = importedSources.count
             await refresh()
             Haptics.error()
-            errorText = error.localizedDescription
+            if completed > 0 {
+                notice = "Imported \(completed) file(s). Some selected files could not be imported."
+                pendingFileDeleteURLs = importedSources
+                showDeleteImportedFiles = true
+            } else {
+                errorText = error.localizedDescription
+            }
         }
     }
 
@@ -498,6 +519,7 @@ final class VaultViewModel {
             showRecentlyDeletedReminder = true
         } catch PhotoLibraryDeleter.DeletionError.cancelled {
             // User declined the system confirmation.
+            notice = "Deletion cancelled. Originals were kept."
         } catch {
             Haptics.error()
             errorText = error.localizedDescription
@@ -606,6 +628,7 @@ final class VaultViewModel {
         defer { isLoading = false }
 
         let affected = items(in: doomed)
+        var processed = 0
         do {
             switch disposition {
             case .unfile:
@@ -615,6 +638,7 @@ final class VaultViewModel {
             case .moveTo(let destination):
                 for item in affected {
                     try await store.moveItem(id: item.id, folderID: destination)
+                    processed += 1
                 }
 
             case .restoreToPhotos:
@@ -622,12 +646,14 @@ final class VaultViewModel {
                     try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
                     try await store.deleteItem(item.id)
                     thumbnailCache[item.id] = nil
+                    processed += 1
                 }
 
             case .deleteItems:
                 for item in affected {
                     try await store.deleteItem(item.id)
                     thumbnailCache[item.id] = nil
+                    processed += 1
                 }
             }
 
@@ -641,7 +667,11 @@ final class VaultViewModel {
             Haptics.warning()
         } catch {
             await refresh()
-            errorText = error.localizedDescription
+            if processed > 0 {
+                notice = "Operation partially completed: \(processed) of \(affected.count) item(s) processed. Try again for the remaining items."
+            } else {
+                errorText = error.localizedDescription
+            }
             Haptics.error()
         }
     }

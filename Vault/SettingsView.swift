@@ -4,6 +4,7 @@ import LocalAuthentication
 struct SettingsView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var biometricsEnabled = false
     @State private var biometricType: LABiometryType = .none
@@ -16,6 +17,7 @@ struct SettingsView: View {
     @State private var showWipeConfirm = false
     @State private var message: String?
     @State private var isBusy = false
+    @State private var autoLockSeconds = 30
     @State private var photoSlideshowSeconds: Double = 5
     @State private var videoPlaybackRate: Float = 1
     @State private var clipboardClearSeconds: Int = 60
@@ -74,9 +76,23 @@ struct SettingsView: View {
                         Label("Screen Capture Protection", systemImage: "eye.slash")
                     }
                     .tint(CalcTheme.vaultAccent)
+                    .accessibilityIdentifier("settings.screenCaptureProtection")
 
                     Button("Change Code") {
                         showChangePassword = true
+                    }
+                    .accessibilityIdentifier("settings.changeCode")
+
+                    Picker("Auto-lock", selection: $autoLockSeconds) {
+                        Text("Immediately").tag(0)
+                        Text("30 seconds").tag(30)
+                        Text("1 minute").tag(60)
+                        Text("5 minutes").tag(300)
+                        Text("15 minutes").tag(900)
+                    }
+                    .accessibilityIdentifier("settings.autoLock")
+                    .onChange(of: autoLockSeconds) { _, seconds in
+                        saveAutoLock(seconds)
                     }
                 } header: {
                     Text("Security")
@@ -84,7 +100,7 @@ struct SettingsView: View {
                     if let biometricUnavailableReason {
                         Text(biometricUnavailableReason)
                     } else if biometricType != .none {
-                        Text("Unlock Memory with \(biometricLabel) by holding the calculator display. You can turn this off at any time.")
+                        Text("Unlock Memory with \(biometricLabel) by holding the calculator display, or use the calculator's Unlock with biometrics accessibility action. You can turn this off at any time.")
                     }
                     Text("When enabled, screenshots hide decrypted photos and videos, while screen recording and AirPlay hide all of Memory. App-switcher protection remains enabled separately.")
                 }
@@ -95,6 +111,7 @@ struct SettingsView: View {
                         .onChange(of: scientificModeEnabled) { _, _ in
                             saveScientificMode()
                         }
+                        .accessibilityIdentifier("settings.scientificMode")
                 } header: {
                     Text("Calculator")
                 } footer: {
@@ -177,13 +194,13 @@ struct SettingsView: View {
                     }
 
                     Button("Test Panic Mode") {
-                        session.activatePanicMode()
+                        session.testPanicMode()
                     }
                     .disabled(!session.isUnlocked)
                 } header: {
                     Text("Panic Mode")
                 } footer: {
-                    Text("Panic Mode works while Memory is open. It locks the vault, shows the calculator decoy, and can open the selected app. Testing performs the configured action, including opening another app.")
+                    Text("Panic Mode works while Memory is open. It locks the vault and shows the calculator decoy. Testing locks the vault without opening another app.")
                 }
 
                 Section {
@@ -242,11 +259,13 @@ struct SettingsView: View {
                         Text(message)
                             .font(.footnote)
                             .foregroundStyle(CalcTheme.vaultSecondary)
+                            .accessibilityAddTraits(.isStaticText)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(CalcTheme.vaultBackground)
+            .accessibilityHidden(showWipeConfirm || showDecoyWipeConfirm)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -309,9 +328,10 @@ struct SettingsView: View {
                     .transition(.themedDialog)
                 }
             }
-            .animation(CalcTheme.spring, value: showWipeConfirm)
+            .animation(reduceMotion ? nil : CalcTheme.spring, value: showWipeConfirm)
             .onAppear {
                 biometricsEnabled = session.biometricsEnabled
+                autoLockSeconds = session.autoLockSeconds
                 let config = VaultConfig.load(from: session.activePaths)
                 photoSlideshowSeconds = config.photoSlideshowSeconds
                 videoPlaybackRate = config.videoPlaybackRate
@@ -323,6 +343,11 @@ struct SettingsView: View {
                 scientificModeEnabled = config.scientificModeEnabled
                 decoyModeEnabled = session.decoyModeEnabled
                 refreshBiometricAvailability()
+            }
+            .onChange(of: message) { _, newMessage in
+                if let newMessage {
+                    CalcAccessibility.announce(newMessage)
+                }
             }
         }
     }
@@ -445,6 +470,17 @@ struct SettingsView: View {
         } catch {
             scientificModeEnabled = session.scientificModeEnabled
             message = "Could not save calculator settings: \(error.localizedDescription)"
+            CalcAccessibility.announce(message ?? "Could not save calculator settings.")
+        }
+    }
+
+    private func saveAutoLock(_ seconds: Int) {
+        do {
+            try session.updateAutoLockSeconds(seconds)
+        } catch {
+            autoLockSeconds = session.autoLockSeconds
+            message = "Could not save auto-lock settings: \(error.localizedDescription)"
+            CalcAccessibility.announce(message ?? "Could not save auto-lock settings.")
         }
     }
 
@@ -545,6 +581,7 @@ private struct PanicTriggerSettingsView: View {
                                 .frame(width: 30, height: 30)
                         }
                         .buttonStyle(.borderless)
+                        .frame(minWidth: 44, minHeight: 44)
                         .accessibilityLabel("How to use \(trigger.title)")
                     }
                 }
@@ -588,12 +625,14 @@ private struct PanicTriggerInfoView: View {
 
                 PanicMotionIllustration(trigger: trigger)
                     .frame(height: 160)
+                    .accessibilityHidden(true)
 
                 Text(instructions)
                     .font(.system(size: 16, design: .rounded))
                     .foregroundStyle(CalcTheme.vaultSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
+                    .accessibilityLabel(instructions)
 
                 Spacer()
             }

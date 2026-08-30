@@ -6,11 +6,13 @@ import SwiftUI
 /// out — or a double tap — scales it up to cover the screen entirely.
 struct ZoomableImageView: View {
     let image: UIImage
+    var accessibilityTitle: String = "Photo"
     var onTap: () -> Void
     var onNext: () -> Void
     var onPrevious: () -> Void
     /// Lets the slideshow hold its auto-advance while a photo is being inspected.
     @Binding var isZoomed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var scale: CGFloat = 1
     @State private var committedScale: CGFloat = 1
@@ -39,6 +41,22 @@ struct ZoomableImageView: View {
                     containerSize = newValue
                     resetZoom()
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Photo, \(accessibilityTitle)")
+                .accessibilityValue(isCurrentlyZoomed ? "Zoomed in" : "Fit to screen")
+                .accessibilityAddTraits(.isImage)
+                .accessibilityAction(named: isCurrentlyZoomed ? "Zoom out" : "Zoom in") {
+                    toggleZoom(in: containerSize)
+                }
+                .accessibilityAction(named: "Next photo") {
+                    onNext()
+                }
+                .accessibilityAction(named: "Previous photo") {
+                    onPrevious()
+                }
+                .accessibilityAction(named: "Show or hide controls") {
+                    onTap()
+                }
         }
     }
 
@@ -56,7 +74,7 @@ struct ZoomableImageView: View {
                 if isCurrentlyZoomed {
                     let clamped = clampOffset(offset, in: container)
                     committedOffset = clamped
-                    withAnimation(.easeOut(duration: 0.2)) {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
                         offset = clamped
                     }
                     return
@@ -94,7 +112,7 @@ struct ZoomableImageView: View {
 
     private func toggleZoom(in container: CGSize) {
         if isCurrentlyZoomed {
-            withAnimation(.easeInOut(duration: 0.25)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                 scale = 1
                 offset = .zero
             }

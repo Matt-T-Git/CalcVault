@@ -63,6 +63,16 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.filesafe.calc.tests
+  CalcUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: AccessibilityTests
+    dependencies:
+      - target: Calc
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.filesafe.calc.uitests
 schemes:
   Calc:
     build:
@@ -73,5 +83,6 @@ schemes:
     test:
       targets:
         - CalcTests
+        - CalcUITests
     archive:
       config: Release

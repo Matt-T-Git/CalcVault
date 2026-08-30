@@ -74,15 +74,16 @@ actor VaultCryptoSession {
             }
         }
 
-        config.isSetup = true
         config.failedAttempts = 0
         config.lockoutUntil = nil
-        try config.save(to: paths)
 
         // Empty encrypted manifest
         let empty = VaultManifest()
         try await persistManifest(empty, vmk: vmk)
 
+        // Commit setup only after the manifest exists, so a failed first setup can be retried.
+        config.isSetup = true
+        try config.save(to: paths)
         vaultMasterKey = vmk
 
         return SetupOutcome(
@@ -151,8 +152,12 @@ actor VaultCryptoSession {
             // Biometric item stores the raw VMK bytes under access control
             vaultMasterKey = SymmetricKey(data: wrapped)
             try clearFailedAttempts()
+        } catch let error as SecurityError {
+            if case .biometricsFailed = error {
+                try recordFailedAttempt()
+            }
+            throw error
         } catch {
-            try recordFailedAttempt()
             throw error
         }
     }

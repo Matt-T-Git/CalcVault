@@ -50,6 +50,17 @@
                ReferencedContainer = "container:Calc.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "2E4B96F00D630751C97EFFD8"
+               BuildableName = "CalcUITests.xctest"
+               BlueprintName = "CalcUITests"
+               ReferencedContainer = "container:Calc.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

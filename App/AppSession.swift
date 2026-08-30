@@ -237,6 +237,7 @@ final class AppSession {
             route = .calculator
             statusMessage = nil
         }
+        CalcAccessibility.announce("Vault locked")
         return cleanupTask
     }
 
@@ -252,6 +253,12 @@ final class AppSession {
             await cleanupTask.value
             destination.openOrFallback()
         }
+    }
+
+    /// Exercises the visible panic response without launching an external app.
+    func testPanicMode() {
+        guard isUnlocked, route == .vault else { return }
+        _ = lockNow()
     }
 
     /// Call around system UI we present ourselves (Photos picker, biometric prompt).

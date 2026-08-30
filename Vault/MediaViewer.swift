@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import UIKit
 
 struct MediaViewer: View {
     let store: VaultStore
@@ -15,6 +16,7 @@ struct MediaViewer: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSession.self) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var items: [VaultItem]
     @State private var currentIndex: Int
     @State private var showInfo = false
@@ -167,6 +169,15 @@ struct MediaViewer: View {
         .overlay(alignment: .leading) {
             brightnessOverlay
         }
+        .accessibilityAction(named: "Previous item") {
+            previousItem()
+        }
+        .accessibilityAction(named: "Next item") {
+            nextItem()
+        }
+        .accessibilityAction(named: isImmersive ? "Show controls" : "Hide controls") {
+            toggleImmersive()
+        }
         .task(
             id: AutoHideKey(
                 isImmersive: isImmersive,
@@ -174,7 +185,8 @@ struct MediaViewer: View {
                 slidersOpen: showVolume || showBrightness
             )
         ) {
-            guard !isImmersive, isVideoPlaying, !showVolume, !showBrightness else { return }
+            guard !isImmersive, isVideoPlaying, !showVolume, !showBrightness,
+                  !UIAccessibility.isVoiceOverRunning else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 0.45)) {
@@ -323,16 +335,19 @@ struct MediaViewer: View {
 
             VStack(spacing: 1) {
                 Text(currentItem.displayName)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if items.count > 1 {
                     Text("\(currentIndex + 1) of \(items.count)")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(CalcTheme.vaultSecondary)
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Current item")
+            .accessibilityValue("\(currentItem.displayName), \(currentIndex + 1) of \(items.count)")
 
             Spacer(minLength: 8)
 
@@ -340,7 +355,7 @@ struct MediaViewer: View {
                 dismiss()
             } label: {
                 Text("Done")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
                     .frame(height: 38)
@@ -361,8 +376,20 @@ struct MediaViewer: View {
     }
 
     private func toggleImmersive() {
-        withAnimation(.easeInOut(duration: 0.25)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             isImmersive.toggle()
+        }
+    }
+
+    private func previousItem() {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            currentIndex = (currentIndex - 1 + items.count) % items.count
+        }
+    }
+
+    private func nextItem() {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            currentIndex = (currentIndex + 1) % items.count
         }
     }
 

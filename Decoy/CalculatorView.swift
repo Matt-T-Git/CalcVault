@@ -7,10 +7,20 @@ struct CalculatorView: View {
     @State private var showMemoryEntry = false
     @State private var memoryPassword = ""
     @State private var errorText: String?
+    @State private var biometricErrorText: String?
     @State private var biometricAvailable = false
     @State private var sheetDragOffset: CGFloat = 0
     @State private var scientificInverse = false
     @State private var angleUnit: CalculatorEngine.AngleUnit = .radians
+    @AccessibilityFocusState private var memoryAccessibilityFocus: MemoryAccessibilityElement?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+
+    private enum MemoryAccessibilityElement: Hashable {
+        case title
+        case code
+    }
 
     var body: some View {
         ZStack {
@@ -32,18 +42,20 @@ struct CalculatorView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(.bottom, 10)
+            .accessibilityHidden(showMemoryEntry)
 
             if showMemoryEntry {
                 memorySheet
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(CalcTheme.softSpring, value: showMemoryEntry)
+        .animation(reduceMotion ? nil : CalcTheme.softSpring, value: showMemoryEntry)
         .onAppear { checkBiometrics() }
     }
 
     private var displayFontSize: CGFloat {
-        engine.display.count > 9 ? 72 : 96
+        let base: CGFloat = engine.display.count > 9 ? 72 : 96
+        return dynamicTypeSize.isAccessibilitySize ? base * 1.12 : base
     }
 
     private static let keypadPadding: CGFloat = 12
@@ -78,10 +90,26 @@ struct CalculatorView: View {
                 .minimumScaleFactor(0.4)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .contentTransition(.numericText())
+
+            if let biometricErrorText {
+                Text(biometricErrorText)
+                    .font(.footnote)
+                    .foregroundStyle(CalcTheme.secondaryText)
+                    .multilineTextAlignment(.trailing)
+            }
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: Self.keypadMaxWidth)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Calculator display")
+        .accessibilityValue(engine.display)
+        .accessibilityHint("Shows the current calculation.")
+        .accessibilityIdentifier(CalcAccessibilityID.calculatorDisplay)
+        .accessibilityAction(named: "Unlock with biometrics") {
+            guard session.isSetup, session.biometricsEnabled, biometricAvailable else { return }
+            Task { await unlockBiometric() }
+        }
         // Hidden biometric trigger. Mirrors "hold C to type your code", with nothing on
         // screen to hint that the readout is interactive.
         .gesture(
@@ -131,6 +159,7 @@ struct CalculatorView: View {
                 }
                 .gridCellColumns(2)
                 .frame(height: keySize)
+                .accessibilityIdentifier("calculator.digit.0")
 
                 Button {
                     engine.inputDecimal()
@@ -186,7 +215,7 @@ struct CalculatorView: View {
                 .buttonStyle(keyStyle(
                     fill: CalcTheme.operatorKey,
                     pressedFill: CalcTheme.operatorKeyPressed,
-                    foreground: .white,
+                    foreground: .black,
                     keySize: keySize
                 ))
                 .frame(maxWidth: .infinity)
@@ -213,11 +242,18 @@ struct CalculatorView: View {
         .buttonStyle(keyStyle(
             fill: isActive ? CalcTheme.operatorKey : CalcTheme.functionKey,
             pressedFill: CalcTheme.digitKeyPressed,
-            foreground: isActive ? .white : .black,
+            foreground: .black,
             keySize: keySize
         ))
         .frame(maxWidth: .infinity)
         .frame(height: keySize)
+        .accessibilityValue(isActive ? "On" : "Off")
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .overlay {
+            if isActive && differentiateWithoutColor {
+                Circle().stroke(.black, lineWidth: 2)
+            }
+        }
     }
 
     private func scientificFunction(
@@ -240,6 +276,7 @@ struct CalculatorView: View {
         ))
         .frame(maxWidth: .infinity)
         .frame(height: keySize)
+        .accessibilityIdentifier("calculator.scientific.\(title)")
     }
 
     private func scientificTitle(
@@ -279,6 +316,7 @@ struct CalculatorView: View {
         ))
         .frame(maxWidth: .infinity)
         .frame(height: keySize)
+        .accessibilityIdentifier("calculator.constant.\(title)")
     }
 
     private func keyFontSize(_ keySize: CGFloat) -> CGFloat {
@@ -295,45 +333,46 @@ struct CalculatorView: View {
     }
 
     private func clearOrMemoryKey(keySize: CGFloat) -> some View {
-        Text("C")
-            .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
-            .foregroundStyle(.black)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Circle().fill(CalcTheme.functionKey))
+        Button {
+            engine.clear()
+        } label: {
+            Text("C")
+                .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Circle().fill(CalcTheme.functionKey))
+        }
+        .buttonStyle(.plain)
             .frame(height: keySize)
             .contentShape(Circle())
-            .gesture(
-                LongPressGesture(minimumDuration: 0.9)
-                    .onEnded { _ in
-                        Haptics.warning()
-                        withAnimation(CalcTheme.spring) {
-                            showMemoryEntry = true
-                            errorText = nil
-                            memoryPassword = ""
-                        }
-                    }
-                    .exclusively(before: TapGesture().onEnded {
-                        engine.clear()
-                    })
-            )
+            .onLongPressGesture(minimumDuration: 0.9, perform: openMemoryEntry)
+            .accessibilityLabel(session.isSetup ? "Clear or open Memory" : "Clear or set up Memory")
+            .accessibilityHint("Double-tap to clear. Use the Open Memory action to access protected memory.")
+            .accessibilityIdentifier(CalcAccessibilityID.calculatorMemory)
+            .accessibilityAction(named: "Open Memory") {
+                openMemoryEntry()
+            }
     }
 
     private func digitKey(_ d: String, keySize: CGFloat) -> some View {
         Button { engine.inputDigit(d) } label: { Text(d) }
             .buttonStyle(keyStyle(fill: CalcTheme.digitKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .white, keySize: keySize))
             .frame(height: keySize)
+            .accessibilityIdentifier("calculator.digit.\(d)")
     }
 
     private func functionKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(title) }
             .buttonStyle(keyStyle(fill: CalcTheme.functionKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
             .frame(height: keySize)
+            .accessibilityIdentifier("calculator.function.\(title)")
     }
 
     private func operatorKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(title) }
-            .buttonStyle(keyStyle(fill: CalcTheme.operatorKey, pressedFill: CalcTheme.operatorKeyPressed, foreground: .white, keySize: keySize))
+            .buttonStyle(keyStyle(fill: CalcTheme.operatorKey, pressedFill: CalcTheme.operatorKeyPressed, foreground: .black, keySize: keySize))
             .frame(height: keySize)
+            .accessibilityIdentifier("calculator.operator.\(title)")
     }
 
     private var memorySheet: some View {
@@ -351,6 +390,7 @@ struct CalculatorView: View {
                 Text("Memory")
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
+                    .accessibilityFocused($memoryAccessibilityFocus, equals: .title)
 
                 SecureField("Enter code", text: $memoryPassword)
                     .textInputAutocapitalization(.never)
@@ -360,6 +400,7 @@ struct CalculatorView: View {
                     .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.digitKey))
                     .foregroundStyle(.white)
                     .padding(.horizontal)
+                    .accessibilityFocused($memoryAccessibilityFocus, equals: .code)
 
                 if let errorText {
                     Text(errorText)
@@ -410,13 +451,30 @@ struct CalculatorView: View {
                         }
                     }
             )
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+        }
+        .onAppear {
+            Task {
+                try? await Task.sleep(for: .milliseconds(100))
+                memoryAccessibilityFocus = .code
+            }
         }
     }
 
     private func dismissMemorySheet() {
-        withAnimation(CalcTheme.softSpring) {
+        withAnimation(reduceMotion ? nil : CalcTheme.softSpring) {
             showMemoryEntry = false
             sheetDragOffset = 0
+        }
+    }
+
+    private func openMemoryEntry() {
+        Haptics.warning()
+        withAnimation(reduceMotion ? nil : CalcTheme.spring) {
+            showMemoryEntry = true
+            errorText = nil
+            memoryPassword = ""
         }
     }
 
@@ -429,25 +487,32 @@ struct CalculatorView: View {
                 session.showSetup()
                 // Pass password into setup via temporary handoff
                 SetupPasswordHandoff.password = memoryPassword
-                withAnimation { showMemoryEntry = false }
+                CalcAccessibility.announce("Vault setup opened")
+                withAnimation(reduceMotion ? nil : CalcTheme.spring) { showMemoryEntry = false }
                 return
             }
-            withAnimation { showMemoryEntry = false }
+            CalcAccessibility.announce(session.isSetup ? "Memory unlocked" : "Memory ready")
+            withAnimation(reduceMotion ? nil : CalcTheme.spring) { showMemoryEntry = false }
             memoryPassword = ""
         } catch let error as SecurityError {
             Haptics.error()
             errorText = error.errorDescription
+            CalcAccessibility.announce(error.errorDescription ?? "Unable to unlock memory")
         } catch {
             Haptics.error()
             errorText = error.localizedDescription
+            CalcAccessibility.announce(error.localizedDescription)
         }
     }
 
     private func unlockBiometric() async {
         do {
             try await session.unlockWithBiometrics()
+            biometricErrorText = nil
         } catch {
             Haptics.error()
+            biometricErrorText = error.localizedDescription
+            CalcAccessibility.announce(error.localizedDescription)
         }
     }
 

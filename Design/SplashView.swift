@@ -6,6 +6,7 @@ import SwiftUI
 /// undo the disguise for anyone glancing at the screen.
 struct SplashView: View {
     var onFinished: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var markIn = false
     @State private var keysIn = false
@@ -32,6 +33,12 @@ struct SplashView: View {
                     .opacity(titleIn ? 1 : 0)
                     .offset(y: titleIn ? 0 : 6)
             }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Calculator")
+        .accessibilityHint("Loading calculator.")
+        .accessibilityAction(named: "Continue") {
+            onFinished()
         }
         .task { await runTimeline() }
     }
@@ -92,6 +99,11 @@ struct SplashView: View {
 
     @MainActor
     private func runTimeline() async {
+        if reduceMotion {
+            onFinished()
+            return
+        }
+
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) {
             markIn = true
         }

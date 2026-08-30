@@ -12,6 +12,11 @@ struct TextInputDialog: View {
     let onConfirm: () -> Void
 
     @FocusState private var focused: Bool
+    @AccessibilityFocusState private var accessibilityFocused: DialogElement?
+
+    private enum DialogElement: Hashable {
+        case input
+    }
 
     private var canConfirm: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -22,15 +27,16 @@ struct TextInputDialog: View {
             Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onCancel)
+                .accessibilityHidden(true)
 
             VStack(spacing: 14) {
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .font(.headline)
                     .foregroundStyle(.white)
 
                 if let message {
                     Text(message)
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(CalcTheme.vaultSecondary)
                         .multilineTextAlignment(.center)
                 }
@@ -42,6 +48,8 @@ struct TextInputDialog: View {
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(CalcTheme.digitKey))
                     .foregroundStyle(.white)
                     .focused($focused)
+                    .accessibilityLabel(title)
+                    .accessibilityFocused($accessibilityFocused, equals: .input)
 
                 HStack(spacing: 10) {
                     Button(cancelTitle, action: onCancel)
@@ -64,8 +72,18 @@ struct TextInputDialog: View {
                     .stroke(.white.opacity(0.08), lineWidth: 1)
             )
             .padding(.horizontal, 28)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityIdentifier("dialog.textInput")
         }
-        .onAppear { focused = true }
+        .onAppear {
+            focused = true
+            CalcAccessibility.announce(title)
+            Task {
+                try? await Task.sleep(for: .milliseconds(100))
+                accessibilityFocused = .input
+            }
+        }
     }
 }
 
@@ -74,7 +92,7 @@ private struct PromptButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .semibold, design: .rounded))
+            .font(.body.weight(.semibold))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)

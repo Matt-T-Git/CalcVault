@@ -35,12 +35,15 @@ struct DocumentPreviewView: View {
 
             if let text {
                 ProtectedTextView(text: text)
+                    .accessibilityLabel("Text document, \(item.displayName)")
             } else if let previewURL {
                 switch kind {
                 case .pdf:
                     ProtectedPDFView(url: previewURL)
+                        .accessibilityLabel("PDF document, \(item.displayName)")
                 case .quickLook:
                     QuickLookPreview(url: previewURL)
+                        .accessibilityLabel("Document preview, \(item.displayName)")
                 case .text:
                     EmptyView()
                 }
@@ -51,8 +54,11 @@ struct DocumentPreviewView: View {
                     description: Text(errorText)
                 )
                 .foregroundStyle(.white)
+                .accessibilityLabel("Preview unavailable for \(item.displayName). \(errorText)")
             } else if isLoading {
-                ProgressView().tint(.white)
+                ProgressView()
+                    .tint(.white)
+                    .accessibilityLabel("Loading \(item.displayName)")
             } else if kind == .quickLook {
                 VStack(spacing: 16) {
                     Image(systemName: "doc.fill")

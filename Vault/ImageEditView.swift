@@ -69,7 +69,9 @@ struct ImageEditView: View {
                 CalcTheme.vaultBackground.ignoresSafeArea()
 
                 if isLoading {
-                    ProgressView().tint(CalcTheme.vaultAccent)
+                    ProgressView()
+                        .tint(CalcTheme.vaultAccent)
+                        .accessibilityLabel("Loading \(item.displayName)")
                 } else if let image = workingImage {
                     VStack(spacing: 14) {
                         Picker("Mode", selection: $mode) {
@@ -111,6 +113,7 @@ struct ImageEditView: View {
                                 .font(.footnote)
                                 .foregroundStyle(.red.opacity(0.9))
                                 .padding(.horizontal)
+                                .accessibilityAddTraits(.isStaticText)
                         }
 
                         Spacer(minLength: 0)
@@ -122,6 +125,7 @@ struct ImageEditView: View {
                         systemImage: "crop",
                         description: Text(errorText ?? "Could not load this image.")
                     )
+                    .accessibilityLabel("Unable to edit \(item.displayName). \(errorText ?? "Could not load this image.")")
                 }
             }
             .navigationTitle("Edit")
@@ -206,9 +210,9 @@ struct ImageEditView: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.body.weight(.semibold))
                 Text(title)
-                    .font(.caption2)
+                    .font(.callout)
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
@@ -216,6 +220,8 @@ struct ImageEditView: View {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(CalcTheme.vaultCard))
         }
         .buttonStyle(.plain)
+        .frame(minWidth: 44, minHeight: 44)
+        .accessibilityIdentifier("imageEdit.\(title.lowercased().replacingOccurrences(of: " ", with: "_"))")
     }
 
     private func cropCanvas(_ image: UIImage) -> some View {
@@ -242,11 +248,24 @@ struct ImageEditView: View {
                         .frame(width: 18, height: 18)
                         .position(corner.point(in: cropRect(in: fitted)))
                         .gesture(handleDrag(corner: corner, fitted: fitted))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                        .accessibilityElement()
+                        .accessibilityLabel("\(corner.title) crop handle")
+                        .accessibilityValue("Adjusts the crop boundary")
+                        .accessibilityIdentifier("imageEdit.crop.\(corner.title.replacingOccurrences(of: " ", with: "_").lowercased())")
+                        .accessibilityAdjustableAction { direction in
+                            adjustCrop(corner: corner, direction: direction)
+                        }
                 }
             }
             .contentShape(Rectangle())
             .gesture(moveDrag(fitted: fitted))
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .accessibilityAction(named: "Move crop up") { moveCrop(dx: 0, dy: -0.02) }
+            .accessibilityAction(named: "Move crop down") { moveCrop(dx: 0, dy: 0.02) }
+            .accessibilityAction(named: "Move crop left") { moveCrop(dx: -0.02, dy: 0) }
+            .accessibilityAction(named: "Move crop right") { moveCrop(dx: 0.02, dy: 0) }
         }
         .frame(maxHeight: .infinity)
     }
@@ -435,6 +454,43 @@ struct ImageEditView: View {
         cropNormalized = CGRect(x: x, y: y, width: width, height: height)
     }
 
+    private func adjustCrop(
+        corner: CropHandleCorner,
+        direction: AccessibilityAdjustmentDirection
+    ) {
+        let amount: CGFloat = direction == .increment ? 0.02 : -0.02
+        let horizontal: CGFloat
+        let vertical: CGFloat
+        switch corner {
+        case .topLeft:
+            horizontal = -amount
+            vertical = -amount
+        case .topRight:
+            horizontal = amount
+            vertical = -amount
+        case .bottomLeft:
+            horizontal = -amount
+            vertical = amount
+        case .bottomRight:
+            horizontal = amount
+            vertical = amount
+        }
+        cropNormalized = resizedCrop(from: cropNormalized, corner: corner, dx: horizontal, dy: vertical)
+    }
+
+    private func moveCrop(dx: CGFloat, dy: CGFloat) {
+        cropNormalized.origin.x = clamp(
+            cropNormalized.origin.x + dx,
+            min: 0,
+            max: 1 - cropNormalized.width
+        )
+        cropNormalized.origin.y = clamp(
+            cropNormalized.origin.y + dy,
+            min: 0,
+            max: 1 - cropNormalized.height
+        )
+    }
+
     private func resetCrop() {
         aspect = .free
         cropNormalized = CGRect(x: 0.05, y: 0.05, width: 0.9, height: 0.9)
@@ -544,6 +600,15 @@ private enum CropHandleCorner: CaseIterable, Identifiable {
         case .topRight: .topRight
         case .bottomLeft: .bottomLeft
         case .bottomRight: .bottomRight
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .topLeft: "Top left"
+        case .topRight: "Top right"
+        case .bottomLeft: "Bottom left"
+        case .bottomRight: "Bottom right"
         }
     }
 

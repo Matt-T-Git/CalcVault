@@ -33,6 +33,7 @@ struct VaultHomeView: View {
     }
 
     @Environment(AppSession.self) private var session
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     private let store: VaultStore
     @State private var model: VaultViewModel
     @State private var selectedSection: Section = .photos
@@ -64,6 +65,7 @@ struct VaultHomeView: View {
 
     var body: some View {
         navigationRoot
+        .accessibilityHidden(activeDialogID != "none")
         .photosPicker(
             isPresented: $showPicker,
             selection: $pickerItems,
@@ -84,6 +86,16 @@ struct VaultHomeView: View {
         }
         .onChange(of: model.libraryFilter) { _, _ in
             Task { await model.loadThumbnails(for: displayedItems) }
+        }
+        .onChange(of: model.errorText) { _, error in
+            if let error {
+                CalcAccessibility.announce("Error: \(error)")
+            }
+        }
+        .onChange(of: model.notice) { _, notice in
+            if let notice {
+                CalcAccessibility.announce(notice)
+            }
         }
         .onChange(of: showPicker) { _, isShowing in
             if !isShowing, pickerItems.isEmpty {
@@ -222,12 +234,16 @@ struct VaultHomeView: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 5) {
+                if selected && differentiateWithoutColor {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                }
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption.weight(.semibold))
                 }
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.callout.weight(.semibold))
             }
             .foregroundStyle(selected ? .black : .white)
             .padding(.horizontal, 12)
@@ -235,8 +251,16 @@ struct VaultHomeView: View {
             .background(
                 Capsule().fill(selected ? CalcTheme.vaultAccent : CalcTheme.vaultCard)
             )
+            .overlay {
+                if selected && differentiateWithoutColor {
+                    Capsule().stroke(.black, lineWidth: 2)
+                }
+            }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(selected ? "Selected" : "Not selected")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: - Context menu
@@ -374,7 +398,11 @@ struct VaultHomeView: View {
                 },
                 onConfirm: {
                     model.showDeleteOriginals = false
-                    Task { await model.deleteOriginals() }
+                    session.beginSystemInteraction()
+                    Task {
+                        await model.deleteOriginals()
+                        session.endSystemInteraction()
+                    }
                 }
             )
             .transition(.themedDialog)
@@ -448,7 +476,9 @@ struct VaultHomeView: View {
                     beginPickerFlow()
                     Task {
                         await model.confirmExport()
-                        endPickerFlow()
+                        if model.shareURL == nil {
+                            endPickerFlow()
+                        }
                     }
                 }
             )
@@ -659,6 +689,9 @@ struct VaultHomeView: View {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(CalcTheme.vaultSecondary)
             }
+                .accessibilityLabel("Lock vault")
+                .accessibilityHint("Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers.")
+                .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
         }
         if #available(iOS 26.0, *) {
             ToolbarSpacer(.fixed, placement: .topBarLeading)
@@ -670,6 +703,8 @@ struct VaultHomeView: View {
                 Image(systemName: "gearshape")
                     .foregroundStyle(CalcTheme.vaultSecondary)
             }
+                .accessibilityLabel("Settings")
+                .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
         }
         ToolbarItem(placement: .topBarTrailing) {
             if selectedSection != .files {
@@ -681,6 +716,8 @@ struct VaultHomeView: View {
                 }
                 .disabled(displayedItems.isEmpty)
                 .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
+                .accessibilityHint(displayedItems.isEmpty ? "No items are available." : "Opens the slideshow.")
+                .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
             }
         }
         if #available(iOS 26.0, *) {
@@ -727,6 +764,9 @@ struct VaultHomeView: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(CalcTheme.vaultAccent)
         }
+        .accessibilityLabel("Add to vault")
+        .accessibilityHint("Imports photos or files, or creates a folder.")
+        .accessibilityIdentifier(CalcAccessibilityID.vaultImport)
     }
 
     private var vaultContent: AnyView {
@@ -810,6 +850,8 @@ struct VaultHomeView: View {
             .scaleEffect(1.2)
             .padding(24)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Loading vault")
     }
 
     private func moveItemSheet(_ item: VaultItem) -> AnyView {
@@ -848,6 +890,7 @@ struct VaultHomeView: View {
     private func shareSheet(url: URL) -> some View {
         ActivityShareSheet(items: [url]) {
             model.finishShare()
+            endPickerFlow()
         }
     }
 
@@ -873,11 +916,59 @@ struct VaultHomeView: View {
             VaultCell(item: item, image: model.thumbnailCache[item.id])
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel(for: item))
+        .accessibilityValue(accessibilityValue(for: item))
+        .accessibilityHint("Double-tap to open. Use the actions rotor for item options.")
+        .accessibilityAction(
+            named: item.isFavorite ? "Remove from Favourites" : "Add to Favourites"
+        ) {
+            Task { await model.toggleFavorite(item) }
+        }
+        .accessibilityAction(named: "Rename") {
+            beginRename(.item(item))
+        }
+        .accessibilityAction(named: "Move to Folder") {
+            model.pendingMoveItem = item
+        }
+        .accessibilityAction(named: "Share") {
+            model.exportWarning = .share(item)
+        }
+        .accessibilityAction(named: "Edit") {
+            if item.mediaType == .image {
+                model.editItem = item
+            }
+        }
+        .accessibilityAction(named: "Start Slideshow") {
+            if item.mediaType != .file {
+                startSlideshow(from: item)
+            }
+        }
+        .accessibilityAction(named: "Delete") {
+            model.confirmVaultDelete(item)
+        }
         .contextMenu { itemContextMenu(item) }
         .onAppear {
             guard model.thumbnailCache[item.id] == nil else { return }
             Task { await model.loadThumbnails(for: [item]) }
         }
+    }
+
+    private func accessibilityLabel(for item: VaultItem) -> String {
+        let type: String
+        switch item.mediaType {
+        case .image: type = "Photo"
+        case .video: type = "Video"
+        case .file: type = "File"
+        }
+        return "\(type), \(item.displayName)"
+    }
+
+    private func accessibilityValue(for item: VaultItem) -> String {
+        var states: [String] = []
+        if item.isFavorite { states.append("Favourite") }
+        if item.isHiddenFromLibrary { states.append("Hidden from All") }
+        return states.isEmpty ? "No additional status" : states.joined(separator: ", ")
     }
 
     private func mediaViewer(item: VaultItem) -> AnyView {
@@ -951,8 +1042,9 @@ struct VaultHomeView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle.fill")
                 .foregroundStyle(CalcTheme.vaultAccent)
+                .accessibilityHidden(true)
             Text(text)
-                .font(.footnote)
+                .font(.callout)
                 .foregroundStyle(.white)
             Spacer(minLength: 0)
             Button {
@@ -962,6 +1054,7 @@ struct VaultHomeView: View {
                     .font(.caption)
                     .foregroundStyle(CalcTheme.vaultSecondary)
             }
+            .accessibilityLabel("Dismiss notification")
         }
         .padding(14)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -969,6 +1062,11 @@ struct VaultHomeView: View {
         .padding(.top, 10)
         .padding(.bottom, 4)
         .transition(.move(edge: .top).combined(with: .opacity))
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isStaticText)
+        .onAppear {
+            CalcAccessibility.announce(text)
+        }
         .task(id: text) {
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
@@ -982,17 +1080,19 @@ struct VaultHomeView: View {
             Image(systemName: emptyIcon)
                 .font(.system(size: 44, weight: .light))
                 .foregroundStyle(CalcTheme.vaultAccent)
+                .accessibilityHidden(true)
             Text(emptyTitle)
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .font(.title2.weight(.semibold))
                 .foregroundStyle(.white)
             Text(emptySubtitle)
-                .font(.system(size: 15, design: .rounded))
+                .font(.body)
                 .foregroundStyle(CalcTheme.vaultSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     private var emptyIcon: String {
@@ -1076,7 +1176,7 @@ struct VaultCell: View {
                     .background(LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom))
                 } else if item.mediaType == .file {
                     Text(item.displayName)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .truncationMode(.middle)
@@ -1093,6 +1193,7 @@ struct VaultCell: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityHidden(true)
     }
 
     private var fallbackIcon: String {

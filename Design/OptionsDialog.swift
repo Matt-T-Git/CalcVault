@@ -31,37 +31,44 @@ struct OptionsDialog<Message: View>: View {
     let options: [OptionsDialogOption]
     var cancelTitle: String = "Cancel"
     let onCancel: () -> Void
+    @AccessibilityFocusState private var focused: DialogElement?
+
+    private enum DialogElement: Hashable {
+        case title
+    }
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onCancel)
+                .accessibilityHidden(true)
 
             VStack(spacing: 14) {
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .font(.headline)
                     .foregroundStyle(.white)
+                    .accessibilityFocused($focused, equals: .title)
 
                 message()
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(CalcTheme.vaultSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 VStack(spacing: 8) {
                     ForEach(options) { option in
-                        Button(action: option.action) {
+                        Button(role: option.isDestructive ? .destructive : nil, action: option.action) {
                             HStack(spacing: 12) {
                                 Image(systemName: option.systemImage)
                                     .font(.system(size: 15, weight: .semibold))
                                     .frame(width: 24)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(option.title)
-                                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                        .font(.body.weight(.semibold))
                                     if let subtitle = option.subtitle {
                                         Text(subtitle)
-                                            .font(.system(size: 12, design: .rounded))
+                                            .font(.callout)
                                             .opacity(0.75)
                                             .multilineTextAlignment(.leading)
                                     }
@@ -75,7 +82,7 @@ struct OptionsDialog<Message: View>: View {
                 .padding(.top, 2)
 
                 Button(cancelTitle, action: onCancel)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(CalcTheme.vaultSecondary)
                     .padding(.top, 2)
             }
@@ -91,12 +98,23 @@ struct OptionsDialog<Message: View>: View {
             )
             .shadow(color: .black.opacity(0.55), radius: 28, y: 14)
             .padding(.horizontal, 24)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityIdentifier("dialog.options")
+        }
+        .onAppear {
+            CalcAccessibility.announce(title)
+            Task {
+                try? await Task.sleep(for: .milliseconds(100))
+                focused = .title
+            }
         }
     }
 }
 
 private struct OptionRowStyle: ButtonStyle {
     let isDestructive: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -108,7 +126,7 @@ private struct OptionRowStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(.white.opacity(configuration.isPressed ? 0.16 : 0.08))
             )
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.98 : 1))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

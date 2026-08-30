@@ -15,6 +15,7 @@ struct VideoPlaybackControls: View {
     @Binding var showVolume: Bool
     @Binding var showBrightness: Bool
     @Binding var videoFillsScreen: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
@@ -26,73 +27,102 @@ struct VideoPlaybackControls: View {
     @State private var observedPlayer: AVPlayer?
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    showBrightness.toggle()
-                }
-            } label: {
-                circularIcon("sun.max.fill", isActive: showBrightness, size: 13)
-            }
-            .accessibilityLabel("Brightness")
-
-            Button {
-                togglePlayback()
-            } label: {
-                circularIcon(isPlaying ? "pause.fill" : "play.fill", isActive: false, size: 15)
-            }
-            .accessibilityLabel(isPlaying ? "Pause" : "Play")
-
-            Text(timeLabel(displayTime))
-                .frame(minWidth: 42, alignment: .leading)
-                .monospacedDigit()
-
-            Slider(
-                value: $displayTime,
-                in: 0...max(duration, 0.1),
-                onEditingChanged: { editing in
-                    if editing {
-                        beginScrub()
-                    } else {
-                        endScrub()
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showBrightness.toggle()
                     }
+                } label: {
+                    circularIcon("sun.max.fill", isActive: showBrightness, size: 13)
                 }
-            )
-            .tint(CalcTheme.vaultAccent)
+                .frame(width: 44, height: 44)
+                .accessibilityLabel("Brightness")
+                .accessibilityValue(showBrightness ? "Shown" : "Hidden")
+                .accessibilityIdentifier("media.brightness")
 
-            Text(timeLabel(duration))
-                .frame(minWidth: 42, alignment: .trailing)
-                .monospacedDigit()
-
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    showVolume.toggle()
+                Button {
+                    togglePlayback()
+                } label: {
+                    circularIcon(isPlaying ? "pause.fill" : "play.fill", isActive: false, size: 15)
                 }
-            } label: {
-                circularIcon(volumeIcon, isActive: showVolume, size: 13)
+                .frame(width: 44, height: 44)
+                .accessibilityLabel(isPlaying ? "Pause" : "Play")
+                .accessibilityIdentifier("media.playPause")
+
+                Spacer(minLength: 0)
+
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showVolume.toggle()
+                    }
+                } label: {
+                    circularIcon(volumeIcon, isActive: showVolume, size: 13)
+                }
+                .frame(width: 44, height: 44)
+                .accessibilityLabel("Volume")
+                .accessibilityValue("\(Int(volume * 100)) percent")
+                .accessibilityIdentifier("media.volume")
+
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        videoFillsScreen.toggle()
+                    }
+                } label: {
+                    circularIcon(
+                        videoFillsScreen
+                            ? "arrow.down.right.and.arrow.up.left"
+                            : "arrow.up.left.and.arrow.down.right",
+                        isActive: videoFillsScreen,
+                        size: 12
+                    )
+                }
+                .frame(width: 44, height: 44)
+                .accessibilityLabel(videoFillsScreen ? "Fit Video to Screen" : "Fill Screen")
+                .accessibilityIdentifier("media.fitFill")
             }
-            .accessibilityLabel("Volume")
 
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    videoFillsScreen.toggle()
-                }
-            } label: {
-                circularIcon(
-                    videoFillsScreen
-                        ? "arrow.down.right.and.arrow.up.left"
-                        : "arrow.up.left.and.arrow.down.right",
-                    isActive: videoFillsScreen,
-                    size: 12
+            HStack(spacing: 8) {
+                Text(timeLabel(displayTime))
+                    .frame(alignment: .leading)
+                    .monospacedDigit()
+                    .accessibilityHidden(true)
+
+                Slider(
+                    value: $displayTime,
+                    in: 0...max(duration, 0.1),
+                    onEditingChanged: { editing in
+                        if editing {
+                            beginScrub()
+                        } else {
+                            endScrub()
+                        }
+                    }
                 )
+                .frame(minHeight: 44)
+                .tint(CalcTheme.vaultAccent)
+                .accessibilityLabel("Playback position")
+                .accessibilityValue("\(timeLabel(displayTime)) of \(timeLabel(duration))")
+                .accessibilityHint("Adjusts the current playback position.")
+                .accessibilityIdentifier("media.playbackPosition")
+                
+                Text(timeLabel(duration))
+                    .frame(alignment: .trailing)
+                    .monospacedDigit()
+                    .accessibilityHidden(true)
             }
-            .accessibilityLabel(videoFillsScreen ? "Fit Video to Screen" : "Fill Screen")
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
         .foregroundStyle(.white)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 32)
         .padding(.vertical, 10)
-        .background(.ultraThinMaterial, in: Capsule())
+        .background {
+            if reduceTransparency {
+                Capsule().fill(Color.black.opacity(0.92))
+            } else {
+                Capsule().fill(.ultraThinMaterial)
+            }
+        }
         .padding(.horizontal, 16)
         .onChange(of: displayTime) { _, newValue in
             guard isScrubbing else { return }

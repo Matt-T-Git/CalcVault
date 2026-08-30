@@ -16,6 +16,8 @@ struct DrawingCanvasView: UIViewRepresentable {
         canvas.drawingPolicy = .anyInput
         canvas.tool = tool
         canvas.isUserInteractionEnabled = isEnabled
+        canvas.accessibilityLabel = "Drawing canvas"
+        canvas.accessibilityHint = "Use the drawing controls below to choose a tool and color."
         canvas.delegate = context.coordinator
         canvas.drawing = drawing
         return canvas
@@ -75,8 +77,9 @@ struct DrawingToolbar: View {
     @Binding var color: Color
     @Binding var lineWidth: CGFloat
 
-    private let colors: [Color] = [
-        .white, .black, .red, .orange, .yellow, .green, .blue, .purple
+    private let colors: [(name: String, color: Color)] = [
+        ("White", .white), ("Black", .black), ("Red", .red), ("Orange", .orange),
+        ("Yellow", .yellow), ("Green", .green), ("Blue", .blue), ("Purple", .purple)
     ]
 
     var body: some View {
@@ -90,19 +93,24 @@ struct DrawingToolbar: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    ForEach(colors, id: \.self) { swatch in
-                        Circle()
-                            .fill(swatch)
-                            .frame(width: 28, height: 28)
-                            .overlay {
-                                Circle()
-                                    .stroke(color == swatch ? CalcTheme.vaultAccent : .clear, lineWidth: 2)
-                                    .padding(-3)
-                            }
-                            .onTapGesture {
-                                color = swatch
-                                if tool == .eraser { tool = .pen }
-                            }
+                    ForEach(colors, id: \.name) { swatch in
+                        Button {
+                            color = swatch.color
+                            if tool == .eraser { tool = .pen }
+                        } label: {
+                            Circle()
+                                .fill(swatch.color)
+                                .frame(width: 28, height: 28)
+                                .overlay {
+                                    Circle()
+                                        .stroke(color == swatch.color ? CalcTheme.vaultAccent : .clear, lineWidth: 2)
+                                        .padding(-3)
+                                }
+                        }
+                        .frame(width: 44, height: 44)
+                        .accessibilityLabel("\(swatch.name) drawing color")
+                        .accessibilityValue(color == swatch.color ? "Selected" : "Not selected")
+                        .accessibilityAddTraits(color == swatch.color ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, 2)
@@ -116,6 +124,8 @@ struct DrawingToolbar: View {
                     .foregroundStyle(CalcTheme.vaultSecondary)
                 Slider(value: $lineWidth, in: 2...28, step: 1)
                     .tint(CalcTheme.vaultAccent)
+                    .accessibilityLabel("Drawing size")
+                    .accessibilityValue("\(Int(lineWidth)) points")
             }
         }
         .padding(.horizontal, 16)
