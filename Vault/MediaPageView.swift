@@ -21,6 +21,13 @@ struct MediaPageView: View {
     @State private var errorText: String?
     @State private var isLoading = true
     @State private var dismissDrag: CGFloat = 0
+    /// Bumped to restart a load that was cancelled mid-decrypt, which a fast swipe can do.
+    @State private var loadAttempt = 0
+
+    private struct LoadKey: Hashable {
+        let reloadToken: UUID
+        let attempt: Int
+    }
 
     var body: some View {
         ZStack {
@@ -57,17 +64,22 @@ struct MediaPageView: View {
         .animation(.easeInOut(duration: 0.25), value: player != nil)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
-        .task(id: reloadToken) { await load() }
+        .task(id: LoadKey(reloadToken: reloadToken, attempt: loadAttempt)) { await load() }
         .onChange(of: isActive) { _, active in
             if let player {
                 if active {
-                    player.play()
+                    play(player)
                 } else {
                     player.pause()
                 }
+            } else if active, needsReload {
+                loadAttempt += 1
             }
             publishActivePlayer()
         }
+        // Publishing on the player itself removes any dependence on the order in which the
+        // outgoing and incoming pages are told their active state changed.
+        .onChange(of: player) { _, _ in publishActivePlayer() }
         .onDisappear(perform: cleanUp)
     }
 
@@ -127,7 +139,7 @@ struct MediaPageView: View {
                 newPlayer.volume = VaultConfig.load().videoVolume
                 player = newPlayer
                 if isActive {
-                    newPlayer.play()
+                    play(newPlayer)
                 }
                 publishActivePlayer()
 
@@ -135,12 +147,31 @@ struct MediaPageView: View {
                 break
             }
         } catch is CancellationError {
+            // A cancelled decrypt leaves nothing to show, so the spinner has to be cleared:
+            // becoming active again is what triggers the retry.
+            isLoading = false
             return
         } catch {
             errorText = error.localizedDescription
         }
 
         isLoading = false
+    }
+
+    /// True once a load has finished or been abandoned without producing anything to show.
+    private var needsReload: Bool {
+        image == nil && player == nil && errorText == nil && !isLoading
+    }
+
+    /// `playImmediately` starts as soon as enough is buffered rather than waiting on the
+    /// player's own rate ramp, which is what made a freshly swiped-to video sit still.
+    private func play(_ player: AVPlayer) {
+        if let duration = player.currentItem?.duration.seconds,
+           duration.isFinite,
+           player.currentTime().seconds >= duration - 0.05 {
+            player.seek(to: .zero)
+        }
+        player.playImmediately(atRate: 1)
     }
 
     /// Only the active page owns the shared control target. The identity check stops a page that

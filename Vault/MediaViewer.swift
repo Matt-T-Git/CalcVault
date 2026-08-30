@@ -185,13 +185,24 @@ struct MediaViewer: View {
                 }
             }
         }
+        .onChange(of: currentIndex) { _, _ in
+            // Each new item starts with its chrome visible, otherwise the previous item's
+            // auto-hide carries over and the new video appears to have no controls at all.
+            withAnimation(.easeInOut(duration: 0.25)) {
+                isImmersive = false
+                showVolume = false
+                showBrightness = false
+            }
+        }
         .onChange(of: volume) { _, level in
             activePlayer?.volume = level
         }
         .onChange(of: activePlayer) { _, player in
             player?.volume = volume
+            // A page that finishes decrypting after it became the current one publishes its
+            // player late, so starting playback here covers that ordering too.
             if let player {
-                player.play()
+                player.playImmediately(atRate: 1)
                 isVideoPlaying = true
             } else {
                 isVideoPlaying = false
