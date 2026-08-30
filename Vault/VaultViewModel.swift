@@ -20,6 +20,11 @@ final class VaultViewModel {
     var pendingDeleteIdentifiers: [String] = []
     var showDeleteOriginals = false
     var showRecentlyDeletedReminder = false
+    /// Source URLs of files imported from the Files app, kept only long enough to offer
+    /// deleting the originals.
+    var pendingFileDeleteURLs: [URL] = []
+    var showDeleteImportedFiles = false
+    var showFilesRecentlyDeletedReminder = false
     var pendingVaultDeleteItem: VaultItem?
     var notice: String?
     var selectedItem: VaultItem?
@@ -285,10 +290,10 @@ final class VaultViewModel {
             if case .folder(let id) = libraryFilter { return id }
             return nil
         }()
-        var importedCount = 0
+        var importedSources: [URL] = []
 
         do {
-            try await withThrowingTaskGroup(of: VaultItem.self) { group in
+            try await withThrowingTaskGroup(of: (VaultItem, URL).self) { group in
                 var index = 0
                 var inFlight = 0
                 let maxConcurrent = 2
@@ -303,9 +308,9 @@ final class VaultViewModel {
                         }
                     }
 
-                    if let vaultItem = try await group.next() {
+                    if let (vaultItem, sourceURL) = try await group.next() {
                         inFlight -= 1
-                        importedCount += 1
+                        importedSources.append(sourceURL)
                         if let destinationFolder {
                             try await store.moveItem(id: vaultItem.id, folderID: destinationFolder)
                         }
@@ -314,10 +319,14 @@ final class VaultViewModel {
             }
 
             await refresh()
-            notice = importedCount == 1
+            notice = importedSources.count == 1
                 ? "Imported 1 file."
-                : "Imported \(importedCount) files."
+                : "Imported \(importedSources.count) files."
             Haptics.success()
+            if !importedSources.isEmpty {
+                pendingFileDeleteURLs = importedSources
+                showDeleteImportedFiles = true
+            }
         } catch is CancellationError {
             await refresh()
         } catch {
@@ -327,7 +336,7 @@ final class VaultViewModel {
         }
     }
 
-    private static func importOneFileURL(_ sourceURL: URL) async throws -> VaultItem {
+    private static func importOneFileURL(_ sourceURL: URL) async throws -> (VaultItem, URL) {
         try Task.checkCancellation()
         let imported = try await VaultTemporaryFiles.shared.copyImportedFile(from: sourceURL)
         do {
@@ -338,10 +347,40 @@ final class VaultViewModel {
                 sourceLocalIdentifier: nil
             )
             await VaultTemporaryFiles.shared.remove(imported.url)
-            return item
+            return (item, sourceURL)
         } catch {
             await VaultTemporaryFiles.shared.remove(imported.url)
             throw error
+        }
+    }
+
+    func keepImportedOriginals() {
+        showDeleteImportedFiles = false
+        pendingFileDeleteURLs = []
+    }
+
+    func deleteImportedOriginals() async {
+        let urls = pendingFileDeleteURLs
+        showDeleteImportedFiles = false
+        pendingFileDeleteURLs = []
+        guard !urls.isEmpty else { return }
+
+        isLoading = true
+        defer { isLoading = false }
+
+        let outcome = await ImportedFileDeleter.shared.deleteOriginals(at: urls)
+        if outcome.isCompleteSuccess {
+            let noun = outcome.deleted.count == 1 ? "original" : "originals"
+            notice = "Deleted \(outcome.deleted.count) \(noun) from Files."
+            showFilesRecentlyDeletedReminder = true
+            Haptics.success()
+        } else if outcome.deleted.isEmpty {
+            Haptics.error()
+            errorText = "Calc could not delete \(outcome.failed.count == 1 ? "that file" : "those files"). They may be read-only or stored somewhere it isn’t allowed to modify, so delete them in the Files app instead."
+        } else {
+            notice = "Deleted \(outcome.deleted.count) of \(outcome.deleted.count + outcome.failed.count). Delete the rest in the Files app — Calc isn’t allowed to modify where they’re stored."
+            showFilesRecentlyDeletedReminder = true
+            Haptics.warning()
         }
     }
 

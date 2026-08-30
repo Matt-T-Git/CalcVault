@@ -524,6 +524,8 @@ struct VaultHomeView: View {
         if model.pendingVaultDeleteItem != nil { return "delete-item" }
         if model.showDeleteOriginals { return "delete-originals" }
         if model.showRecentlyDeletedReminder { return "recently-deleted" }
+        if model.showDeleteImportedFiles { return "delete-imported-files" }
+        if model.showFilesRecentlyDeletedReminder { return "files-recently-deleted" }
         if model.exportWarning != nil { return "export" }
         if model.renameTarget != nil { return "rename" }
         if folderPendingDelete != nil { return "delete-folder" }
@@ -584,6 +586,36 @@ struct VaultHomeView: View {
                     }
                 },
                 onConfirm: { model.showRecentlyDeletedReminder = false }
+            )
+            .transition(.themedDialog)
+        } else if model.showDeleteImportedFiles {
+            ConfirmDialog(
+                title: "Remove from Files?",
+                confirmTitle: "Delete Originals",
+                cancelTitle: "Keep Originals",
+                message: {
+                    VStack(spacing: 14) {
+                        Text("Imported files are stored in encrypted memory.")
+                        Text("You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself.")
+                    }
+                },
+                onCancel: { model.keepImportedOriginals() },
+                onConfirm: { Task { await model.deleteImportedOriginals() } }
+            )
+            .transition(.themedDialog)
+        } else if model.showFilesRecentlyDeletedReminder {
+            ConfirmDialog(
+                title: "Empty Recently Deleted",
+                confirmTitle: "Got It",
+                cancelTitle: nil,
+                isDestructive: false,
+                message: {
+                    VStack(spacing: 14) {
+                        Text("Files keeps deleted originals in Recently Deleted for up to 30 days.")
+                        Text("Open the Files app, go to Browse → Recently Deleted, and delete them there too if you want them gone permanently.")
+                    }
+                },
+                onConfirm: { model.showFilesRecentlyDeletedReminder = false }
             )
             .transition(.themedDialog)
         } else if let warning = model.exportWarning {
