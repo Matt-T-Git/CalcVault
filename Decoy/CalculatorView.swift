@@ -255,7 +255,7 @@ struct IPhoneCalculatorView: View {
                     Text("xʸ")
                 }
                 .buttonStyle(keyStyle(
-                    fill: powerOperationActive ? CalcTheme.operatorKey : CalcTheme.functionKey,
+                    fill: powerOperationActive ? CalcTheme.operatorKey : CalcTheme.scientificKey,
                     pressedFill: CalcTheme.operatorKeyPressed,
                     foreground: .black,
                     keySize: keySize,
@@ -393,7 +393,7 @@ struct IPhoneCalculatorView: View {
                 .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Circle().fill(CalcTheme.functionKey))
+                .background(Circle().fill(CalcTheme.utilityKey))
         }
         .buttonStyle(.plain)
             .frame(width: keySize, height: keySize)
@@ -418,7 +418,7 @@ struct IPhoneCalculatorView: View {
             Image(systemName: "delete.backward")
                 .frame(width: keySize * 0.42, height: keySize * 0.42)
         }
-        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
+        .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityLabel("Backspace")
         .accessibilityIdentifier("calculator.backspace")
@@ -436,7 +436,7 @@ struct IPhoneCalculatorView: View {
 
     private func functionKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(title) }
-            .buttonStyle(keyStyle(fill: CalcTheme.functionKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
+            .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
             .frame(width: keySize, height: keySize)
             .accessibilityIdentifier("calculator.function.\(title)")
     }

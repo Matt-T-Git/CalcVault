@@ -430,7 +430,7 @@ struct IPadCalculatorView: View {
         } label: {
             Text(engine.clearButtonTitle)
         }
-        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, foreground: .black, keySize: keySize))
+        .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .contentShape(Circle())
         .simultaneousGesture(
@@ -453,7 +453,7 @@ struct IPadCalculatorView: View {
             Image(systemName: "delete.backward")
                 .frame(width: keySize * 0.42, height: keySize * 0.42)
         }
-        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, foreground: .black, keySize: keySize))
+        .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityLabel("Backspace")
         .accessibilityIdentifier("calculator.backspace")
@@ -475,7 +475,7 @@ struct IPadCalculatorView: View {
         Button(action: action) {
             Text(title)
         }
-        .buttonStyle(keyStyle(fill: CalcTheme.functionKey, foreground: .black, keySize: keySize))
+        .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityIdentifier("calculator.function.\(title)")
     }
