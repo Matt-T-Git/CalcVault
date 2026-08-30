@@ -55,6 +55,7 @@ struct IPhoneCalculatorView: View {
 
                     if session.scientificModeEnabled {
                         scientificKeypad(keySize: max(42, keySize * 0.9))
+                            .padding(.bottom, Self.scientificKeypadGap)
                     }
                     
                     keypad(
@@ -85,6 +86,7 @@ struct IPhoneCalculatorView: View {
 
     private static let keypadPadding: CGFloat = 12
     private static let keySpacing: CGFloat = 12
+    private static let scientificKeypadGap: CGFloat = 6
     /// Stops keys becoming absurd on iPad, where the keypad is centred instead.
     private static let keypadMaxWidth: CGFloat = 460
 
@@ -101,6 +103,7 @@ struct IPhoneCalculatorView: View {
         let usableHeight = size.height
             - reservedDisplayHeight
             - (verticalSpacing * (rowCount - 1))
+            - (session.scientificModeEnabled ? Self.scientificKeypadGap : 0)
             - 10
         return min(84, max(42, min(usableWidth / 4, usableHeight / rowCount)))
     }
