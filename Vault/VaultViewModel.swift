@@ -38,6 +38,7 @@ final class VaultViewModel {
     var libraryFilter: VaultLibraryFilter = .all
 
     private let store = VaultStore.shared
+    private var stateGeneration = 0
 
     enum RenameTarget: Identifiable, Equatable {
         case item(VaultItem)
@@ -157,13 +158,17 @@ final class VaultViewModel {
     }
 
     func refresh() async {
+        let generation = stateGeneration
         isLoading = true
         defer { isLoading = false }
         do {
             async let loadedItems = store.listItems()
             async let loadedFolders = store.listFolders()
-            items = try await loadedItems
-            folders = try await loadedFolders
+            let refreshedItems = try await loadedItems
+            let refreshedFolders = try await loadedFolders
+            guard generation == stateGeneration else { return }
+            items = refreshedItems
+            folders = refreshedFolders
             pruneInvalidFilter()
             await loadThumbnails(for: Array(items.prefix(40)))
         } catch {
@@ -174,6 +179,36 @@ final class VaultViewModel {
     private func pruneInvalidFilter() {
         if case .folder(let id) = libraryFilter, folder(withID: id) == nil {
             libraryFilter = .all
+        }
+    }
+
+    /// Drops decrypted UI state immediately when the session locks. The generation prevents
+    /// an older refresh or thumbnail task from repopulating that state after the drop.
+    func prepareForLock() {
+        stateGeneration += 1
+        items = []
+        folders = []
+        thumbnailCache.removeAll()
+        selectedItem = nil
+        infoItem = nil
+        editItem = nil
+        pendingMoveItem = nil
+        renameTarget = nil
+        exportWarning = nil
+        let oldShareURL = shareURL
+        shareURL = nil
+        pendingDeleteIdentifiers = []
+        pendingFileDeleteURLs = []
+        pendingVaultDeleteItem = nil
+        showDeleteOriginals = false
+        showRecentlyDeletedReminder = false
+        showDeleteImportedFiles = false
+        showFilesRecentlyDeletedReminder = false
+        notice = nil
+        errorText = nil
+        isLoading = false
+        Task {
+            await VaultTemporaryFiles.shared.remove(oldShareURL)
         }
     }
 
@@ -197,6 +232,7 @@ final class VaultViewModel {
 
     func importPickerItems(_ results: [PhotosPickerItem]) async {
         guard !results.isEmpty else { return }
+        let generation = stateGeneration
         isLoading = true
         defer { isLoading = false }
         var importedIDs: [String] = []
@@ -233,7 +269,9 @@ final class VaultViewModel {
                 }
             }
 
+            guard generation == stateGeneration else { return }
             await refresh()
+            guard generation == stateGeneration else { return }
             if !importedIDs.isEmpty {
                 pendingDeleteIdentifiers = importedIDs
                 showDeleteOriginals = true
@@ -284,6 +322,7 @@ final class VaultViewModel {
 
     func importFileURLs(_ urls: [URL]) async {
         guard !urls.isEmpty else { return }
+        let generation = stateGeneration
         isLoading = true
         defer { isLoading = false }
         let destinationFolder: UUID? = {
@@ -318,7 +357,9 @@ final class VaultViewModel {
                 }
             }
 
+            guard generation == stateGeneration else { return }
             await refresh()
+            guard generation == stateGeneration else { return }
             notice = importedSources.count == 1
                 ? "Imported 1 file."
                 : "Imported \(importedSources.count) files."
@@ -401,6 +442,7 @@ final class VaultViewModel {
     }
 
     func loadThumbnails(for items: [VaultItem]) async {
+        let generation = stateGeneration
         await withTaskGroup(of: (UUID, UIImage?).self) { group in
             for item in items {
                 if thumbnailCache[item.id] != nil { continue }
@@ -411,6 +453,7 @@ final class VaultViewModel {
                 }
             }
             for await (id, image) in group {
+                guard generation == stateGeneration else { return }
                 if let image {
                     thumbnailCache[id] = image
                 }

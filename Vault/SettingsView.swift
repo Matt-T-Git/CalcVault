@@ -20,6 +20,9 @@ struct SettingsView: View {
     @State private var videoPlaybackRate: Float = 1
     @State private var clipboardClearSeconds: Int = 60
     @State private var screenCaptureProtectionEnabled = true
+    @State private var panicModeEnabled = false
+    @State private var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
+    @State private var panicDestination: PanicDestination = .calculator
 
     private var biometricLabel: String {
         switch biometricType {
@@ -80,6 +83,48 @@ struct SettingsView: View {
                         Text("Unlock Memory with \(biometricLabel) by holding the calculator display. You can turn this off at any time.")
                     }
                     Text("When enabled, screenshots hide decrypted photos and videos, while screen recording and AirPlay hide all of Memory. App-switcher protection remains enabled separately.")
+                }
+
+                Section {
+                    Toggle("Enable Panic Mode", isOn: $panicModeEnabled)
+                        .tint(CalcTheme.vaultAccent)
+                        .onChange(of: panicModeEnabled) { _, _ in
+                            savePanicSettings()
+                        }
+
+                    NavigationLink {
+                        PanicTriggerSettingsView(selection: $panicTriggers) {
+                            savePanicSettings()
+                        }
+                    } label: {
+                        HStack {
+                            Label("Triggers", systemImage: "bolt.shield")
+                            Spacer()
+                            Text(panicTriggerSummary)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .disabled(!panicModeEnabled)
+
+                    Picker("After panic", selection: $panicDestination) {
+                        ForEach(PanicDestination.allCases) { destination in
+                            Label(destination.title, systemImage: destination.systemImage)
+                                .tag(destination)
+                        }
+                    }
+                    .disabled(!panicModeEnabled)
+                    .onChange(of: panicDestination) { _, _ in
+                        savePanicSettings()
+                    }
+
+                    Button("Test Panic Mode") {
+                        session.activatePanicMode()
+                    }
+                    .disabled(!session.isUnlocked)
+                } header: {
+                    Text("Panic Mode")
+                } footer: {
+                    Text("Panic Mode works while Memory is open. It locks the vault, shows the calculator decoy, and can open the selected app. Testing performs the configured action, including opening another app.")
                 }
 
                 Section {
@@ -180,6 +225,9 @@ struct SettingsView: View {
                 videoPlaybackRate = config.videoPlaybackRate
                 clipboardClearSeconds = config.clipboardClearSeconds
                 screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
+                panicModeEnabled = config.panicModeEnabled
+                panicTriggers = config.panicTriggers
+                panicDestination = config.panicDestination
                 refreshBiometricAvailability()
             }
         }
@@ -281,6 +329,26 @@ struct SettingsView: View {
         }
     }
 
+    private func savePanicSettings() {
+        do {
+            var config = VaultConfig.load()
+            config.panicModeEnabled = panicModeEnabled
+            config.panicTriggers = panicTriggers
+            config.panicDestination = panicDestination
+            try config.save()
+            session.refreshConfig()
+        } catch {
+            message = "Could not save panic settings: \(error.localizedDescription)"
+        }
+    }
+
+    private var panicTriggerSummary: String {
+        if panicTriggers.count == PanicTrigger.allCases.count {
+            return "All"
+        }
+        return "\(panicTriggers.count) selected"
+    }
+
     private func changePassword() async {
         isBusy = true
         defer { isBusy = false }
@@ -308,5 +376,40 @@ struct SettingsView: View {
         } catch {
             message = error.localizedDescription
         }
+    }
+}
+
+private struct PanicTriggerSettingsView: View {
+    @Binding var selection: Set<PanicTrigger>
+    let onChange: () -> Void
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(PanicTrigger.allCases) { trigger in
+                    Toggle(isOn: Binding(
+                        get: { selection.contains(trigger) },
+                        set: { enabled in
+                            if enabled {
+                                selection.insert(trigger)
+                            } else if selection.count > 1 {
+                                selection.remove(trigger)
+                            }
+                            onChange()
+                        }
+                    )) {
+                        Label(trigger.title, systemImage: trigger.systemImage)
+                    }
+                    .tint(CalcTheme.vaultAccent)
+                }
+            } footer: {
+                Text("Choose at least one. Flick responds to a sharp device movement; Flip responds to quickly turning the device upside down and back.")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(CalcTheme.vaultBackground)
+        .navigationTitle("Panic Triggers")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }

@@ -16,6 +16,9 @@ final class AppSession {
     var biometricsEnabled = false
     var autoLockSeconds = 30
     var screenCaptureProtectionEnabled = true
+    var panicModeEnabled = false
+    var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
+    var panicDestination: PanicDestination = .calculator
     var statusMessage: String?
     var isBusy = false
     /// True while the app is not foreground-active, used to obscure content in snapshots.
@@ -40,6 +43,9 @@ final class AppSession {
         biometricsEnabled = config.biometricsEnabled
         autoLockSeconds = config.autoLockSeconds
         screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
+        panicModeEnabled = config.panicModeEnabled
+        panicTriggers = config.panicTriggers
+        panicDestination = config.panicDestination
     }
 
     func showSetup() {
@@ -81,8 +87,12 @@ final class AppSession {
         Haptics.success()
     }
 
-    func lockNow() {
-        Task {
+    @discardableResult
+    func lockNow() -> Task<Void, Never> {
+        NotificationCenter.default.post(name: .vaultDidLock, object: nil)
+        SnapshotShield.shared.setArmed(false)
+
+        let cleanupTask = Task {
             await session.lock()
             await VaultTemporaryFiles.shared.removeAll()
         }
@@ -98,6 +108,21 @@ final class AppSession {
             isUnlocked = false
             route = .calculator
             statusMessage = nil
+        }
+        return cleanupTask
+    }
+
+    func activatePanicMode() {
+        guard isUnlocked, route == .vault else { return }
+
+        let destination = panicDestination
+        let cleanupTask = lockNow()
+
+        // Do not open another app until the VMK and plaintext temporary files have been cleared.
+        // The calculator decoy is already visible and remains the safe fallback if opening fails.
+        Task { @MainActor in
+            await cleanupTask.value
+            destination.openOrFallback()
         }
     }
 

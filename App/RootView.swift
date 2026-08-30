@@ -4,6 +4,7 @@ struct RootView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSplash = true
+    @State private var panicController = PanicModeController()
 
     var body: some View {
         Group {
@@ -48,9 +49,23 @@ struct RootView: View {
         .task {
             SnapshotShield.shared.start()
             SnapshotShield.shared.setArmed(session.route == .vault)
+            panicController.onTrigger = {
+                session.activatePanicMode()
+            }
+            updatePanicMonitor()
         }
         .onChange(of: session.route) { _, newRoute in
             SnapshotShield.shared.setArmed(newRoute == .vault)
+            updatePanicMonitor()
+        }
+        .onChange(of: session.isUnlocked) { _, _ in
+            updatePanicMonitor()
+        }
+        .onChange(of: session.panicModeEnabled) { _, _ in
+            updatePanicMonitor()
+        }
+        .onChange(of: session.panicTriggers) { _, _ in
+            updatePanicMonitor()
         }
     }
 
@@ -59,5 +74,10 @@ struct RootView: View {
         withAnimation(.easeOut(duration: 0.4)) {
             showSplash = false
         }
+    }
+
+    private func updatePanicMonitor() {
+        let armed = session.route == .vault && session.isUnlocked && session.panicModeEnabled
+        panicController.update(enabled: armed, triggers: session.panicTriggers)
     }
 }

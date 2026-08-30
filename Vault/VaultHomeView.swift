@@ -326,6 +326,14 @@ struct VaultHomeView: View {
         }
         .overlay { dialogOverlay }
         .animation(CalcTheme.spring, value: activeDialogID)
+        .onReceive(NotificationCenter.default.publisher(for: .vaultDidLock)) { _ in
+            model.prepareForLock()
+            pickerItems = []
+            showPicker = false
+            showFileImporter = false
+            showSettings = false
+            slideshow = nil
+        }
     }
 
     // MARK: - Chips

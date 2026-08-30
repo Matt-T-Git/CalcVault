@@ -12,6 +12,9 @@ struct VaultConfig: Codable, Sendable {
     var clipboardClearSeconds: Int
     /// Hides decrypted media from screenshots and blanks Memory during recording/mirroring.
     var screenCaptureProtectionEnabled: Bool
+    var panicModeEnabled: Bool
+    var panicTriggers: Set<PanicTrigger>
+    var panicDestination: PanicDestination
     var isSetup: Bool
     var failedAttempts: Int
     var lockoutUntil: Date?
@@ -24,6 +27,9 @@ struct VaultConfig: Codable, Sendable {
         videoVolume: Float = 1,
         clipboardClearSeconds: Int = 60,
         screenCaptureProtectionEnabled: Bool = true,
+        panicModeEnabled: Bool = false,
+        panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases),
+        panicDestination: PanicDestination = .calculator,
         isSetup: Bool,
         failedAttempts: Int,
         lockoutUntil: Date?
@@ -35,6 +41,9 @@ struct VaultConfig: Codable, Sendable {
         self.videoVolume = videoVolume
         self.clipboardClearSeconds = clipboardClearSeconds
         self.screenCaptureProtectionEnabled = screenCaptureProtectionEnabled
+        self.panicModeEnabled = panicModeEnabled
+        self.panicTriggers = panicTriggers
+        self.panicDestination = panicDestination
         self.isSetup = isSetup
         self.failedAttempts = failedAttempts
         self.lockoutUntil = lockoutUntil
@@ -48,6 +57,9 @@ struct VaultConfig: Codable, Sendable {
         videoVolume: 1,
         clipboardClearSeconds: 60,
         screenCaptureProtectionEnabled: true,
+        panicModeEnabled: false,
+        panicTriggers: Set(PanicTrigger.allCases),
+        panicDestination: .calculator,
         isSetup: false,
         failedAttempts: 0,
         lockoutUntil: nil
@@ -70,6 +82,9 @@ struct VaultConfig: Codable, Sendable {
         case videoVolume
         case clipboardClearSeconds
         case screenCaptureProtectionEnabled
+        case panicModeEnabled
+        case panicTriggers
+        case panicDestination
         case isSetup
         case failedAttempts
         case lockoutUntil
@@ -88,6 +103,15 @@ struct VaultConfig: Codable, Sendable {
             Bool.self,
             forKey: .screenCaptureProtectionEnabled
         ) ?? true
+        panicModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .panicModeEnabled) ?? false
+        if let rawTriggers = try values.decodeIfPresent([String].self, forKey: .panicTriggers) {
+            let decodedTriggers = Set(rawTriggers.compactMap(PanicTrigger.init(rawValue:)))
+            panicTriggers = decodedTriggers.isEmpty ? Set(PanicTrigger.allCases) : decodedTriggers
+        } else {
+            panicTriggers = Set(PanicTrigger.allCases)
+        }
+        panicDestination = try values.decodeIfPresent(PanicDestination.self, forKey: .panicDestination)
+            ?? .calculator
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
         failedAttempts = try values.decode(Int.self, forKey: .failedAttempts)
         lockoutUntil = try values.decodeIfPresent(Date.self, forKey: .lockoutUntil)
