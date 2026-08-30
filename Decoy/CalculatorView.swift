@@ -37,13 +37,14 @@ struct CalculatorView: View {
                             .frame(height: scientificDisplayHeight(for: geo.size.height), alignment: .bottom)
                     } else {
                         display
+                            .padding(.bottom, 16)
                             .frame(maxHeight: .infinity, alignment: .bottom)
                     }
 
                     if session.scientificModeEnabled {
                         scientificKeypad(keySize: max(42, keySize * 0.9))
                     }
-                    keypad(keySize: session.scientificModeEnabled ? keySize * 1.08 : keySize)
+                    keypad(keySize: keySize)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
