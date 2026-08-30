@@ -12,6 +12,7 @@ struct CalculatorView: View {
     @State private var sheetDragOffset: CGFloat = 0
     @State private var scientificInverse = false
     @State private var angleUnit: CalculatorEngine.AngleUnit = .radians
+    @State private var powerOperationActive = false
     @AccessibilityFocusState private var memoryAccessibilityFocus: MemoryAccessibilityElement?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -27,17 +28,22 @@ struct CalculatorView: View {
             CalcTheme.keypadBackground.ignoresSafeArea()
 
             GeometryReader { geo in
-                let keySize = keySize(forWidth: geo.size.width)
+                let keySize = keySize(for: geo.size)
                 VStack(spacing: 10) {
                     // Leftover height goes to the readout, which hangs at its bottom edge so
                     // the number sits directly above the keys and no void opens up mid-screen.
-                    display
-                        .frame(maxHeight: .infinity, alignment: .bottom)
+                    if session.scientificModeEnabled {
+                        display
+                            .frame(height: scientificDisplayHeight(for: geo.size.height), alignment: .bottom)
+                    } else {
+                        display
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                    }
 
                     if session.scientificModeEnabled {
-                        scientificKeypad(keySize: max(42, keySize * 0.58))
+                        scientificKeypad(keySize: max(42, keySize * 0.9))
                     }
-                    keypad(keySize: keySize)
+                    keypad(keySize: session.scientificModeEnabled ? keySize * 1.08 : keySize)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -64,15 +70,31 @@ struct CalculatorView: View {
     private static let keypadMaxWidth: CGFloat = 460
 
     /// Keys are sized from the available width so they stay perfectly circular.
-    private func keySize(forWidth width: CGFloat) -> CGFloat {
-        let usable = min(width, Self.keypadMaxWidth) - (Self.keypadPadding * 2) - (Self.keySpacing * 3)
-        return max(56, usable / 4)
+    private func keySize(for size: CGSize) -> CGFloat {
+        let usableWidth = min(size.width, Self.keypadMaxWidth)
+            - (Self.keypadPadding * 2)
+            - (Self.keySpacing * 3)
+        let rowCount: CGFloat = session.scientificModeEnabled ? 8 : 5
+        let verticalSpacing: CGFloat = session.scientificModeEnabled ? 8 : 18
+        let reservedDisplayHeight = session.scientificModeEnabled
+            ? scientificDisplayHeight(for: size.height)
+            : 100
+        let usableHeight = size.height
+            - reservedDisplayHeight
+            - (verticalSpacing * (rowCount - 1))
+            - 10
+        return min(84, max(42, min(usableWidth / 4, usableHeight / rowCount)))
+    }
+
+    private func scientificDisplayHeight(for height: CGFloat) -> CGFloat {
+        min(150, max(90, height * 0.16))
     }
 
     /// Rows breathe more than columns so the keypad covers the lower screen without
     /// stretching the keys into ovals.
     private func rowSpacing(keySize: CGFloat) -> CGFloat {
-        min(max(keySize * 0.30, 12), 30)
+        let scale: CGFloat = session.scientificModeEnabled ? 0.18 : 0.30
+        return min(max(keySize * scale, 10), session.scientificModeEnabled ? 18 : 30)
     }
 
     private var display: some View {
@@ -149,31 +171,33 @@ struct CalculatorView: View {
             }
             GridRow {
                 Button {
+                    powerOperationActive = false
                     engine.inputDigit("0")
                 } label: {
                     Text("0")
                         .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
                         .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(width: keySize * 2 + Self.keySpacing, height: keySize)
                         .background(Capsule().fill(CalcTheme.digitKey))
                 }
                 .gridCellColumns(2)
-                .frame(height: keySize)
+                .frame(width: keySize * 2 + Self.keySpacing, height: keySize)
                 .accessibilityIdentifier("calculator.digit.0")
 
                 Button {
+                    powerOperationActive = false
                     engine.inputDecimal()
                 } label: {
                     Text(".")
                 }
                 .buttonStyle(keyStyle(fill: CalcTheme.digitKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .white, keySize: keySize))
-                .frame(height: keySize)
+                .frame(width: keySize, height: keySize)
 
                 operatorKey("=", keySize: keySize) { engine.equals() }
             }
         }
         .padding(.horizontal, Self.keypadPadding)
-        .frame(maxWidth: Self.keypadMaxWidth)
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private func scientificKeypad(keySize: CGFloat) -> some View {
@@ -209,22 +233,23 @@ struct CalculatorView: View {
                 scientificFunction("10ˣ", .tenPower, keySize: keySize)
                 Button {
                     engine.setOperation(.power)
+                    powerOperationActive = true
                 } label: {
                     Text("xʸ")
                 }
                 .buttonStyle(keyStyle(
-                    fill: CalcTheme.operatorKey,
+                    fill: powerOperationActive ? CalcTheme.operatorKey : CalcTheme.functionKey,
                     pressedFill: CalcTheme.operatorKeyPressed,
                     foreground: .black,
-                    keySize: keySize
+                    keySize: keySize,
+                    fontSize: scientificFontSize(keySize)
                 ))
-                .frame(maxWidth: .infinity)
-                .frame(height: keySize)
+                .frame(width: keySize, height: keySize)
                 scientificConstant("π", value: .pi, keySize: keySize)
                 scientificFunction("x!", .factorial, keySize: keySize)
             }
         }
-        .frame(maxWidth: Self.keypadMaxWidth)
+        .frame(maxWidth: .infinity, alignment: .center)
         .padding(.horizontal, Self.keypadPadding)
     }
 
@@ -243,10 +268,10 @@ struct CalculatorView: View {
             fill: isActive ? CalcTheme.operatorKey : CalcTheme.functionKey,
             pressedFill: CalcTheme.digitKeyPressed,
             foreground: .black,
-            keySize: keySize
+            keySize: keySize,
+            fontSize: scientificFontSize(keySize)
         ))
-        .frame(maxWidth: .infinity)
-        .frame(height: keySize)
+        .frame(width: keySize, height: keySize)
         .accessibilityValue(isActive ? "On" : "Off")
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .overlay {
@@ -272,10 +297,10 @@ struct CalculatorView: View {
             fill: CalcTheme.functionKey,
             pressedFill: CalcTheme.digitKeyPressed,
             foreground: .black,
-            keySize: keySize
+            keySize: keySize,
+            fontSize: scientificFontSize(keySize)
         ))
-        .frame(maxWidth: .infinity)
-        .frame(height: keySize)
+        .frame(width: keySize, height: keySize)
         .accessibilityIdentifier("calculator.scientific.\(title)")
     }
 
@@ -312,10 +337,10 @@ struct CalculatorView: View {
             fill: CalcTheme.functionKey,
             pressedFill: CalcTheme.digitKeyPressed,
             foreground: .black,
-            keySize: keySize
+            keySize: keySize,
+            fontSize: scientificFontSize(keySize)
         ))
-        .frame(maxWidth: .infinity)
-        .frame(height: keySize)
+        .frame(width: keySize, height: keySize)
         .accessibilityIdentifier("calculator.constant.\(title)")
     }
 
@@ -323,18 +348,29 @@ struct CalculatorView: View {
         max(26, keySize * 0.42)
     }
 
-    private func keyStyle(fill: Color, pressedFill: Color, foreground: Color, keySize: CGFloat) -> CalcKeyStyle {
+    private func scientificFontSize(_ keySize: CGFloat) -> CGFloat {
+        max(14, keySize * 0.28)
+    }
+
+    private func keyStyle(
+        fill: Color,
+        pressedFill: Color,
+        foreground: Color,
+        keySize: CGFloat,
+        fontSize: CGFloat? = nil
+    ) -> CalcKeyStyle {
         CalcKeyStyle(
             fill: fill,
             pressedFill: pressedFill,
             foreground: foreground,
-            fontSize: keyFontSize(keySize)
+            fontSize: fontSize ?? keyFontSize(keySize)
         )
     }
 
     private func clearOrMemoryKey(keySize: CGFloat) -> some View {
         Button {
             engine.clear()
+            powerOperationActive = false
         } label: {
             Text("C")
                 .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
@@ -343,7 +379,7 @@ struct CalculatorView: View {
                 .background(Circle().fill(CalcTheme.functionKey))
         }
         .buttonStyle(.plain)
-            .frame(height: keySize)
+            .frame(width: keySize, height: keySize)
             .contentShape(Circle())
             .onLongPressGesture(minimumDuration: 0.9, perform: openMemoryEntry)
             .accessibilityLabel(session.isSetup ? "Clear or open Memory" : "Clear or set up Memory")
@@ -355,23 +391,31 @@ struct CalculatorView: View {
     }
 
     private func digitKey(_ d: String, keySize: CGFloat) -> some View {
-        Button { engine.inputDigit(d) } label: { Text(d) }
+        Button {
+            powerOperationActive = false
+            engine.inputDigit(d)
+        } label: { Text(d) }
             .buttonStyle(keyStyle(fill: CalcTheme.digitKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .white, keySize: keySize))
-            .frame(height: keySize)
+            .frame(width: keySize, height: keySize)
             .accessibilityIdentifier("calculator.digit.\(d)")
     }
 
     private func functionKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(title) }
             .buttonStyle(keyStyle(fill: CalcTheme.functionKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
-            .frame(height: keySize)
+            .frame(width: keySize, height: keySize)
             .accessibilityIdentifier("calculator.function.\(title)")
     }
 
     private func operatorKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(title) }
+        Button {
+            powerOperationActive = false
+            action()
+        } label: {
+            Text(title)
+        }
             .buttonStyle(keyStyle(fill: CalcTheme.operatorKey, pressedFill: CalcTheme.operatorKeyPressed, foreground: .black, keySize: keySize))
-            .frame(height: keySize)
+            .frame(width: keySize, height: keySize)
             .accessibilityIdentifier("calculator.operator.\(title)")
     }
 
