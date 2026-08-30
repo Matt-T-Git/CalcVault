@@ -5,6 +5,11 @@ import LocalAuthentication
 /// `IPhoneCalculatorView`; `CalculatorView` selects this view by device idiom.
 struct IPadCalculatorView: View {
     private static let landscapeScientificScale: CGFloat = 0.80
+    private static let standardHorizontalSpacing: CGFloat = 22
+    private static let scientificHorizontalSpacing: CGFloat = 12
+    private static let scientificVerticalSpacing: CGFloat = 10
+    private static let keypadSectionSpacing: CGFloat = 20
+    private static let landscapePanelSpacing: CGFloat = 24
 
     @Environment(AppSession.self) private var session
     @State private var engine = CalculatorEngine()
@@ -59,7 +64,7 @@ struct IPadCalculatorView: View {
                 .frame(width: surfaceWidth, height: displayHeight, alignment: .bottom)
 
             if session.scientificModeEnabled {
-                HStack(alignment: .top, spacing: 20) {
+                HStack(alignment: .top, spacing: Self.landscapePanelSpacing) {
                     scientificKeypad(keySize: max(44, keySize * Self.landscapeScientificScale))
                     keypad(keySize: keySize)
                 }
@@ -89,33 +94,36 @@ struct IPadCalculatorView: View {
     }
 
     private func landscapeKeySize(width: CGFloat, height: CGFloat) -> CGFloat {
-        let vertical = (height - 4 * 22) / 5
+        let vertical = (height - 4 * 24) / 5
         let horizontal: CGFloat
         if session.scientificModeEnabled {
             // Scientific and standard keys sit side by side on iPad landscape.
-            let fixedWidth: CGFloat = 20 + 18 * 3 + 10 * 4
+            let fixedWidth = Self.landscapePanelSpacing
+                + Self.standardHorizontalSpacing * 3
+                + Self.scientificHorizontalSpacing * 4
             horizontal = (width - fixedWidth) / (4 + 5 * Self.landscapeScientificScale)
         } else {
-            horizontal = (width - 18 * 3) / 4
+            horizontal = (width - Self.standardHorizontalSpacing * 3) / 4
         }
         return min(150, max(64, min(horizontal, vertical)))
     }
 
     private func portraitScientificKeySize(for standardKeySize: CGFloat) -> CGFloat {
-        let standardWidth = standardKeySize * 4 + 18 * 3
-        let scientificSpacing: CGFloat = 10
-        return max(44, (standardWidth - scientificSpacing * 4) / 5)
+        let standardWidth = standardKeySize * 4 + Self.standardHorizontalSpacing * 3
+        return max(44, (standardWidth - Self.scientificHorizontalSpacing * 4) / 5)
     }
 
     private func portraitKeySize(width: CGFloat, height: CGFloat) -> CGFloat {
-        let horizontal = (width - 18 * 3) / 4
+        let horizontal = (width - Self.standardHorizontalSpacing * 3) / 4
         let availableHeight = height - 230 - 24
         let vertical: CGFloat
         if session.scientificModeEnabled {
-            let fixedHeight: CGFloat = 3 * 8 + 4 * 22 + 16
+            let fixedHeight = 3 * Self.scientificVerticalSpacing
+                + 4 * 24
+                + Self.keypadSectionSpacing
             vertical = (availableHeight - fixedHeight) / (5 + 3 * 0.80)
         } else {
-            vertical = (availableHeight - 4 * 22) / 5
+            vertical = (availableHeight - 4 * 24) / 5
         }
         return min(150, max(64, min(horizontal, vertical)))
     }
@@ -178,7 +186,7 @@ struct IPadCalculatorView: View {
     }
 
     private func keypadPanel(keySize: CGFloat) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Self.keypadSectionSpacing) {
             if session.scientificModeEnabled {
                 scientificKeypad(keySize: portraitScientificKeySize(for: keySize))
             }
@@ -187,7 +195,7 @@ struct IPadCalculatorView: View {
     }
 
     private func scientificKeypad(keySize: CGFloat) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Self.scientificVerticalSpacing) {
             scientificRow(keySize: keySize) {
                 scientificToggle("2nd", isActive: scientificInverse, keySize: keySize) {
                     scientificInverse.toggle()
@@ -224,11 +232,11 @@ struct IPadCalculatorView: View {
     }
 
     private func scientificRow<Content: View>(keySize: CGFloat, @ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: 10, content: content)
+        HStack(spacing: Self.scientificHorizontalSpacing, content: content)
     }
 
     private func keypad(keySize: CGFloat) -> some View {
-        let spacing: CGFloat = 18
+        let spacing = Self.standardHorizontalSpacing
         return Grid(horizontalSpacing: spacing, verticalSpacing: rowSpacing(keySize: keySize)) {
             GridRow {
                 clearOrMemoryKey(keySize: keySize)
@@ -273,7 +281,7 @@ struct IPadCalculatorView: View {
     }
 
     private func rowSpacing(keySize: CGFloat) -> CGFloat {
-        min(max(keySize * 0.15, 12), 22)
+        min(max(keySize * 0.17, 14), 24)
     }
 
     private func scientificToggle(_ title: String, isActive: Bool, keySize: CGFloat, action: @escaping () -> Void) -> some View {
