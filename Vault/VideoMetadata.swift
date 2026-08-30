@@ -3,22 +3,15 @@ import AVFoundation
 import UniformTypeIdentifiers
 
 enum VideoMetadataReader {
-    static func sections(from data: Data, uti: String) async -> [ImageMetadataSection] {
-        let ext = UTType(uti)?.preferredFilenameExtension ?? "mov"
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension(ext)
-
+    static func sections(from url: URL, byteCount: Int64) async -> [ImageMetadataSection] {
         do {
-            try data.write(to: url, options: [.atomic, .completeFileProtection])
-            defer { try? FileManager.default.removeItem(at: url) }
-            return try await sections(from: url, byteCount: data.count)
+            return try await readSections(from: url, byteCount: byteCount)
         } catch {
             return []
         }
     }
 
-    private static func sections(from url: URL, byteCount: Int) async throws -> [ImageMetadataSection] {
+    private static func readSections(from url: URL, byteCount: Int64) async throws -> [ImageMetadataSection] {
         let asset = AVURLAsset(url: url)
         var sections: [ImageMetadataSection] = []
 
@@ -83,7 +76,7 @@ enum VideoMetadataReader {
         return sections
     }
 
-    private static func generalSection(asset: AVURLAsset, byteCount: Int) async throws -> ImageMetadataSection? {
+    private static func generalSection(asset: AVURLAsset, byteCount: Int64) async throws -> ImageMetadataSection? {
         var fields: [ImageMetadataField] = []
 
         let duration = try await asset.load(.duration)
@@ -114,7 +107,7 @@ enum VideoMetadataReader {
 
         fields.append(.init(
             label: "File size",
-            value: ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file)
+            value: ByteCountFormatter.string(fromByteCount: byteCount, countStyle: .file)
         ))
 
         return fields.isEmpty ? nil : ImageMetadataSection(title: "Video", fields: fields)

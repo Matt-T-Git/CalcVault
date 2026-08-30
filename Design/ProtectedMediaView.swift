@@ -1,4 +1,5 @@
 import AVFoundation
+import PDFKit
 import SwiftUI
 import UIKit
 
@@ -7,20 +8,20 @@ import UIKit
 /// iOS omits this canvas from screenshots, recordings, AirPlay, and app-switcher captures.
 /// Apple does not provide a public screenshot-blocking API, so this behavior is deliberately
 /// isolated here and falls back to normal rendering if the canvas changes in a future iOS.
-private final class SecureCanvasView<Content: UIView>: UIView {
+final class SecureCanvasView<Content: UIView>: UIView {
     let content: Content
 
     private let secureField = UITextField()
     private var secureCanvas: UIView?
 
-    init(content: Content) {
+    init(content: Content, allowsInteraction: Bool = false) {
         self.content = content
         super.init(frame: .zero)
 
         clipsToBounds = true
-        isUserInteractionEnabled = false
+        isUserInteractionEnabled = allowsInteraction
 
-        secureField.isUserInteractionEnabled = false
+        secureField.isUserInteractionEnabled = allowsInteraction
         secureField.backgroundColor = .clear
         secureField.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
         secureField.layoutIfNeeded()
@@ -30,7 +31,8 @@ private final class SecureCanvasView<Content: UIView>: UIView {
         }) ?? secureField.subviews.first {
             secureCanvas = canvas
             canvas.removeFromSuperview()
-            canvas.isUserInteractionEnabled = false
+            canvas.isUserInteractionEnabled = allowsInteraction
+            content.isUserInteractionEnabled = allowsInteraction
             addSubview(canvas)
             canvas.addSubview(content)
 
@@ -100,11 +102,13 @@ private struct SecureImageRepresentable: UIViewRepresentable {
 struct ProtectedVideoLayerView: View {
     @Environment(AppSession.self) private var session
     let player: AVPlayer
+    var videoGravity: AVLayerVideoGravity = .resizeAspect
 
     var body: some View {
         VideoLayerRepresentable(
             player: player,
-            protected: session.screenCaptureProtectionEnabled
+            protected: session.screenCaptureProtectionEnabled,
+            videoGravity: videoGravity
         )
         .id(session.screenCaptureProtectionEnabled)
     }
@@ -113,20 +117,23 @@ struct ProtectedVideoLayerView: View {
 private struct VideoLayerRepresentable: UIViewRepresentable {
     let player: AVPlayer
     let protected: Bool
+    let videoGravity: AVLayerVideoGravity
 
     func makeUIView(context: Context) -> UIView {
         makeHost(protected: protected)
     }
 
     func updateUIView(_ view: UIView, context: Context) {
-        playerHost(in: view)?.playerLayer.player = player
+        let layer = playerHost(in: view)?.playerLayer
+        layer?.player = player
+        layer?.videoGravity = videoGravity
     }
 
     private func makeHost(protected: Bool) -> UIView {
         let playerView = PlayerLayerHostView()
         playerView.backgroundColor = .black
         playerView.playerLayer.player = player
-        playerView.playerLayer.videoGravity = .resizeAspect
+        playerView.playerLayer.videoGravity = videoGravity
 
         if protected {
             return SecureCanvasView(content: playerView)
@@ -149,5 +156,77 @@ private final class PlayerLayerHostView: UIView {
 
     var playerLayer: AVPlayerLayer {
         layer as! AVPlayerLayer
+    }
+}
+
+struct ProtectedPDFView: View {
+    @Environment(AppSession.self) private var session
+    let url: URL
+
+    var body: some View {
+        PDFRepresentable(url: url, protected: session.screenCaptureProtectionEnabled)
+            .id(session.screenCaptureProtectionEnabled)
+    }
+}
+
+private struct PDFRepresentable: UIViewRepresentable {
+    let url: URL
+    let protected: Bool
+
+    func makeUIView(context: Context) -> UIView {
+        let pdfView = PDFView()
+        pdfView.autoScales = true
+        pdfView.displayMode = .singlePageContinuous
+        pdfView.displayDirection = .vertical
+        pdfView.backgroundColor = .black
+        pdfView.document = PDFDocument(url: url)
+        return protected
+            ? SecureCanvasView(content: pdfView, allowsInteraction: true)
+            : pdfView
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        let pdfView = (view as? PDFView)
+            ?? (view as? SecureCanvasView<PDFView>)?.content
+        if pdfView?.document?.documentURL != url {
+            pdfView?.document = PDFDocument(url: url)
+        }
+    }
+}
+
+struct ProtectedTextView: View {
+    @Environment(AppSession.self) private var session
+    let text: String
+
+    var body: some View {
+        TextRepresentable(text: text, protected: session.screenCaptureProtectionEnabled)
+            .id(session.screenCaptureProtectionEnabled)
+    }
+}
+
+private struct TextRepresentable: UIViewRepresentable {
+    let text: String
+    let protected: Bool
+
+    func makeUIView(context: Context) -> UIView {
+        let textView = UITextView()
+        textView.isEditable = false
+        textView.isSelectable = true
+        textView.backgroundColor = .black
+        textView.textColor = .white
+        textView.font = .monospacedSystemFont(ofSize: 15, weight: .regular)
+        textView.textContainerInset = UIEdgeInsets(top: 24, left: 18, bottom: 24, right: 18)
+        textView.text = text
+        return protected
+            ? SecureCanvasView(content: textView, allowsInteraction: true)
+            : textView
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        let textView = (view as? UITextView)
+            ?? (view as? SecureCanvasView<UITextView>)?.content
+        if textView?.text != text {
+            textView?.text = text
+        }
     }
 }

@@ -10,6 +10,7 @@ struct MediaPageView: View {
     let reloadToken: UUID
     let onTap: () -> Void
     let onDismiss: () -> Void
+    let videoFillsScreen: Bool
     /// Surfaced to the viewer so playback controls can live outside the paging container,
     /// where they respect the safe area.
     @Binding var activePlayer: AVPlayer?
@@ -25,7 +26,9 @@ struct MediaPageView: View {
         ZStack {
             Color.black
 
-            if let image {
+            if item.mediaType == .file {
+                DocumentPreviewView(item: item, isActive: isActive)
+            } else if let image {
                 ProtectedImageView(image: image, contentMode: .scaleAspectFit)
                     .aspectRatio(image.size, contentMode: .fit)
                     .scaleEffect(dismissScale)
@@ -35,7 +38,10 @@ struct MediaPageView: View {
                     // moves on horizontal drags, leaving vertical ones to this gesture.
                     .simultaneousGesture(swipeToDismiss)
             } else if let player {
-                ProtectedVideoLayerView(player: player)
+                ProtectedVideoLayerView(
+                    player: player,
+                    videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect
+                )
                     .transition(.opacity)
             } else if let errorText {
                 Text(errorText)
@@ -96,12 +102,16 @@ struct MediaPageView: View {
         image = nil
         cleanUp()
 
-        do {
-            let data = try await VaultStore.shared.decryptItemData(item)
-            try Task.checkCancellation()
+        guard item.mediaType != .file else {
+            isLoading = false
+            return
+        }
 
+        do {
             switch item.mediaType {
             case .image:
+                let data = try await VaultStore.shared.decryptItemData(item)
+                try Task.checkCancellation()
                 guard let decoded = UIImage(data: data) else {
                     errorText = "Could not display image."
                     isLoading = false
@@ -110,11 +120,8 @@ struct MediaPageView: View {
                 image = decoded
 
             case .video:
-                let ext = UTType(item.uti)?.preferredFilenameExtension ?? "mov"
-                let url = FileManager.default.temporaryDirectory
-                    .appendingPathComponent(UUID().uuidString)
-                    .appendingPathExtension(ext)
-                try data.write(to: url, options: [.atomic, .completeFileProtection])
+                let url = try await VaultTempExport.decryptToTempFile(item)
+                try Task.checkCancellation()
                 videoURL = url
                 let newPlayer = AVPlayer(url: url)
                 newPlayer.volume = VaultConfig.load().videoVolume
@@ -125,7 +132,7 @@ struct MediaPageView: View {
                 publishActivePlayer()
 
             case .file:
-                errorText = "Preview not available for this file type."
+                break
             }
         } catch is CancellationError {
             return
@@ -155,7 +162,7 @@ struct MediaPageView: View {
         player?.pause()
         player = nil
         if let videoURL {
-            try? FileManager.default.removeItem(at: videoURL)
+            VaultTempExport.removeTempFile(videoURL)
             self.videoURL = nil
         }
     }

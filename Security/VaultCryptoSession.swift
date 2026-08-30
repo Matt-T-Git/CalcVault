@@ -189,10 +189,15 @@ actor VaultCryptoSession {
         return try await crypto.decrypt(data, using: fileKey(for: fileID, vmk: vmk))
     }
 
-    func encryptFile(from source: URL, fileID: UUID, large: Bool) async throws {
+    func encryptFile(
+        from source: URL,
+        fileID: UUID,
+        large: Bool,
+        destinationURL: URL? = nil
+    ) async throws {
         let vmk = try currentVMK()
         let key = fileKey(for: fileID, vmk: vmk)
-        let dest = VaultPaths.blobURL(for: fileID)
+        let dest = destinationURL ?? VaultPaths.blobURL(for: fileID)
         if large {
             try await crypto.encryptLargeFile(at: source, to: dest, using: key)
         } else {
@@ -212,6 +217,17 @@ actor VaultCryptoSession {
             return try await crypto.decryptLargeFile(at: url, using: key)
         } else {
             return try await crypto.decryptFile(at: url, using: key)
+        }
+    }
+
+    func decryptFile(fileID: UUID, large: Bool, to destinationURL: URL) async throws {
+        let vmk = try currentVMK()
+        let key = fileKey(for: fileID, vmk: vmk)
+        let sourceURL = VaultPaths.blobURL(for: fileID)
+        if large {
+            try await crypto.decryptLargeFile(at: sourceURL, to: destinationURL, using: key)
+        } else {
+            try await crypto.decryptFile(at: sourceURL, to: destinationURL, using: key)
         }
     }
 

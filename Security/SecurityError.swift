@@ -18,6 +18,9 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case accessControlCreationFailed(String)
     case invalidFolder(String)
     case photoLibraryAccessDenied
+    case unsupportedFile
+    case previewUnavailable
+    case textPreviewTooLarge
 
     var errorDescription: String? {
         switch self {
@@ -40,6 +43,12 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .photoLibraryAccessDenied:
             // iOS only prompts once, so after a denial the user has to be sent to Settings.
             return "Photos access is off. Turn it on in Settings › Privacy & Security › Photos to save items back to your library."
+        case .unsupportedFile:
+            return "This item is not a regular file or is not supported."
+        case .previewUnavailable:
+            return "A preview is not available for this file."
+        case .textPreviewTooLarge:
+            return "This text file is too large to preview safely. You can still share or export it."
         }
     }
 }

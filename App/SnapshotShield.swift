@@ -18,6 +18,12 @@ final class SnapshotShield {
     /// auto-lock has already swapped the calculator back in.
     private var didShowSensitiveContent = false
 
+    private weak var observedWindow: UIWindow?
+    private var touchObserver: TouchObserver?
+    /// Start of a touch that began inside the bottom edge band, if any.
+    private var edgeTouchStart: CGPoint?
+    private var isCoveredByGesture = false
+
     private init() {}
 
     func start() {
@@ -48,6 +54,7 @@ final class SnapshotShield {
         ]
 
         prepareCoverWindow()
+        attachTouchObserver()
     }
 
     /// Armed only while sensitive content is on screen; the calculator decoy is meant to be
@@ -57,6 +64,7 @@ final class SnapshotShield {
         if armed {
             didShowSensitiveContent = true
             prepareCoverWindow()
+            attachTouchObserver()
             if UIApplication.shared.applicationState != .active { show() }
         } else if UIApplication.shared.applicationState == .active {
             // Disarming while backgrounded (the auto-lock on entering background does exactly
@@ -132,6 +140,65 @@ final class SnapshotShield {
         coverWindow?.isHidden = true
     }
 
+    /// The app-switcher card is composited *during* the home/switcher swipe, which is before iOS
+    /// tells us we are resigning active. Covering on the notification therefore always loses that
+    /// race for a slow or diagonal swipe, and iOS keeps the uncovered frame it grabbed. Watching
+    /// the touches directly is the only way to be covered before the capture happens.
+    ///
+    /// This relies on `defersSystemGestures(on: .bottom)`: with deferral on, the first bottom-edge
+    /// swipe is delivered to us as ordinary touches.
+    private func attachTouchObserver() {
+        guard let scene = activeWindowScene() else { return }
+        let candidates = scene.windows.filter { $0 !== coverWindow }
+        guard let window = candidates.first(where: \.isKeyWindow) ?? candidates.first else { return }
+        guard observedWindow !== window || touchObserver == nil else { return }
+
+        if let existing = touchObserver { observedWindow?.removeGestureRecognizer(existing) }
+
+        let observer = TouchObserver()
+        observer.onBegan = { [weak self, weak window] point in
+            guard let window else { return }
+            self?.edgeTouchBegan(point, in: window)
+        }
+        observer.onMoved = { [weak self] point in self?.edgeTouchMoved(to: point) }
+        observer.onEnded = { [weak self] in self?.edgeTouchEnded() }
+
+        window.addGestureRecognizer(observer)
+        touchObserver = observer
+        observedWindow = window
+    }
+
+    /// Only touches starting hard against the bottom edge are candidates, so ordinary taps and
+    /// scrolling higher up the screen never trigger a cover.
+    private func edgeTouchBegan(_ point: CGPoint, in window: UIWindow) {
+        guard isArmed else { return }
+        let edgeBand: CGFloat = 24
+        edgeTouchStart = point.y >= window.bounds.height - edgeBand ? point : nil
+    }
+
+    private func edgeTouchMoved(to point: CGPoint) {
+        guard isArmed, !isCoveredByGesture, let start = edgeTouchStart else { return }
+        // Any upward travel counts: the leaking gesture is diagonal, so requiring a mostly
+        // vertical drag would miss it.
+        guard start.y - point.y >= 12 else { return }
+        isCoveredByGesture = true
+        show()
+    }
+
+    private func edgeTouchEnded() {
+        edgeTouchStart = nil
+        guard isCoveredByGesture else { return }
+        isCoveredByGesture = false
+
+        // If the swipe actually left the app we stay covered, and the cover is dropped on
+        // didBecomeActive. Only an abandoned swipe uncovers here, after giving iOS time to act.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard UIApplication.shared.applicationState == .active else { return }
+            hide()
+        }
+    }
+
     /// iOS caches app-switcher snapshots inside our own container, keeps several per scene, and
     /// is free to redisplay an older one. That means a single leaked frame — or a snapshot from a
     /// build before this shield existed — can reappear in the switcher long afterwards, so the
@@ -158,5 +225,40 @@ final class SnapshotShield {
         return scenes.first { $0.activationState == .foregroundActive }
             ?? scenes.first { $0.activationState == .foregroundInactive }
             ?? scenes.first
+    }
+}
+
+/// Reports touches without ever claiming them: the recognizer never leaves `.possible`, and the
+/// delay/cancel flags are off, so every touch reaches SwiftUI exactly as it would have.
+private final class TouchObserver: UIGestureRecognizer {
+    var onBegan: ((CGPoint) -> Void)?
+    var onMoved: ((CGPoint) -> Void)?
+    var onEnded: (() -> Void)?
+
+    override init(target: Any?, action: Selector?) {
+        super.init(target: target, action: action)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+    }
+
+    convenience init() {
+        self.init(target: nil, action: nil)
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let point = touches.first?.location(in: view) { onBegan?(point) }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let point = touches.first?.location(in: view) { onMoved?(point) }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        onEnded?()
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        onEnded?()
     }
 }

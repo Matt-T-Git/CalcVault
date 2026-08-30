@@ -1,4 +1,6 @@
 import SwiftUI
+import PDFKit
+import UniformTypeIdentifiers
 
 struct ImageInfoView: View {
     let item: VaultItem
@@ -21,25 +23,19 @@ struct ImageInfoView: View {
                         systemImage: "info.circle",
                         description: Text(errorText)
                     )
-                } else if sections.isEmpty {
-                    ContentUnavailableView(
-                        "No Metadata",
-                        systemImage: item.mediaType == .video ? "video" : "photo",
-                        description: Text(
-                            item.mediaType == .video
-                            ? "This video does not include readable camera or location metadata."
-                            : "This image does not include camera or location metadata."
-                        )
-                    )
                 } else {
                     List {
                         Section {
                             LabeledContent("Name", value: item.displayName)
-                            LabeledContent(
-                                "Type",
-                                value: item.mediaType == .video ? "Video" : "Photo"
-                            )
+                            LabeledContent("Type", value: localizedType)
+                            LabeledContent("Size", value: ByteCountFormatter.string(
+                                fromByteCount: item.byteSize,
+                                countStyle: .file
+                            ))
                             LabeledContent("Stored", value: item.createdAt.formatted(date: .abbreviated, time: .shortened))
+                            LabeledContent("Favourite", value: item.isFavorite ? "Yes" : "No")
+                            LabeledContent("Hidden from All", value: item.isHiddenFromLibrary ? "Yes" : "No")
+                            LabeledContent("Folder", value: item.folderID == nil ? "Unfiled" : "Filed")
                         }
 
                         ForEach(sections) { section in
@@ -70,17 +66,66 @@ struct ImageInfoView: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            let data = try await VaultStore.shared.decryptItemData(item)
             switch item.mediaType {
             case .image:
+                let data = try await VaultStore.shared.decryptItemData(item)
                 sections = ImageMetadataReader.sections(from: data)
             case .video:
-                sections = await VideoMetadataReader.sections(from: data, uti: item.uti)
+                let url = try await VaultTempExport.decryptToTempFile(item)
+                defer { VaultTempExport.removeTempFile(url) }
+                sections = await VideoMetadataReader.sections(from: url, byteCount: item.byteSize)
             case .file:
-                sections = []
+                sections = try await documentSections()
             }
         } catch {
             errorText = error.localizedDescription
         }
+    }
+
+    private var localizedType: String {
+        UTType(item.uti)?.localizedDescription
+            ?? {
+                switch item.mediaType {
+                case .image: "Image"
+                case .video: "Video"
+                case .file: "File"
+                }
+            }()
+    }
+
+    private func documentSections() async throws -> [ImageMetadataSection] {
+        guard let type = UTType(item.uti) else { return [] }
+        if type.conforms(to: .pdf) {
+            let url = try await VaultTempExport.decryptToTempFile(item)
+            defer { VaultTempExport.removeTempFile(url) }
+            guard let document = PDFDocument(url: url) else { return [] }
+            var fields = [
+                ImageMetadataField(label: "Pages", value: "\(document.pageCount)")
+            ]
+            if let attributes = document.documentAttributes {
+                if let title = attributes[PDFDocumentAttribute.titleAttribute] as? String, !title.isEmpty {
+                    fields.append(.init(label: "Title", value: title))
+                }
+                if let author = attributes[PDFDocumentAttribute.authorAttribute] as? String, !author.isEmpty {
+                    fields.append(.init(label: "Author", value: author))
+                }
+            }
+            return [ImageMetadataSection(title: "Document", fields: fields)]
+        }
+
+        if type.conforms(to: .text), item.byteSize <= 5 * 1024 * 1024 {
+            let data = try await VaultStore.shared.decryptItemData(item)
+            guard let text = String(data: data, encoding: .utf8) else { return [] }
+            return [
+                ImageMetadataSection(
+                    title: "Text",
+                    fields: [
+                        .init(label: "Lines", value: "\(text.components(separatedBy: .newlines).count)"),
+                        .init(label: "Characters", value: "\(text.count)")
+                    ]
+                )
+            ]
+        }
+        return []
     }
 }

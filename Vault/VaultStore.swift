@@ -3,6 +3,7 @@ import UIKit
 import UniformTypeIdentifiers
 import ImageIO
 import AVFoundation
+import PDFKit
 
 actor VaultStore {
     static let shared = VaultStore()
@@ -70,6 +71,7 @@ actor VaultStore {
         manifest.folders.removeAll { removedIDs.contains($0.id) }
         for i in manifest.items.indices where manifest.items[i].folderID.map(removedIDs.contains) == true {
             manifest.items[i].folderID = nil
+            manifest.items[i].isHiddenFromLibrary = false
         }
         try await session.persistManifest(manifest)
     }
@@ -95,6 +97,18 @@ actor VaultStore {
         try await session.persistManifest(manifest)
     }
 
+    func setHiddenFromLibrary(id: UUID, _ isHidden: Bool) async throws {
+        var manifest = try await session.loadManifest()
+        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+            throw SecurityError.fileNotFound
+        }
+        guard !isHidden || manifest.items[index].folderID != nil else {
+            throw SecurityError.invalidFolder("Move this item into a folder before hiding it.")
+        }
+        manifest.items[index].isHiddenFromLibrary = isHidden
+        try await session.persistManifest(manifest)
+    }
+
     func moveItem(id: UUID, folderID: UUID?) async throws {
         var manifest = try await session.loadManifest()
         if let folderID {
@@ -106,6 +120,9 @@ actor VaultStore {
             throw SecurityError.fileNotFound
         }
         manifest.items[index].folderID = folderID
+        if folderID == nil {
+            manifest.items[index].isHiddenFromLibrary = false
+        }
         try await session.persistManifest(manifest)
     }
 
@@ -121,10 +138,26 @@ actor VaultStore {
         let size = Int64(values.fileSize ?? 0)
         let isLarge = size >= largeThreshold || uti.vaultMediaType == .video
         let id = UUID()
+        let blobURL = VaultPaths.blobURL(for: id)
+        let stagedBlobURL = blobURL.appendingPathExtension("partial")
+        var committed = false
+        defer {
+            try? FileManager.default.removeItem(at: stagedBlobURL)
+            if !committed {
+                try? FileManager.default.removeItem(at: blobURL)
+                try? FileManager.default.removeItem(at: VaultPaths.thumbURL(for: id))
+            }
+        }
 
-        try await session.encryptFile(from: sourceURL, fileID: id, large: isLarge)
+        try await session.encryptFile(
+            from: sourceURL,
+            fileID: id,
+            large: isLarge,
+            destinationURL: stagedBlobURL
+        )
+        try FileManager.default.moveItem(at: stagedBlobURL, to: blobURL)
 
-        if let thumb = await makeThumbnail(from: sourceURL, type: uti.vaultMediaType) {
+        if let thumb = await makeThumbnail(from: sourceURL, type: uti.vaultMediaType, uti: uti) {
             let encryptedThumb = try await session.encryptPayload(thumb, fileID: id)
             try VaultPaths.writeProtected(encryptedThumb, to: VaultPaths.thumbURL(for: id))
         }
@@ -148,6 +181,7 @@ actor VaultStore {
         }
         manifest.items.append(item)
         try await session.persistManifest(manifest)
+        committed = true
         return item
     }
 
@@ -208,6 +242,10 @@ actor VaultStore {
         try await session.decryptFile(fileID: item.id, large: item.isLarge)
     }
 
+    func decryptItem(_ item: VaultItem, to destinationURL: URL) async throws {
+        try await session.decryptFile(fileID: item.id, large: item.isLarge, to: destinationURL)
+    }
+
     func loadThumbnail(_ id: UUID) async throws -> Data? {
         let url = VaultPaths.thumbURL(for: id)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
@@ -215,14 +253,20 @@ actor VaultStore {
         return try await session.decryptPayload(encrypted, fileID: id)
     }
 
-    private func makeThumbnail(from url: URL, type: VaultMediaType) async -> Data? {
+    private func makeThumbnail(from url: URL, type: VaultMediaType, uti: UTType) async -> Data? {
         switch type {
         case .image:
             return downsampleImage(at: url, maxPixel: 400)
         case .video:
             return await videoThumbnail(at: url)
         case .file:
-            return nil
+            guard uti.conforms(to: .pdf),
+                  let document = PDFDocument(url: url),
+                  let page = document.page(at: 0) else { return nil }
+            return page.thumbnail(
+                of: CGSize(width: 400, height: 400),
+                for: .cropBox
+            ).jpegData(compressionQuality: 0.75)
         }
     }
 

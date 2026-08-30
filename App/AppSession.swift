@@ -28,6 +28,7 @@ final class AppSession {
 
     init() {
         refreshConfig()
+        Task { await VaultTemporaryFiles.shared.removeAll() }
         if !isSetup {
             Task { await orphanCleanupIfNeeded() }
         }
@@ -83,6 +84,7 @@ final class AppSession {
     func lockNow() {
         Task {
             await session.lock()
+            await VaultTemporaryFiles.shared.removeAll()
         }
         systemInteractionDepth = 0
         backgroundedAt = nil
@@ -120,6 +122,7 @@ final class AppSession {
 
         case .background:
             SecurePasteboard.clear()
+            Task { await VaultTemporaryFiles.shared.removeAll() }
             guard isUnlocked else { break }
             if systemInteractionDepth > 0 {
                 // The Photos picker can push us to background; remember when so we can

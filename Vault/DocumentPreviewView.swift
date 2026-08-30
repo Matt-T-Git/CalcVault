@@ -1,0 +1,185 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import QuickLook
+
+struct DocumentPreviewView: View {
+    let item: VaultItem
+    let isActive: Bool
+
+    @State private var text: String?
+    @State private var previewURL: URL?
+    @State private var isLoading = false
+    @State private var errorText: String?
+    @State private var showQuickLookWarning = false
+    @State private var didOfferQuickLook = false
+
+    private let maximumTextBytes: Int64 = 5 * 1024 * 1024
+
+    private enum Kind: Equatable {
+        case pdf
+        case text
+        case quickLook
+    }
+
+    private var kind: Kind {
+        guard let type = UTType(item.uti) else { return .quickLook }
+        if type.conforms(to: .pdf) { return .pdf }
+        if type.conforms(to: .text) || type.conforms(to: .sourceCode) { return .text }
+        return .quickLook
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black
+
+            if let text {
+                ProtectedTextView(text: text)
+            } else if let previewURL {
+                switch kind {
+                case .pdf:
+                    ProtectedPDFView(url: previewURL)
+                case .quickLook:
+                    QuickLookPreview(url: previewURL)
+                case .text:
+                    EmptyView()
+                }
+            } else if let errorText {
+                ContentUnavailableView(
+                    "Preview Unavailable",
+                    systemImage: "doc.questionmark",
+                    description: Text(errorText)
+                )
+                .foregroundStyle(.white)
+            } else if isLoading {
+                ProgressView().tint(.white)
+            } else if kind == .quickLook {
+                VStack(spacing: 16) {
+                    Image(systemName: "doc.fill")
+                        .font(.system(size: 48, weight: .light))
+                        .foregroundStyle(CalcTheme.vaultAccent)
+                    Text(item.displayName)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                    Button("Preview File") {
+                        showQuickLookWarning = true
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(CalcTheme.vaultAccent)
+                }
+                .padding(32)
+            }
+
+            if showQuickLookWarning {
+                ConfirmDialog(
+                    title: "Open Quick Look?",
+                    confirmTitle: "Preview",
+                    isDestructive: false,
+                    message: {
+                        VStack(spacing: 14) {
+                            Text("Quick Look requires a temporary decrypted copy of this file.")
+                            Text("It will be deleted when you close the preview or lock Calc.")
+                            Text("Still screenshots of Quick Look previews cannot be reliably hidden.")
+                                .fontWeight(.bold)
+                                .foregroundStyle(.white)
+                        }
+                    },
+                    onCancel: { showQuickLookWarning = false },
+                    onConfirm: {
+                        showQuickLookWarning = false
+                        Task { await prepareQuickLook() }
+                    }
+                )
+                .transition(.themedDialog)
+            }
+        }
+        .task(id: isActive) {
+            guard isActive else {
+                cleanUp()
+                return
+            }
+            await prepareIfNeeded()
+        }
+        .onDisappear(perform: cleanUp)
+    }
+
+    @MainActor
+    private func prepareIfNeeded() async {
+        guard previewURL == nil, text == nil, errorText == nil else { return }
+        switch kind {
+        case .pdf:
+            isLoading = true
+            defer { isLoading = false }
+            do {
+                previewURL = try await VaultTempExport.decryptToTempFile(item)
+            } catch is CancellationError {
+                return
+            } catch {
+                errorText = error.localizedDescription
+            }
+
+        case .text:
+            guard item.byteSize <= maximumTextBytes else {
+                errorText = SecurityError.textPreviewTooLarge.localizedDescription
+                return
+            }
+            isLoading = true
+            defer { isLoading = false }
+            do {
+                let data = try await VaultStore.shared.decryptItemData(item)
+                try Task.checkCancellation()
+                guard let decoded = decodeText(data) else {
+                    throw SecurityError.previewUnavailable
+                }
+                text = decoded
+            } catch is CancellationError {
+                return
+            } catch {
+                errorText = error.localizedDescription
+            }
+
+        case .quickLook:
+            if !didOfferQuickLook {
+                didOfferQuickLook = true
+                showQuickLookWarning = true
+            }
+        }
+    }
+
+    @MainActor
+    private func prepareQuickLook() async {
+        isLoading = true
+        errorText = nil
+        defer { isLoading = false }
+        do {
+            let url = try await VaultTempExport.decryptToTempFile(item)
+            guard QLPreviewController.canPreview(url as NSURL) else {
+                VaultTempExport.removeTempFile(url)
+                throw SecurityError.previewUnavailable
+            }
+            previewURL = url
+        } catch is CancellationError {
+            return
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+
+    private func decodeText(_ data: Data) -> String? {
+        for encoding in [String.Encoding.utf8, .utf16, .utf16LittleEndian, .utf16BigEndian, .isoLatin1] {
+            if let value = String(data: data, encoding: encoding) {
+                return value
+            }
+        }
+        return nil
+    }
+
+    private func cleanUp() {
+        VaultTempExport.removeTempFile(previewURL)
+        previewURL = nil
+        text = nil
+        errorText = nil
+        showQuickLookWarning = false
+        didOfferQuickLook = false
+    }
+}

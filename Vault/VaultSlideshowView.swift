@@ -214,22 +214,18 @@ struct VaultSlideshowView: View {
         cleanUpVideo()
 
         do {
-            let data = try await VaultStore.shared.decryptItemData(currentItem)
-            try Task.checkCancellation()
-
             switch mode {
             case .photos:
+                let data = try await VaultStore.shared.decryptItemData(currentItem)
+                try Task.checkCancellation()
                 guard let decoded = UIImage(data: data) else {
                     throw SecurityError.invalidBlob
                 }
                 image = decoded
 
             case .videos:
-                let ext = UTType(currentItem.uti)?.preferredFilenameExtension ?? "mov"
-                let url = FileManager.default.temporaryDirectory
-                    .appendingPathComponent(UUID().uuidString)
-                    .appendingPathExtension(ext)
-                try data.write(to: url, options: [.atomic, .completeFileProtection])
+                let url = try await VaultTempExport.decryptToTempFile(currentItem)
+                try Task.checkCancellation()
                 videoURL = url
                 let newPlayer = AVPlayer(url: url)
                 newPlayer.volume = VaultConfig.load().videoVolume
@@ -252,7 +248,7 @@ struct VaultSlideshowView: View {
         player?.pause()
         player = nil
         if let videoURL {
-            try? FileManager.default.removeItem(at: videoURL)
+            VaultTempExport.removeTempFile(videoURL)
             self.videoURL = nil
         }
     }

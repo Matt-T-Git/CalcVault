@@ -6,25 +6,34 @@ import UniformTypeIdentifiers
 /// Decrypts a vault item to a protected temp file for Share / Save to Photos, then cleans up.
 enum VaultTempExport {
     static func decryptToTempFile(_ item: VaultItem) async throws -> URL {
-        let data = try await VaultStore.shared.decryptItemData(item)
-        let ext = UTType(item.uti)?.preferredFilenameExtension
-            ?? (item.mediaType == .video ? "mov" : "jpg")
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("calc-export-\(item.id.uuidString)")
-            .appendingPathExtension(ext)
-        if FileManager.default.fileExists(atPath: url.path) {
-            try? FileManager.default.removeItem(at: url)
+        var filename = item.displayName
+        if (filename as NSString).pathExtension.isEmpty {
+            let fallbackExtension = UTType(item.uti)?.preferredFilenameExtension
+                ?? {
+                    switch item.mediaType {
+                    case .image: "jpg"
+                    case .video: "mov"
+                    case .file: "bin"
+                    }
+                }()
+            filename = (filename as NSString).appendingPathExtension(fallbackExtension) ?? filename
         }
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        let url = try await VaultTemporaryFiles.shared.makeURL(filename: filename)
+        do {
+            try await VaultStore.shared.decryptItem(item, to: url)
+        } catch {
+            await VaultTemporaryFiles.shared.remove(url)
+            throw error
+        }
         return url
     }
 
     static func removeTempFile(_ url: URL?) {
-        guard let url else { return }
-        try? FileManager.default.removeItem(at: url)
+        Task { await VaultTemporaryFiles.shared.remove(url) }
     }
 
     static func saveToPhotoLibrary(item: VaultItem) async throws {
+        guard item.mediaType != .file else { throw SecurityError.unsupportedFile }
         let url = try await decryptToTempFile(item)
         defer { removeTempFile(url) }
 

@@ -14,6 +14,7 @@ struct VideoPlaybackControls: View {
     @Binding var volume: Float
     @Binding var showVolume: Bool
     @Binding var showBrightness: Bool
+    @Binding var videoFillsScreen: Bool
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
@@ -71,6 +72,21 @@ struct VideoPlaybackControls: View {
                 circularIcon(volumeIcon, isActive: showVolume, size: 13)
             }
             .accessibilityLabel("Volume")
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    videoFillsScreen.toggle()
+                }
+            } label: {
+                circularIcon(
+                    videoFillsScreen
+                        ? "arrow.down.right.and.arrow.up.left"
+                        : "arrow.up.left.and.arrow.down.right",
+                    isActive: videoFillsScreen,
+                    size: 12
+                )
+            }
+            .accessibilityLabel(videoFillsScreen ? "Fit Video to Screen" : "Fill Screen")
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
         .foregroundStyle(.white)

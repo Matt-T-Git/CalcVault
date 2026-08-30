@@ -177,9 +177,9 @@ final class VaultViewModel {
             guard item.mediaType == mediaType else { return false }
             switch libraryFilter {
             case .all:
-                return true
+                return !item.isHiddenFromLibrary
             case .favourites:
-                return item.isFavorite
+                return item.isFavorite && !item.isHiddenFromLibrary
             case .folder(let id):
                 return item.folderID == id
             }
@@ -277,6 +277,74 @@ final class VaultViewModel {
         return (vaultItem, localID)
     }
 
+    func importFileURLs(_ urls: [URL]) async {
+        guard !urls.isEmpty else { return }
+        isLoading = true
+        defer { isLoading = false }
+        let destinationFolder: UUID? = {
+            if case .folder(let id) = libraryFilter { return id }
+            return nil
+        }()
+        var importedCount = 0
+
+        do {
+            try await withThrowingTaskGroup(of: VaultItem.self) { group in
+                var index = 0
+                var inFlight = 0
+                let maxConcurrent = 2
+
+                while index < urls.count || inFlight > 0 {
+                    while index < urls.count, inFlight < maxConcurrent {
+                        let url = urls[index]
+                        index += 1
+                        inFlight += 1
+                        group.addTask {
+                            try await Self.importOneFileURL(url)
+                        }
+                    }
+
+                    if let vaultItem = try await group.next() {
+                        inFlight -= 1
+                        importedCount += 1
+                        if let destinationFolder {
+                            try await store.moveItem(id: vaultItem.id, folderID: destinationFolder)
+                        }
+                    }
+                }
+            }
+
+            await refresh()
+            notice = importedCount == 1
+                ? "Imported 1 file."
+                : "Imported \(importedCount) files."
+            Haptics.success()
+        } catch is CancellationError {
+            await refresh()
+        } catch {
+            await refresh()
+            Haptics.error()
+            errorText = error.localizedDescription
+        }
+    }
+
+    private static func importOneFileURL(_ sourceURL: URL) async throws -> VaultItem {
+        try Task.checkCancellation()
+        let imported = try await VaultTemporaryFiles.shared.copyImportedFile(from: sourceURL)
+        do {
+            let item = try await VaultStore.shared.importFile(
+                from: imported.url,
+                displayName: imported.filename,
+                uti: imported.contentType,
+                sourceLocalIdentifier: nil
+            )
+            await VaultTemporaryFiles.shared.remove(imported.url)
+            return item
+        } catch {
+            await VaultTemporaryFiles.shared.remove(imported.url)
+            throw error
+        }
+    }
+
     func deleteItem(_ item: VaultItem) async {
         do {
             try await store.deleteItem(item.id)
@@ -352,6 +420,21 @@ final class VaultViewModel {
             Haptics.keyTap()
         } catch {
             errorText = error.localizedDescription
+        }
+    }
+
+    func toggleHiddenFromLibrary(_ item: VaultItem) async {
+        do {
+            let hidden = !item.isHiddenFromLibrary
+            try await store.setHiddenFromLibrary(id: item.id, hidden)
+            await refresh()
+            notice = hidden
+                ? "Hidden from All and Favourites."
+                : "Shown in All and Favourites."
+            Haptics.keyTap()
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
         }
     }
 

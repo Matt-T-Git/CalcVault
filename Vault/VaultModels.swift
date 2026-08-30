@@ -40,6 +40,9 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
     /// Ephemeral Photo Library id for post-import deletion only; not persisted long-term after import flow.
     var sourceLocalIdentifier: String?
     var isFavorite: Bool
+    /// Hidden items remain available inside their assigned folder but are excluded from
+    /// the All and Favourites filters.
+    var isHiddenFromLibrary: Bool
     /// `nil` = unfiled (visible under All).
     var folderID: UUID?
 
@@ -53,6 +56,7 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         isLarge: Bool,
         sourceLocalIdentifier: String? = nil,
         isFavorite: Bool = false,
+        isHiddenFromLibrary: Bool = false,
         folderID: UUID? = nil
     ) {
         self.id = id
@@ -64,12 +68,13 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         self.isLarge = isLarge
         self.sourceLocalIdentifier = sourceLocalIdentifier
         self.isFavorite = isFavorite
+        self.isHiddenFromLibrary = isHiddenFromLibrary
         self.folderID = folderID
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, displayName, mediaType, byteSize, createdAt, uti, isLarge
-        case sourceLocalIdentifier, isFavorite, folderID
+        case sourceLocalIdentifier, isFavorite, isHiddenFromLibrary, folderID
     }
 
     init(from decoder: Decoder) throws {
@@ -83,6 +88,7 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         isLarge = try values.decode(Bool.self, forKey: .isLarge)
         sourceLocalIdentifier = try values.decodeIfPresent(String.self, forKey: .sourceLocalIdentifier)
         isFavorite = try values.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+        isHiddenFromLibrary = try values.decodeIfPresent(Bool.self, forKey: .isHiddenFromLibrary) ?? false
         folderID = try values.decodeIfPresent(UUID.self, forKey: .folderID)
     }
 }

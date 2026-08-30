@@ -1,15 +1,18 @@
 import SwiftUI
 import PhotosUI
+import UniformTypeIdentifiers
 
 struct VaultHomeView: View {
     private enum Section: String, CaseIterable {
         case photos = "Photos"
         case videos = "Videos"
+        case files = "Files"
 
         var mediaType: VaultMediaType {
             switch self {
             case .photos: .image
             case .videos: .video
+            case .files: .file
             }
         }
 
@@ -17,6 +20,7 @@ struct VaultHomeView: View {
             switch self {
             case .photos: "photo.on.rectangle.angled"
             case .videos: "video"
+            case .files: "doc"
             }
         }
     }
@@ -33,6 +37,7 @@ struct VaultHomeView: View {
     @State private var selectedSection: Section = .photos
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPicker = false
+    @State private var showFileImporter = false
     @State private var showSettings = false
     @State private var pickerFlowActive = false
     @State private var slideshow: SlideshowPresentation?
@@ -132,14 +137,16 @@ struct VaultHomeView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 14) {
-                        Button {
-                            startSlideshow(from: nil)
-                        } label: {
-                            Image(systemName: "play.rectangle.fill")
-                                .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
+                        if selectedSection != .files {
+                            Button {
+                                startSlideshow(from: nil)
+                            } label: {
+                                Image(systemName: "play.rectangle.fill")
+                                    .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
+                            }
+                            .disabled(displayedItems.isEmpty)
+                            .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
                         }
-                        .disabled(displayedItems.isEmpty)
-                        .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
 
                         Menu {
                             Button {
@@ -149,7 +156,13 @@ struct VaultHomeView: View {
                                     showPicker = true
                                 }
                             } label: {
-                                Label("Import", systemImage: "photo.on.rectangle")
+                                Label("Import from Photos", systemImage: "photo.on.rectangle")
+                            }
+                            Button {
+                                beginPickerFlow()
+                                showFileImporter = true
+                            } label: {
+                                Label("Import from Files", systemImage: "folder")
                             }
                             Button {
                                 presentNewFolder()
@@ -185,6 +198,25 @@ struct VaultHomeView: View {
             matching: .any(of: [.images, .videos]),
             photoLibrary: .shared()
         )
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: [.data],
+            allowsMultipleSelection: true
+        ) { result in
+            switch result {
+            case .success(let urls):
+                Task {
+                    await model.importFileURLs(urls)
+                    endPickerFlow()
+                }
+            case .failure(let error):
+                endPickerFlow()
+                let nsError = error as NSError
+                if nsError.code != NSUserCancelledError {
+                    model.errorText = error.localizedDescription
+                }
+            }
+        }
         .task { await model.refresh() }
         .onChange(of: selectedSection) { _, _ in
             Task { await model.loadThumbnails(for: displayedItems) }
@@ -214,6 +246,9 @@ struct VaultHomeView: View {
                 },
                 onToggleFavorite: { toggledItem in
                     await model.toggleFavorite(toggledItem)
+                },
+                onToggleHidden: { toggledItem in
+                    await model.toggleHiddenFromLibrary(toggledItem)
                 },
                 onRename: { selectedItem in
                     model.selectedItem = nil
@@ -421,10 +456,22 @@ struct VaultHomeView: View {
         } label: {
             Label("Move to…", systemImage: "folder")
         }
-        Button {
-            startSlideshow(from: item)
-        } label: {
-            Label("Start Slideshow", systemImage: "play.rectangle")
+        if item.folderID != nil {
+            Button {
+                Task { await model.toggleHiddenFromLibrary(item) }
+            } label: {
+                Label(
+                    item.isHiddenFromLibrary ? "Show in All" : "Hide from All",
+                    systemImage: item.isHiddenFromLibrary ? "eye" : "eye.slash"
+                )
+            }
+        }
+        if item.mediaType != .file {
+            Button {
+                startSlideshow(from: item)
+            } label: {
+                Label("Start Slideshow", systemImage: "play.rectangle")
+            }
         }
         Divider()
         Button {
@@ -432,15 +479,17 @@ struct VaultHomeView: View {
         } label: {
             Label("Share…", systemImage: "square.and.arrow.up")
         }
-        Button {
-            model.exportWarning = .saveToPhotos(item)
-        } label: {
-            Label("Save to Photos", systemImage: "square.and.arrow.down")
-        }
-        Button {
-            model.exportWarning = .restoreToPhotos(item)
-        } label: {
-            Label("Restore to Photos", systemImage: "arrow.uturn.backward")
+        if item.mediaType != .file {
+            Button {
+                model.exportWarning = .saveToPhotos(item)
+            } label: {
+                Label("Save to Photos", systemImage: "square.and.arrow.down")
+            }
+            Button {
+                model.exportWarning = .restoreToPhotos(item)
+            } label: {
+                Label("Restore to Photos", systemImage: "arrow.uturn.backward")
+            }
         }
         if item.mediaType == .image {
             Button {
@@ -664,53 +713,74 @@ struct VaultHomeView: View {
                         Text("What should happen to them?")
                     }
                 },
-                options: [
-                    .init(
-                        title: "Keep in Memory",
-                        subtitle: "Stay encrypted, shown under All",
-                        systemImage: "tray"
-                    ) {
-                        let doomed = folder
-                        folderPendingDelete = nil
-                        Task { await model.deleteFolder(doomed, disposition: .unfile) }
-                    },
-                    .init(
-                        title: "Move to Another Folder…",
-                        subtitle: "Pick a destination",
-                        systemImage: "folder"
-                    ) {
-                        folderPendingDelete = nil
-                        folderAwaitingDestination = folder
-                    },
-                    .init(
-                        title: "Restore to Photos",
-                        subtitle: "Return to the camera roll, then remove from Memory",
-                        systemImage: "arrow.uturn.backward"
-                    ) {
-                        folderPendingDelete = nil
-                        folderDeletePlan = FolderDeletePlan(
-                            folder: folder,
-                            disposition: .restoreToPhotos,
-                            count: count
-                        )
-                    },
-                    .init(
-                        title: "Delete \(noun.capitalized) Too",
-                        subtitle: "Permanently erase all \(count)",
-                        systemImage: "trash",
-                        isDestructive: true
-                    ) {
-                        folderPendingDelete = nil
-                        folderDeletePlan = FolderDeletePlan(
-                            folder: folder,
-                            disposition: .deleteItems,
-                            count: count
-                        )
-                    }
-                ],
+                options: folderDeleteOptions(
+                    folder: folder,
+                    affected: affected,
+                    noun: noun
+                ),
                 onCancel: { folderPendingDelete = nil }
             )
         }
+    }
+
+    private func folderDeleteOptions(
+        folder: VaultFolder,
+        affected: [VaultItem],
+        noun: String
+    ) -> [OptionsDialogOption] {
+        let count = affected.count
+        var options: [OptionsDialogOption] = [
+            .init(
+                title: "Keep in Memory",
+                subtitle: "Stay encrypted, shown under All",
+                systemImage: "tray"
+            ) {
+                folderPendingDelete = nil
+                Task { await model.deleteFolder(folder, disposition: .unfile) }
+            },
+            .init(
+                title: "Move to Another Folder…",
+                subtitle: "Pick a destination",
+                systemImage: "folder"
+            ) {
+                folderPendingDelete = nil
+                folderAwaitingDestination = folder
+            }
+        ]
+
+        if affected.allSatisfy({ $0.mediaType != .file }) {
+            options.append(
+                .init(
+                    title: "Restore to Photos",
+                    subtitle: "Return to the camera roll, then remove from Memory",
+                    systemImage: "arrow.uturn.backward"
+                ) {
+                    folderPendingDelete = nil
+                    folderDeletePlan = FolderDeletePlan(
+                        folder: folder,
+                        disposition: .restoreToPhotos,
+                        count: count
+                    )
+                }
+            )
+        }
+
+        options.append(
+            .init(
+                title: "Delete \(noun.capitalized) Too",
+                subtitle: "Permanently erase all \(count)",
+                systemImage: "trash",
+                isDestructive: true
+            ) {
+                folderPendingDelete = nil
+                folderDeletePlan = FolderDeletePlan(
+                    folder: folder,
+                    disposition: .deleteItems,
+                    count: count
+                )
+            }
+        )
+        return options
     }
 
     // MARK: - Helpers
@@ -856,19 +926,26 @@ struct VaultCell: View {
                 if let image {
                     ProtectedImageView(image: image, contentMode: .scaleAspectFill)
                 } else {
-                    Image(systemName: item.mediaType == .video ? "video" : "photo")
+                    Image(systemName: fallbackIcon)
                         .font(.title2)
                         .foregroundStyle(CalcTheme.vaultSecondary)
                 }
             }
             .overlay(alignment: .topTrailing) {
-                if item.isFavorite {
-                    Image(systemName: "star.fill")
-                        .font(.caption2)
-                        .foregroundStyle(CalcTheme.vaultAccent)
-                        .padding(6)
-                        .background(Circle().fill(.black.opacity(0.45)))
-                        .padding(6)
+                if item.isFavorite || item.isHiddenFromLibrary {
+                    HStack(spacing: 5) {
+                        if item.isHiddenFromLibrary {
+                            Image(systemName: "eye.slash.fill")
+                        }
+                        if item.isFavorite {
+                            Image(systemName: "star.fill")
+                        }
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(CalcTheme.vaultAccent)
+                    .padding(6)
+                    .background(Capsule().fill(.black.opacity(0.55)))
+                    .padding(6)
                 }
             }
             .overlay(alignment: .bottom) {
@@ -881,9 +958,39 @@ struct VaultCell: View {
                     .padding(8)
                     .foregroundStyle(.white)
                     .background(LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom))
+                } else if item.mediaType == .file {
+                    Text(item.displayName)
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .truncationMode(.middle)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                        .background(
+                            LinearGradient(
+                                colors: [.clear, .black.opacity(0.75)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var fallbackIcon: String {
+        switch item.mediaType {
+        case .image: return "photo"
+        case .video: return "video"
+        case .file:
+            guard let type = UTType(item.uti) else { return "doc.fill" }
+            if type.conforms(to: .pdf) { return "doc.richtext.fill" }
+            if type.conforms(to: .plainText) || type.conforms(to: .sourceCode) {
+                return "doc.text.fill"
+            }
+            if type.conforms(to: .archive) { return "doc.zipper" }
+            return "doc.fill"
+        }
     }
 }

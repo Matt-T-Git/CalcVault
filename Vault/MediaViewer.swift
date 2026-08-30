@@ -4,6 +4,7 @@ import AVFoundation
 struct MediaViewer: View {
     var onEdited: ((VaultItem) async -> Void)? = nil
     var onToggleFavorite: ((VaultItem) async -> Void)? = nil
+    var onToggleHidden: ((VaultItem) async -> Void)? = nil
     var onRename: ((VaultItem) -> Void)? = nil
     var onMove: ((VaultItem) -> Void)? = nil
     var onShare: ((VaultItem) -> Void)? = nil
@@ -26,6 +27,7 @@ struct MediaViewer: View {
     @State private var brightness: Float = 1
     @State private var showBrightness = false
     @State private var systemBrightness: CGFloat?
+    @State private var videoFillsScreen = false
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -48,6 +50,7 @@ struct MediaViewer: View {
         startItem: VaultItem,
         onEdited: ((VaultItem) async -> Void)? = nil,
         onToggleFavorite: ((VaultItem) async -> Void)? = nil,
+        onToggleHidden: ((VaultItem) async -> Void)? = nil,
         onRename: ((VaultItem) -> Void)? = nil,
         onMove: ((VaultItem) -> Void)? = nil,
         onShare: ((VaultItem) -> Void)? = nil,
@@ -56,6 +59,7 @@ struct MediaViewer: View {
     ) {
         self.onEdited = onEdited
         self.onToggleFavorite = onToggleFavorite
+        self.onToggleHidden = onToggleHidden
         self.onRename = onRename
         self.onMove = onMove
         self.onShare = onShare
@@ -90,6 +94,7 @@ struct MediaViewer: View {
                         reloadToken: reloadToken,
                         onTap: toggleImmersive,
                         onDismiss: { dismiss() },
+                        videoFillsScreen: videoFillsScreen,
                         activePlayer: $activePlayer
                     )
                     .tag(index)
@@ -112,7 +117,8 @@ struct MediaViewer: View {
                     isPlaying: $isVideoPlaying,
                     volume: $volume,
                     showVolume: $showVolume,
-                    showBrightness: $showBrightness
+                    showBrightness: $showBrightness,
+                    videoFillsScreen: $videoFillsScreen
                 )
                 .id(ObjectIdentifier(activePlayer))
                 .padding(.bottom, 10)
@@ -184,6 +190,12 @@ struct MediaViewer: View {
         }
         .onChange(of: activePlayer) { _, player in
             player?.volume = volume
+            if let player {
+                player.play()
+                isVideoPlaying = true
+            } else {
+                isVideoPlaying = false
+            }
         }
         .onChange(of: brightness) { _, level in
             UIScreen.main.brightness = CGFloat(level)
@@ -234,12 +246,24 @@ struct MediaViewer: View {
                 Button { onMove?(currentItem) } label: {
                     Label("Move to…", systemImage: "folder")
                 }
+                if currentItem.folderID != nil {
+                    Button {
+                        Task { await toggleHidden() }
+                    } label: {
+                        Label(
+                            currentItem.isHiddenFromLibrary ? "Show in All" : "Hide from All",
+                            systemImage: currentItem.isHiddenFromLibrary ? "eye" : "eye.slash"
+                        )
+                    }
+                }
                 Divider()
                 Button { onShare?(currentItem) } label: {
                     Label("Share…", systemImage: "square.and.arrow.up")
                 }
-                Button { onSaveToPhotos?(currentItem) } label: {
-                    Label("Save to Photos", systemImage: "square.and.arrow.down")
+                if currentItem.mediaType != .file {
+                    Button { onSaveToPhotos?(currentItem) } label: {
+                        Label("Save to Photos", systemImage: "square.and.arrow.down")
+                    }
                 }
                 if currentItem.mediaType == .image {
                     Button {
@@ -323,5 +347,11 @@ struct MediaViewer: View {
             favoriteIDs.insert(item.id)
         }
         items[currentIndex].isFavorite.toggle()
+    }
+
+    private func toggleHidden() async {
+        let item = currentItem
+        await onToggleHidden?(item)
+        items[currentIndex].isHiddenFromLibrary.toggle()
     }
 }

@@ -1,34 +1,34 @@
 import SwiftUI
 
+struct OptionsDialogOption: Identifiable {
+    let id = UUID()
+    let title: String
+    let subtitle: String?
+    let systemImage: String
+    var isDestructive: Bool = false
+    let action: () -> Void
+
+    init(
+        title: String,
+        subtitle: String? = nil,
+        systemImage: String,
+        isDestructive: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.systemImage = systemImage
+        self.isDestructive = isDestructive
+        self.action = action
+    }
+}
+
 /// Themed dialog offering several courses of action, for choices that a two-button
 /// confirm cannot express — such as deciding what happens to files inside a deleted folder.
 struct OptionsDialog<Message: View>: View {
-    struct Option: Identifiable {
-        let id = UUID()
-        let title: String
-        let subtitle: String?
-        let systemImage: String
-        var isDestructive: Bool = false
-        let action: () -> Void
-
-        init(
-            title: String,
-            subtitle: String? = nil,
-            systemImage: String,
-            isDestructive: Bool = false,
-            action: @escaping () -> Void
-        ) {
-            self.title = title
-            self.subtitle = subtitle
-            self.systemImage = systemImage
-            self.isDestructive = isDestructive
-            self.action = action
-        }
-    }
-
     let title: String
     @ViewBuilder var message: () -> Message
-    let options: [Option]
+    let options: [OptionsDialogOption]
     var cancelTitle: String = "Cancel"
     let onCancel: () -> Void
 
