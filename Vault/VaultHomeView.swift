@@ -136,56 +136,53 @@ struct VaultHomeView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 14) {
-                        if selectedSection != .files {
-                            Button {
-                                startSlideshow(from: nil)
-                            } label: {
-                                Image(systemName: "play.rectangle.fill")
-                                    .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
-                            }
-                            .disabled(displayedItems.isEmpty)
-                            .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
+                    if selectedSection != .files {
+                        Button {
+                            startSlideshow(from: nil)
+                        } label: {
+                            Image(systemName: "play.rectangle.fill")
+                                .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
                         }
-
-                        Menu {
-                            Button {
-                                Task {
-                                    beginPickerFlow()
-                                    await model.ensureLibraryAccess()
-                                    showPicker = true
-                                }
-                            } label: {
-                                Label("Import from Photos", systemImage: "photo.on.rectangle")
-                            }
-                            Button {
+                        .disabled(displayedItems.isEmpty)
+                        .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            Task {
                                 beginPickerFlow()
-                                showFileImporter = true
-                            } label: {
-                                Label("Import from Files", systemImage: "folder")
-                            }
-                            Button {
-                                presentNewFolder()
-                            } label: {
-                                Label("New Folder", systemImage: "folder.badge.plus")
-                            }
-                            if case .folder(let id) = model.libraryFilter,
-                               let folder = model.folder(withID: id),
-                               folder.isRoot {
-                                Button {
-                                    beginRename(.newFolder(parentID: id))
-                                } label: {
-                                    Label("New Subfolder", systemImage: "folder.badge.plus")
-                                }
+                                await model.ensureLibraryAccess()
+                                showPicker = true
                             }
                         } label: {
-                            Image(systemName: "plus")
-                                .fontWeight(.semibold)
-                                .foregroundStyle(CalcTheme.vaultAccent)
+                            Label("Import from Photos", systemImage: "photo.on.rectangle")
                         }
+                        Button {
+                            beginPickerFlow()
+                            showFileImporter = true
+                        } label: {
+                            Label("Import from Files", systemImage: "folder")
+                        }
+                        Button {
+                            presentNewFolder()
+                        } label: {
+                            Label("New Folder", systemImage: "folder.badge.plus")
+                        }
+                        if case .folder(let id) = model.libraryFilter,
+                           let folder = model.folder(withID: id),
+                           folder.isRoot {
+                            Button {
+                                beginRename(.newFolder(parentID: id))
+                            } label: {
+                                Label("New Subfolder", systemImage: "folder.badge.plus")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "plus")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(CalcTheme.vaultAccent)
                     }
-                    // Widens the grouped background so the outer icons sit further from its edges.
-                    .padding(.horizontal, 5)
                 }
             }
             .toolbarBackground(CalcTheme.vaultBackground, for: .navigationBar)

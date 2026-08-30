@@ -28,7 +28,7 @@ enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendab
         case .shake: "iphone.gen3.motion"
         case .faceDown: "iphone.gen3"
         case .flick: "hand.point.right"
-        case .flip: "arrow.down.and.arrow.up.circle"
+        case .flip: "arrow.triangle.2.circlepath"
         }
     }
 }
