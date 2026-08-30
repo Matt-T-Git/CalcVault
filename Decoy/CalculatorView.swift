@@ -279,7 +279,7 @@ struct IPhoneCalculatorView: View {
                 .minimumScaleFactor(0.6)
         }
         .buttonStyle(keyStyle(
-            fill: isActive ? CalcTheme.operatorKey : CalcTheme.functionKey,
+            fill: isActive ? CalcTheme.operatorKey : CalcTheme.scientificKey,
             pressedFill: CalcTheme.digitKeyPressed,
             foreground: .black,
             keySize: keySize,
@@ -308,7 +308,7 @@ struct IPhoneCalculatorView: View {
                 .minimumScaleFactor(0.55)
         }
         .buttonStyle(keyStyle(
-            fill: CalcTheme.functionKey,
+            fill: CalcTheme.scientificKey,
             pressedFill: CalcTheme.digitKeyPressed,
             foreground: .black,
             keySize: keySize,
@@ -348,7 +348,7 @@ struct IPhoneCalculatorView: View {
             Text(title)
         }
         .buttonStyle(keyStyle(
-            fill: CalcTheme.functionKey,
+            fill: CalcTheme.scientificKey,
             pressedFill: CalcTheme.digitKeyPressed,
             foreground: .black,
             keySize: keySize,

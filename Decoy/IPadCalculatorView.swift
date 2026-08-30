@@ -215,7 +215,7 @@ struct IPadCalculatorView: View {
                 } label: {
                     Text("xʸ")
                 }
-                .buttonStyle(scientificStyle(fill: powerOperationActive ? CalcTheme.operatorKey : CalcTheme.functionKey, keySize: keySize))
+                .buttonStyle(scientificStyle(fill: powerOperationActive ? CalcTheme.operatorKey : CalcTheme.scientificKey, keySize: keySize))
                 .frame(width: keySize, height: keySize)
                 scientificConstant("π", value: .pi, keySize: keySize)
                 scientificFunction("x!", .factorial, keySize: keySize)
@@ -280,7 +280,7 @@ struct IPadCalculatorView: View {
         Button(action: action) {
             Text(title)
         }
-        .buttonStyle(scientificStyle(fill: isActive ? CalcTheme.operatorKey : CalcTheme.functionKey, keySize: keySize))
+        .buttonStyle(scientificStyle(fill: isActive ? CalcTheme.operatorKey : CalcTheme.scientificKey, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityLabel(title)
         .accessibilityValue(isActive ? "On" : "Off")
@@ -298,7 +298,7 @@ struct IPadCalculatorView: View {
         } label: {
             Text(scientificTitle(title, operation: operation))
         }
-        .buttonStyle(scientificStyle(fill: CalcTheme.functionKey, keySize: keySize))
+        .buttonStyle(scientificStyle(fill: CalcTheme.scientificKey, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityIdentifier("calculator.scientific.\(title)")
     }
@@ -309,7 +309,7 @@ struct IPadCalculatorView: View {
         } label: {
             Text(title)
         }
-        .buttonStyle(scientificStyle(fill: CalcTheme.functionKey, keySize: keySize))
+        .buttonStyle(scientificStyle(fill: CalcTheme.scientificKey, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityIdentifier("calculator.constant.\(title)")
     }

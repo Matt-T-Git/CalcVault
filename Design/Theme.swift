@@ -24,6 +24,7 @@ enum CalcTheme {
     static let digitKey = Color(red: 0.20, green: 0.20, blue: 0.22)
     static let digitKeyPressed = Color(red: 0.35, green: 0.35, blue: 0.38)
     static let functionKey = Color(red: 0.52, green: 0.52, blue: 0.55)
+    static let scientificKey = Color(red: 0.45, green: 0.45, blue: 0.48)
     static let operatorKey = Color(red: 1.0, green: 0.58, blue: 0.0)
     static let operatorKeyPressed = Color(red: 1.0, green: 0.72, blue: 0.35)
     static let displayText = Color.white
