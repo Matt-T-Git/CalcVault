@@ -55,6 +55,13 @@ final class CalculatorEngine {
     private var repeatOperation: Operation?
     private var repeatOperand: Double?
 
+    var clearButtonTitle: String {
+        if isShowingResult || (entry == nil && tokens.isEmpty) {
+            return "AC"
+        }
+        return "C"
+    }
+
     func inputDigit(_ digit: String) {
         Haptics.keyTap()
         if isShowingResult { startFresh() }
@@ -125,6 +132,17 @@ final class CalculatorEngine {
         repeatOperation = nil
         repeatOperand = nil
         refresh()
+    }
+
+    func clearButtonPressed() {
+        Haptics.operatorTap()
+        if clearButtonTitle == "C", entry != nil {
+            entry = nil
+            exponentEntry = false
+            refresh()
+        } else {
+            clear()
+        }
     }
 
     func toggleSign() {

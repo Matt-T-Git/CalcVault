@@ -383,10 +383,10 @@ struct IPhoneCalculatorView: View {
 
     private func clearOrMemoryKey(keySize: CGFloat) -> some View {
         Button {
-            engine.clear()
+            engine.clearButtonPressed()
             powerOperationActive = false
         } label: {
-            Text("AC")
+            Text(engine.clearButtonTitle)
                 .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -399,7 +399,7 @@ struct IPhoneCalculatorView: View {
                 LongPressGesture(minimumDuration: 0.9)
                     .onEnded { _ in openMemoryEntry() }
             )
-            .accessibilityLabel(session.isSetup ? "All Clear or open Memory" : "All Clear or set up Memory")
+            .accessibilityLabel(session.isSetup ? "\(engine.clearButtonTitle) or open Memory" : "\(engine.clearButtonTitle) or set up Memory")
             .accessibilityHint("Double-tap to clear. Use the Open Memory action to access protected memory.")
             .accessibilityIdentifier(CalcAccessibilityID.calculatorMemory)
             .accessibilityAction(named: "Open Memory") {

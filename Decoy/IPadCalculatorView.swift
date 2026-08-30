@@ -4,9 +4,9 @@ import LocalAuthentication
 /// A spacious iPad calculator layout. The iPhone layout remains in
 /// `IPhoneCalculatorView`; `CalculatorView` selects this view by device idiom.
 struct IPadCalculatorView: View {
-    private static let landscapeScientificScale: CGFloat = 0.80
-    private static let standardHorizontalSpacing: CGFloat = 22
-    private static let scientificHorizontalSpacing: CGFloat = 12
+    private static let landscapeScientificScale: CGFloat = 1.04
+    private static let standardHorizontalSpacing: CGFloat = 28
+    private static let scientificHorizontalSpacing: CGFloat = 16
     private static let scientificVerticalSpacing: CGFloat = 10
     private static let keypadSectionSpacing: CGFloat = 20
     private static let landscapePanelSpacing: CGFloat = 24
@@ -414,10 +414,10 @@ struct IPadCalculatorView: View {
 
     private func clearOrMemoryKey(keySize: CGFloat) -> some View {
         Button {
-            engine.clear()
+            engine.clearButtonPressed()
             powerOperationActive = false
         } label: {
-            Text("AC")
+            Text(engine.clearButtonTitle)
         }
         .buttonStyle(keyStyle(fill: CalcTheme.functionKey, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
@@ -426,7 +426,7 @@ struct IPadCalculatorView: View {
             LongPressGesture(minimumDuration: 0.9)
                 .onEnded { _ in openMemoryEntry() }
         )
-        .accessibilityLabel(session.isSetup ? "All Clear or open Memory" : "All Clear or set up Memory")
+        .accessibilityLabel(session.isSetup ? "\(engine.clearButtonTitle) or open Memory" : "\(engine.clearButtonTitle) or set up Memory")
         .accessibilityHint("Double-tap to clear. Use the Open Memory action to access protected memory.")
         .accessibilityIdentifier(CalcAccessibilityID.calculatorMemory)
         .accessibilityAction(named: "Open Memory") {

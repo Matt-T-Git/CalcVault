@@ -37,15 +37,20 @@ final class PanicModeTests: XCTestCase {
     @MainActor
     func testBackspaceRemovesDigitsAndTrailingOperators() {
         let engine = CalculatorEngine()
+        XCTAssertEqual(engine.clearButtonTitle, "AC")
         engine.inputDigit("1")
         engine.inputDigit("2")
         engine.inputDigit("3")
+        XCTAssertEqual(engine.clearButtonTitle, "C")
         engine.backspace()
         XCTAssertEqual(engine.display, "12")
 
         engine.setOperation(.add)
         engine.backspace()
         XCTAssertEqual(engine.display, "12")
+
+        engine.clearButtonPressed()
+        XCTAssertEqual(engine.clearButtonTitle, "AC")
     }
 
     @MainActor
