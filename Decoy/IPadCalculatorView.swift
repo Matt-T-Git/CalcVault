@@ -55,12 +55,12 @@ struct IPadCalculatorView: View {
 
     private func landscapeLayout(size: CGSize) -> some View {
         let surfaceWidth = min(size.width - 48, 1120)
-        let displayHeight: CGFloat = session.scientificModeEnabled ? 140 : 160
+        let displayHeight: CGFloat = session.scientificModeEnabled ? 180 : 170
         let keypadHeight = size.height - displayHeight - 72
         let keySize = landscapeKeySize(width: surfaceWidth, height: keypadHeight)
 
         return VStack(spacing: 24) {
-            displayPanel
+            landscapeDisplayPanel
                 .frame(width: surfaceWidth, height: displayHeight, alignment: .bottom)
 
             if session.scientificModeEnabled {
@@ -135,11 +135,12 @@ struct IPadCalculatorView: View {
 
     private var display: some View {
         VStack(alignment: .trailing, spacing: 8) {
-            Text(engine.expressionHint)
-                .font(.title3)
-                .foregroundStyle(CalcTheme.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .opacity(engine.expressionHint.isEmpty ? 0 : 1)
+            if !engine.expressionHint.isEmpty {
+                Text(engine.expressionHint)
+                    .font(.title3)
+                    .foregroundStyle(CalcTheme.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
 
             Text(engine.display)
                 .font(.system(size: displayFontSize, weight: .light, design: .rounded))
@@ -179,6 +180,16 @@ struct IPadCalculatorView: View {
         display
             .padding(.horizontal, 24)
             .padding(.vertical, 28)
+            .background(
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(CalcTheme.displayBackground)
+            )
+    }
+
+    private var landscapeDisplayPanel: some View {
+        display
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
             .background(
                 RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .fill(CalcTheme.displayBackground)
