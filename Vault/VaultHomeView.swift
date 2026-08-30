@@ -683,6 +683,9 @@ struct VaultHomeView: View {
                 .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
             }
         }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
         ToolbarItem(placement: .topBarTrailing) {
             importMenu
         }
@@ -871,6 +874,10 @@ struct VaultHomeView: View {
         }
         .buttonStyle(.plain)
         .contextMenu { itemContextMenu(item) }
+        .onAppear {
+            guard model.thumbnailCache[item.id] == nil else { return }
+            Task { await model.loadThumbnails(for: [item]) }
+        }
     }
 
     private func mediaViewer(item: VaultItem) -> AnyView {

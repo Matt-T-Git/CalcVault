@@ -462,8 +462,7 @@ final class VaultViewModel {
             for item in items {
                 if thumbnailCache[item.id] != nil { continue }
                 group.addTask {
-                    let data = try? await store.loadThumbnail(item.id)
-                    let image = data.flatMap { UIImage(data: $0) }
+                    let image = await Self.loadThumbnailImage(item.id, store: store)
                     return (item.id, image)
                 }
             }
@@ -474,6 +473,20 @@ final class VaultViewModel {
                 }
             }
         }
+    }
+
+    private static func loadThumbnailImage(_ id: UUID, store: VaultStore) async -> UIImage? {
+        for attempt in 0..<3 {
+            guard !Task.isCancelled else { return nil }
+            if let data = try? await store.loadThumbnail(id),
+               let image = UIImage(data: data) {
+                return image
+            }
+            if attempt < 2 {
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+        }
+        return nil
     }
 
     func deleteOriginals() async {

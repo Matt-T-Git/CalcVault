@@ -149,7 +149,12 @@ struct SettingsView: View {
 
                     Picker("After panic", selection: $panicDestination) {
                         ForEach(PanicDestination.allCases) { destination in
-                            Label(destination.title, systemImage: destination.systemImage)
+                            Label {
+                                Text(destination.title)
+                                    .padding(.leading, 6)
+                            } icon: {
+                                Image(systemName: destination.systemImage)
+                            }
                                 .tag(destination)
                         }
                     }
