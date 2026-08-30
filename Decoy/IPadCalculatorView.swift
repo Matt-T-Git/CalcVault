@@ -61,7 +61,7 @@ struct IPadCalculatorView: View {
 
         return VStack(spacing: 24) {
             landscapeDisplayPanel
-                .frame(width: surfaceWidth, height: displayHeight, alignment: .bottom)
+                .frame(width: surfaceWidth, height: displayHeight, alignment: .center)
 
             if session.scientificModeEnabled {
                 HStack(alignment: .top, spacing: Self.landscapePanelSpacing) {
@@ -84,7 +84,7 @@ struct IPadCalculatorView: View {
         return VStack(spacing: 24) {
             displayPanel
                 .frame(width: surfaceWidth)
-                .frame(minHeight: 180, maxHeight: 260, alignment: .bottom)
+                .frame(minHeight: 180, maxHeight: 260, alignment: .center)
             keypadPanel(keySize: keySize)
                 .frame(width: surfaceWidth)
         }
@@ -129,15 +129,15 @@ struct IPadCalculatorView: View {
     }
 
     private var displayFontSize: CGFloat {
-        let base: CGFloat = engine.display.count > 12 ? 86 : 124
+        let base: CGFloat = engine.display.count > 12 ? 90 : 132
         return dynamicTypeSize.isAccessibilitySize ? base * 1.12 : base
     }
 
     private var display: some View {
-        VStack(alignment: .trailing, spacing: 8) {
+        VStack(alignment: .trailing, spacing: 2) {
             if !engine.expressionHint.isEmpty {
                 Text(engine.expressionHint)
-                    .font(.title3)
+                    .font(.system(size: 24, weight: .semibold, design: .rounded))
                     .foregroundStyle(CalcTheme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }

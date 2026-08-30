@@ -46,11 +46,10 @@ struct IPhoneCalculatorView: View {
                     // the number sits directly above the keys and no void opens up mid-screen.
                     if session.scientificModeEnabled {
                         display
-                            .frame(height: scientificDisplayHeight(for: geo.size.height), alignment: .bottom)
+                            .frame(height: scientificDisplayHeight(for: geo.size.height), alignment: .center)
                     } else {
                         display
-                            .padding(.bottom, 16)
-                            .frame(maxHeight: .infinity, alignment: .bottom)
+                            .frame(maxHeight: .infinity, alignment: .center)
                     }
 
                     if session.scientificModeEnabled {
@@ -80,7 +79,7 @@ struct IPhoneCalculatorView: View {
     }
 
     private var displayFontSize: CGFloat {
-        let base: CGFloat = engine.display.count > 9 ? 72 : 96
+        let base: CGFloat = engine.display.count > 9 ? 76 : 100
         return dynamicTypeSize.isAccessibilitySize ? base * 1.12 : base
     }
 
@@ -126,12 +125,13 @@ struct IPhoneCalculatorView: View {
     }
 
     private var display: some View {
-        VStack(alignment: .trailing, spacing: 6) {
-            Text(engine.expressionHint)
-                .font(.system(size: 20, weight: .regular, design: .rounded))
-                .foregroundStyle(CalcTheme.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .opacity(engine.expressionHint.isEmpty ? 0 : 1)
+        VStack(alignment: .trailing, spacing: 2) {
+            if !engine.expressionHint.isEmpty {
+                Text(engine.expressionHint)
+                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .foregroundStyle(CalcTheme.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
 
             Text(engine.display)
                 .font(.system(size: displayFontSize, weight: .light, design: .rounded))
