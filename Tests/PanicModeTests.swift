@@ -4,6 +4,7 @@ import XCTest
 final class PanicModeTests: XCTestCase {
     func testDefaultPanicModeIsDisabledButAllTriggersAreAvailable() {
         XCTAssertFalse(VaultConfig.default.panicModeEnabled)
+        XCTAssertEqual(PanicTrigger.allCases.count, 4)
         XCTAssertEqual(VaultConfig.default.panicTriggers, Set(PanicTrigger.allCases))
         XCTAssertEqual(VaultConfig.default.panicDestination, .calculator)
     }

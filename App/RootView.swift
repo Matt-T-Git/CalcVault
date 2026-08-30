@@ -67,6 +67,14 @@ struct RootView: View {
         .onChange(of: session.panicTriggers) { _, _ in
             updatePanicMonitor()
         }
+        .overlay(alignment: .topLeading) {
+            if session.route == .vault, session.isUnlocked, session.panicModeEnabled {
+                ShakeCaptureView(onShake: panicController.handleShake)
+                    .frame(width: 1, height: 1)
+                    .opacity(0.01)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     private func dismissSplash() {

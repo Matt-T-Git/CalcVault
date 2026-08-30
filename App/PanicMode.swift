@@ -7,6 +7,8 @@ extension Notification.Name {
 }
 
 enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
+    case shake
+    case faceDown
     case flick
     case flip
 
@@ -14,6 +16,8 @@ enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendab
 
     var title: String {
         switch self {
+        case .shake: "Shake"
+        case .faceDown: "Face-down hold"
         case .flick: "Flick"
         case .flip: "Flip"
         }
@@ -21,6 +25,8 @@ enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendab
 
     var systemImage: String {
         switch self {
+        case .shake: "iphone.gen3.motion"
+        case .faceDown: "iphone.gen3"
         case .flick: "hand.point.right"
         case .flip: "arrow.up.and.down.circle"
         }
@@ -100,7 +106,7 @@ final class PanicModeController: NSObject {
         self.triggers = triggers
 
         if enabled {
-            if triggers.contains(.flip) {
+            if triggers.contains(.faceDown) || triggers.contains(.flip) {
                 startOrientationMonitoring()
             } else {
                 stopOrientationMonitoring()
@@ -110,6 +116,10 @@ final class PanicModeController: NSObject {
             stopOrientationMonitoring()
             stopMotionMonitoring()
         }
+    }
+
+    func handleShake() {
+        trigger(.shake)
     }
 
     func stop() {
@@ -146,11 +156,34 @@ final class PanicModeController: NSObject {
             self.orientationObserver = nil
             UIDevice.current.endGeneratingDeviceOrientationNotifications()
         }
+        faceDownTask?.cancel()
+        faceDownTask = nil
+        lastFaceDown = false
         flipStartedAt = nil
     }
 
+    private var lastFaceDown = false
+    private var faceDownTask: Task<Void, Never>?
+
     private func orientationDidChange(_ notification: Notification) {
         let orientation = UIDevice.current.orientation
+
+        let isFaceDown = orientation == .faceDown
+        if isFaceDown != lastFaceDown {
+            lastFaceDown = isFaceDown
+            faceDownTask?.cancel()
+            if isFaceDown, triggers.contains(.faceDown) {
+                faceDownTask = Task { [weak self] in
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard !Task.isCancelled else { return }
+                    guard UIDevice.current.orientation == .faceDown else { return }
+                    self?.trigger(.faceDown)
+                }
+            } else {
+                faceDownTask = nil
+            }
+        }
+
         if orientation == .portraitUpsideDown {
             flipStartedAt = Date()
             return
@@ -194,5 +227,42 @@ final class PanicModeController: NSObject {
             NotificationCenter.default.removeObserver(orientationObserver)
         }
         motionManager.stopDeviceMotionUpdates()
+    }
+}
+
+struct ShakeCaptureView: UIViewRepresentable {
+    let onShake: () -> Void
+
+    func makeUIView(context: Context) -> ShakeResponderView {
+        let view = ShakeResponderView()
+        view.onShake = onShake
+        return view
+    }
+
+    func updateUIView(_ uiView: ShakeResponderView, context: Context) {
+        uiView.onShake = onShake
+        if uiView.window != nil {
+            uiView.becomeFirstResponder()
+        }
+    }
+}
+
+final class ShakeResponderView: UIView {
+    var onShake: (() -> Void)?
+
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil {
+            becomeFirstResponder()
+        }
+    }
+
+    override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        if motion == .motionShake {
+            onShake?()
+        }
+        super.motionEnded(motion, with: event)
     }
 }

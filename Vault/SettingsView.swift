@@ -169,7 +169,7 @@ struct SettingsView: View {
                 }
 
                 Section("Danger Zone") {
-                    Button("Erase Memory", role: .destructive) {
+                    Button("Erase All Content", role: .destructive) {
                         showWipeConfirm = true
                     }
                 }
@@ -403,7 +403,7 @@ private struct PanicTriggerSettingsView: View {
                     .tint(CalcTheme.vaultAccent)
                 }
             } footer: {
-                Text("Choose at least one. Flick responds to a sharp device movement; Flip responds to quickly turning the device upside down and back.")
+                Text("Choose at least one. Shake and face-down hold are available alongside Flick and Flip.")
             }
         }
         .scrollContentBackground(.hidden)
