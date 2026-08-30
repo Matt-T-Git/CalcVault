@@ -39,6 +39,15 @@ final class AccessibilitySmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["calculator.memory"].label.contains("Memory"))
     }
 
+    func testHoldingCOpensMemorySetup() {
+        let memoryKey = app.buttons["calculator.memory"]
+        XCTAssertTrue(memoryKey.waitForExistence(timeout: 5))
+
+        memoryKey.press(forDuration: 1.1)
+
+        XCTAssertTrue(app.secureTextFields.element(boundBy: 0).waitForExistence(timeout: 5))
+    }
+
     func testCalculatorControlsRemainReachableWithLargeText() {
         XCTAssertTrue(app.buttons["calculator.digit.0"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["calculator.memory"].exists)

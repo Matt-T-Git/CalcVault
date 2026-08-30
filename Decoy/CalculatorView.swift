@@ -381,7 +381,10 @@ struct CalculatorView: View {
         .buttonStyle(.plain)
             .frame(width: keySize, height: keySize)
             .contentShape(Circle())
-            .onLongPressGesture(minimumDuration: 0.9, perform: openMemoryEntry)
+            .simultaneousGesture(
+                LongPressGesture(minimumDuration: 0.9)
+                    .onEnded { _ in openMemoryEntry() }
+            )
             .accessibilityLabel(session.isSetup ? "Clear or open Memory" : "Clear or set up Memory")
             .accessibilityHint("Double-tap to clear. Use the Open Memory action to access protected memory.")
             .accessibilityIdentifier(CalcAccessibilityID.calculatorMemory)
