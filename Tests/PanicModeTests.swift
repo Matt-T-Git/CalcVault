@@ -79,6 +79,63 @@ final class PanicModeTests: XCTestCase {
         XCTAssertEqual(engine.display, "1")
     }
 
+    @MainActor
+    func testScientificCalculationsRetainFullPrecision() throws {
+        let engine = CalculatorEngine()
+
+        engine.inputConstant(.pi)
+        engine.setOperation(.multiply)
+        engine.inputConstant(.pi)
+        engine.equals()
+        XCTAssertEqual(try XCTUnwrap(Double(engine.display)), Double.pi * Double.pi, accuracy: 1e-15)
+
+        engine.clear()
+        engine.inputDigit("2")
+        engine.applyUnary(.squareRoot)
+        engine.setOperation(.multiply)
+        engine.inputDigit("2")
+        engine.applyUnary(.squareRoot)
+        engine.equals()
+        XCTAssertEqual(engine.display, "2")
+
+        engine.clear()
+        engine.inputDigit("2")
+        engine.applyUnary(.squareRoot)
+        engine.setOperation(.multiply)
+        engine.inputDigit("2")
+        engine.applyUnary(.squareRoot)
+        engine.setOperation(.add)
+        engine.inputDigit("1")
+        engine.equals()
+        XCTAssertEqual(engine.display, "3")
+
+        engine.clear()
+        engine.inputConstant(.pi)
+        engine.setOperation(.multiply)
+        engine.inputConstant(.pi)
+        engine.setOperation(.subtract)
+        engine.inputDigit("1")
+        engine.equals()
+        XCTAssertEqual(try XCTUnwrap(Double(engine.display)), Double.pi * Double.pi - 1, accuracy: 1e-15)
+
+        engine.clear()
+        engine.inputDigit("7")
+        engine.inputDigit("5")
+        engine.applyUnary(.commonLog)
+        engine.setOperation(.multiply)
+        engine.inputDigit("2")
+        engine.equals()
+        XCTAssertEqual(try XCTUnwrap(Double(engine.display)), log10(75) * 2, accuracy: 1e-15)
+
+        engine.clear()
+        engine.inputConstant(.pi)
+        engine.setOperation(.divide)
+        engine.inputDigit("2")
+        engine.equals()
+        engine.applyUnary(.sine)
+        XCTAssertEqual(try XCTUnwrap(Double(engine.display)), 1, accuracy: 1e-15)
+    }
+
     func testDecoyStorageNamespaceIsSeparateFromPrimary() {
         let primary = VaultPaths(kind: .primary)
         let decoy = VaultPaths(kind: .decoy)

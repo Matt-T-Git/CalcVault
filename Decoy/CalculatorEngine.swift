@@ -50,6 +50,9 @@ final class CalculatorEngine {
     private var tokens: [Token] = []
     /// Digits being typed right now, kept as text so "0." and trailing zeros survive.
     private var entry: String?
+    /// Numeric value for the current entry. Generated values stay full precision even
+    /// when `entry` contains a rounded presentation string.
+    private var entryValue: Double?
     private var exponentEntry = false
     private var isShowingResult = false
     private var repeatOperation: Operation?
@@ -71,6 +74,7 @@ final class CalculatorEngine {
         if next == "-0" { next = "-" }
         guard next.filter(\.isNumber).count < 12 else { return }
         entry = next + digit
+        entryValue = Double(entry ?? "")
         if exponentEntry { exponentEntry = false }
         refresh()
     }
@@ -84,6 +88,7 @@ final class CalculatorEngine {
         if next.isEmpty || next == "-" { next += "0" }
         if !next.contains(".") { next += "." }
         entry = next
+        entryValue = Double(next)
         refresh()
     }
 
@@ -95,6 +100,7 @@ final class CalculatorEngine {
         guard !next.contains("e"), !next.contains("E") else { return }
         if next.isEmpty || next == "-" { next += "0" }
         entry = next + "e"
+        entryValue = nil
         exponentEntry = true
         refresh()
     }
@@ -102,7 +108,9 @@ final class CalculatorEngine {
     func random() {
         Haptics.keyTap()
         if isShowingResult { startFresh() }
-        entry = format(Double.random(in: 0..<1))
+        let value = Double.random(in: 0..<1)
+        entry = format(value)
+        entryValue = value
         exponentEntry = false
         refresh()
     }
@@ -114,6 +122,7 @@ final class CalculatorEngine {
         if let current = entry {
             let next = current.count > 1 ? String(current.dropLast()) : nil
             entry = next
+            entryValue = next.flatMap(Double.init)
             exponentEntry = next?.hasSuffix("e") == true
         } else if case .op = tokens.last {
             tokens.removeLast()
@@ -121,6 +130,7 @@ final class CalculatorEngine {
             tokens.removeAll()
             let current = format(value)
             entry = current.count > 1 ? String(current.dropLast()) : nil
+            entryValue = entry.flatMap(Double.init)
             exponentEntry = false
         }
         refresh()
@@ -138,6 +148,7 @@ final class CalculatorEngine {
         Haptics.operatorTap()
         if clearButtonTitle == "C", entry != nil {
             entry = nil
+            entryValue = nil
             exponentEntry = false
             refresh()
         } else {
@@ -149,6 +160,7 @@ final class CalculatorEngine {
         Haptics.keyTap()
         if let current = entry {
             entry = current.hasPrefix("-") ? String(current.dropFirst()) : "-" + current
+            entryValue = Double(entry ?? "")
         } else if let value = lastNumber() {
             replaceLastNumber(-value)
         }
@@ -157,8 +169,10 @@ final class CalculatorEngine {
 
     func percent() {
         Haptics.keyTap()
-        if let current = entry, let value = Double(current) {
-            entry = format(value / 100)
+        if let currentValue = entryValue {
+            let value = currentValue / 100
+            entry = format(value)
+            entryValue = value
         } else if let value = lastNumber() {
             replaceLastNumber(value / 100)
         }
@@ -169,6 +183,7 @@ final class CalculatorEngine {
         Haptics.keyTap()
         if isShowingResult { startFresh() }
         entry = format(value)
+        entryValue = value
         exponentEntry = false
         refresh()
     }
@@ -179,7 +194,7 @@ final class CalculatorEngine {
         angleUnit: AngleUnit = .radians
     ) {
         Haptics.operatorTap()
-        guard let value = entry.flatMap(Double.init) ?? lastNumber() else { return }
+        guard let value = entryValue ?? lastNumber() else { return }
 
         let result: Double?
         switch operation {
@@ -221,6 +236,7 @@ final class CalculatorEngine {
 
         guard let result, result.isFinite else {
             entry = nil
+            entryValue = nil
             tokens = [.number(0)]
             display = "Error"
             expressionHint = ""
@@ -230,6 +246,7 @@ final class CalculatorEngine {
 
         if entry != nil {
             entry = format(result)
+            entryValue = result
             isShowingResult = false
         } else {
             replaceLastNumber(result)
@@ -281,6 +298,7 @@ final class CalculatorEngine {
     private func finish(result: Double?, expression: String) {
         expressionHint = expression.isEmpty ? "" : expression + " ="
         entry = nil
+        entryValue = nil
         exponentEntry = false
         isShowingResult = true
         tokens = [.number(result ?? 0)]
@@ -290,6 +308,7 @@ final class CalculatorEngine {
     private func startFresh() {
         tokens = []
         entry = nil
+        entryValue = nil
         exponentEntry = false
         expressionHint = ""
         isShowingResult = false
@@ -303,7 +322,7 @@ final class CalculatorEngine {
     /// Tokens plus the in-progress entry, kept well formed so two numbers never sit adjacent.
     private func workingTokens() -> [Token] {
         var working = tokens
-        guard let entry, let value = Double(entry) else { return working }
+        guard let value = entryValue else { return working }
         if case .number = working.last {
             working[working.count - 1] = .number(value)
         } else {
@@ -313,8 +332,9 @@ final class CalculatorEngine {
     }
 
     private func commitEntry() {
-        guard let entry, let value = Double(entry) else { return }
+        guard entry != nil, let value = entryValue else { return }
         self.entry = nil
+        entryValue = nil
         exponentEntry = false
         if case .number = tokens.last {
             tokens[tokens.count - 1] = .number(value)
@@ -440,7 +460,9 @@ final class CalculatorEngine {
         }
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 8
+        formatter.usesSignificantDigits = true
+        formatter.maximumSignificantDigits = 16
+        formatter.minimumSignificantDigits = 1
         formatter.minimumFractionDigits = 0
         formatter.usesGroupingSeparator = false
         return formatter.string(from: NSNumber(value: value)) ?? String(value)
