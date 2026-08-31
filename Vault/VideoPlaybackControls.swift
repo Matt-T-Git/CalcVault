@@ -10,7 +10,7 @@ struct VideoPlaybackControls: View {
     /// Three tiers of prominence: play/pause, then the skip pair, then the display toggles.
     private static let playPauseDiameter: CGFloat = 60
     private static let skipDiameter: CGFloat = 44
-    private static let toggleDiameter: CGFloat = 32
+    private static let toggleDiameter: CGFloat = 34
     /// The skip glyphs below spell out this interval, so the two must change together.
     private static let skipInterval: Double = 10
     private static let transportSpacing: CGFloat = 12
