@@ -28,8 +28,35 @@ enum VaultTempExport {
         return url
     }
 
+    /// Prepares an all-or-nothing group for the share sheet. If any decrypt fails, every
+    /// plaintext URL already created by this attempt is removed before the error escapes.
+    static func decryptToTempFiles(
+        _ items: [VaultItem],
+        store: VaultStore = .shared
+    ) async throws -> [URL] {
+        var urls: [URL] = []
+        do {
+            for item in items {
+                try Task.checkCancellation()
+                urls.append(try await decryptToTempFile(item, store: store))
+            }
+            return urls
+        } catch {
+            for url in urls {
+                await VaultTemporaryFiles.shared.remove(url)
+            }
+            throw error
+        }
+    }
+
     static func removeTempFile(_ url: URL?) {
         Task { await VaultTemporaryFiles.shared.remove(url) }
+    }
+
+    static func removeTempFiles(_ urls: [URL]) async {
+        for url in urls {
+            await VaultTemporaryFiles.shared.remove(url)
+        }
     }
 
     static func saveToPhotoLibrary(item: VaultItem, store: VaultStore = .shared) async throws {

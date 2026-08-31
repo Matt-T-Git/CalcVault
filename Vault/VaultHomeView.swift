@@ -2,6 +2,37 @@ import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
 
+/// Pure selection rules kept separate from view state so mixed selections are predictable and
+/// regression-testable.
+struct VaultSelectionCapabilities {
+    let items: [VaultItem]
+
+    var allFavourite: Bool {
+        !items.isEmpty && items.allSatisfy(\.isFavorite)
+    }
+
+    var allHidden: Bool {
+        !items.isEmpty && items.allSatisfy(\.isHiddenFromLibrary)
+    }
+
+    var canHide: Bool {
+        !items.isEmpty && items.allSatisfy { $0.folderID != nil }
+    }
+
+    var supportsPhotos: Bool {
+        !items.isEmpty && items.allSatisfy { $0.mediaType != .file }
+    }
+
+    var sharesFolder: Bool {
+        guard let first = items.first else { return false }
+        return items.allSatisfy { $0.folderID == first.folderID }
+    }
+
+    var commonFolderID: UUID? {
+        sharesFolder ? items.first?.folderID : nil
+    }
+}
+
 struct VaultHomeView: View {
     private enum Section: String, CaseIterable {
         case photos = "Photos"
@@ -32,6 +63,30 @@ struct VaultHomeView: View {
         let startIndex: Int
     }
 
+    private enum BulkConfirmation: Identifiable {
+        case share([VaultItem])
+        case saveToPhotos([VaultItem])
+        case restoreToPhotos([VaultItem])
+        case delete([VaultItem])
+
+        var id: String {
+            switch self {
+            case .share: "bulk-share"
+            case .saveToPhotos: "bulk-save"
+            case .restoreToPhotos: "bulk-restore"
+            case .delete: "bulk-delete"
+            }
+        }
+
+        var items: [VaultItem] {
+            switch self {
+            case .share(let items), .saveToPhotos(let items),
+                 .restoreToPhotos(let items), .delete(let items):
+                items
+            }
+        }
+    }
+
     @Environment(AppSession.self) private var session
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     private let store: VaultStore
@@ -47,6 +102,12 @@ struct VaultHomeView: View {
     @State private var folderPendingDelete: VaultFolder?
     @State private var folderDeletePlan: FolderDeletePlan?
     @State private var folderAwaitingDestination: VaultFolder?
+    @State private var isSelecting = false
+    @State private var selectedIDs: Set<UUID> = []
+    @State private var showBulkMove = false
+    @State private var bulkConfirmation: BulkConfirmation?
+    @State private var bulkActionRunning = false
+    @State private var bulkActionTask: Task<Void, Never>?
 
     /// A chosen disposition awaiting final confirmation, for the two that can't be undone.
     private struct FolderDeletePlan: Identifiable {
@@ -65,6 +126,11 @@ struct VaultHomeView: View {
 
     var body: some View {
         navigationRoot
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isSelecting {
+                bulkActionBar
+            }
+        }
         .accessibilityHidden(activeDialogID != "none")
         .photosPicker(
             isPresented: $showPicker,
@@ -82,9 +148,11 @@ struct VaultHomeView: View {
         }
         .task { await model.refresh() }
         .onChange(of: selectedSection) { _, _ in
+            endSelection()
             Task { await model.loadThumbnails(for: displayedItems) }
         }
         .onChange(of: model.libraryFilter) { _, _ in
+            endSelection()
             Task { await model.loadThumbnails(for: displayedItems) }
         }
         .onChange(of: model.errorText) { _, error in
@@ -114,6 +182,9 @@ struct VaultHomeView: View {
         .sheet(item: $model.infoItem, content: infoSheet)
         .sheet(item: $model.pendingMoveItem, content: moveItemSheet)
         .sheet(item: $folderAwaitingDestination, content: moveFolderSheet)
+        .sheet(isPresented: $showBulkMove) {
+            bulkMoveSheet
+        }
         .sheet(isPresented: sharePresentationBinding) {
             sharePresentation
         }
@@ -125,12 +196,18 @@ struct VaultHomeView: View {
         .overlay { dialogOverlay }
         .animation(CalcTheme.spring, value: activeDialogID)
         .onReceive(NotificationCenter.default.publisher(for: .vaultDidLock)) { _ in
+            bulkActionTask?.cancel()
+            bulkActionTask = nil
             model.prepareForLock()
             pickerItems = []
             showPicker = false
             showFileImporter = false
             showSettings = false
             slideshow = nil
+            endSelection()
+            bulkConfirmation = nil
+            showBulkMove = false
+            bulkActionRunning = false
         }
     }
 
@@ -350,6 +427,7 @@ struct VaultHomeView: View {
     // MARK: - Dialogs
 
     private var activeDialogID: String {
+        if let confirmation = bulkConfirmation { return confirmation.id }
         if model.pendingVaultDeleteItem != nil { return "delete-item" }
         if model.showDeleteOriginals { return "delete-originals" }
         if model.showRecentlyDeletedReminder { return "recently-deleted" }
@@ -365,7 +443,10 @@ struct VaultHomeView: View {
 
     @ViewBuilder
     private var dialogOverlay: some View {
-        if model.pendingVaultDeleteItem != nil {
+        if let confirmation = bulkConfirmation {
+            bulkConfirmationDialog(confirmation)
+                .transition(.themedDialog)
+        } else if model.pendingVaultDeleteItem != nil {
             ConfirmDialog(
                 title: "Delete from Memory?",
                 confirmTitle: "Delete",
@@ -476,7 +557,7 @@ struct VaultHomeView: View {
                     beginPickerFlow()
                     Task {
                         await model.confirmExport()
-                        if model.shareURL == nil {
+                        if model.shareURLs.isEmpty {
                             endPickerFlow()
                         }
                     }
@@ -538,6 +619,74 @@ struct VaultHomeView: View {
                 onConfirm: { model.errorText = nil }
             )
             .transition(.themedDialog)
+        }
+    }
+
+    private func bulkConfirmationDialog(_ confirmation: BulkConfirmation) -> some View {
+        let count = confirmation.items.count
+        let noun = count == 1 ? "item" : "items"
+
+        return ConfirmDialog(
+            title: bulkConfirmationTitle(confirmation, count: count),
+            confirmTitle: bulkConfirmationButtonTitle(confirmation),
+            isDestructive: {
+                switch confirmation {
+                case .restoreToPhotos, .delete: true
+                case .share, .saveToPhotos: false
+                }
+            }(),
+            message: {
+                VStack(spacing: 14) {
+                    switch confirmation {
+                    case .share:
+                        Text(
+                            count == 1
+                                ? "This decrypts a temporary copy outside Memory."
+                                : "This decrypts temporary copies of \(count) \(noun) outside Memory."
+                        )
+                        Text(
+                            count == 1
+                                ? "It will no longer be protected by Calc’s encryption."
+                                : "They will no longer be protected by Calc’s encryption."
+                        )
+                            .fontWeight(.bold)
+                            .foregroundStyle(.white)
+                    case .saveToPhotos:
+                        Text("\(count) \(noun.capitalized) will be copied to the Photos library.")
+                        Text("The encrypted copies stay in Memory.")
+                    case .restoreToPhotos:
+                        Text("\(count) \(noun.capitalized) will be returned to the Photos library.")
+                        Text("The encrypted copies will be deleted from Memory.")
+                            .fontWeight(.bold)
+                            .foregroundStyle(.white)
+                    case .delete:
+                        Text("This permanently removes \(count) encrypted \(noun) from Calc.")
+                        Text("This cannot be undone.")
+                            .fontWeight(.bold)
+                            .foregroundStyle(.red)
+                    }
+                }
+            },
+            onCancel: { bulkConfirmation = nil },
+            onConfirm: { confirmBulkAction(confirmation) }
+        )
+    }
+
+    private func bulkConfirmationTitle(_ confirmation: BulkConfirmation, count: Int) -> String {
+        switch confirmation {
+        case .share: "Share \(count) \(count == 1 ? "Item" : "Items")?"
+        case .saveToPhotos: "Save \(count) to Photos?"
+        case .restoreToPhotos: "Restore \(count) to Photos?"
+        case .delete: "Delete \(count) \(count == 1 ? "Item" : "Items")?"
+        }
+    }
+
+    private func bulkConfirmationButtonTitle(_ confirmation: BulkConfirmation) -> String {
+        switch confirmation {
+        case .share: "Share"
+        case .saveToPhotos: "Save"
+        case .restoreToPhotos: "Restore"
+        case .delete: "Delete"
         }
     }
 
@@ -652,6 +801,226 @@ struct VaultHomeView: View {
 
     // MARK: - Helpers
 
+    private var selectedItems: [VaultItem] {
+        displayedItems.filter { selectedIDs.contains($0.id) }
+    }
+
+    private var selectionTitle: String {
+        let count = selectedIDs.count
+        return count == 0 ? "Select Items" : "\(count) Selected"
+    }
+
+    private var allDisplayedSelected: Bool {
+        !displayedItems.isEmpty && displayedItems.allSatisfy { selectedIDs.contains($0.id) }
+    }
+
+    private var allSelectedAreFavourite: Bool {
+        selectionCapabilities.allFavourite
+    }
+
+    private var allSelectedAreHidden: Bool {
+        selectionCapabilities.allHidden
+    }
+
+    private var selectedItemsCanHide: Bool {
+        selectionCapabilities.canHide
+    }
+
+    private var selectedItemsSupportPhotos: Bool {
+        selectionCapabilities.supportsPhotos
+    }
+
+    private var selectionCapabilities: VaultSelectionCapabilities {
+        VaultSelectionCapabilities(items: selectedItems)
+    }
+
+    private var bulkActionBar: some View {
+        HStack(spacing: 8) {
+            selectionActionButton("Move", systemImage: "folder") {
+                showBulkMove = true
+            }
+            selectionActionButton(
+                allSelectedAreFavourite ? "Unfavourite" : "Favourite",
+                systemImage: allSelectedAreFavourite ? "star.slash" : "star"
+            ) {
+                let items = selectedItems
+                let shouldFavourite = !allSelectedAreFavourite
+                endSelection()
+                beginBulkAction {
+                    await model.setFavourite(items, shouldFavourite)
+                }
+            }
+            selectionActionButton("Share", systemImage: "square.and.arrow.up") {
+                bulkConfirmation = .share(selectedItems)
+            }
+
+            Menu {
+                if selectedItemsCanHide {
+                    Button {
+                        let items = selectedItems
+                        let shouldHide = !allSelectedAreHidden
+                        endSelection()
+                        beginBulkAction {
+                            await model.setHidden(items, shouldHide)
+                        }
+                    } label: {
+                        Label(
+                            allSelectedAreHidden ? "Show in All" : "Hide from All",
+                            systemImage: allSelectedAreHidden ? "eye" : "eye.slash"
+                        )
+                    }
+                }
+                if selectedItemsSupportPhotos {
+                    Button {
+                        bulkConfirmation = .saveToPhotos(selectedItems)
+                    } label: {
+                        Label("Save to Photos", systemImage: "square.and.arrow.down")
+                    }
+                    Button {
+                        bulkConfirmation = .restoreToPhotos(selectedItems)
+                    } label: {
+                        Label("Restore to Photos", systemImage: "arrow.uturn.backward")
+                    }
+                }
+                Divider()
+                Button(role: .destructive) {
+                    bulkConfirmation = .delete(selectedItems)
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+            } label: {
+                VStack(spacing: 3) {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
+                    Text("More")
+                        .font(.caption2)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel("More actions")
+            .disabled(selectedItems.isEmpty)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial)
+        .overlay(alignment: .top) {
+            Divider().overlay(Color.white.opacity(0.16))
+        }
+        .disabled(selectedItems.isEmpty || bulkActionRunning)
+    }
+
+    private func selectionActionButton(
+        _ title: String,
+        systemImage: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: systemImage)
+                    .font(.title3)
+                Text(title)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .disabled(selectedItems.isEmpty)
+    }
+
+    private var bulkMoveSheet: some View {
+        MoveToFolderSheet(
+            folders: model.folders,
+            currentFolderID: selectionCapabilities.commonFolderID,
+            showsCurrentSelection: selectionCapabilities.sharesFolder,
+            onSelect: { destination in
+                let items = selectedItems
+                endSelection()
+                beginBulkAction {
+                    await model.moveItems(items, to: destination)
+                }
+            },
+            onCreateFolder: nil
+        )
+    }
+
+    private func beginSelection() {
+        selectedIDs.removeAll()
+        isSelecting = true
+    }
+
+    private func endSelection() {
+        isSelecting = false
+        selectedIDs.removeAll()
+    }
+
+    private func toggleSelection(of item: VaultItem) {
+        if selectedIDs.contains(item.id) {
+            selectedIDs.remove(item.id)
+        } else {
+            selectedIDs.insert(item.id)
+        }
+        Haptics.keyTap()
+    }
+
+    private func toggleSelectAll() {
+        if allDisplayedSelected {
+            selectedIDs.removeAll()
+        } else {
+            selectedIDs = Set(displayedItems.map(\.id))
+        }
+        Haptics.keyTap()
+    }
+
+    private func confirmBulkAction(_ confirmation: BulkConfirmation) {
+        bulkConfirmation = nil
+        let items = confirmation.items
+
+        switch confirmation {
+        case .share:
+            beginPickerFlow()
+            endSelection()
+            beginBulkAction {
+                await model.prepareShare(items)
+                if model.shareURLs.isEmpty {
+                    endPickerFlow()
+                }
+            }
+        case .saveToPhotos:
+            beginPickerFlow()
+            endSelection()
+            beginBulkAction {
+                await model.saveToPhotos(items)
+                endPickerFlow()
+            }
+        case .restoreToPhotos:
+            beginPickerFlow()
+            endSelection()
+            beginBulkAction {
+                await model.restoreToPhotos(items)
+                endPickerFlow()
+            }
+        case .delete:
+            endSelection()
+            beginBulkAction {
+                await model.deleteItems(items)
+            }
+        }
+    }
+
+    private func beginBulkAction(_ operation: @escaping @MainActor () async -> Void) {
+        guard !bulkActionRunning else { return }
+        bulkActionRunning = true
+        bulkActionTask = Task {
+            await operation()
+            bulkActionRunning = false
+            bulkActionTask = nil
+        }
+    }
+
     private func beginPickerFlow() {
         guard !pickerFlowActive else { return }
         pickerFlowActive = true
@@ -682,49 +1051,89 @@ struct VaultHomeView: View {
 
     @ToolbarContentBuilder
     private func vaultToolbar() -> some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button {
-                session.lockNow()
-            } label: {
-                Image(systemName: "lock.fill")
-                    .foregroundStyle(CalcTheme.vaultSecondary)
-            }
-                .accessibilityLabel("Lock vault")
-                .accessibilityHint("Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers.")
-                .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
-        }
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .topBarLeading)
-        }
-        ToolbarItem(placement: .topBarLeading) {
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .foregroundStyle(CalcTheme.vaultSecondary)
-            }
-                .accessibilityLabel("Settings")
-                .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            if selectedSection != .files {
+        if isSelecting {
+            ToolbarItemGroup(placement: .topBarLeading) {
                 Button {
-                    startSlideshow(from: nil)
+                    session.lockNow()
                 } label: {
-                    Image(systemName: "play.rectangle.fill")
-                        .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
+                    Image(systemName: "lock.fill")
+                        .foregroundStyle(CalcTheme.vaultSecondary)
                 }
-                .disabled(displayedItems.isEmpty)
-                .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
-                .accessibilityHint(displayedItems.isEmpty ? "No items are available." : "Opens the slideshow.")
-                .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
+                .accessibilityLabel("Lock vault")
+                .accessibilityHint("Locks the vault and returns to the calculator.")
+                .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
+
+                Button("Cancel", action: endSelection)
+                    .foregroundStyle(CalcTheme.vaultAccent)
             }
-        }
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            importMenu
+            ToolbarItem(placement: .principal) {
+                Text(selectionTitle)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(allDisplayedSelected ? "Deselect All" : "Select All") {
+                    toggleSelectAll()
+                }
+                .foregroundStyle(CalcTheme.vaultAccent)
+                .disabled(displayedItems.isEmpty)
+            }
+        } else {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    session.lockNow()
+                } label: {
+                    Image(systemName: "lock.fill")
+                        .foregroundStyle(CalcTheme.vaultSecondary)
+                }
+                    .accessibilityLabel("Lock vault")
+                    .accessibilityHint("Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers.")
+                    .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
+            }
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarLeading)
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .foregroundStyle(CalcTheme.vaultSecondary)
+                }
+                    .accessibilityLabel("Settings")
+                    .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
+                    .disabled(bulkActionRunning || model.isLoading)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Select", action: beginSelection)
+                    .foregroundStyle(CalcTheme.vaultAccent)
+                    .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
+                    .accessibilityHint("Selects multiple items for group actions.")
+            }
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if selectedSection != .files {
+                    Button {
+                        startSlideshow(from: nil)
+                    } label: {
+                        Image(systemName: "play.rectangle.fill")
+                            .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
+                    }
+                    .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
+                    .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
+                    .accessibilityHint(displayedItems.isEmpty ? "No items are available." : "Opens the slideshow.")
+                    .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
+                }
+            }
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                importMenu
+                    .disabled(bulkActionRunning || model.isLoading)
+            }
         }
     }
 
@@ -779,6 +1188,7 @@ struct VaultHomeView: View {
                 noticeView
                 itemsContent
             }
+            .allowsHitTesting(!model.isLoading && !bulkActionRunning)
 
             if model.isLoading {
                 loadingOverlay
@@ -792,15 +1202,15 @@ struct VaultHomeView: View {
 
     private var sharePresentationBinding: Binding<Bool> {
         Binding(
-            get: { model.shareURL != nil },
+            get: { !model.shareURLs.isEmpty },
             set: { if !$0 { model.finishShare() } }
         )
     }
 
     @ViewBuilder
     private var sharePresentation: some View {
-        if let url = model.shareURL {
-            shareSheet(url: url)
+        if !model.shareURLs.isEmpty {
+            shareSheet(urls: model.shareURLs)
         }
     }
 
@@ -887,8 +1297,8 @@ struct VaultHomeView: View {
         }))
     }
 
-    private func shareSheet(url: URL) -> some View {
-        ActivityShareSheet(items: [url]) {
+    private func shareSheet(urls: [URL]) -> some View {
+        ActivityShareSheet(items: urls) {
             model.finishShare()
             endPickerFlow()
         }
@@ -909,7 +1319,36 @@ struct VaultHomeView: View {
         ))
     }
 
+    @ViewBuilder
     private func vaultGridItem(_ item: VaultItem) -> some View {
+        if isSelecting {
+            selectionGridItem(item)
+        } else {
+            browsingGridItem(item)
+        }
+    }
+
+    private func selectionGridItem(_ item: VaultItem) -> some View {
+        Button {
+            toggleSelection(of: item)
+        } label: {
+            VaultCell(
+                item: item,
+                image: model.thumbnailCache[item.id],
+                isSelecting: true,
+                isSelected: selectedIDs.contains(item.id)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel(for: item))
+        .accessibilityValue(selectedIDs.contains(item.id) ? "Selected" : "Not selected")
+        .accessibilityHint(selectedIDs.contains(item.id) ? "Double-tap to deselect." : "Double-tap to select.")
+        .accessibilityAddTraits(selectedIDs.contains(item.id) ? .isSelected : [])
+        .onAppear { loadThumbnailIfNeeded(for: item) }
+    }
+
+    private func browsingGridItem(_ item: VaultItem) -> some View {
         Button {
             model.selectedItem = item
         } label: {
@@ -948,10 +1387,12 @@ struct VaultHomeView: View {
             model.confirmVaultDelete(item)
         }
         .contextMenu { itemContextMenu(item) }
-        .onAppear {
-            guard model.thumbnailCache[item.id] == nil else { return }
-            Task { await model.loadThumbnails(for: [item]) }
-        }
+        .onAppear { loadThumbnailIfNeeded(for: item) }
+    }
+
+    private func loadThumbnailIfNeeded(for item: VaultItem) {
+        guard model.thumbnailCache[item.id] == nil else { return }
+        Task { await model.loadThumbnails(for: [item]) }
     }
 
     private func accessibilityLabel(for item: VaultItem) -> String {
@@ -1133,6 +1574,8 @@ struct VaultHomeView: View {
 struct VaultCell: View {
     let item: VaultItem
     let image: UIImage?
+    var isSelecting = false
+    var isSelected = false
 
     var body: some View {
         Color.clear
@@ -1148,7 +1591,16 @@ struct VaultCell: View {
                 }
             }
             .overlay(alignment: .topTrailing) {
-                if item.isFavorite || item.isHiddenFromLibrary {
+                if isSelecting {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title2.weight(.semibold))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(
+                            isSelected ? Color.black : Color.white,
+                            isSelected ? CalcTheme.vaultAccent : Color.black.opacity(0.55)
+                        )
+                        .padding(7)
+                } else if item.isFavorite || item.isHiddenFromLibrary {
                     HStack(spacing: 5) {
                         if item.isHiddenFromLibrary {
                             Image(systemName: "eye.slash.fill")
@@ -1188,6 +1640,15 @@ struct VaultCell: View {
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
+                        )
+                }
+            }
+            .overlay {
+                if isSelecting {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(
+                            isSelected ? CalcTheme.vaultAccent : Color.white.opacity(0.2),
+                            lineWidth: isSelected ? 3 : 1
                         )
                 }
             }

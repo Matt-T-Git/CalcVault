@@ -63,6 +63,124 @@ final class CryptoEngineTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
+    func testMultipleTemporaryPlaintextFilesAreRemovedAfterSharing() async throws {
+        let urls = try await [
+            VaultTemporaryFiles.shared.makeURL(filename: "First.jpg"),
+            VaultTemporaryFiles.shared.makeURL(filename: "Second.mov")
+        ]
+        for url in urls {
+            try Data("secret".utf8).write(to: url)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        }
+
+        await VaultTempExport.removeTempFiles(urls)
+
+        for url in urls {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        }
+    }
+
+    func testBatchVaultMutationsValidateBeforePersistingAndDeleteFiles() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let session = VaultCryptoSession(
+            kind: .decoy,
+            paths: paths,
+            rateLimitPaths: paths
+        )
+        _ = try await session.setup(password: "2468", enableBiometrics: false)
+        let store = VaultStore(session: session, paths: paths)
+        let folder = VaultFolder(name: "Selected")
+        let first = testVaultItem(name: "First", folderID: folder.id)
+        let second = testVaultItem(name: "Second")
+        let third = testVaultItem(name: "Third")
+        try await session.persistManifest(
+            VaultManifest(items: [first, second, third], folders: [folder])
+        )
+
+        for item in [first, second, third] {
+            try VaultPaths.writeProtected(Data("blob".utf8), to: paths.blobURL(for: item.id))
+            try VaultPaths.writeProtected(Data("thumb".utf8), to: paths.thumbURL(for: item.id))
+        }
+
+        try await store.setFavorite(ids: [first.id, second.id], true)
+        var items = try await store.listItems()
+        XCTAssertTrue(items.first(where: { $0.id == first.id })?.isFavorite == true)
+        XCTAssertTrue(items.first(where: { $0.id == second.id })?.isFavorite == true)
+        XCTAssertFalse(items.first(where: { $0.id == third.id })?.isFavorite == true)
+
+        do {
+            try await store.setHiddenFromLibrary(ids: [first.id, second.id], true)
+            XCTFail("A mixed filed/unfiled selection should be rejected before persisting.")
+        } catch {
+            // Expected: the whole batch remains unchanged.
+        }
+        items = try await store.listItems()
+        XCTAssertTrue(items.allSatisfy { !$0.isHiddenFromLibrary })
+
+        try await store.moveItems(ids: [first.id, second.id], folderID: folder.id)
+        try await store.setHiddenFromLibrary(ids: [first.id, second.id], true)
+        items = try await store.listItems()
+        XCTAssertTrue(
+            items
+                .filter { [first.id, second.id].contains($0.id) }
+                .allSatisfy { $0.folderID == folder.id && $0.isHiddenFromLibrary }
+        )
+
+        try await store.deleteItems([first.id, second.id])
+        items = try await store.listItems()
+        XCTAssertEqual(items.map(\.id), [third.id])
+        for deleted in [first, second] {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: paths.blobURL(for: deleted.id).path))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: paths.thumbURL(for: deleted.id).path))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.blobURL(for: third.id).path))
+    }
+
+    func testMixedSelectionCapabilitiesOnlyExposeValidBulkActions() {
+        let folderID = UUID()
+        let photo = VaultItem(
+            displayName: "Photo",
+            mediaType: .image,
+            byteSize: 1,
+            uti: "public.jpeg",
+            isLarge: false,
+            isFavorite: true,
+            folderID: folderID
+        )
+        let video = VaultItem(
+            displayName: "Video",
+            mediaType: .video,
+            byteSize: 1,
+            uti: "public.movie",
+            isLarge: false,
+            folderID: folderID
+        )
+        let file = VaultItem(
+            displayName: "File",
+            mediaType: .file,
+            byteSize: 1,
+            uti: "public.data",
+            isLarge: false
+        )
+
+        let media = VaultSelectionCapabilities(items: [photo, video])
+        XCTAssertTrue(media.supportsPhotos)
+        XCTAssertTrue(media.canHide)
+        XCTAssertTrue(media.sharesFolder)
+        XCTAssertEqual(media.commonFolderID, folderID)
+        XCTAssertFalse(media.allFavourite)
+
+        let mixed = VaultSelectionCapabilities(items: [photo, file])
+        XCTAssertFalse(mixed.supportsPhotos)
+        XCTAssertFalse(mixed.canHide)
+        XCTAssertFalse(mixed.sharesFolder)
+        XCTAssertNil(mixed.commonFolderID)
+    }
+
     func testFilesImportCopyPreservesNameAndContent() async throws {
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)
@@ -108,5 +226,16 @@ final class CryptoEngineTests: XCTestCase {
     private func encodedUInt32(_ value: UInt32) -> Data {
         var bigEndian = value.bigEndian
         return withUnsafeBytes(of: &bigEndian) { Data($0) }
+    }
+
+    private func testVaultItem(name: String, folderID: UUID? = nil) -> VaultItem {
+        VaultItem(
+            displayName: name,
+            mediaType: .image,
+            byteSize: 4,
+            uti: "public.jpeg",
+            isLarge: false,
+            folderID: folderID
+        )
     }
 }

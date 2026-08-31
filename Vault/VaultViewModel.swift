@@ -33,7 +33,7 @@ final class VaultViewModel {
     var pendingMoveItem: VaultItem?
     var renameTarget: RenameTarget?
     var exportWarning: ExportWarning?
-    var shareURL: URL?
+    var shareURLs: [URL] = []
     var thumbnailCache: [UUID: UIImage] = [:]
     var libraryFilter: VaultLibraryFilter = .all
 
@@ -201,8 +201,8 @@ final class VaultViewModel {
         pendingMoveItem = nil
         renameTarget = nil
         exportWarning = nil
-        let oldShareURL = shareURL
-        shareURL = nil
+        let oldShareURLs = shareURLs
+        shareURLs = []
         pendingDeleteIdentifiers = []
         pendingFileDeleteURLs = []
         pendingVaultDeleteItem = nil
@@ -214,7 +214,9 @@ final class VaultViewModel {
         errorText = nil
         isLoading = false
         Task {
-            await VaultTemporaryFiles.shared.remove(oldShareURL)
+            for url in oldShareURLs {
+                await VaultTemporaryFiles.shared.remove(url)
+            }
         }
     }
 
@@ -585,6 +587,108 @@ final class VaultViewModel {
         }
     }
 
+    func moveItems(_ items: [VaultItem], to folderID: UUID?) async {
+        guard !items.isEmpty else { return }
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try Task.checkCancellation()
+            try await store.moveItems(ids: Set(items.map(\.id)), folderID: folderID)
+            guard generation == stateGeneration else { return }
+            await refresh()
+            let noun = items.count == 1 ? "item" : "items"
+            if let folderID, let folder = folder(withID: folderID) {
+                notice = "Moved \(items.count) \(noun) to \(folder.name)."
+            } else {
+                notice = items.count == 1
+                    ? "Removed 1 item from its folder."
+                    : "Removed \(items.count) items from their folders."
+            }
+            Haptics.success()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == stateGeneration else { return }
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    func setFavourite(_ items: [VaultItem], _ isFavourite: Bool) async {
+        guard !items.isEmpty else { return }
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try Task.checkCancellation()
+            try await store.setFavorite(ids: Set(items.map(\.id)), isFavourite)
+            guard generation == stateGeneration else { return }
+            await refresh()
+            let noun = items.count == 1 ? "item" : "items"
+            notice = isFavourite
+                ? "Added \(items.count) \(noun) to Favourites."
+                : "Removed \(items.count) \(noun) from Favourites."
+            Haptics.success()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == stateGeneration else { return }
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    func setHidden(_ items: [VaultItem], _ isHidden: Bool) async {
+        guard !items.isEmpty else { return }
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try Task.checkCancellation()
+            try await store.setHiddenFromLibrary(ids: Set(items.map(\.id)), isHidden)
+            guard generation == stateGeneration else { return }
+            await refresh()
+            let noun = items.count == 1 ? "item" : "items"
+            notice = isHidden
+                ? "Hidden \(items.count) \(noun) from All and Favourites."
+                : "Shown \(items.count) \(noun) in All and Favourites."
+            Haptics.success()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == stateGeneration else { return }
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    func deleteItems(_ items: [VaultItem]) async {
+        guard !items.isEmpty else { return }
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try Task.checkCancellation()
+            let ids = Set(items.map(\.id))
+            try await store.deleteItems(ids)
+            guard generation == stateGeneration else { return }
+            for id in ids {
+                thumbnailCache[id] = nil
+            }
+            await refresh()
+            let noun = items.count == 1 ? "item" : "items"
+            notice = "Deleted \(items.count) \(noun) from Memory."
+            Haptics.warning()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == stateGeneration else { return }
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
     func submitRename(name: String) async {
         guard let target = renameTarget else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -702,58 +806,135 @@ final class VaultViewModel {
         exportWarning = nil
         switch warning {
         case .share(let item):
-            await prepareShare(item)
+            await prepareShare([item])
         case .saveToPhotos(let item):
-            await saveToPhotos(item)
+            await saveToPhotos([item])
         case .restoreToPhotos(let item):
-            await restoreToPhotos(item)
+            await restoreToPhotos([item])
         }
     }
 
     /// Hands the file back to Photos and then drops the encrypted copy.
-    private func restoreToPhotos(_ item: VaultItem) async {
+    func restoreToPhotos(_ items: [VaultItem]) async {
+        guard !items.isEmpty else { return }
+        let generation = stateGeneration
         isLoading = true
         defer { isLoading = false }
-        do {
-            try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
-            try await store.deleteItem(item.id)
-            thumbnailCache[item.id] = nil
+
+        var restored = 0
+        var lastError: Error?
+        for item in items {
+            guard generation == stateGeneration else { return }
+            do {
+                try Task.checkCancellation()
+                try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
+                // Locking after Photos accepts the copy must keep the encrypted original.
+                guard generation == stateGeneration else { return }
+                // Only remove the encrypted item after its own Photos save succeeds.
+                try await store.deleteItem(item.id)
+                thumbnailCache[item.id] = nil
+                restored += 1
+            } catch is CancellationError {
+                break
+            } catch {
+                lastError = error
+            }
+        }
+
+        guard generation == stateGeneration else { return }
+        if restored > 0 {
             await refresh()
-            notice = "Restored to Photos and removed from Memory."
+        }
+        reportBulkExport(
+            completed: restored,
+            total: items.count,
+            successVerb: "restored to Photos and removed from Memory",
+            lastError: lastError
+        )
+        if restored == items.count {
             Haptics.success()
+        } else {
+            Haptics.error()
+        }
+    }
+
+    func prepareShare(_ items: [VaultItem]) async {
+        guard !items.isEmpty else { return }
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let urls = try await VaultTempExport.decryptToTempFiles(items, store: store)
+            guard generation == stateGeneration else {
+                await VaultTempExport.removeTempFiles(urls)
+                return
+            }
+            shareURLs = urls
         } catch {
+            guard generation == stateGeneration else { return }
             errorText = error.localizedDescription
             Haptics.error()
         }
     }
 
-    private func prepareShare(_ item: VaultItem) async {
+    func saveToPhotos(_ items: [VaultItem]) async {
+        guard !items.isEmpty else { return }
+        let generation = stateGeneration
         isLoading = true
         defer { isLoading = false }
-        do {
-            shareURL = try await VaultTempExport.decryptToTempFile(item, store: store)
-        } catch {
-            errorText = error.localizedDescription
-            Haptics.error()
-        }
-    }
 
-    private func saveToPhotos(_ item: VaultItem) async {
-        isLoading = true
-        defer { isLoading = false }
-        do {
-            try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
-            notice = "Saved to Photos."
+        var saved = 0
+        var lastError: Error?
+        for item in items {
+            guard generation == stateGeneration else { return }
+            do {
+                try Task.checkCancellation()
+                try await VaultTempExport.saveToPhotoLibrary(item: item, store: store)
+                guard generation == stateGeneration else { return }
+                saved += 1
+            } catch is CancellationError {
+                break
+            } catch {
+                lastError = error
+            }
+        }
+
+        guard generation == stateGeneration else { return }
+        reportBulkExport(
+            completed: saved,
+            total: items.count,
+            successVerb: "saved to Photos",
+            lastError: lastError
+        )
+        if saved == items.count {
             Haptics.success()
-        } catch {
-            errorText = error.localizedDescription
+        } else {
             Haptics.error()
         }
     }
 
     func finishShare() {
-        VaultTempExport.removeTempFile(shareURL)
-        shareURL = nil
+        let urls = shareURLs
+        shareURLs = []
+        Task { await VaultTempExport.removeTempFiles(urls) }
+    }
+
+    private func reportBulkExport(
+        completed: Int,
+        total: Int,
+        successVerb: String,
+        lastError: Error?
+    ) {
+        let noun = completed == 1 ? "item" : "items"
+        if completed == total {
+            notice = "\(completed) \(noun) \(successVerb)."
+        } else if completed > 0 {
+            notice = "\(completed) of \(total) items \(successVerb). The remaining items could not be processed."
+        } else if let lastError {
+            errorText = lastError.localizedDescription
+        } else {
+            notice = "Operation cancelled."
+        }
     }
 
     func copyImageToPasteboard(_ item: VaultItem) async {

@@ -4,6 +4,7 @@ import SwiftUI
 struct MoveToFolderSheet: View {
     let folders: [VaultFolder]
     let currentFolderID: UUID?
+    var showsCurrentSelection = true
     var onSelect: (UUID?) -> Void
     /// Omitted when the sheet is used to relocate a deleted folder's contents, where creating a
     /// new folder mid-flow would be confusing.
@@ -33,14 +34,18 @@ struct MoveToFolderSheet: View {
                     HStack {
                         Label("No Folder", systemImage: "tray")
                         Spacer()
-                        if currentFolderID == nil {
+                        if showsCurrentSelection && currentFolderID == nil {
                             Image(systemName: "checkmark")
                                 .foregroundStyle(CalcTheme.vaultAccent)
                         }
                     }
                 }
-                .accessibilityValue(currentFolderID == nil ? "Selected" : "Not selected")
-                .accessibilityAddTraits(currentFolderID == nil ? .isSelected : [])
+                .accessibilityValue(
+                    selectionValue(isSelected: currentFolderID == nil)
+                )
+                .accessibilityAddTraits(
+                    showsCurrentSelection && currentFolderID == nil ? .isSelected : []
+                )
 
                 ForEach(roots) { root in
                     Button {
@@ -50,14 +55,18 @@ struct MoveToFolderSheet: View {
                         HStack {
                             Label(root.name, systemImage: "folder")
                             Spacer()
-                            if currentFolderID == root.id {
+                            if showsCurrentSelection && currentFolderID == root.id {
                                 Image(systemName: "checkmark")
                                     .foregroundStyle(CalcTheme.vaultAccent)
                             }
                         }
                     }
-                    .accessibilityValue(currentFolderID == root.id ? "Selected" : "Not selected")
-                    .accessibilityAddTraits(currentFolderID == root.id ? .isSelected : [])
+                    .accessibilityValue(
+                        selectionValue(isSelected: currentFolderID == root.id)
+                    )
+                    .accessibilityAddTraits(
+                        showsCurrentSelection && currentFolderID == root.id ? .isSelected : []
+                    )
 
                     ForEach(children(of: root)) { child in
                         Button {
@@ -68,14 +77,18 @@ struct MoveToFolderSheet: View {
                                 Label(child.name, systemImage: "folder")
                                     .padding(.leading, 20)
                                 Spacer()
-                                if currentFolderID == child.id {
+                                if showsCurrentSelection && currentFolderID == child.id {
                                     Image(systemName: "checkmark")
                                         .foregroundStyle(CalcTheme.vaultAccent)
                                 }
                             }
                         }
-                        .accessibilityValue(currentFolderID == child.id ? "Selected" : "Not selected")
-                        .accessibilityAddTraits(currentFolderID == child.id ? .isSelected : [])
+                        .accessibilityValue(
+                            selectionValue(isSelected: currentFolderID == child.id)
+                        )
+                        .accessibilityAddTraits(
+                            showsCurrentSelection && currentFolderID == child.id ? .isSelected : []
+                        )
                     }
                 }
 
@@ -102,5 +115,10 @@ struct MoveToFolderSheet: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func selectionValue(isSelected: Bool) -> String {
+        guard showsCurrentSelection else { return "" }
+        return isSelected ? "Selected" : "Not selected"
     }
 }

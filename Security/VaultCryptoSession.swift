@@ -210,9 +210,13 @@ actor VaultCryptoSession {
     // MARK: - Manifest / file helpers used by VaultStore
 
     func persistManifest(_ manifest: VaultManifest, vmk: SymmetricKey? = nil) async throws {
+        try Task.checkCancellation()
         let key = try vmk ?? currentVMK()
         let data = try JSONEncoder().encode(manifest)
         let encrypted = try await crypto.encrypt(data, using: fileKey(for: ManifestID.id, vmk: key))
+        // Encryption may suspend after the vault has locked and its owning task was cancelled.
+        // Never commit that stale manifest after control returns.
+        try Task.checkCancellation()
         try VaultPaths.writeProtected(encrypted, to: paths.manifestFile)
     }
 
