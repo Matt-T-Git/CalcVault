@@ -33,6 +33,8 @@ struct ImageEditView: View {
 
     /// Smallest fraction of the image either crop dimension may shrink to.
     private static let minimumCropSize: CGFloat = 0.05
+    /// How close a drag has to start to a corner to resize rather than move the crop.
+    private static let handleGrabRadius: CGFloat = 32
 
     let item: VaultItem
     let store: VaultStore
@@ -245,15 +247,14 @@ struct ImageEditView: View {
                 CropRectangle(cropRect: cropRect(in: fitted))
                     .stroke(CalcTheme.vaultAccent, lineWidth: 2)
 
+                // The handles are purely visual. Dragging is owned by the canvas below, because a
+                // gesture attached to a handle would measure its translation in a coordinate
+                // space that moves with the handle, feeding its own movement back in.
                 ForEach(CropHandleCorner.allCases) { corner in
-                    // Order matters: the touch target and gesture have to be attached before
-                    // `position`, because a positioned view expands to fill its parent and would
-                    // otherwise hand every handle a canvas-sized hit area.
                     Circle()
                         .fill(.white)
                         .frame(width: 18, height: 18)
                         .frame(width: 44, height: 44)
-                        .contentShape(Circle())
                         .accessibilityElement()
                         .accessibilityLabel("\(corner.title) crop handle")
                         .accessibilityValue("Adjusts the crop boundary")
@@ -261,12 +262,11 @@ struct ImageEditView: View {
                         .accessibilityAdjustableAction { direction in
                             adjustCrop(corner: corner, direction: direction)
                         }
-                        .gesture(handleDrag(corner: corner, fitted: fitted))
                         .position(corner.point(in: cropRect(in: fitted)))
                 }
             }
             .contentShape(Rectangle())
-            .gesture(moveDrag(fitted: fitted))
+            .gesture(cropDrag(fitted: fitted))
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityAction(named: "Move crop up") { moveCrop(dx: 0, dy: -0.02) }
             .accessibilityAction(named: "Move crop down") { moveCrop(dx: 0, dy: 0.02) }
@@ -343,22 +343,29 @@ struct ImageEditView: View {
         )
     }
 
-    private func moveDrag(fitted: CGRect) -> some Gesture {
-        // A longer minimum than the handles' default makes the precedence explicit: a drag that
-        // starts on a handle resizes rather than moving the whole crop.
-        DragGesture(minimumDistance: 12)
+    /// One gesture for both moving and resizing. Which of the two a drag performs is decided once,
+    /// from where it began, so the crop cannot change hands part-way through.
+    private func cropDrag(fitted: CGRect) -> some Gesture {
+        DragGesture(minimumDistance: 4)
             .onChanged { value in
                 if dragStartCrop == nil {
                     dragStartCrop = cropNormalized
-                    activeHandle = .move
+                    activeHandle = handle(grabbedAt: value.startLocation, in: cropRect(in: fitted))
                 }
-                guard activeHandle == .move, let start = dragStartCrop else { return }
+                guard let start = dragStartCrop, let activeHandle else { return }
+
                 let dx = value.translation.width / fitted.width
                 let dy = value.translation.height / fitted.height
-                var next = start
-                next.origin.x = clamp(start.origin.x + dx, min: 0, max: 1 - start.width)
-                next.origin.y = clamp(start.origin.y + dy, min: 0, max: 1 - start.height)
-                cropNormalized = next
+
+                switch activeHandle {
+                case .corner(let corner):
+                    cropNormalized = resizedCrop(from: start, corner: corner, dx: dx, dy: dy)
+                case .move:
+                    var next = start
+                    next.origin.x = clamp(start.origin.x + dx, min: 0, max: 1 - start.width)
+                    next.origin.y = clamp(start.origin.y + dy, min: 0, max: 1 - start.height)
+                    cropNormalized = next
+                }
             }
             .onEnded { _ in
                 dragStartCrop = nil
@@ -366,22 +373,16 @@ struct ImageEditView: View {
             }
     }
 
-    private func handleDrag(corner: CropHandleCorner, fitted: CGRect) -> some Gesture {
-        DragGesture()
-            .onChanged { value in
-                if dragStartCrop == nil {
-                    dragStartCrop = cropNormalized
-                    activeHandle = corner.handle
-                }
-                guard let start = dragStartCrop else { return }
-                let dx = value.translation.width / fitted.width
-                let dy = value.translation.height / fitted.height
-                cropNormalized = resizedCrop(from: start, corner: corner, dx: dx, dy: dy)
-            }
-            .onEnded { _ in
-                dragStartCrop = nil
-                activeHandle = nil
-            }
+    /// Corners take priority within grabbing range, so a drag that starts on a handle resizes;
+    /// anything else moves the crop.
+    private func handle(grabbedAt point: CGPoint, in rect: CGRect) -> CropDragHandle {
+        let nearest = CropHandleCorner.allCases.min {
+            $0.point(in: rect).distance(to: point) < $1.point(in: rect).distance(to: point)
+        }
+        if let nearest, nearest.point(in: rect).distance(to: point) <= Self.handleGrabRadius {
+            return .corner(nearest)
+        }
+        return .move
     }
 
     private func resizedCrop(from start: CGRect, corner: CropHandleCorner, dx: CGFloat, dy: CGFloat) -> CGRect {
@@ -604,22 +605,13 @@ struct ImageEditView: View {
 
 private enum CropDragHandle {
     case move
-    case topLeft, topRight, bottomLeft, bottomRight
+    case corner(CropHandleCorner)
 }
 
 private enum CropHandleCorner: CaseIterable, Identifiable {
     case topLeft, topRight, bottomLeft, bottomRight
 
     var id: Self { self }
-
-    var handle: CropDragHandle {
-        switch self {
-        case .topLeft: .topLeft
-        case .topRight: .topRight
-        case .bottomLeft: .bottomLeft
-        case .bottomRight: .bottomRight
-        }
-    }
 
     var title: String {
         switch self {
@@ -637,6 +629,12 @@ private enum CropHandleCorner: CaseIterable, Identifiable {
         case .bottomLeft: CGPoint(x: rect.minX, y: rect.maxY)
         case .bottomRight: CGPoint(x: rect.maxX, y: rect.maxY)
         }
+    }
+}
+
+private extension CGPoint {
+    func distance(to other: CGPoint) -> CGFloat {
+        hypot(x - other.x, y - other.y)
     }
 }
 
