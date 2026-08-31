@@ -319,9 +319,9 @@ final class VaultViewModel {
         }
     }
 
-    func displayedItems(mediaType: VaultMediaType) -> [VaultItem] {
+    func displayedItems(mediaType: VaultMediaType?) -> [VaultItem] {
         let filtered = items.filter { item in
-            guard item.mediaType == mediaType else { return false }
+            if let mediaType, item.mediaType != mediaType { return false }
             switch libraryFilter {
             case .all:
                 return !item.isHiddenFromLibrary

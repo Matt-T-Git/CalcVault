@@ -35,12 +35,14 @@ struct VaultSelectionCapabilities {
 
 struct VaultHomeView: View {
     private enum Section: String, CaseIterable {
+        case all = "All"
         case photos = "Photos"
         case videos = "Videos"
         case files = "Files"
 
-        var mediaType: VaultMediaType {
+        var mediaType: VaultMediaType? {
             switch self {
+            case .all: nil
             case .photos: .image
             case .videos: .video
             case .files: .file
@@ -49,6 +51,7 @@ struct VaultHomeView: View {
 
         var emptyIcon: String {
             switch self {
+            case .all: "square.grid.2x2"
             case .photos: "photo.on.rectangle.angled"
             case .videos: "video"
             case .files: "doc"
@@ -91,7 +94,7 @@ struct VaultHomeView: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     private let store: VaultStore
     @State private var model: VaultViewModel
-    @State private var selectedSection: Section = .photos
+    @State private var selectedSection: Section = .all
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPicker = false
     @State private var showFileImporter = false
@@ -1145,11 +1148,11 @@ struct VaultHomeView: View {
                         startSlideshow(from: nil)
                     } label: {
                         Image(systemName: "play.rectangle.fill")
-                            .foregroundStyle(displayedItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
+                            .foregroundStyle(slideshowItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
                     }
-                    .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
-                    .accessibilityLabel("Start \(selectedSection.rawValue) slideshow")
-                    .accessibilityHint(displayedItems.isEmpty ? "No items are available." : "Opens the slideshow.")
+                    .disabled(slideshowItems.isEmpty || bulkActionRunning || model.isLoading)
+                    .accessibilityLabel("Start slideshow")
+                    .accessibilityHint(slideshowItems.isEmpty ? "No photos or videos are available." : "Opens the slideshow.")
                     .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
                 }
             }
@@ -1236,6 +1239,11 @@ struct VaultHomeView: View {
 
     private var displayedItems: [VaultItem] {
         model.displayedItems(mediaType: selectedSection.mediaType)
+    }
+
+    /// Files cannot play in the slideshow, so All still starts from photos and videos only.
+    private var slideshowItems: [VaultItem] {
+        displayedItems.filter { $0.mediaType != .file }
     }
 
     private var sharePresentationBinding: Binding<Bool> {
@@ -1488,12 +1496,13 @@ struct VaultHomeView: View {
     }
 
     private func startSlideshow(from item: VaultItem?) {
-        let items = displayedItems
+        let items = slideshowItems
         guard !items.isEmpty else { return }
         let startIndex = item.flatMap { target in items.firstIndex(where: { $0.id == target.id }) } ?? 0
+        let startItem = items[startIndex]
         slideshow = SlideshowPresentation(
             items: items,
-            mode: selectedSection == .photos ? .photos : .videos,
+            mode: startItem.mediaType == .video ? .videos : .photos,
             startIndex: startIndex
         )
     }
@@ -1588,12 +1597,12 @@ struct VaultHomeView: View {
             "No favourites yet"
         case .folder(let id):
             if let name = model.folder(withID: id)?.name {
-                "No \(selectedSection.rawValue.lowercased()) in \(name)"
+                "No \(emptyNoun) in \(name)"
             } else {
                 "Empty folder"
             }
         case .all:
-            "No \(selectedSection.rawValue.lowercased()) yet"
+            selectedSection == .all ? "Nothing here yet" : "No \(emptyNoun) yet"
         }
     }
 
@@ -1604,7 +1613,18 @@ struct VaultHomeView: View {
         case .folder:
             "Import while this folder is selected, or use Move to…"
         case .all:
-            "Imported \(selectedSection.rawValue.lowercased()) appear here automatically."
+            selectedSection == .all
+                ? "Imported items appear here automatically."
+                : "Imported \(emptyNoun) appear here automatically."
+        }
+    }
+
+    private var emptyNoun: String {
+        switch selectedSection {
+        case .all: "items"
+        case .photos: "photos"
+        case .videos: "videos"
+        case .files: "files"
         }
     }
 }

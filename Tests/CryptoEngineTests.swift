@@ -181,6 +181,54 @@ final class CryptoEngineTests: XCTestCase {
         XCTAssertNil(mixed.commonFolderID)
     }
 
+    @MainActor
+    func testAllMediaFilterIncludesEveryTypeInAFolder() {
+        let folderID = UUID()
+        let photo = VaultItem(
+            displayName: "Photo",
+            mediaType: .image,
+            byteSize: 1,
+            uti: "public.jpeg",
+            isLarge: false,
+            folderID: folderID
+        )
+        let video = VaultItem(
+            displayName: "Video",
+            mediaType: .video,
+            byteSize: 1,
+            uti: "public.movie",
+            isLarge: false,
+            folderID: folderID
+        )
+        let file = VaultItem(
+            displayName: "File",
+            mediaType: .file,
+            byteSize: 1,
+            uti: "public.data",
+            isLarge: false,
+            folderID: folderID
+        )
+        let elsewhere = VaultItem(
+            displayName: "Other",
+            mediaType: .image,
+            byteSize: 1,
+            uti: "public.jpeg",
+            isLarge: false
+        )
+
+        let model = VaultViewModel()
+        model.items = [photo, video, file, elsewhere]
+        model.libraryFilter = .folder(folderID)
+
+        XCTAssertEqual(
+            Set(model.displayedItems(mediaType: nil).map(\.id)),
+            Set([photo.id, video.id, file.id])
+        )
+        XCTAssertEqual(model.displayedItems(mediaType: .image).map(\.id), [photo.id])
+        XCTAssertEqual(model.displayedItems(mediaType: .video).map(\.id), [video.id])
+        XCTAssertEqual(model.displayedItems(mediaType: .file).map(\.id), [file.id])
+    }
+
     func testFilesImportCopyPreservesNameAndContent() async throws {
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)

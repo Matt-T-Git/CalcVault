@@ -45,6 +45,11 @@ struct VaultSlideshowView: View {
         items[currentIndex]
     }
 
+    private var currentMode: Mode {
+        guard items.indices.contains(currentIndex) else { return mode }
+        return currentItem.mediaType == .video ? .videos : .photos
+    }
+
     private var photoDuration: Duration {
         .seconds(VaultConfig.load(from: paths).photoSlideshowSeconds)
     }
@@ -117,22 +122,22 @@ struct VaultSlideshowView: View {
             )
         ) {
             // A zoomed-in photo stays put; advancing out from under an inspection is jarring.
-            guard mode == .photos, isPlaying, !isLoading, !isZoomed, errorText == nil else { return }
+            guard currentMode == .photos, isPlaying, !isLoading, !isZoomed, errorText == nil else { return }
             try? await Task.sleep(for: photoDuration)
             guard !Task.isCancelled else { return }
             advance()
         }
         .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { notification in
-            guard mode == .videos,
+            guard currentMode == .videos,
                   isPlaying,
                   let finished = notification.object as? AVPlayerItem,
                   finished === player?.currentItem else { return }
             advance()
         }
         .sheet(isPresented: $showSettings) {
-            SlideshowSettingsSheet(mode: mode, paths: paths) {
+            SlideshowSettingsSheet(mode: currentMode, paths: paths) {
                 settingsToken = UUID()
-                if mode == .videos, isPlaying {
+                if currentMode == .videos, isPlaying {
                     player?.rate = videoRate
                 }
             }
@@ -229,8 +234,8 @@ struct VaultSlideshowView: View {
         cleanUpVideo()
 
         do {
-            switch mode {
-            case .photos:
+            switch currentItem.mediaType {
+            case .image:
                 let data = try await store.decryptItemData(currentItem)
                 try Task.checkCancellation()
                 guard let decoded = UIImage(data: data) else {
@@ -238,7 +243,7 @@ struct VaultSlideshowView: View {
                 }
                 image = decoded
 
-            case .videos:
+            case .video:
                 let url = try await VaultTempExport.decryptToTempFile(currentItem, store: store)
                 try Task.checkCancellation()
                 videoURL = url
@@ -248,6 +253,9 @@ struct VaultSlideshowView: View {
                 if isPlaying {
                     newPlayer.playImmediately(atRate: videoRate)
                 }
+
+            case .file:
+                errorText = "This item can’t play in the slideshow."
             }
         } catch is CancellationError {
             return
@@ -276,7 +284,7 @@ struct VaultSlideshowView: View {
 
     private func togglePlayback() {
         isPlaying.toggle()
-        if mode == .videos {
+        if currentMode == .videos {
             if isPlaying {
                 player?.playImmediately(atRate: videoRate)
             } else {
