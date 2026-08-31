@@ -13,6 +13,8 @@ struct VideoPlaybackControls: View {
     private static let toggleDiameter: CGFloat = 32
     /// The skip glyphs below spell out this interval, so the two must change together.
     private static let skipInterval: Double = 10
+    private static let transportSpacing: CGFloat = 12
+    private static let transportSpacingLandscape: CGFloat = 28
 
     let player: AVPlayer
     /// Reported upward so the viewer can auto-hide chrome only while playback is actually running.
@@ -25,6 +27,9 @@ struct VideoPlaybackControls: View {
     /// Lets the viewer restart its auto-hide countdown for actions that leave playback state
     /// untouched — skipping would otherwise let the chrome disappear mid-tap.
     var onInteraction: (() -> Void)?
+    /// Landscape gives the bar far more width than the transport needs, so the cluster is
+    /// opened up rather than left looking cramped in the middle of a wide capsule.
+    var isLandscape = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @State private var duration: Double = 0
@@ -37,7 +42,7 @@ struct VideoPlaybackControls: View {
     @State private var observedPlayer: AVPlayer?
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 0) {
             timelineRow
                 .padding(.horizontal, 8)
                 .padding(.top, 8)
@@ -52,7 +57,7 @@ struct VideoPlaybackControls: View {
             if reduceTransparency {
                 Capsule().fill(Color.black.opacity(0.92))
             } else {
-                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(.ultraThinMaterial.opacity(0.75))
             }
         }
         .padding(.horizontal, 16)
@@ -104,7 +109,7 @@ struct VideoPlaybackControls: View {
             brightnessButton
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 12) {
+            HStack(spacing: isLandscape ? Self.transportSpacingLandscape : Self.transportSpacing) {
                 skipButton(forward: false)
                 playPauseButton
                 skipButton(forward: true)
@@ -340,6 +345,7 @@ private struct VideoPlaybackControlsPreview: View {
     @State private var showVolume = false
     @State private var showBrightness = false
     @State private var videoFillsScreen = false
+    @State private var isLandscape = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -357,9 +363,20 @@ private struct VideoPlaybackControlsPreview: View {
                 volume: $currentVolume,
                 showVolume: $showVolume,
                 showBrightness: $showBrightness,
-                videoFillsScreen: $videoFillsScreen
+                videoFillsScreen: $videoFillsScreen,
+                isLandscape: isLandscape
             )
             .padding(.bottom, 40)
+        }
+        // Mirrors how MediaViewer derives the flag, so the preview exercises that path too.
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { isLandscape = proxy.size.width > proxy.size.height }
+                    .onChange(of: proxy.size) { _, size in
+                        isLandscape = size.width > size.height
+                    }
+            }
         }
         .onAppear {
             currentVolume = volume
@@ -390,5 +407,9 @@ private struct VideoPlaybackControlsPreview: View {
 
 #Preview("Playback Controls — Filling Screen") {
     VideoPlaybackControlsPreview(fillsScreen: true)
+}
+
+#Preview("Playback Controls — Landscape", traits: .landscapeLeft) {
+    VideoPlaybackControlsPreview()
 }
 #endif

@@ -33,6 +33,7 @@ struct MediaViewer: View {
     @State private var systemBrightness: CGFloat?
     @State private var videoFillsScreen = false
     @State private var chromeInteractionToken = UUID()
+    @State private var isLandscape = false
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -134,6 +135,16 @@ struct MediaViewer: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             .ignoresSafeArea()
         }
+        // Read as a background so tracking the orientation cannot affect the layout below.
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { isLandscape = proxy.size.width > proxy.size.height }
+                    .onChange(of: proxy.size) { _, size in
+                        isLandscape = size.width > size.height
+                    }
+            }
+        }
         // Chrome is drawn rather than using a navigation bar: hiding a real bar changes the safe
         // area, which resized the video mid-animation. Fading overlays leaves layout untouched.
         .overlay(alignment: .top) {
@@ -150,7 +161,8 @@ struct MediaViewer: View {
                     showVolume: $showVolume,
                     showBrightness: $showBrightness,
                     videoFillsScreen: $videoFillsScreen,
-                    onInteraction: { chromeInteractionToken = UUID() }
+                    onInteraction: { chromeInteractionToken = UUID() },
+                    isLandscape: isLandscape
                 )
                 .id(ObjectIdentifier(activePlayer))
                 .padding(.bottom, 10)
