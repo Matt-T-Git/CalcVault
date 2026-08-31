@@ -57,7 +57,7 @@ struct VideoPlaybackControls: View {
             if reduceTransparency {
                 Capsule().fill(Color.black.opacity(0.92))
             } else {
-                Capsule().fill(.ultraThinMaterial.opacity(0.75))
+                Capsule().fill(.ultraThinMaterial)
             }
         }
         .padding(.horizontal, 16)
@@ -98,8 +98,7 @@ struct VideoPlaybackControls: View {
                 .monospacedDigit()
                 .accessibilityHidden(true)
 
-            // Volume rides with the scrubber so the transport row keeps one toggle per side,
-            // which lets the transport sit dead centre with even gaps either side of it.
+            /// Volume rides with the scrubber so the transport row keeps one toggle per side, which lets the transport sit dead centre with even gaps either side of it.
             volumeButton
         }
     }
