@@ -17,7 +17,7 @@ struct SlideshowSettingsSheet: View {
                 Section {
                     if mode == .photos {
                         Picker("Photo duration", selection: $photoSlideshowSeconds) {
-                            ForEach([2.0, 3.0, 5.0, 8.0, 10.0], id: \.self) { seconds in
+                            ForEach([2.0, 1.5, 3.0, 5.0, 8.0, 10.0, 15.0, 30.0], id: \.self) { seconds in
                                 Text("\(Int(seconds)) seconds").tag(seconds)
                             }
                         }
