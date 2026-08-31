@@ -104,7 +104,7 @@ struct VideoPlaybackControls: View {
             brightnessButton
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 skipButton(forward: false)
                 playPauseButton
                 skipButton(forward: true)
@@ -122,7 +122,7 @@ struct VideoPlaybackControls: View {
             circularIcon(
                 isPlaying ? "pause.fill" : "play.fill",
                 isActive: false,
-                size: 26,
+                size: 28,
                 diameter: Self.playPauseDiameter
             )
         }
@@ -139,7 +139,7 @@ struct VideoPlaybackControls: View {
             circularIcon(
                 forward ? "10.arrow.trianglehead.clockwise" : "10.arrow.trianglehead.counterclockwise",
                 isActive: false,
-                size: 20,
+                size: 19,
                 diameter: Self.skipDiameter
             )
         }
@@ -156,7 +156,7 @@ struct VideoPlaybackControls: View {
         } label: {
             circularIcon("sun.max.fill", isActive: showBrightness, size: 13)
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 48, height: 48)
         .accessibilityLabel("Brightness")
         .accessibilityValue(showBrightness ? "Shown" : "Hidden")
         .accessibilityIdentifier("media.brightness")
@@ -170,7 +170,7 @@ struct VideoPlaybackControls: View {
         } label: {
             circularIcon(volumeIcon, isActive: showVolume, size: 13)
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 48, height: 48)
         .accessibilityLabel("Volume")
         .accessibilityValue("\(Int(volume * 100)) percent")
         .accessibilityIdentifier("media.volume")
@@ -187,10 +187,10 @@ struct VideoPlaybackControls: View {
                     ? "arrow.down.right.and.arrow.up.left"
                     : "arrow.up.left.and.arrow.down.right",
                 isActive: videoFillsScreen,
-                size: 12
+                size: 13
             )
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 48, height: 48)
         .accessibilityLabel(videoFillsScreen ? "Fit Video to Screen" : "Fill Screen")
         .accessibilityIdentifier("media.fitFill")
     }
