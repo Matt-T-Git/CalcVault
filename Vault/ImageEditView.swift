@@ -31,6 +31,9 @@ struct ImageEditView: View {
 
     @Environment(AppSession.self) private var session
 
+    /// Smallest fraction of the image either crop dimension may shrink to.
+    private static let minimumCropSize: CGFloat = 0.05
+
     let item: VaultItem
     let store: VaultStore
     var onSaved: () async -> Void
@@ -243,11 +246,12 @@ struct ImageEditView: View {
                     .stroke(CalcTheme.vaultAccent, lineWidth: 2)
 
                 ForEach(CropHandleCorner.allCases) { corner in
+                    // Order matters: the touch target and gesture have to be attached before
+                    // `position`, because a positioned view expands to fill its parent and would
+                    // otherwise hand every handle a canvas-sized hit area.
                     Circle()
                         .fill(.white)
                         .frame(width: 18, height: 18)
-                        .position(corner.point(in: cropRect(in: fitted)))
-                        .gesture(handleDrag(corner: corner, fitted: fitted))
                         .frame(width: 44, height: 44)
                         .contentShape(Circle())
                         .accessibilityElement()
@@ -257,6 +261,8 @@ struct ImageEditView: View {
                         .accessibilityAdjustableAction { direction in
                             adjustCrop(corner: corner, direction: direction)
                         }
+                        .gesture(handleDrag(corner: corner, fitted: fitted))
+                        .position(corner.point(in: cropRect(in: fitted)))
                 }
             }
             .contentShape(Rectangle())
@@ -338,7 +344,9 @@ struct ImageEditView: View {
     }
 
     private func moveDrag(fitted: CGRect) -> some Gesture {
-        DragGesture()
+        // A longer minimum than the handles' default makes the precedence explicit: a drag that
+        // starts on a handle resizes rather than moving the whole crop.
+        DragGesture(minimumDistance: 12)
             .onChanged { value in
                 if dragStartCrop == nil {
                     dragStartCrop = cropNormalized
@@ -377,36 +385,45 @@ struct ImageEditView: View {
     }
 
     private func resizedCrop(from start: CGRect, corner: CropHandleCorner, dx: CGFloat, dy: CGFloat) -> CGRect {
+        let minimum = Self.minimumCropSize
         var left = start.minX
         var top = start.minY
         var right = start.maxX
         var bottom = start.maxY
 
+        // Each dragged edge is clamped against the edge opposite it, so the anchored corner
+        // stays put instead of being pushed along once the crop reaches its minimum.
         switch corner {
         case .topLeft:
-            left += dx
-            top += dy
+            left = clamp(left + dx, min: 0, max: right - minimum)
+            top = clamp(top + dy, min: 0, max: bottom - minimum)
         case .topRight:
-            right += dx
-            top += dy
+            right = clamp(right + dx, min: left + minimum, max: 1)
+            top = clamp(top + dy, min: 0, max: bottom - minimum)
         case .bottomLeft:
-            left += dx
-            bottom += dy
+            left = clamp(left + dx, min: 0, max: right - minimum)
+            bottom = clamp(bottom + dy, min: top + minimum, max: 1)
         case .bottomRight:
-            right += dx
-            bottom += dy
+            right = clamp(right + dx, min: left + minimum, max: 1)
+            bottom = clamp(bottom + dy, min: top + minimum, max: 1)
         }
 
-        left = clamp(left, min: 0, max: 0.95)
-        top = clamp(top, min: 0, max: 0.95)
-        right = clamp(right, min: left + 0.05, max: 1)
-        bottom = clamp(bottom, min: top + 0.05, max: 1)
-
         var rect = CGRect(x: left, y: top, width: right - left, height: bottom - top)
-        if let ratio = aspect.ratio {
+        if let ratio = normalizedRatio(for: aspect) {
             rect = forceAspect(rect, ratio: ratio, anchored: corner)
         }
         return rect
+    }
+
+    /// Presets describe a shape in pixels, but the crop rect is normalized to the image's own
+    /// bounds — so the ratio has to be divided by the image's aspect to survive the conversion.
+    /// Without this, 1:1 on a landscape photo produces a landscape crop.
+    private func normalizedRatio(for preset: AspectPreset) -> CGFloat? {
+        guard let ratio = preset.ratio,
+              let size = workingImage?.size,
+              size.width > 0,
+              size.height > 0 else { return nil }
+        return ratio * size.height / size.width
     }
 
     private func forceAspect(_ rect: CGRect, ratio: CGFloat, anchored: CropHandleCorner) -> CGRect {
@@ -436,19 +453,20 @@ struct ImageEditView: View {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
+    /// Snapping to a preset fits the largest rect of that shape inside the image, centred on the
+    /// current crop. Deriving the new size from the old one instead only ever shrinks it, so
+    /// switching between presets used to collapse the crop a little further each time.
     private func applyAspect(_ preset: AspectPreset) {
-        guard let ratio = preset.ratio else { return }
+        guard let ratio = normalizedRatio(for: preset) else { return }
         let center = CGPoint(x: cropNormalized.midX, y: cropNormalized.midY)
-        var width = min(cropNormalized.width, cropNormalized.height * ratio)
+
+        var width: CGFloat = 1
         var height = width / ratio
         if height > 1 {
             height = 1
             width = height * ratio
         }
-        if width > 1 {
-            width = 1
-            height = width / ratio
-        }
+
         let x = clamp(center.x - width / 2, min: 0, max: 1 - width)
         let y = clamp(center.y - height / 2, min: 0, max: 1 - height)
         cropNormalized = CGRect(x: x, y: y, width: width, height: height)

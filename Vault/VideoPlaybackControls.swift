@@ -16,7 +16,7 @@ struct VideoPlaybackControls: View {
     private static let transportSpacing: CGFloat = 12
     private static let transportSpacingLandscape: CGFloat = 28
     private static let landscapeMaxWidth: CGFloat = 680
-    private static let skipFeedbackDelay: Duration = .milliseconds(700)
+    private static let skipFeedbackDelay: Duration = .milliseconds(750)
     private static let skipFeedbackFadeDuration = 0.35
     /// How far the running-total badge floats above the bar so it clears the scrubber row.
     private static let skipFeedbackLift: CGFloat = 44
