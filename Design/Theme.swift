@@ -48,7 +48,8 @@ enum CalcOperatorSymbol {
         "×": "multiply",
         "−": "minus",
         "+": "plus",
-        "=": "equal"
+        "=": "equal",
+        "%": "percent"
     ]
 
     static func name(for title: String) -> String? {

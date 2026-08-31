@@ -417,7 +417,7 @@ struct IPhoneCalculatorView: View {
             powerOperationActive = false
             engine.backspace()
         } label: {
-            Image(systemName: "delete.backward")
+            Image(systemName: "delete.left")
                 .frame(width: keySize * 0.42, height: keySize * 0.42)
         }
         .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
@@ -450,9 +450,16 @@ struct IPhoneCalculatorView: View {
     }
 
     private func functionKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(title) }
+        Button(action: action) {
+            if let symbol = CalcOperatorSymbol.name(for: title) {
+                Image(systemName: symbol)
+            } else {
+                Text(title)
+            }
+        }
             .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
             .frame(width: keySize, height: keySize)
+            .accessibilityLabel(title)
             .accessibilityIdentifier("calculator.function.\(title)")
     }
 

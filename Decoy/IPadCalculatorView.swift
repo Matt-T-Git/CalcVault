@@ -498,10 +498,15 @@ struct IPadCalculatorView: View {
 
     private func functionKey(_ title: String, keySize: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            if let symbol = CalcOperatorSymbol.name(for: title) {
+                Image(systemName: symbol)
+            } else {
+                Text(title)
+            }
         }
         .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
+        .accessibilityLabel(title)
         .accessibilityIdentifier("calculator.function.\(title)")
     }
 
