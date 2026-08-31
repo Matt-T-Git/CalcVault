@@ -631,3 +631,31 @@ struct IPhoneCalculatorView: View {
 enum SetupPasswordHandoff {
     @MainActor static var password: String = ""
 }
+
+#if DEBUG
+/// Builds the session the calculator reads for layout, without unlocking anything. The vault
+/// stays locked, so previews only ever exercise the decoy keypad.
+private struct CalculatorPreviewHost: View {
+    let scientificMode: Bool
+    @State private var session = AppSession()
+
+    var body: some View {
+        CalculatorView()
+            .environment(session)
+            .onAppear { session.scientificModeEnabled = scientificMode }
+    }
+}
+
+#Preview("Calculator") {
+    CalculatorPreviewHost(scientificMode: false)
+}
+
+#Preview("Calculator — Scientific") {
+    CalculatorPreviewHost(scientificMode: true)
+}
+
+#Preview("Calculator — Large Text") {
+    CalculatorPreviewHost(scientificMode: false)
+        .environment(\.dynamicTypeSize, .accessibility3)
+}
+#endif

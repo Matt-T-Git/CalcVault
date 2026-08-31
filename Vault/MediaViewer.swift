@@ -32,6 +32,7 @@ struct MediaViewer: View {
     @State private var showBrightness = false
     @State private var systemBrightness: CGFloat?
     @State private var videoFillsScreen = false
+    @State private var chromeInteractionToken = UUID()
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -39,6 +40,8 @@ struct MediaViewer: View {
         let isImmersive: Bool
         let isVideoPlaying: Bool
         let slidersOpen: Bool
+        /// Bumped by controls that change none of the above, such as skipping.
+        let interactionToken: UUID
     }
 
     /// Keyed on the levels too, so each adjustment restarts the sliders' own countdown.
@@ -146,7 +149,8 @@ struct MediaViewer: View {
                     volume: $volume,
                     showVolume: $showVolume,
                     showBrightness: $showBrightness,
-                    videoFillsScreen: $videoFillsScreen
+                    videoFillsScreen: $videoFillsScreen,
+                    onInteraction: { chromeInteractionToken = UUID() }
                 )
                 .id(ObjectIdentifier(activePlayer))
                 .padding(.bottom, 10)
@@ -182,7 +186,8 @@ struct MediaViewer: View {
             id: AutoHideKey(
                 isImmersive: isImmersive,
                 isVideoPlaying: isVideoPlaying,
-                slidersOpen: showVolume || showBrightness
+                slidersOpen: showVolume || showBrightness,
+                interactionToken: chromeInteractionToken
             )
         ) {
             guard !isImmersive, isVideoPlaying, !showVolume, !showBrightness,
