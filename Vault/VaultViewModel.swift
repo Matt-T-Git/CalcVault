@@ -3,6 +3,7 @@ import Photos
 import PhotosUI
 import UniformTypeIdentifiers
 import AVKit
+import AVFoundation
 
 enum VaultLibraryFilter: Equatable, Hashable {
     case all
@@ -161,6 +162,104 @@ final class VaultViewModel {
         let current = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         guard current == .notDetermined else { return }
         _ = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+    }
+
+    /// Prompts for camera access if needed. Returns false when the capture UI must not open.
+    func ensureCameraAccess() async -> Bool {
+        guard CameraCaptureView.isAvailable else {
+            errorText = SecurityError.cameraUnavailable.localizedDescription
+            return false
+        }
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            return true
+        case .notDetermined:
+            return await AVCaptureDevice.requestAccess(for: .video)
+        case .denied, .restricted:
+            errorText = SecurityError.cameraAccessDenied.localizedDescription
+            return false
+        @unknown default:
+            errorText = SecurityError.cameraUnavailable.localizedDescription
+            return false
+        }
+    }
+
+    /// Encrypts a camera capture into Memory. The capture is never written to Photos.
+    func importCapturedMedia(_ capture: CameraCapture) async {
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        let destinationFolder: UUID? = {
+            if case .folder(let id) = libraryFilter { return id }
+            return nil
+        }()
+
+        do {
+            try Task.checkCancellation()
+            let item = try await Self.importCapture(capture, store: store)
+            if let destinationFolder {
+                try await store.moveItem(id: item.id, folderID: destinationFolder)
+            }
+            guard generation == stateGeneration else { return }
+            await refresh()
+            guard generation == stateGeneration else { return }
+            notice = item.mediaType == .video
+                ? "Video saved to Memory."
+                : "Photo saved to Memory."
+            Haptics.success()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == stateGeneration else { return }
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    private static func importCapture(
+        _ capture: CameraCapture,
+        store: VaultStore
+    ) async throws -> VaultItem {
+        switch capture {
+        case .photo(let data):
+            let url = try await VaultTemporaryFiles.shared.makeURL(filename: "Photo.jpg")
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
+            do {
+                let name = "Photo \(Date().formatted(date: .abbreviated, time: .shortened))"
+                let item = try await store.importFile(
+                    from: url,
+                    displayName: name,
+                    uti: .jpeg,
+                    sourceLocalIdentifier: nil
+                )
+                await VaultTemporaryFiles.shared.remove(url)
+                return item
+            } catch {
+                await VaultTemporaryFiles.shared.remove(url)
+                throw error
+            }
+
+        case .video(let cameraURL):
+            // Copy into the vault's protected temp folder, then encrypt. The camera's own
+            // tmp file is removed so nothing remains outside Memory.
+            let imported = try await VaultTemporaryFiles.shared.copyImportedFile(from: cameraURL)
+            defer { try? FileManager.default.removeItem(at: cameraURL) }
+            do {
+                let name = "Video \(Date().formatted(date: .abbreviated, time: .shortened))"
+                let uti = imported.contentType.conforms(to: .movie) ? imported.contentType : .mpeg4Movie
+                let item = try await store.importFile(
+                    from: imported.url,
+                    displayName: name,
+                    uti: uti,
+                    sourceLocalIdentifier: nil
+                )
+                await VaultTemporaryFiles.shared.remove(imported.url)
+                return item
+            } catch {
+                await VaultTemporaryFiles.shared.remove(imported.url)
+                throw error
+            }
+        }
     }
 
     func refresh() async {

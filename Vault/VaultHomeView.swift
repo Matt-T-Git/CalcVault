@@ -95,6 +95,7 @@ struct VaultHomeView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPicker = false
     @State private var showFileImporter = false
+    @State private var showCamera = false
     @State private var showSettings = false
     @State private var pickerFlowActive = false
     @State private var slideshow: SlideshowPresentation?
@@ -145,6 +146,16 @@ struct VaultHomeView: View {
             allowsMultipleSelection: true
         ) { result in
             handleFileImportResult(result)
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraCaptureView(
+                onCapture: handleCameraCapture,
+                onCancel: {
+                    showCamera = false
+                    endPickerFlow()
+                }
+            )
+            .ignoresSafeArea()
         }
         .task { await model.refresh() }
         .onChange(of: selectedSection) { _, _ in
@@ -202,6 +213,7 @@ struct VaultHomeView: View {
             pickerItems = []
             showPicker = false
             showFileImporter = false
+            showCamera = false
             showSettings = false
             slideshow = nil
             endSelection()
@@ -1021,6 +1033,20 @@ struct VaultHomeView: View {
         }
     }
 
+    private func handleCameraCapture(_ result: Result<CameraCapture, Error>) {
+        showCamera = false
+        switch result {
+        case .success(let capture):
+            Task {
+                await model.importCapturedMedia(capture)
+                endPickerFlow()
+            }
+        case .failure(let error):
+            endPickerFlow()
+            model.errorText = error.localizedDescription
+        }
+    }
+
     private func beginPickerFlow() {
         guard !pickerFlowActive else { return }
         pickerFlowActive = true
@@ -1142,6 +1168,18 @@ struct VaultHomeView: View {
             Button {
                 Task {
                     beginPickerFlow()
+                    guard await model.ensureCameraAccess() else {
+                        endPickerFlow()
+                        return
+                    }
+                    showCamera = true
+                }
+            } label: {
+                Label("Take Photo or Video", systemImage: "camera")
+            }
+            Button {
+                Task {
+                    beginPickerFlow()
                     await model.ensureLibraryAccess()
                     showPicker = true
                 }
@@ -1174,7 +1212,7 @@ struct VaultHomeView: View {
                 .foregroundStyle(CalcTheme.vaultAccent)
         }
         .accessibilityLabel("Add to vault")
-        .accessibilityHint("Imports photos or files, or creates a folder.")
+        .accessibilityHint("Takes a photo or video, imports from Photos or Files, or creates a folder.")
         .accessibilityIdentifier(CalcAccessibilityID.vaultImport)
     }
 

@@ -21,6 +21,8 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case accessControlCreationFailed(String)
     case invalidFolder(String)
     case photoLibraryAccessDenied
+    case cameraUnavailable
+    case cameraAccessDenied
     case unsupportedFile
     case previewUnavailable
     case textPreviewTooLarge
@@ -49,6 +51,10 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .photoLibraryAccessDenied:
             // iOS only prompts once, so after a denial the user has to be sent to Settings.
             return "Photos access is off. Turn it on in Settings › Privacy & Security › Photos to save items back to your library."
+        case .cameraUnavailable:
+            return "Camera isn’t available on this device."
+        case .cameraAccessDenied:
+            return "Camera access is off. Turn it on in Settings › Privacy & Security › Camera to take photos and videos."
         case .unsupportedFile:
             return "This item is not a regular file or is not supported."
         case .previewUnavailable:

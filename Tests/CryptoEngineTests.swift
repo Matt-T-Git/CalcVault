@@ -223,6 +223,36 @@ final class CryptoEngineTests: XCTestCase {
         XCTAssertTrue(decoded.isHiddenFromLibrary)
     }
 
+    func testCameraStyleImportDoesNotAttachAPhotosIdentifier() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let session = VaultCryptoSession(
+            kind: .decoy,
+            paths: paths,
+            rateLimitPaths: paths
+        )
+        _ = try await session.setup(password: "2468", enableBiometrics: false)
+        let store = VaultStore(session: session, paths: paths)
+
+        let capture = try await VaultTemporaryFiles.shared.makeURL(filename: "Photo.jpg")
+        try Data(repeating: 0xFF, count: 256).write(to: capture)
+
+        let item = try await store.importFile(
+            from: capture,
+            displayName: "Photo",
+            uti: .jpeg,
+            sourceLocalIdentifier: nil
+        )
+        await VaultTemporaryFiles.shared.remove(capture)
+
+        XCTAssertEqual(item.mediaType, .image)
+        XCTAssertNil(item.sourceLocalIdentifier)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.blobURL(for: item.id).path))
+    }
+
     private func encodedUInt32(_ value: UInt32) -> Data {
         var bigEndian = value.bigEndian
         return withUnsafeBytes(of: &bigEndian) { Data($0) }
