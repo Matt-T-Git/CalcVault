@@ -459,10 +459,15 @@ struct IPhoneCalculatorView: View {
             powerOperationActive = false
             action()
         } label: {
-            Text(title)
+            if let symbol = CalcOperatorSymbol.name(for: title) {
+                Image(systemName: symbol)
+            } else {
+                Text(title)
+            }
         }
             .buttonStyle(keyStyle(fill: CalcTheme.operatorKey, pressedFill: CalcTheme.operatorKeyPressed, foreground: .black, keySize: keySize))
             .frame(width: keySize, height: keySize)
+            .accessibilityLabel(title)
             .accessibilityIdentifier("calculator.operator.\(title)")
     }
 

@@ -40,6 +40,22 @@ enum CalcTheme {
     static let softSpring = Animation.spring(response: 0.45, dampingFraction: 0.86)
 }
 
+/// Maps the operator glyphs used as key titles to their SF Symbol equivalents so the
+/// operator keys share stroke weight and optical alignment with the symbol-based keys.
+enum CalcOperatorSymbol {
+    private static let names: [String: String] = [
+        "÷": "divide",
+        "×": "multiply",
+        "−": "minus",
+        "+": "plus",
+        "=": "equal"
+    ]
+
+    static func name(for title: String) -> String? {
+        names[title]
+    }
+}
+
 struct CalcKeyStyle: ButtonStyle {
     let fill: Color
     let pressedFill: Color
