@@ -185,6 +185,11 @@ struct MediaViewer: View {
         .overlay(alignment: .leading) {
             brightnessOverlay
         }
+        // VoiceOver's escape gesture stands in for the swipe-down dismissal, which is not
+        // reachable when direct manipulation is routed to the screen reader.
+        .accessibilityAction(.escape) {
+            dismiss()
+        }
         .accessibilityAction(named: "Previous item") {
             previousItem()
         }

@@ -17,6 +17,7 @@ struct MediaPageView: View {
     /// where they respect the safe area.
     @Binding var activePlayer: AVPlayer?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
     @State private var player: AVPlayer?
     @State private var videoURL: URL?
@@ -36,36 +37,19 @@ struct MediaPageView: View {
             Color.black
 
             if item.mediaType == .file {
+                // Quick Look scrolls vertically, so a dismiss drag would fight its own gestures.
                 DocumentPreviewView(item: item, isActive: isActive, store: store)
-            } else if let image {
-                ProtectedImageView(image: image, contentMode: .scaleAspectFit)
-                    .aspectRatio(image.size, contentMode: .fit)
-                    .accessibilityLabel("Photo, \(item.displayName)")
-                    .accessibilityAddTraits(.isImage)
+            } else {
+                mediaContent
+                    // Filling the page makes the letterboxed area either side of the media
+                    // draggable too, rather than only the media itself.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
                     .scaleEffect(dismissScale)
                     .offset(y: dismissDrag)
-                    .transition(.opacity)
                     // Simultaneous so a horizontal swipe still pages: the paging container only
                     // moves on horizontal drags, leaving vertical ones to this gesture.
                     .simultaneousGesture(swipeToDismiss)
-            } else if let player {
-                ProtectedVideoLayerView(
-                    player: player,
-                    videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect
-                )
-                    .accessibilityLabel("Video, \(item.displayName)")
-                    .accessibilityHint("Double-tap to play or pause.")
-                    .transition(.opacity)
-            } else if let errorText {
-                Text(errorText)
-                    .font(.footnote)
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .padding()
-            } else if isLoading {
-                ProgressView()
-                    .tint(.white)
-                    .accessibilityLabel("Loading \(item.displayName)")
             }
         }
         .animation(.easeInOut(duration: 0.25), value: image != nil)
@@ -91,9 +75,39 @@ struct MediaPageView: View {
         .onDisappear(perform: cleanUp)
     }
 
-    /// Shrinks slightly as the photo is pulled away, so the drag reads as a dismissal.
+    @ViewBuilder
+    private var mediaContent: some View {
+        if let image {
+            ProtectedImageView(image: image, contentMode: .scaleAspectFit)
+                .aspectRatio(image.size, contentMode: .fit)
+                .accessibilityLabel("Photo, \(item.displayName)")
+                .accessibilityAddTraits(.isImage)
+                .transition(.opacity)
+        } else if let player {
+            ProtectedVideoLayerView(
+                player: player,
+                videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect
+            )
+                .accessibilityLabel("Video, \(item.displayName)")
+                .accessibilityHint("Double-tap to play or pause.")
+                .transition(.opacity)
+        } else if let errorText {
+            Text(errorText)
+                .font(.footnote)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .padding()
+        } else if isLoading {
+            ProgressView()
+                .tint(.white)
+                .accessibilityLabel("Loading \(item.displayName)")
+        }
+    }
+
+    /// Shrinks slightly as the media is pulled away, so the drag reads as a dismissal.
     private var dismissScale: CGFloat {
-        max(1 - abs(dismissDrag) / 1400, 0.88)
+        guard !reduceMotion else { return 1 }
+        return max(1 - abs(dismissDrag) / 1400, 0.88)
     }
 
     private var swipeToDismiss: some Gesture {
@@ -108,7 +122,11 @@ struct MediaPageView: View {
                 if isVertical, dismissDrag > 130 || flung {
                     onDismiss()
                 } else {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                    withAnimation(
+                        reduceMotion
+                            ? .easeOut(duration: 0.2)
+                            : .spring(response: 0.32, dampingFraction: 0.86)
+                    ) {
                         dismissDrag = 0
                     }
                 }
