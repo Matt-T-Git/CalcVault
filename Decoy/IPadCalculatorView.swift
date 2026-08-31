@@ -275,7 +275,7 @@ struct IPadCalculatorView: View {
         return Grid(horizontalSpacing: spacing, verticalSpacing: rowSpacing(keySize: keySize)) {
             GridRow {
                 clearOrMemoryKey(keySize: keySize)
-                functionKey("±", keySize: keySize) { engine.toggleSign() }
+                plusMinusKey(keySize: keySize)
                 functionKey("%", keySize: keySize) { engine.percent() }
                 operatorKey("÷", keySize: keySize) { engine.setOperation(.divide) }
             }
@@ -467,6 +467,19 @@ struct IPadCalculatorView: View {
         .frame(width: keySize, height: keySize)
         .accessibilityLabel("Backspace")
         .accessibilityIdentifier("calculator.backspace")
+    }
+
+    private func plusMinusKey(keySize: CGFloat) -> some View {
+        Button {
+            engine.toggleSign()
+        } label: {
+            Image(systemName: "plus.forwardslash.minus")
+        }
+        .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, foreground: .black, keySize: keySize))
+        .frame(width: keySize, height: keySize)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Plus or minus")
+        .accessibilityIdentifier("calculator.function.±")
     }
 
     private func digitKey(_ digit: String, keySize: CGFloat) -> some View {
