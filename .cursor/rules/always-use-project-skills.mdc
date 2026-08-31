@@ -1,0 +1,19 @@
+---
+description: Always load this project's SwiftUI, security, and interface-writing skills
+alwaysApply: true
+---
+
+# Always-on project skills
+
+Read each skill's `SKILL.md` at the start of work and follow it for the rest of the session. Load the linked reference files when the task matches them.
+
+1. **swiftui-pro** — `.agents/skills/swiftui-pro/SKILL.md`  
+   Use for every SwiftUI/Swift UI change: layout, navigation, state, performance, accessibility, and API choice.
+
+2. **swift-security-expert** — `.agents/skills/swift-security-expert/SKILL.md`  
+   Use for vault, Keychain, biometrics, CryptoKit, PIN/password, panic, decoy, and any secret storage.
+
+3. **writing-for-interfaces** — `.agents/skills/writing-for-interfaces/SKILL.md`  
+   Use for every user-visible string: buttons, alerts, empty states, settings, errors, accessibility labels.
+
+Do not skip these because the request looks small. If a skill conflicts with an explicit user instruction, follow the user.
