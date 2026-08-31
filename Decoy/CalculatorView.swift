@@ -392,6 +392,8 @@ struct IPhoneCalculatorView: View {
             Text(engine.clearButtonTitle)
                 .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
                 .foregroundStyle(.black)
+                .contentTransition(.opacity)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: engine.clearButtonTitle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Circle().fill(CalcTheme.utilityKey))
         }

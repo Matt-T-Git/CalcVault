@@ -439,6 +439,8 @@ struct IPadCalculatorView: View {
             powerOperationActive = false
         } label: {
             Text(engine.clearButtonTitle)
+                .contentTransition(.opacity)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: engine.clearButtonTitle)
         }
         .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, foreground: .black, keySize: keySize))
         .frame(width: keySize, height: keySize)
