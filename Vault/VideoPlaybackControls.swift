@@ -15,6 +15,11 @@ struct VideoPlaybackControls: View {
     private static let skipInterval: Double = 10
     private static let transportSpacing: CGFloat = 12
     private static let transportSpacingLandscape: CGFloat = 28
+    private static let landscapeMaxWidth: CGFloat = 680
+    private static let skipFeedbackDelay: Duration = .milliseconds(700)
+    private static let skipFeedbackFadeDuration = 0.35
+    /// How far the running-total badge floats above the bar so it clears the scrubber row.
+    private static let skipFeedbackLift: CGFloat = 44
 
     let player: AVPlayer
     /// Reported upward so the viewer can auto-hide chrome only while playback is actually running.
@@ -31,12 +36,18 @@ struct VideoPlaybackControls: View {
     /// opened up rather than left looking cramped in the middle of a wide capsule.
     var isLandscape = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
     @State private var isScrubbing = false
     @State private var wasPlayingBeforeScrub = false
     @State private var timeObserver: Any?
+    @State private var skipFeedbackTotal = 0
+    @State private var skipFeedbackForward = true
+    @State private var skipFeedbackIsActive = false
+    @State private var skipFeedbackIsVisible = false
+    @State private var skipFeedbackRevision = 0
     /// A time observer may only be removed from the player that created it, and SwiftUI can hand
     /// this view a new player while reusing its state — so the owner is tracked alongside it.
     @State private var observedPlayer: AVPlayer?
@@ -53,6 +64,7 @@ struct VideoPlaybackControls: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
+        .frame(maxWidth: isLandscape ? Self.landscapeMaxWidth : .infinity)
         .background {
             if reduceTransparency {
                 Capsule().fill(Color.black.opacity(0.92))
@@ -60,6 +72,7 @@ struct VideoPlaybackControls: View {
                 Capsule().fill(.ultraThinMaterial)
             }
         }
+        .overlay(alignment: .top) { skipFeedbackBadge }
         .padding(.horizontal, 16)
         .onChange(of: displayTime) { _, newValue in
             guard isScrubbing else { return }
@@ -68,11 +81,16 @@ struct VideoPlaybackControls: View {
         .onAppear(perform: attachObserver)
         .onChange(of: player) { _, _ in attachObserver() }
         .onDisappear(perform: detachObserver)
+        .task(id: skipFeedbackRevision) {
+            await dismissSkipFeedback(afterRevision: skipFeedbackRevision)
+        }
     }
 
     private var timelineRow: some View {
         HStack(spacing: 8) {
             Text(timeLabel(displayTime))
+                .contentTransition(.interpolate)
+                .animation(.easeOut(duration: 0.15), value: displayTime)
                 .monospacedDigit()
                 .accessibilityHidden(true)
 
@@ -133,6 +151,38 @@ struct VideoPlaybackControls: View {
         .frame(width: Self.playPauseDiameter, height: Self.playPauseDiameter)
         .accessibilityLabel(isPlaying ? "Pause" : "Play")
         .accessibilityIdentifier("media.playPause")
+    }
+
+    /// Floats above the bar, horizontally centred on whichever skip button was tapped, so the
+    /// running total reads as coming from that button without covering the scrubber.
+    @ViewBuilder
+    private var skipFeedbackBadge: some View {
+        if skipFeedbackIsActive {
+            let forward = skipFeedbackForward
+            let spacing = isLandscape ? Self.transportSpacingLandscape : Self.transportSpacing
+            let buttonCentre = Self.playPauseDiameter / 2 + spacing + Self.skipDiameter / 2
+            let travel: CGFloat = reduceMotion || skipFeedbackIsVisible ? 0 : 18
+
+            Text(skipFeedbackText)
+                .font(.headline.bold())
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.thinMaterial, in: Capsule())
+                .overlay {
+                    Capsule()
+                        .stroke(.white.opacity(0.18), lineWidth: 1)
+                }
+                .contentTransition(.numericText(value: Double(skipFeedbackTotal)))
+                .opacity(skipFeedbackIsVisible ? 1 : 0)
+                .scaleEffect(reduceMotion ? 1 : (skipFeedbackIsVisible ? 1 : 0.82))
+                .offset(
+                    x: forward ? buttonCentre + travel : -buttonCentre - travel,
+                    y: -Self.skipFeedbackLift - travel
+                )
+                .accessibilityHidden(true)
+        }
     }
 
     private func skipButton(forward: Bool) -> some View {
@@ -241,7 +291,11 @@ struct VideoPlaybackControls: View {
     /// up front rather than waiting on the periodic observer, which can be up to 0.2s away.
     private func skip(by seconds: Double) {
         onInteraction?()
-        let current = isScrubbing ? displayTime : player.currentTime().seconds
+        // AVPlayer seeks asynchronously, so use the displayed target during a rapid sequence.
+        // Reading currentTime() for every tap can otherwise repeatedly seek from a stale value.
+        let current = isScrubbing || skipFeedbackIsActive
+            ? displayTime
+            : player.currentTime().seconds
         guard current.isFinite else { return }
         var target = max(current + seconds, 0)
         if duration > 0 {
@@ -249,6 +303,47 @@ struct VideoPlaybackControls: View {
         }
         displayTime = target
         seek(to: target, precise: true)
+        showSkipFeedback(for: seconds)
+    }
+
+    private var skipFeedbackText: String {
+        if skipFeedbackTotal > 0 {
+            return "+\(skipFeedbackTotal)s"
+        }
+        if skipFeedbackTotal < 0 {
+            return "−\(abs(skipFeedbackTotal))s"
+        }
+        return "0s"
+    }
+
+    private func showSkipFeedback(for seconds: Double) {
+        let increment = Int(seconds.rounded())
+        let animation: Animation? = reduceMotion
+            ? .easeOut(duration: 0.12)
+            : .spring(response: 0.24, dampingFraction: 0.76)
+
+        withAnimation(animation) {
+            skipFeedbackTotal += increment
+            skipFeedbackForward = seconds > 0
+            skipFeedbackIsActive = true
+            skipFeedbackIsVisible = true
+            skipFeedbackRevision &+= 1
+        }
+    }
+
+    private func dismissSkipFeedback(afterRevision revision: Int) async {
+        guard skipFeedbackIsActive else { return }
+        try? await Task.sleep(for: Self.skipFeedbackDelay)
+        guard !Task.isCancelled, revision == skipFeedbackRevision else { return }
+
+        withAnimation(.easeOut(duration: Self.skipFeedbackFadeDuration)) {
+            skipFeedbackIsVisible = false
+        }
+
+        try? await Task.sleep(for: .seconds(Self.skipFeedbackFadeDuration))
+        guard !Task.isCancelled, revision == skipFeedbackRevision else { return }
+        skipFeedbackIsActive = false
+        skipFeedbackTotal = 0
     }
 
     private func beginScrub() {
