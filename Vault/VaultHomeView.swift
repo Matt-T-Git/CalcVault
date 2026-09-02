@@ -139,8 +139,7 @@ struct VaultHomeView: View {
         .photosPicker(
             isPresented: $showPicker,
             selection: $pickerItems,
-            // 0 = no limit (PhotosPicker default is 1). Batch import is concurrency-capped.
-            maxSelectionCount: 0,
+            maxSelectionCount: 40,
             matching: .any(of: [.images, .videos]),
             photoLibrary: .shared()
         )
