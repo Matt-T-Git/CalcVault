@@ -301,6 +301,52 @@ final class CryptoEngineTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: paths.blobURL(for: item.id).path))
     }
 
+    func testConcurrentImportsPersistEveryItem() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let session = VaultCryptoSession(
+            kind: .decoy,
+            paths: paths,
+            rateLimitPaths: paths
+        )
+        _ = try await session.setup(password: "2468", enableBiometrics: false)
+        let store = VaultStore(session: session, paths: paths)
+
+        let count = 8
+        var sources: [URL] = []
+        for index in 0..<count {
+            let url = try await VaultTemporaryFiles.shared.makeURL(filename: "Photo-\(index).jpg")
+            try Data(repeating: UInt8(index), count: 512).write(to: url)
+            sources.append(url)
+        }
+        defer {
+            for url in sources {
+                Task { await VaultTemporaryFiles.shared.remove(url) }
+            }
+        }
+
+        try await withThrowingTaskGroup(of: VaultItem.self) { group in
+            for (index, url) in sources.enumerated() {
+                group.addTask {
+                    try await store.importFile(
+                        from: url,
+                        displayName: "Photo \(index)",
+                        uti: .jpeg,
+                        sourceLocalIdentifier: nil
+                    )
+                }
+            }
+            for try await _ in group {}
+        }
+
+        let items = try await store.listItems()
+        XCTAssertEqual(items.count, count)
+        XCTAssertEqual(Set(items.map(\.displayName)).count, count)
+    }
+
     private func encodedUInt32(_ value: UInt32) -> Data {
         var bigEndian = value.bigEndian
         return withUnsafeBytes(of: &bigEndian) { Data($0) }

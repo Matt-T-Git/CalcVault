@@ -196,10 +196,11 @@ final class VaultViewModel {
 
         do {
             try Task.checkCancellation()
-            let item = try await Self.importCapture(capture, store: store)
-            if let destinationFolder {
-                try await store.moveItem(id: item.id, folderID: destinationFolder)
-            }
+            let item = try await Self.importCapture(
+                capture,
+                store: store,
+                folderID: destinationFolder
+            )
             guard generation == stateGeneration else { return }
             await refresh()
             guard generation == stateGeneration else { return }
@@ -218,7 +219,8 @@ final class VaultViewModel {
 
     private static func importCapture(
         _ capture: CameraCapture,
-        store: VaultStore
+        store: VaultStore,
+        folderID: UUID?
     ) async throws -> VaultItem {
         switch capture {
         case .photo(let data):
@@ -230,7 +232,8 @@ final class VaultViewModel {
                     from: url,
                     displayName: name,
                     uti: .jpeg,
-                    sourceLocalIdentifier: nil
+                    sourceLocalIdentifier: nil,
+                    folderID: folderID
                 )
                 await VaultTemporaryFiles.shared.remove(url)
                 return item
@@ -251,7 +254,8 @@ final class VaultViewModel {
                     from: imported.url,
                     displayName: name,
                     uti: uti,
-                    sourceLocalIdentifier: nil
+                    sourceLocalIdentifier: nil,
+                    folderID: folderID
                 )
                 await VaultTemporaryFiles.shared.remove(imported.url)
                 return item
@@ -344,42 +348,70 @@ final class VaultViewModel {
         isLoading = true
         defer { isLoading = false }
         var importedIDs: [String] = []
+        var failureCount = 0
+        var wasCancelled = false
         let destinationFolder: UUID? = {
             if case .folder(let id) = libraryFilter { return id }
             return nil
         }()
 
-        do {
-            try await withThrowingTaskGroup(of: (VaultItem, String?).self) { group in
-                var index = 0
-                var inFlight = 0
-                let maxConcurrent = 3
+        var successCount = 0
+        // Catch per-item failures so one bad asset can't cancel the rest of the batch.
+        await withTaskGroup(of: Result<(VaultItem, String?), Error>.self) { group in
+            var index = 0
+            var inFlight = 0
+            let maxConcurrent = 3
 
-                while index < results.count || inFlight > 0 {
-                    while index < results.count, inFlight < maxConcurrent {
-                        let result = results[index]
-                        index += 1
-                        inFlight += 1
-                        group.addTask {
-                            try await Self.importOne(result, store: store)
+            while index < results.count || inFlight > 0 {
+                while index < results.count, inFlight < maxConcurrent {
+                    let result = results[index]
+                    index += 1
+                    inFlight += 1
+                    group.addTask {
+                        do {
+                            return .success(
+                                try await Self.importOne(
+                                    result,
+                                    store: store,
+                                    folderID: destinationFolder
+                                )
+                            )
+                        } catch {
+                            return .failure(error)
                         }
                     }
+                }
 
-                    if let (vaultItem, localID) = try await group.next() {
-                        inFlight -= 1
-                        if let destinationFolder {
-                            try? await store.moveItem(id: vaultItem.id, folderID: destinationFolder)
-                        }
+                if let outcome = await group.next() {
+                    inFlight -= 1
+                    switch outcome {
+                    case .success((_, let localID)):
+                        successCount += 1
                         if let localID {
                             importedIDs.append(localID)
+                        }
+                    case .failure(let error):
+                        failureCount += 1
+                        if error is CancellationError {
+                            wasCancelled = true
                         }
                     }
                 }
             }
+        }
 
-            guard generation == stateGeneration else { return }
-            await refresh()
-            guard generation == stateGeneration else { return }
+        guard generation == stateGeneration else { return }
+        await refresh()
+        guard generation == stateGeneration else { return }
+
+        if wasCancelled {
+            if successCount > 0 {
+                notice = "Imported \(successCount) item(s) before the import was cancelled."
+            }
+            return
+        }
+
+        if failureCount == 0 {
             if !importedIDs.isEmpty {
                 pendingDeleteIdentifiers = importedIDs
                 showDeleteOriginals = true
@@ -387,29 +419,25 @@ final class VaultViewModel {
                 notice = "Imported. To also remove the originals, allow full photo library access for this app in Settings."
             }
             Haptics.success()
-        } catch is CancellationError {
-            await refresh()
+        } else if successCount > 0 {
+            notice = "Imported \(successCount) item(s). Some selected items could not be imported."
             if !importedIDs.isEmpty {
-                notice = "Imported \(importedIDs.count) item(s) before the import was cancelled."
-            }
-        } catch {
-            let completed = importedIDs.count
-            await refresh()
-            Haptics.error()
-            if completed > 0 {
-                notice = "Imported \(completed) item(s). Some selected items could not be imported."
                 pendingDeleteIdentifiers = importedIDs
                 showDeleteOriginals = true
-            } else {
-                errorText = error.localizedDescription
             }
+            Haptics.error()
+        } else {
+            errorText = "Couldn't import the selected items. Try again."
+            Haptics.error()
         }
     }
 
     private static func importOne(
         _ item: PhotosPickerItem,
-        store: VaultStore
+        store: VaultStore,
+        folderID: UUID?
     ) async throws -> (VaultItem, String?) {
+        try Task.checkCancellation()
         let uti = item.supportedContentTypes.first ?? .data
         let localID = item.itemIdentifier
 
@@ -437,7 +465,8 @@ final class VaultViewModel {
             from: temp,
             displayName: name,
             uti: uti,
-            sourceLocalIdentifier: localID
+            sourceLocalIdentifier: localID,
+            folderID: folderID
         )
         return (vaultItem, localID)
     }
@@ -453,36 +482,60 @@ final class VaultViewModel {
             return nil
         }()
         var importedSources: [URL] = []
+        var failureCount = 0
+        var wasCancelled = false
 
-        do {
-            try await withThrowingTaskGroup(of: (VaultItem, URL).self) { group in
-                var index = 0
-                var inFlight = 0
-                let maxConcurrent = 2
+        await withTaskGroup(of: Result<URL, Error>.self) { group in
+            var index = 0
+            var inFlight = 0
+            let maxConcurrent = 2
 
-                while index < urls.count || inFlight > 0 {
-                    while index < urls.count, inFlight < maxConcurrent {
-                        let url = urls[index]
-                        index += 1
-                        inFlight += 1
-                        group.addTask {
-                            try await Self.importOneFileURL(url, store: store)
+            while index < urls.count || inFlight > 0 {
+                while index < urls.count, inFlight < maxConcurrent {
+                    let url = urls[index]
+                    index += 1
+                    inFlight += 1
+                    group.addTask {
+                        do {
+                            _ = try await Self.importOneFileURL(
+                                url,
+                                store: store,
+                                folderID: destinationFolder
+                            )
+                            return .success(url)
+                        } catch {
+                            return .failure(error)
                         }
                     }
+                }
 
-                    if let (vaultItem, sourceURL) = try await group.next() {
-                        inFlight -= 1
+                if let outcome = await group.next() {
+                    inFlight -= 1
+                    switch outcome {
+                    case .success(let sourceURL):
                         importedSources.append(sourceURL)
-                        if let destinationFolder {
-                            try await store.moveItem(id: vaultItem.id, folderID: destinationFolder)
+                    case .failure(let error):
+                        failureCount += 1
+                        if error is CancellationError {
+                            wasCancelled = true
                         }
                     }
                 }
             }
+        }
 
-            guard generation == stateGeneration else { return }
-            await refresh()
-            guard generation == stateGeneration else { return }
+        guard generation == stateGeneration else { return }
+        await refresh()
+        guard generation == stateGeneration else { return }
+
+        if wasCancelled {
+            if !importedSources.isEmpty {
+                notice = "Imported \(importedSources.count) file(s) before the import was cancelled."
+            }
+            return
+        }
+
+        if failureCount == 0 {
             notice = importedSources.count == 1
                 ? "Imported 1 file."
                 : "Imported \(importedSources.count) files."
@@ -491,29 +544,22 @@ final class VaultViewModel {
                 pendingFileDeleteURLs = importedSources
                 showDeleteImportedFiles = true
             }
-        } catch is CancellationError {
-            await refresh()
-            if !importedSources.isEmpty {
-                notice = "Imported \(importedSources.count) file(s) before the import was cancelled."
-            }
-        } catch {
-            let completed = importedSources.count
-            await refresh()
+        } else if !importedSources.isEmpty {
+            notice = "Imported \(importedSources.count) file(s). Some selected files could not be imported."
+            pendingFileDeleteURLs = importedSources
+            showDeleteImportedFiles = true
             Haptics.error()
-            if completed > 0 {
-                notice = "Imported \(completed) file(s). Some selected files could not be imported."
-                pendingFileDeleteURLs = importedSources
-                showDeleteImportedFiles = true
-            } else {
-                errorText = error.localizedDescription
-            }
+        } else {
+            errorText = "Couldn't import the selected files. Try again."
+            Haptics.error()
         }
     }
 
     private static func importOneFileURL(
         _ sourceURL: URL,
-        store: VaultStore
-    ) async throws -> (VaultItem, URL) {
+        store: VaultStore,
+        folderID: UUID?
+    ) async throws -> VaultItem {
         try Task.checkCancellation()
         let imported = try await VaultTemporaryFiles.shared.copyImportedFile(from: sourceURL)
         do {
@@ -521,10 +567,11 @@ final class VaultViewModel {
                 from: imported.url,
                 displayName: imported.filename,
                 uti: imported.contentType,
-                sourceLocalIdentifier: nil
+                sourceLocalIdentifier: nil,
+                folderID: folderID
             )
             await VaultTemporaryFiles.shared.remove(imported.url)
-            return (item, sourceURL)
+            return item
         } catch {
             await VaultTemporaryFiles.shared.remove(imported.url)
             throw error

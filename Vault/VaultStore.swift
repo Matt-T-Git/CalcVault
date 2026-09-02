@@ -11,6 +11,10 @@ actor VaultStore {
     let session: VaultCryptoSession
     private let paths: VaultPaths
     private let largeThreshold: Int64 = 8 * 1024 * 1024 // 8 MB → chunked path
+    /// Gates read-modify-write manifest updates so concurrent imports can't lose items
+    /// across `await` suspension points (actor reentrancy).
+    private var isMutatingManifest = false
+    private var manifestMutationWaiters: [CheckedContinuation<Void, Never>] = []
 
     init(
         session: VaultCryptoSession = .shared,
@@ -18,6 +22,30 @@ actor VaultStore {
     ) {
         self.session = session
         self.paths = paths
+    }
+
+    /// Serializes manifest load → mutate → persist so overlapping callers never
+    /// persist a stale snapshot that drops another caller's changes.
+    private func mutateManifest<T: Sendable>(
+        _ operation: (inout VaultManifest) async throws -> T
+    ) async throws -> T {
+        while isMutatingManifest {
+            await withCheckedContinuation { continuation in
+                manifestMutationWaiters.append(continuation)
+            }
+        }
+        isMutatingManifest = true
+        defer {
+            isMutatingManifest = false
+            if !manifestMutationWaiters.isEmpty {
+                manifestMutationWaiters.removeFirst().resume()
+            }
+        }
+
+        var manifest = try await session.loadManifest()
+        let result = try await operation(&manifest)
+        try await session.persistManifest(manifest)
+        return result
     }
 
     func listItems() async throws -> [VaultItem] {
@@ -184,7 +212,8 @@ actor VaultStore {
         from sourceURL: URL,
         displayName: String,
         uti: UTType,
-        sourceLocalIdentifier: String?
+        sourceLocalIdentifier: String?,
+        folderID: UUID? = nil
     ) async throws -> VaultItem {
         try Task.checkCancellation()
 
@@ -203,6 +232,8 @@ actor VaultStore {
             }
         }
 
+        // Encryption/thumbnail work can overlap across imports; only the manifest
+        // commit below must be serialized.
         try await session.encryptFile(
             from: sourceURL,
             fileID: id,
@@ -223,18 +254,18 @@ actor VaultStore {
             byteSize: size,
             uti: uti.identifier,
             isLarge: isLarge,
-            sourceLocalIdentifier: sourceLocalIdentifier
+            sourceLocalIdentifier: sourceLocalIdentifier,
+            folderID: folderID
         )
 
-        var manifest = try await session.loadManifest()
-        // Strip any lingering source ids from older items for hygiene
-        manifest.items = manifest.items.map { old in
-            var copy = old
-            copy.sourceLocalIdentifier = nil
-            return copy
+        try await mutateManifest { manifest in
+            if let folderID {
+                guard manifest.folders.contains(where: { $0.id == folderID }) else {
+                    throw SecurityError.invalidFolder("Folder not found.")
+                }
+            }
+            manifest.items.append(item)
         }
-        manifest.items.append(item)
-        try await session.persistManifest(manifest)
         committed = true
         return item
     }
