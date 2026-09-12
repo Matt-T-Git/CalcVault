@@ -34,6 +34,7 @@ struct MediaViewer: View {
     @State private var videoFillsScreen = false
     @State private var chromeInteractionToken = UUID()
     @State private var isLandscape = false
+    @State private var isPageZoomed = false
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -118,7 +119,8 @@ struct MediaViewer: View {
             onTap: toggleImmersive,
             onDismiss: { dismiss() },
             videoFillsScreen: videoFillsScreen,
-            activePlayer: $activePlayer
+            activePlayer: $activePlayer,
+            isZoomed: $isPageZoomed
         )
     }
 
@@ -133,6 +135,8 @@ struct MediaViewer: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            // Pan-while-zoomed would otherwise steal horizontal page swipes.
+            .scrollDisabled(isPageZoomed)
             .ignoresSafeArea()
         }
         // Read as a background so tracking the orientation cannot affect the layout below.
@@ -237,6 +241,7 @@ struct MediaViewer: View {
             }
         }
         .onChange(of: currentIndex) { _, _ in
+            isPageZoomed = false
             // Each new item starts with its chrome visible, otherwise the previous item's
             // auto-hide carries over and the new video appears to have no controls at all.
             withAnimation(.easeInOut(duration: 0.25)) {
