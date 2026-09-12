@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import LocalAuthentication
 
 struct SettingsView: View {
@@ -93,6 +94,7 @@ struct SettingsView: View {
                         Text("5 minutes").tag(300)
                         Text("15 minutes").tag(900)
                     }
+                    .settingsPickerChrome(theme)
                     .accessibilityIdentifier("settings.autoLock")
                     .onChange(of: autoLockSeconds) { _, seconds in
                         saveAutoLock(seconds)
@@ -108,6 +110,7 @@ struct SettingsView: View {
                     Text("When enabled, screenshots hide decrypted photos and videos, and screen recording or AirPlay hides all of Memory. The app-switcher cover stays on either way.")
                     Text("This reduces casual capture. It can’t stop someone filming your screen, and protection may change with iOS updates. Lock Memory when you’re done.")
                 }
+                .listRowBackground(theme.vaultCard)
 
                 Section {
                     Toggle("Scientific Mode", isOn: $scientificModeEnabled)
@@ -121,6 +124,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Adds advanced scientific functions to the calculator. It is off by default.")
                 }
+                .listRowBackground(theme.vaultCard)
 
                 Section {
                     Picker("Appearance", selection: $appearancePreferences.appearance) {
@@ -128,12 +132,13 @@ struct SettingsView: View {
                             Text(mode.title).tag(mode)
                         }
                     }
+                    .settingsPickerChrome(theme)
                     .accessibilityIdentifier("settings.appearance")
 
                     VStack(alignment: .leading, spacing: 12) {
-                        LabeledContent("App Theme", value: appearancePreferences.accent.title)
+                        LabeledContent("App Color", value: appearancePreferences.accent.title)
 
-                        HStack(spacing: 16) {
+                        AccentChipFlow(spacing: 12) {
                             ForEach(AppAccent.allCases) { accent in
                                 let isSelected = appearancePreferences.accent == accent
                                 Button {
@@ -166,7 +171,6 @@ struct SettingsView: View {
                                 .accessibilityIdentifier("settings.accent.\(accent.rawValue)")
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .accessibilityIdentifier("settings.accent")
                 } header: {
@@ -175,6 +179,7 @@ struct SettingsView: View {
                     Text("Dark is the default. System follows the iPhone or iPad appearance.")
                     Text("App Color changes buttons, tints, and highlights. Backgrounds stay the same.")
                 }
+                .listRowBackground(theme.vaultCard)
 
                 if session.activeVaultKind == .primary {
                     Section {
@@ -212,6 +217,7 @@ struct SettingsView: View {
                     } footer: {
                         Text("Optional duress mode. Set up and manage it only from the real vault. The decoy is disabled until you enable it.")
                     }
+                    .listRowBackground(theme.vaultCard)
                 }
 
                 Section {
@@ -246,6 +252,7 @@ struct SettingsView: View {
                                 .tag(destination)
                         }
                     }
+                    .settingsPickerChrome(theme)
                     .disabled(!panicModeEnabled)
                     .onChange(of: panicDestination) { _, _ in
                         savePanicSettings()
@@ -260,6 +267,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Panic Mode works while Memory is open. It locks the vault and shows the calculator decoy. Testing locks the vault without opening another app.")
                 }
+                .listRowBackground(theme.vaultCard)
 
                 Section {
                     Picker("Photo duration", selection: $photoSlideshowSeconds) {
@@ -268,6 +276,7 @@ struct SettingsView: View {
                                 .tag(seconds)
                         }
                     }
+                    .settingsPickerChrome(theme)
                     .onChange(of: photoSlideshowSeconds) { _, _ in
                         saveSlideshowSettings()
                     }
@@ -278,6 +287,7 @@ struct SettingsView: View {
                                 .tag(rate)
                         }
                     }
+                    .settingsPickerChrome(theme)
                     .onChange(of: videoPlaybackRate) { _, _ in
                         saveSlideshowSettings()
                     }
@@ -286,6 +296,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Photo duration controls how long each image remains visible. Video speed changes playback rate.")
                 }
+                .listRowBackground(theme.vaultCard)
 
                 Section {
                     Picker("Clear after", selection: $clipboardClearSeconds) {
@@ -293,6 +304,7 @@ struct SettingsView: View {
                             Text(option.label).tag(option.seconds)
                         }
                     }
+                    .settingsPickerChrome(theme)
                     .onChange(of: clipboardClearSeconds) { _, _ in
                         saveClipboardSettings()
                     }
@@ -301,6 +313,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Copied vault images are cleared from the pasteboard after this delay, and always when Memory locks.")
                 }
+                .listRowBackground(theme.vaultCard)
 
                 Section("Danger Zone") {
                     Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault. \n\nThis action cannot be undone.")
@@ -311,6 +324,7 @@ struct SettingsView: View {
                         showWipeConfirm = true
                     }
                 }
+                .listRowBackground(theme.vaultCard)
 
                 if let message {
                     Section {
@@ -319,10 +333,10 @@ struct SettingsView: View {
                             .foregroundStyle(theme.vaultSecondary)
                             .accessibilityAddTraits(.isStaticText)
                     }
+                    .listRowBackground(theme.vaultCard)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(theme.vaultBackground)
+            .settingsListSurface(theme)
             .accessibilityHidden(showWipeConfirm || showDecoyWipeConfirm)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -407,6 +421,16 @@ struct SettingsView: View {
                 }
             }
         }
+        .preferredColorScheme(appearancePreferences.appearance.preferredColorScheme)
+        .modifier(ForcedColorSchemeModifier(scheme: appearancePreferences.appearance.preferredColorScheme))
+        .tint(theme.vaultAccent)
+        .background {
+            InterfaceStyleBridge(
+                style: appearancePreferences.appearance.userInterfaceStyle,
+                tint: UIColor(theme.vaultAccent)
+            )
+        }
+        .id(appearancePreferences.appearance)
     }
 
     private func refreshBiometricAvailability() {
@@ -604,6 +628,59 @@ struct SettingsView: View {
     }
 }
 
+private extension View {
+    func settingsListSurface(_ theme: CalcTheme) -> some View {
+        self
+            .scrollContentBackground(.hidden)
+            .background(theme.vaultBackground)
+            .tint(theme.vaultAccent)
+    }
+
+    func settingsPickerChrome(_ theme: CalcTheme) -> some View {
+        self
+            .tint(theme.vaultAccent)
+            .id(theme.accent)
+    }
+}
+
+private struct AccentChipFlow: Layout {
+    var spacing: CGFloat = 12
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        layout(in: proposal.width ?? 0, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let frames = layout(in: bounds.width, subviews: subviews).frames
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX + frames[index].minX, y: bounds.minY + frames[index].minY), proposal: ProposedViewSize(frames[index].size))
+        }
+    }
+
+    private func layout(in width: CGFloat, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var maxX: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if width > 0, x > 0, x + size.width > width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            rowHeight = max(rowHeight, size.height)
+            x += size.width + spacing
+            maxX = max(maxX, x - spacing)
+        }
+
+        return (CGSize(width: width > 0 ? width : maxX, height: y + rowHeight), frames)
+    }
+}
+
 private struct PanicTriggerSettingsView: View {
     @Binding var selection: Set<PanicTrigger>
     let onChange: () -> Void
@@ -646,9 +723,9 @@ private struct PanicTriggerSettingsView: View {
             } footer: {
                 Text("Choose at least one. Tap the info button beside a trigger to see the required motion.")
             }
+            .listRowBackground(theme.vaultCard)
         }
-        .scrollContentBackground(.hidden)
-        .background(theme.vaultBackground)
+        .settingsListSurface(theme)
         .navigationTitle("Panic Triggers")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $infoTrigger) { trigger in

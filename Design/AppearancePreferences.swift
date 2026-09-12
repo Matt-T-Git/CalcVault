@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
     case dark
@@ -30,6 +31,7 @@ enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
 
 enum AppAccent: String, CaseIterable, Identifiable, Sendable {
     case orange
+    case red
     case blue
     case teal
     case green
@@ -40,6 +42,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .orange: "Orange"
+        case .red: "Red"
         case .blue: "Blue"
         case .teal: "Teal"
         case .green: "Green"
@@ -59,13 +62,14 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
     var foreground: Color {
         switch self {
         case .orange, .teal, .green: .black
-        case .blue, .purple: .white
+        case .red, .blue, .purple: .white
         }
     }
 
     var rgb: (red: Double, green: Double, blue: Double) {
         switch self {
         case .orange: (1.0, 0.58, 0.0)
+        case .red: (0.86, 0.16, 0.18)
         case .blue: (0.20, 0.50, 1.0)
         case .teal: (0.10, 0.74, 0.68)
         case .green: (0.22, 0.74, 0.35)
@@ -76,6 +80,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
     var pressedRGB: (red: Double, green: Double, blue: Double) {
         switch self {
         case .orange: (1.0, 0.72, 0.35)
+        case .red: (1.0, 0.36, 0.36)
         case .blue: (0.42, 0.64, 1.0)
         case .teal: (0.28, 0.84, 0.78)
         case .green: (0.38, 0.84, 0.48)
@@ -130,7 +135,26 @@ struct PreferredAppearanceModifier: ViewModifier {
         content
             .preferredColorScheme(preferences.appearance.preferredColorScheme)
             .environment(\.calcTheme, preferences.theme(system: systemColorScheme))
+            .modifier(ForcedColorSchemeModifier(scheme: preferences.appearance.preferredColorScheme))
             .tint(preferences.accent.swatch)
+            .background {
+                InterfaceStyleBridge(
+                    style: preferences.appearance.userInterfaceStyle,
+                    tint: UIColor(preferences.accent.swatch)
+                )
+            }
+    }
+}
+
+struct ForcedColorSchemeModifier: ViewModifier {
+    var scheme: ColorScheme?
+
+    func body(content: Content) -> some View {
+        if let scheme {
+            content.environment(\.colorScheme, scheme)
+        } else {
+            content
+        }
     }
 }
 

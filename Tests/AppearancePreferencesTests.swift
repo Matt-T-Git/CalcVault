@@ -52,15 +52,21 @@ final class AppearancePreferencesTests: XCTestCase {
         XCTAssertNil(AppAppearance.system.preferredColorScheme)
         XCTAssertEqual(AppAppearance.system.resolvedColorScheme(system: .light), .light)
         XCTAssertEqual(AppAppearance.system.resolvedColorScheme(system: .dark), .dark)
+        XCTAssertEqual(AppAppearance.dark.userInterfaceStyle, .dark)
+        XCTAssertEqual(AppAppearance.light.userInterfaceStyle, .light)
+        XCTAssertEqual(AppAppearance.system.userInterfaceStyle, .unspecified)
     }
 
     func testEveryAccentHasASwatchAndForeground() {
+        XCTAssertEqual(AppAccent.allCases.map(\.rawValue), ["orange", "red", "blue", "teal", "green", "purple"])
         for accent in AppAccent.allCases {
             XCTAssertFalse(accent.title.isEmpty)
             _ = accent.swatch
             _ = accent.pressed
             _ = accent.foreground
         }
+        XCTAssertEqual(AppAccent.red.title, "Red")
+        XCTAssertEqual(AppAccent.red.foreground, .white)
     }
 
     func testDarkThemePreservesDefaultOrangeSurfaces() {
