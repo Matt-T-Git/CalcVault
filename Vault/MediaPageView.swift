@@ -16,6 +16,8 @@ struct MediaPageView: View {
     /// Surfaced to the viewer so playback controls can live outside the paging container,
     /// where they respect the safe area.
     @Binding var activePlayer: AVPlayer?
+    /// True while this page’s media is pinched or double-tap zoomed; disables paging and dismiss.
+    @Binding var isZoomed: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
@@ -24,6 +26,8 @@ struct MediaPageView: View {
     @State private var errorText: String?
     @State private var isLoading = true
     @State private var dismissDrag: CGFloat = 0
+    /// Local zoom state so inactive neighbours can reset without fighting the shared binding.
+    @State private var pageZoomed = false
     /// Bumped to restart a load that was cancelled mid-decrypt, which a fast swipe can do.
     @State private var loadAttempt = 0
 
@@ -39,6 +43,7 @@ struct MediaPageView: View {
             if item.mediaType == .file {
                 // Quick Look scrolls vertically, so a dismiss drag would fight its own gestures.
                 DocumentPreviewView(item: item, isActive: isActive, store: store)
+                    .onTapGesture(perform: onTap)
             } else {
                 mediaContent
                     // Filling the page makes the letterboxed area either side of the media
@@ -55,9 +60,15 @@ struct MediaPageView: View {
         .animation(.easeInOut(duration: 0.25), value: image != nil)
         .animation(.easeInOut(duration: 0.25), value: player != nil)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
         .task(id: LoadKey(reloadToken: reloadToken, attempt: loadAttempt)) { await load() }
         .onChange(of: isActive) { _, active in
+            if !active {
+                pageZoomed = false
+                if isZoomed { isZoomed = false }
+            } else {
+                isZoomed = pageZoomed
+            }
+
             if let player {
                 if active {
                     play(player)
@@ -69,6 +80,10 @@ struct MediaPageView: View {
             }
             publishActivePlayer()
         }
+        .onChange(of: pageZoomed) { _, zoomed in
+            guard isActive else { return }
+            isZoomed = zoomed
+        }
         // Publishing on the player itself removes any dependence on the order in which the
         // outgoing and incoming pages are told their active state changed.
         .onChange(of: player) { _, _ in publishActivePlayer() }
@@ -78,29 +93,41 @@ struct MediaPageView: View {
     @ViewBuilder
     private var mediaContent: some View {
         if let image {
-            ProtectedImageView(image: image, contentMode: .scaleAspectFit)
-                .aspectRatio(image.size, contentMode: .fit)
-                .accessibilityLabel("Photo, \(item.displayName)")
-                .accessibilityAddTraits(.isImage)
-                .transition(.opacity)
+            ZoomableContentView(
+                contentSize: image.size,
+                accessibilityLabelText: "Photo, \(item.displayName)",
+                onTap: onTap,
+                isZoomed: $pageZoomed
+            ) {
+                ProtectedImageView(image: image, contentMode: .scaleAspectFit)
+                    .aspectRatio(image.size, contentMode: .fit)
+            }
+            .transition(.opacity)
         } else if let player {
-            ProtectedVideoLayerView(
-                player: player,
-                videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect
-            )
-                .accessibilityLabel("Video, \(item.displayName)")
-                .accessibilityHint("Double-tap to play or pause.")
-                .transition(.opacity)
+            ZoomableContentView(
+                contentSize: videoContentSize(for: player),
+                accessibilityLabelText: "Video, \(item.displayName)",
+                onTap: onTap,
+                isZoomed: $pageZoomed
+            ) {
+                ProtectedVideoLayerView(
+                    player: player,
+                    videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect
+                )
+            }
+            .transition(.opacity)
         } else if let errorText {
             Text(errorText)
                 .font(.footnote)
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .padding()
+                .onTapGesture(perform: onTap)
         } else if isLoading {
             ProgressView()
                 .tint(.white)
                 .accessibilityLabel("Loading \(item.displayName)")
+                .onTapGesture(perform: onTap)
         }
     }
 
@@ -113,10 +140,15 @@ struct MediaPageView: View {
     private var swipeToDismiss: some Gesture {
         DragGesture(minimumDistance: 18)
             .onChanged { value in
+                guard !pageZoomed else { return }
                 guard abs(value.translation.height) > abs(value.translation.width) else { return }
                 dismissDrag = value.translation.height
             }
             .onEnded { value in
+                guard !pageZoomed else {
+                    dismissDrag = 0
+                    return
+                }
                 let isVertical = abs(value.translation.height) > abs(value.translation.width)
                 let flung = value.predictedEndTranslation.height > 260
                 if isVertical, dismissDrag > 130 || flung {
@@ -133,11 +165,21 @@ struct MediaPageView: View {
             }
     }
 
+    /// Presentation size when ready; otherwise `.zero` so double-tap falls back to ~2×.
+    private func videoContentSize(for player: AVPlayer) -> CGSize {
+        let size = player.currentItem?.presentationSize ?? .zero
+        if size.width > 1, size.height > 1 {
+            return size
+        }
+        return .zero
+    }
+
     @MainActor
     private func load() async {
         isLoading = true
         errorText = nil
         image = nil
+        pageZoomed = false
         cleanUp()
 
         guard item.mediaType != .file else {

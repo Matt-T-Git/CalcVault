@@ -15,19 +15,25 @@ enum PasswordKDF {
     }
 
     /// PBKDF2-HMAC-SHA256 (≥600,000 iterations) then domain-separated HKDF.
-    static func deriveKEK(password: String, salt: Data) throws -> SymmetricKey {
+    /// `@concurrent` keeps this CPU-heavy operation off the caller's actor.
+    @concurrent
+    static func deriveKEK(password: String, salt: Data) async throws -> SymmetricKey {
         guard !password.isEmpty, salt.count >= saltLength else {
             throw SecurityError.keyDerivationFailed
         }
 
+        try Task.checkCancellation()
+        var passwordBytes = Array(password.utf8)
+        defer { _ = passwordBytes.withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) } }
         var derivedBytes = [UInt8](repeating: 0, count: derivedKeyLength)
+        defer { _ = derivedBytes.withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) } }
 
-        let result: Int32 = password.withCString { passwordPtr in
+        let result: Int32 = passwordBytes.withUnsafeBufferPointer { passwordBuffer in
             salt.withUnsafeBytes { saltBuffer in
                 CCKeyDerivationPBKDF(
                     CCPBKDFAlgorithm(kCCPBKDF2),
-                    passwordPtr,
-                    password.utf8.count,
+                    passwordBuffer.baseAddress,
+                    passwordBuffer.count,
                     saltBuffer.bindMemory(to: UInt8.self).baseAddress,
                     salt.count,
                     CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
@@ -41,9 +47,9 @@ enum PasswordKDF {
         guard result == kCCSuccess else {
             throw SecurityError.keyDerivationFailed
         }
+        try Task.checkCancellation()
 
         let intermediate = SymmetricKey(data: Data(derivedBytes))
-        for i in derivedBytes.indices { derivedBytes[i] = 0 }
 
         return HKDF<SHA256>.deriveKey(
             inputKeyMaterial: intermediate,

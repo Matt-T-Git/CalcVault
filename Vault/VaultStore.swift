@@ -68,19 +68,18 @@ actor VaultStore {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Folder name can’t be empty.") }
 
-        var manifest = try await session.loadManifest()
-        if let parentID {
-            guard let parent = manifest.folders.first(where: { $0.id == parentID }) else {
-                throw SecurityError.invalidFolder("Parent folder not found.")
-            }
-            guard parent.isRoot else {
-                throw SecurityError.invalidFolder("Folders can only nest one level deep.")
-            }
-        }
-
         let folder = VaultFolder(name: trimmed, parentID: parentID)
-        manifest.folders.append(folder)
-        try await session.persistManifest(manifest)
+        try await mutateManifest { manifest in
+            if let parentID {
+                guard let parent = manifest.folders.first(where: { $0.id == parentID }) else {
+                    throw SecurityError.invalidFolder("Parent folder not found.")
+                }
+                guard parent.isRoot else {
+                    throw SecurityError.invalidFolder("Folders can only nest one level deep.")
+                }
+            }
+            manifest.folders.append(folder)
+        }
         return folder
     }
 
@@ -88,124 +87,124 @@ actor VaultStore {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Folder name can’t be empty.") }
 
-        var manifest = try await session.loadManifest()
-        guard let index = manifest.folders.firstIndex(where: { $0.id == id }) else {
-            throw SecurityError.invalidFolder("Folder not found.")
+        try await mutateManifest { manifest in
+            guard let index = manifest.folders.firstIndex(where: { $0.id == id }) else {
+                throw SecurityError.invalidFolder("Folder not found.")
+            }
+            manifest.folders[index].name = trimmed
         }
-        manifest.folders[index].name = trimmed
-        try await session.persistManifest(manifest)
     }
 
     func deleteFolder(id: UUID) async throws {
-        var manifest = try await session.loadManifest()
-        guard manifest.folders.contains(where: { $0.id == id }) else {
-            throw SecurityError.invalidFolder("Folder not found.")
-        }
+        try await mutateManifest { manifest in
+            guard manifest.folders.contains(where: { $0.id == id }) else {
+                throw SecurityError.invalidFolder("Folder not found.")
+            }
 
-        let removedIDs = Set(
-            [id] + manifest.folders.filter { $0.parentID == id }.map(\.id)
-        )
-        manifest.folders.removeAll { removedIDs.contains($0.id) }
-        for i in manifest.items.indices where manifest.items[i].folderID.map(removedIDs.contains) == true {
-            manifest.items[i].folderID = nil
-            manifest.items[i].isHiddenFromLibrary = false
+            let removedIDs = Set(
+                [id] + manifest.folders.filter { $0.parentID == id }.map(\.id)
+            )
+            manifest.folders.removeAll { removedIDs.contains($0.id) }
+            for i in manifest.items.indices where manifest.items[i].folderID.map(removedIDs.contains) == true {
+                manifest.items[i].folderID = nil
+                manifest.items[i].isHiddenFromLibrary = false
+            }
         }
-        try await session.persistManifest(manifest)
     }
 
     func renameItem(id: UUID, displayName: String) async throws {
         let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Name can’t be empty.") }
 
-        var manifest = try await session.loadManifest()
-        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
-            throw SecurityError.fileNotFound
+        try await mutateManifest { manifest in
+            guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+                throw SecurityError.fileNotFound
+            }
+            manifest.items[index].displayName = trimmed
         }
-        manifest.items[index].displayName = trimmed
-        try await session.persistManifest(manifest)
     }
 
     func setFavorite(id: UUID, _ isFavorite: Bool) async throws {
-        var manifest = try await session.loadManifest()
-        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
-            throw SecurityError.fileNotFound
+        try await mutateManifest { manifest in
+            guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+                throw SecurityError.fileNotFound
+            }
+            manifest.items[index].isFavorite = isFavorite
         }
-        manifest.items[index].isFavorite = isFavorite
-        try await session.persistManifest(manifest)
     }
 
     func setFavorite(ids: Set<UUID>, _ isFavorite: Bool) async throws {
         guard !ids.isEmpty else { return }
-        var manifest = try await session.loadManifest()
-        try validateItemIDs(ids, in: manifest)
-        for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
-            manifest.items[index].isFavorite = isFavorite
+        try await mutateManifest { manifest in
+            try validateItemIDs(ids, in: manifest)
+            for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
+                manifest.items[index].isFavorite = isFavorite
+            }
         }
-        try await session.persistManifest(manifest)
     }
 
     func setHiddenFromLibrary(id: UUID, _ isHidden: Bool) async throws {
-        var manifest = try await session.loadManifest()
-        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
-            throw SecurityError.fileNotFound
+        try await mutateManifest { manifest in
+            guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+                throw SecurityError.fileNotFound
+            }
+            guard !isHidden || manifest.items[index].folderID != nil else {
+                throw SecurityError.invalidFolder("Move this item into a folder before hiding it.")
+            }
+            manifest.items[index].isHiddenFromLibrary = isHidden
         }
-        guard !isHidden || manifest.items[index].folderID != nil else {
-            throw SecurityError.invalidFolder("Move this item into a folder before hiding it.")
-        }
-        manifest.items[index].isHiddenFromLibrary = isHidden
-        try await session.persistManifest(manifest)
     }
 
     func setHiddenFromLibrary(ids: Set<UUID>, _ isHidden: Bool) async throws {
         guard !ids.isEmpty else { return }
-        var manifest = try await session.loadManifest()
-        try validateItemIDs(ids, in: manifest)
-        if isHidden {
-            guard manifest.items
-                .filter({ ids.contains($0.id) })
-                .allSatisfy({ $0.folderID != nil }) else {
-                throw SecurityError.invalidFolder("Move every selected item into a folder before hiding them.")
+        try await mutateManifest { manifest in
+            try validateItemIDs(ids, in: manifest)
+            if isHidden {
+                guard manifest.items
+                    .filter({ ids.contains($0.id) })
+                    .allSatisfy({ $0.folderID != nil }) else {
+                    throw SecurityError.invalidFolder("Move every selected item into a folder before hiding them.")
+                }
+            }
+            for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
+                manifest.items[index].isHiddenFromLibrary = isHidden
             }
         }
-        for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
-            manifest.items[index].isHiddenFromLibrary = isHidden
-        }
-        try await session.persistManifest(manifest)
     }
 
     func moveItem(id: UUID, folderID: UUID?) async throws {
-        var manifest = try await session.loadManifest()
-        if let folderID {
-            guard manifest.folders.contains(where: { $0.id == folderID }) else {
-                throw SecurityError.invalidFolder("Folder not found.")
+        try await mutateManifest { manifest in
+            if let folderID {
+                guard manifest.folders.contains(where: { $0.id == folderID }) else {
+                    throw SecurityError.invalidFolder("Folder not found.")
+                }
             }
-        }
-        guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
-            throw SecurityError.fileNotFound
-        }
-        manifest.items[index].folderID = folderID
-        if folderID == nil {
-            manifest.items[index].isHiddenFromLibrary = false
-        }
-        try await session.persistManifest(manifest)
-    }
-
-    func moveItems(ids: Set<UUID>, folderID: UUID?) async throws {
-        guard !ids.isEmpty else { return }
-        var manifest = try await session.loadManifest()
-        if let folderID {
-            guard manifest.folders.contains(where: { $0.id == folderID }) else {
-                throw SecurityError.invalidFolder("Folder not found.")
+            guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+                throw SecurityError.fileNotFound
             }
-        }
-        try validateItemIDs(ids, in: manifest)
-        for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
             manifest.items[index].folderID = folderID
             if folderID == nil {
                 manifest.items[index].isHiddenFromLibrary = false
             }
         }
-        try await session.persistManifest(manifest)
+    }
+
+    func moveItems(ids: Set<UUID>, folderID: UUID?) async throws {
+        guard !ids.isEmpty else { return }
+        try await mutateManifest { manifest in
+            if let folderID {
+                guard manifest.folders.contains(where: { $0.id == folderID }) else {
+                    throw SecurityError.invalidFolder("Folder not found.")
+                }
+            }
+            try validateItemIDs(ids, in: manifest)
+            for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
+                manifest.items[index].folderID = folderID
+                if folderID == nil {
+                    manifest.items[index].isHiddenFromLibrary = false
+                }
+            }
+        }
     }
 
     func importFile(
@@ -271,28 +270,28 @@ actor VaultStore {
     }
 
     func clearSourceIdentifiers() async throws {
-        var manifest = try await session.loadManifest()
-        for i in manifest.items.indices {
-            manifest.items[i].sourceLocalIdentifier = nil
+        try await mutateManifest { manifest in
+            for i in manifest.items.indices {
+                manifest.items[i].sourceLocalIdentifier = nil
+            }
         }
-        try await session.persistManifest(manifest)
     }
 
     func deleteItem(_ id: UUID) async throws {
-        var manifest = try await session.loadManifest()
-        manifest.items.removeAll { $0.id == id }
-        try await session.persistManifest(manifest)
+        try await mutateManifest { manifest in
+            manifest.items.removeAll { $0.id == id }
+        }
         try? FileManager.default.removeItem(at: paths.blobURL(for: id))
         try? FileManager.default.removeItem(at: paths.thumbURL(for: id))
     }
 
     func deleteItems(_ ids: Set<UUID>) async throws {
         guard !ids.isEmpty else { return }
-        var manifest = try await session.loadManifest()
-        try validateItemIDs(ids, in: manifest)
-        manifest.items.removeAll { ids.contains($0.id) }
+        try await mutateManifest { manifest in
+            try validateItemIDs(ids, in: manifest)
+            manifest.items.removeAll { ids.contains($0.id) }
+        }
         // Persist first: encrypted files must remain available if committing the manifest fails.
-        try await session.persistManifest(manifest)
         for id in ids {
             try? FileManager.default.removeItem(at: paths.blobURL(for: id))
             try? FileManager.default.removeItem(at: paths.thumbURL(for: id))
@@ -311,36 +310,38 @@ actor VaultStore {
     func replaceImageData(_ data: Data, for item: VaultItem, displayName: String) async throws -> VaultItem {
         guard item.mediaType == .image else { throw SecurityError.invalidBlob }
 
-        let temp = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension("jpg")
+        let temp = try await VaultTemporaryFiles.shared.makeURL(filename: "\(UUID().uuidString).jpg")
         try data.write(to: temp, options: [.atomic, .completeFileProtection])
-        defer { try? FileManager.default.removeItem(at: temp) }
+        do {
+            let size = Int64(data.count)
+            let isLarge = size >= largeThreshold
+            try await session.encryptFile(from: temp, fileID: item.id, large: isLarge)
 
-        let size = Int64(data.count)
-        let isLarge = size >= largeThreshold
-        try await session.encryptFile(from: temp, fileID: item.id, large: isLarge)
+            if let thumb = downsampleImage(at: temp, maxPixel: 400) {
+                let encryptedThumb = try await session.encryptPayload(thumb, fileID: item.id)
+                try VaultPaths.writeProtected(encryptedThumb, to: paths.thumbURL(for: item.id))
+            }
 
-        if let thumb = downsampleImage(at: temp, maxPixel: 400) {
-            let encryptedThumb = try await session.encryptPayload(thumb, fileID: item.id)
-            try VaultPaths.writeProtected(encryptedThumb, to: paths.thumbURL(for: item.id))
+            var updated = item
+            updated.displayName = displayName
+            updated.byteSize = size
+            updated.isLarge = isLarge
+            updated.uti = UTType.jpeg.identifier
+            updated.sourceLocalIdentifier = nil
+
+            try await mutateManifest { manifest in
+                if let index = manifest.items.firstIndex(where: { $0.id == item.id }) {
+                    manifest.items[index] = updated
+                } else {
+                    manifest.items.append(updated)
+                }
+            }
+            await VaultTemporaryFiles.shared.remove(temp)
+            return updated
+        } catch {
+            await VaultTemporaryFiles.shared.remove(temp)
+            throw error
         }
-
-        var updated = item
-        updated.displayName = displayName
-        updated.byteSize = size
-        updated.isLarge = isLarge
-        updated.uti = UTType.jpeg.identifier
-        updated.sourceLocalIdentifier = nil
-
-        var manifest = try await session.loadManifest()
-        if let index = manifest.items.firstIndex(where: { $0.id == item.id }) {
-            manifest.items[index] = updated
-        } else {
-            manifest.items.append(updated)
-        }
-        try await session.persistManifest(manifest)
-        return updated
     }
 
     func decryptItemData(_ item: VaultItem) async throws -> Data {

@@ -126,7 +126,7 @@ struct VaultConfig: Codable, Sendable {
         scientificModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .scientificModeEnabled) ?? false
         decoyModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .decoyModeEnabled) ?? false
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
-        failedAttempts = try values.decode(Int.self, forKey: .failedAttempts)
+        failedAttempts = try values.decodeIfPresent(Int.self, forKey: .failedAttempts) ?? 0
         lockoutUntil = try values.decodeIfPresent(Date.self, forKey: .lockoutUntil)
     }
 

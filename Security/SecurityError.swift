@@ -2,6 +2,7 @@ import Foundation
 
 enum SecurityError: Error, LocalizedError, Sendable {
     case keyDerivationFailed
+    case passwordTooShort
     case encryptionFailed
     case decryptionFailed
     case invalidPassword
@@ -17,7 +18,6 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case fileNotFound
     case invalidBlob
     case rateLimited(secondsRemaining: Int)
-    case secureEnclaveUnavailable
     case accessControlCreationFailed(String)
     case invalidFolder(String)
     case photoLibraryAccessDenied
@@ -30,6 +30,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .keyDerivationFailed: return "Could not derive encryption key."
+        case .passwordTooShort: return "Use at least 8 characters for your code."
         case .encryptionFailed: return "Encryption failed."
         case .decryptionFailed: return "Decryption failed."
         case .invalidPassword: return "Incorrect password."
@@ -45,7 +46,6 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .fileNotFound: return "File not found."
         case .invalidBlob: return "Invalid encrypted data."
         case .rateLimited(let seconds): return "Too many attempts. Try again in \(seconds)s."
-        case .secureEnclaveUnavailable: return "Secure Enclave unavailable."
         case .accessControlCreationFailed(let reason): return "Could not create biometric protection: \(reason)"
         case .invalidFolder(let reason): return reason
         case .photoLibraryAccessDenied:

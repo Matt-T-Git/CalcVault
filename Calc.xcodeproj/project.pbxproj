@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FB3AF5A64F3A46B1BAC7256E /* ZoomableContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E041F1DB8846476DBE9D20B4 /* ZoomableContentView.swift */; };
 		02FEFDADF2F19AAE4B13DE8C /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515312FA062A0CE89ADC59E8 /* SetupView.swift */; };
 		0767666A96D29700D63BEAFA /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4E20FFA189486288A72645 /* DrawingCanvasView.swift */; };
 		0ABB98E29DDE817891DE0298 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4040682350C63B8B67C1E0 /* SplashView.swift */; };
@@ -84,6 +85,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		E041F1DB8846476DBE9D20B4 /* ZoomableContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableContentView.swift; sourceTree = "<group>"; };
 		015C631CC6396DB0948459C8 /* VerticalLevelSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalLevelSlider.swift; sourceTree = "<group>"; };
 		0905FED24C4F911AA551B890 /* VideoLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoLayerView.swift; sourceTree = "<group>"; };
 		0930A8ABE2D453407D5C69E0 /* ImageInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageInfoView.swift; sourceTree = "<group>"; };
@@ -288,6 +290,7 @@
 				0905FED24C4F911AA551B890 /* VideoLayerView.swift */,
 				E54E2696933CAB03BC87EB03 /* VideoMetadata.swift */,
 				CBD3CD0833978B1DE16BE004 /* VideoPlaybackControls.swift */,
+				E041F1DB8846476DBE9D20B4 /* ZoomableContentView.swift */,
 				DE7DB1D1DAF9303DE5F47399 /* ZoomableImageView.swift */,
 			);
 			path = Vault;
@@ -477,6 +480,7 @@
 				FC7C6E4926D2E43916D3CCCC /* VideoLayerView.swift in Sources */,
 				C4EEC98D975A33273224780C /* VideoMetadata.swift in Sources */,
 				5A057F543B7D4FFF14582C6C /* VideoPlaybackControls.swift in Sources */,
+				FB3AF5A64F3A46B1BAC7256E /* ZoomableContentView.swift in Sources */,
 				E0DA91B3ED6114FEFBA67254 /* ZoomableImageView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -35,6 +35,8 @@ final class AppSession {
     /// Non-zero while a system UI flow we initiated (Photos picker, Face ID) is on screen.
     private var systemInteractionDepth = 0
     private var backgroundedAt: Date?
+    private var pendingSetupPassword: String?
+    private var isLocking = false
 
     var activeStore: VaultStore {
         activeVaultKind == .primary ? primaryStore : decoyStore
@@ -79,11 +81,22 @@ final class AppSession {
         decoyConfigured = VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup
     }
 
-    func showSetup() {
+    func beginSetup(with password: String) {
+        pendingSetupPassword = password
         route = .setup
     }
 
+    func consumePendingSetupPassword() -> String? {
+        defer { pendingSetupPassword = nil }
+        return pendingSetupPassword
+    }
+
+    func clearPendingSetupPassword() {
+        pendingSetupPassword = nil
+    }
+
     func dismissSetupToCalculator() {
+        clearPendingSetupPassword()
         route = .calculator
     }
 
@@ -102,6 +115,7 @@ final class AppSession {
     }
 
     func unlock(password: String) async throws {
+        guard !isLocking else { throw SecurityError.sessionLocked }
         isBusy = true
         defer { isBusy = false }
         do {
@@ -131,6 +145,7 @@ final class AppSession {
     }
 
     func unlockWithBiometrics() async throws {
+        guard !isLocking else { throw SecurityError.sessionLocked }
         isBusy = true
         defer { isBusy = false }
         try await primarySession.unlockWithBiometrics()
@@ -212,16 +227,18 @@ final class AppSession {
         refreshConfig()
     }
 
-    @discardableResult
-    func lockNow() -> Task<Void, Never> {
+    func lockNow() async {
+        guard !isLocking else { return }
+        isLocking = true
+        isBusy = true
+        defer {
+            isLocking = false
+            isBusy = false
+        }
+
         NotificationCenter.default.post(name: .vaultDidLock, object: nil)
         SnapshotShield.shared.setArmed(false)
 
-        let cleanupTask = Task {
-            await primarySession.lock()
-            await decoySession.lock()
-            await VaultTemporaryFiles.shared.removeAll()
-        }
         systemInteractionDepth = 0
         backgroundedAt = nil
         SecurePasteboard.clear()
@@ -238,19 +255,19 @@ final class AppSession {
             statusMessage = nil
         }
         CalcAccessibility.announce("Vault locked")
-        return cleanupTask
+
+        await primarySession.lock()
+        await decoySession.lock()
+        await VaultTemporaryFiles.shared.removeAll()
     }
 
     func activatePanicMode() {
         guard isUnlocked, route == .vault else { return }
 
         let destination = panicDestination
-        let cleanupTask = lockNow()
-
-        // Do not open another app until the VMK and plaintext temporary files have been cleared.
-        // The calculator decoy is already visible and remains the safe fallback if opening fails.
         Task { @MainActor in
-            await cleanupTask.value
+            await lockNow()
+            // Do not open another app until the VMK and plaintext temporary files are gone.
             destination.openOrFallback()
         }
     }
@@ -258,7 +275,7 @@ final class AppSession {
     /// Exercises the visible panic response without launching an external app.
     func testPanicMode() {
         guard isUnlocked, route == .vault else { return }
-        _ = lockNow()
+        Task { await lockNow() }
     }
 
     /// Call around system UI we present ourselves (Photos picker, biometric prompt).
@@ -289,14 +306,14 @@ final class AppSession {
                 // enforce the auto-lock window once we come back.
                 backgroundedAt = Date()
             } else {
-                lockNow()
+                Task { await lockNow() }
             }
 
         case .active:
             if let left = backgroundedAt {
                 backgroundedAt = nil
                 if isUnlocked, Date().timeIntervalSince(left) > Double(autoLockSeconds) {
-                    lockNow()
+                    Task { await lockNow() }
                 }
             }
 

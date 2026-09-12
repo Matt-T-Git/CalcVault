@@ -153,10 +153,12 @@ final class PanicModeTests: XCTestCase {
 
         let paths = VaultPaths(kind: .decoy, baseURL: root)
         let rateLimitPaths = VaultPaths(kind: .primary, baseURL: root)
+        let keychain = KeychainStore(service: "com.filesafe.calc.tests.\(UUID().uuidString)")
         let session = VaultCryptoSession(
             kind: .decoy,
             paths: paths,
-            rateLimitPaths: rateLimitPaths
+            rateLimitPaths: rateLimitPaths,
+            keychain: keychain
         )
 
         try await session.setup(password: "decoy-password", enableBiometrics: false)
@@ -174,6 +176,7 @@ final class PanicModeTests: XCTestCase {
         try await session.wipeVault()
         XCTAssertFalse(FileManager.default.fileExists(atPath: paths.wrapFile.path))
         XCTAssertFalse(VaultConfig.load(from: paths).isSetup)
+        try await keychain.deleteLockoutState()
     }
 
     func testPanicSettingsRoundTrip() throws {

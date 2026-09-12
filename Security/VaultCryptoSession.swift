@@ -9,18 +9,21 @@ actor VaultCryptoSession {
     let kind: VaultKind
     let paths: VaultPaths
     private var vaultMasterKey: SymmetricKey?
+    private var lockGeneration = 0
     private let crypto = CryptoEngine.shared
-    private let keychain = KeychainStore.shared
+    private let keychain: KeychainStore
     private let rateLimitPaths: VaultPaths
 
     init(
         kind: VaultKind = .primary,
         paths: VaultPaths? = nil,
-        rateLimitPaths: VaultPaths? = nil
+        rateLimitPaths: VaultPaths? = nil,
+        keychain: KeychainStore = .shared
     ) {
         self.kind = kind
         self.paths = paths ?? VaultPaths(kind: kind)
         self.rateLimitPaths = rateLimitPaths ?? VaultPaths(kind: .primary)
+        self.keychain = keychain
     }
 
     var isUnlocked: Bool { vaultMasterKey != nil }
@@ -32,6 +35,7 @@ actor VaultCryptoSession {
     }
 
     func lock() {
+        lockGeneration &+= 1
         vaultMasterKey = nil
     }
 
@@ -44,6 +48,7 @@ actor VaultCryptoSession {
 
     @discardableResult
     func setup(password: String, enableBiometrics: Bool) async throws -> SetupOutcome {
+        try validatePassword(password)
         var config = VaultConfig.load(from: paths)
         guard !config.isSetup else { throw SecurityError.alreadySetup }
 
@@ -56,7 +61,7 @@ actor VaultCryptoSession {
 
         let vmk = await crypto.generateVaultMasterKey()
         let salt = PasswordKDF.randomSalt()
-        let kek = try PasswordKDF.deriveKEK(password: password, salt: salt)
+        let kek = try await PasswordKDF.deriveKEK(password: password, salt: salt)
         let wrapped = try await crypto.wrapKey(vmk, using: kek)
 
         try VaultPaths.writeProtected(salt, to: paths.saltFile)
@@ -74,6 +79,7 @@ actor VaultCryptoSession {
             }
         }
 
+        try await clearFailedAttempts()
         config.failedAttempts = 0
         config.lockoutUntil = nil
 
@@ -95,7 +101,8 @@ actor VaultCryptoSession {
     // MARK: - Unlock
 
     func unlock(password: String, recordFailure: Bool = true) async throws {
-        try checkRateLimit()
+        let expectedGeneration = lockGeneration
+        try await checkRateLimit()
 
         guard FileManager.default.fileExists(atPath: paths.wrapFile.path) else {
             throw SecurityError.notSetup
@@ -103,23 +110,27 @@ actor VaultCryptoSession {
 
         let salt = try Data(contentsOf: paths.saltFile)
         let wrapped = try Data(contentsOf: paths.wrapFile)
-        let kek = try PasswordKDF.deriveKEK(password: password, salt: salt)
+        let kek = try await PasswordKDF.deriveKEK(password: password, salt: salt)
 
+        let vmk: SymmetricKey
         do {
-            let vmk = try await crypto.unwrapKey(wrapped, using: kek)
-            vaultMasterKey = vmk
-            try clearFailedAttempts()
+            vmk = try await crypto.unwrapKey(wrapped, using: kek)
         } catch {
             if recordFailure {
-                try recordFailedAttempt()
+                try await recordFailedAttempt()
             }
             throw SecurityError.invalidPassword
         }
+        try await clearFailedAttempts()
+        guard lockGeneration == expectedGeneration else {
+            throw SecurityError.sessionLocked
+        }
+        vaultMasterKey = vmk
     }
 
     /// Records one failed PIN after both vault credentials have been tried.
-    func recordFailedUnlock() throws {
-        try recordFailedAttempt()
+    func recordFailedUnlock() async throws {
+        try await recordFailedAttempt()
     }
 
     func passwordMatches(_ password: String) async throws -> Bool {
@@ -128,7 +139,7 @@ actor VaultCryptoSession {
         }
         let salt = try Data(contentsOf: paths.saltFile)
         let wrapped = try Data(contentsOf: paths.wrapFile)
-        let kek = try PasswordKDF.deriveKEK(password: password, salt: salt)
+        let kek = try await PasswordKDF.deriveKEK(password: password, salt: salt)
         do {
             _ = try await crypto.unwrapKey(wrapped, using: kek)
             return true
@@ -139,7 +150,8 @@ actor VaultCryptoSession {
 
     func unlockWithBiometrics() async throws {
         guard kind == .primary else { throw SecurityError.biometricsNotEnabled }
-        try checkRateLimit()
+        let expectedGeneration = lockGeneration
+        try await checkRateLimit()
         let config = VaultConfig.load(from: paths)
         guard config.biometricsEnabled else { throw SecurityError.biometricsNotEnabled }
 
@@ -150,11 +162,14 @@ actor VaultCryptoSession {
         do {
             let wrapped = try await keychain.loadBiometricWrappedVMK(context: context)
             // Biometric item stores the raw VMK bytes under access control
+            try await clearFailedAttempts()
+            guard lockGeneration == expectedGeneration else {
+                throw SecurityError.sessionLocked
+            }
             vaultMasterKey = SymmetricKey(data: wrapped)
-            try clearFailedAttempts()
         } catch let error as SecurityError {
             if case .biometricsFailed = error {
-                try recordFailedAttempt()
+                try await recordFailedAttempt()
             }
             throw error
         } catch {
@@ -165,16 +180,21 @@ actor VaultCryptoSession {
     // MARK: - Password / biometrics management
 
     func changePassword(current: String, newPassword: String) async throws {
+        try validatePassword(newPassword)
+        let expectedGeneration = lockGeneration
         let vmk = try currentVMK()
         // Verify current
         let salt = try Data(contentsOf: paths.saltFile)
         let wrapped = try Data(contentsOf: paths.wrapFile)
-        let kek = try PasswordKDF.deriveKEK(password: current, salt: salt)
+        let kek = try await PasswordKDF.deriveKEK(password: current, salt: salt)
         _ = try await crypto.unwrapKey(wrapped, using: kek)
 
         let newSalt = PasswordKDF.randomSalt()
-        let newKEK = try PasswordKDF.deriveKEK(password: newPassword, salt: newSalt)
+        let newKEK = try await PasswordKDF.deriveKEK(password: newPassword, salt: newSalt)
         let newWrapped = try await crypto.wrapKey(vmk, using: newKEK)
+        guard lockGeneration == expectedGeneration, vaultMasterKey != nil else {
+            throw SecurityError.sessionLocked
+        }
         try VaultPaths.writeProtected(newSalt, to: paths.saltFile)
         try VaultPaths.writeProtected(newWrapped, to: paths.wrapFile)
     }
@@ -310,28 +330,50 @@ actor VaultCryptoSession {
         try await keychain.saveBiometricWrappedVMK(raw)
     }
 
-    private func checkRateLimit() throws {
-        let config = VaultConfig.load(from: rateLimitPaths)
-        if let until = config.lockoutUntil, until > Date() {
+    private func checkRateLimit() async throws {
+        let state = try await migratedLockoutState()
+        if let until = state.lockoutUntil, until > Date() {
             let seconds = Int(until.timeIntervalSinceNow.rounded(.up))
             throw SecurityError.rateLimited(secondsRemaining: max(seconds, 1))
         }
     }
 
-    private func recordFailedAttempt() throws {
-        var config = VaultConfig.load(from: rateLimitPaths)
-        config.failedAttempts += 1
-        if config.failedAttempts >= 5 {
-            let delay = min(pow(2.0, Double(config.failedAttempts - 4)), 300) // cap 5 min
-            config.lockoutUntil = Date().addingTimeInterval(delay)
+    private func migratedLockoutState() async throws -> LockoutState {
+        if let state = try await keychain.loadLockoutState() {
+            try scrubLegacyLockoutConfig()
+            return state
         }
-        try config.save(to: rateLimitPaths)
+
+        let config = VaultConfig.load(from: rateLimitPaths)
+        let migrated = LockoutState(
+            failedAttempts: config.failedAttempts,
+            lockoutUntil: config.lockoutUntil
+        )
+        try await keychain.saveLockoutState(migrated)
+        try scrubLegacyLockoutConfig(config)
+        return migrated
     }
 
-    private func clearFailedAttempts() throws {
-        var config = VaultConfig.load(from: rateLimitPaths)
+    private func recordFailedAttempt() async throws {
+        _ = try await migratedLockoutState()
+        try await keychain.recordFailedUnlock()
+    }
+
+    private func clearFailedAttempts() async throws {
+        try await keychain.clearLockoutState()
+    }
+
+    private func scrubLegacyLockoutConfig(_ loadedConfig: VaultConfig? = nil) throws {
+        var config = loadedConfig ?? VaultConfig.load(from: rateLimitPaths)
+        guard config.failedAttempts != 0 || config.lockoutUntil != nil else { return }
         config.failedAttempts = 0
         config.lockoutUntil = nil
         try config.save(to: rateLimitPaths)
+    }
+
+    private func validatePassword(_ password: String) throws {
+        guard password.count >= 8 else {
+            throw SecurityError.passwordTooShort
+        }
     }
 }
