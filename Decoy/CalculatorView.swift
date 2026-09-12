@@ -589,9 +589,8 @@ struct IPhoneCalculatorView: View {
             if session.isSetup {
                 try await session.unlock(password: memoryPassword)
             } else {
-                session.showSetup()
-                // Pass password into setup via temporary handoff
-                SetupPasswordHandoff.password = memoryPassword
+                session.beginSetup(with: memoryPassword)
+                memoryPassword = ""
                 CalcAccessibility.announce("Vault setup opened")
                 withAnimation(reduceMotion ? nil : CalcTheme.spring) { showMemoryEntry = false }
                 return
@@ -626,10 +625,6 @@ struct IPhoneCalculatorView: View {
         var error: NSError?
         biometricAvailable = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
     }
-}
-
-enum SetupPasswordHandoff {
-    @MainActor static var password: String = ""
 }
 
 #if DEBUG

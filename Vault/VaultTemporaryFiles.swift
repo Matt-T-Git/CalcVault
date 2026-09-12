@@ -7,14 +7,20 @@ import UniformTypeIdentifiers
 actor VaultTemporaryFiles {
     static let shared = VaultTemporaryFiles()
 
-    private let folderName = "CalcPlaintext-\(Bundle.main.bundleIdentifier ?? "Vault")"
-
-    private var root: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent(folderName, isDirectory: true)
+    nonisolated private static var root: URL {
+        let folderName = "CalcPlaintext-\(Bundle.main.bundleIdentifier ?? "Vault")"
+        return FileManager.default.temporaryDirectory
+            .appendingPathComponent(folderName, isDirectory: true)
     }
 
     func makeURL(filename: String) throws -> URL {
-        try ensureDirectory()
+        try Self.makeURLSync(filename: filename)
+    }
+
+    /// Used by synchronous `Transferable` import closures. Files still live under the
+    /// actor-owned root, so `removeAll()` clears them on lock and launch.
+    nonisolated static func makeURLSync(filename: String) throws -> URL {
+        try ensureDirectorySync()
         let safeName = sanitizedFilename(filename)
         let container = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(
@@ -76,15 +82,15 @@ actor VaultTemporaryFiles {
     func remove(_ url: URL?) {
         guard let url else { return }
         let container = url.deletingLastPathComponent()
-        guard container.deletingLastPathComponent() == root else { return }
+        guard container.deletingLastPathComponent() == Self.root else { return }
         try? FileManager.default.removeItem(at: container)
     }
 
     func removeAll() {
-        try? FileManager.default.removeItem(at: root)
+        try? FileManager.default.removeItem(at: Self.root)
     }
 
-    private func ensureDirectory() throws {
+    nonisolated private static func ensureDirectorySync() throws {
         try FileManager.default.createDirectory(
             at: root,
             withIntermediateDirectories: true,
@@ -96,7 +102,7 @@ actor VaultTemporaryFiles {
         try directory.setResourceValues(values)
     }
 
-    private func sanitizedFilename(_ filename: String) -> String {
+    nonisolated private static func sanitizedFilename(_ filename: String) -> String {
         let candidate = (filename as NSString).lastPathComponent
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return candidate.isEmpty ? "File" : candidate

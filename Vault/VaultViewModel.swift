@@ -449,26 +449,30 @@ final class VaultViewModel {
             temp = file.url
         } else if let data = try await item.loadTransferable(type: Data.self) {
             let ext = uti.preferredFilenameExtension ?? "bin"
-            let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString)
-                .appendingPathExtension(ext)
+            let url = try await VaultTemporaryFiles.shared.makeURL(
+                filename: "\(UUID().uuidString).\(ext)"
+            )
             try data.write(to: url, options: [.completeFileProtection])
             temp = url
         } else {
             throw SecurityError.fileNotFound
         }
 
-        defer { try? FileManager.default.removeItem(at: temp) }
-
-        let name = "Item \(Date().formatted(date: .abbreviated, time: .shortened))"
-        let vaultItem = try await store.importFile(
-            from: temp,
-            displayName: name,
-            uti: uti,
-            sourceLocalIdentifier: localID,
-            folderID: folderID
-        )
-        return (vaultItem, localID)
+        do {
+            let name = "Item \(Date().formatted(date: .abbreviated, time: .shortened))"
+            let vaultItem = try await store.importFile(
+                from: temp,
+                displayName: name,
+                uti: uti,
+                sourceLocalIdentifier: localID,
+                folderID: folderID
+            )
+            await VaultTemporaryFiles.shared.remove(temp)
+            return (vaultItem, localID)
+        } catch {
+            await VaultTemporaryFiles.shared.remove(temp)
+            throw error
+        }
     }
 
     func importFileURLs(_ urls: [URL]) async {
@@ -1119,9 +1123,10 @@ struct ImportedFile: Transferable {
         FileRepresentation(contentType: .data) { file in
             SentTransferredFile(file.url)
         } importing: { received in
-            let dest = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString)
-                .appendingPathExtension(received.file.pathExtension)
+            let ext = received.file.pathExtension
+            let dest = try VaultTemporaryFiles.makeURLSync(
+                filename: ext.isEmpty ? UUID().uuidString : "\(UUID().uuidString).\(ext)"
+            )
             try FileManager.default.copyItem(at: received.file, to: dest)
             try FileManager.default.setAttributes(
                 [.protectionKey: FileProtectionType.complete],
@@ -1133,9 +1138,10 @@ struct ImportedFile: Transferable {
         FileRepresentation(contentType: .image) { file in
             SentTransferredFile(file.url)
         } importing: { received in
-            let dest = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString)
-                .appendingPathExtension(received.file.pathExtension.isEmpty ? "jpg" : received.file.pathExtension)
+            let ext = received.file.pathExtension.isEmpty ? "jpg" : received.file.pathExtension
+            let dest = try VaultTemporaryFiles.makeURLSync(
+                filename: "\(UUID().uuidString).\(ext)"
+            )
             try FileManager.default.copyItem(at: received.file, to: dest)
             try FileManager.default.setAttributes(
                 [.protectionKey: FileProtectionType.complete],
@@ -1147,9 +1153,10 @@ struct ImportedFile: Transferable {
         FileRepresentation(contentType: .movie) { file in
             SentTransferredFile(file.url)
         } importing: { received in
-            let dest = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString)
-                .appendingPathExtension(received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension)
+            let ext = received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension
+            let dest = try VaultTemporaryFiles.makeURLSync(
+                filename: "\(UUID().uuidString).\(ext)"
+            )
             try FileManager.default.copyItem(at: received.file, to: dest)
             try FileManager.default.setAttributes(
                 [.protectionKey: FileProtectionType.complete],

@@ -107,10 +107,22 @@ actor CryptoEngine {
     }
 
     func decryptLargeFile(at sourceURL: URL, using key: SymmetricKey) throws -> Data {
-        let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: temp) }
-        try decryptLargeFile(at: sourceURL, to: temp, using: key)
-        return try Data(contentsOf: temp, options: [.mappedIfSafe])
+        let input = try FileHandle(forReadingFrom: sourceURL)
+        defer { try? input.close() }
+        let count = try decodedUInt32(readExactly(4, from: input))
+        var plaintext = Data()
+
+        for _ in 0..<count {
+            try Task.checkCancellation()
+            let length = try decodedUInt32(readExactly(4, from: input))
+            guard length > 0 else { throw SecurityError.invalidBlob }
+            let sealed = try readExactly(Int(length), from: input)
+            plaintext.append(try decrypt(sealed, using: key))
+        }
+        guard (try input.read(upToCount: 1) ?? Data()).isEmpty else {
+            throw SecurityError.invalidBlob
+        }
+        return plaintext
     }
 
     func decryptLargeFile(at sourceURL: URL, to destinationURL: URL, using key: SymmetricKey) throws {

@@ -3,7 +3,7 @@ import LocalAuthentication
 
 struct SetupView: View {
     @Environment(AppSession.self) private var session
-    @State private var password: String = SetupPasswordHandoff.password
+    @State private var password: String = ""
     @State private var confirm: String = ""
     @State private var enableBiometrics = true
     @State private var biometricAvailable = false
@@ -43,7 +43,8 @@ struct SetupView: View {
             VStack(alignment: .leading, spacing: 24) {
                 Button {
                     session.dismissSetupToCalculator()
-                    SetupPasswordHandoff.password = ""
+                    password = ""
+                    confirm = ""
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
@@ -128,6 +129,9 @@ struct SetupView: View {
             .padding(24)
         }
         .onAppear {
+            if password.isEmpty {
+                password = session.consumePendingSetupPassword() ?? ""
+            }
             if password.isEmpty == false { focused = .confirm }
             else { focused = .password }
             checkBiometrics()
@@ -137,7 +141,7 @@ struct SetupView: View {
             }
         }
         .onDisappear {
-            SetupPasswordHandoff.password = ""
+            session.clearPendingSetupPassword()
         }
     }
 
@@ -172,7 +176,7 @@ struct SetupView: View {
         guard canSubmit else { return }
         do {
             try await session.completeSetup(password: password, enableBiometrics: enableBiometrics && biometricAvailable)
-            SetupPasswordHandoff.password = ""
+            session.clearPendingSetupPassword()
             password = ""
             confirm = ""
             CalcAccessibility.announce("Vault setup complete")

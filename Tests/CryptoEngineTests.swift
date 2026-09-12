@@ -86,12 +86,14 @@ final class CryptoEngineTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
 
         let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let keychain = KeychainStore(service: "com.filesafe.calc.tests.\(UUID().uuidString)")
         let session = VaultCryptoSession(
             kind: .decoy,
             paths: paths,
-            rateLimitPaths: paths
+            rateLimitPaths: paths,
+            keychain: keychain
         )
-        _ = try await session.setup(password: "2468", enableBiometrics: false)
+        _ = try await session.setup(password: "24682468", enableBiometrics: false)
         let store = VaultStore(session: session, paths: paths)
         let folder = VaultFolder(name: "Selected")
         let first = testVaultItem(name: "First", folderID: folder.id)
@@ -138,6 +140,7 @@ final class CryptoEngineTests: XCTestCase {
             XCTAssertFalse(FileManager.default.fileExists(atPath: paths.thumbURL(for: deleted.id).path))
         }
         XCTAssertTrue(FileManager.default.fileExists(atPath: paths.blobURL(for: third.id).path))
+        try await keychain.deleteLockoutState()
     }
 
     func testMixedSelectionCapabilitiesOnlyExposeValidBulkActions() {
@@ -277,12 +280,14 @@ final class CryptoEngineTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
 
         let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let keychain = KeychainStore(service: "com.filesafe.calc.tests.\(UUID().uuidString)")
         let session = VaultCryptoSession(
             kind: .decoy,
             paths: paths,
-            rateLimitPaths: paths
+            rateLimitPaths: paths,
+            keychain: keychain
         )
-        _ = try await session.setup(password: "2468", enableBiometrics: false)
+        _ = try await session.setup(password: "24682468", enableBiometrics: false)
         let store = VaultStore(session: session, paths: paths)
 
         let capture = try await VaultTemporaryFiles.shared.makeURL(filename: "Photo.jpg")
@@ -299,6 +304,7 @@ final class CryptoEngineTests: XCTestCase {
         XCTAssertEqual(item.mediaType, .image)
         XCTAssertNil(item.sourceLocalIdentifier)
         XCTAssertTrue(FileManager.default.fileExists(atPath: paths.blobURL(for: item.id).path))
+        try await keychain.deleteLockoutState()
     }
 
     func testConcurrentImportsPersistEveryItem() async throws {
@@ -307,12 +313,14 @@ final class CryptoEngineTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
 
         let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let keychain = KeychainStore(service: "com.filesafe.calc.tests.\(UUID().uuidString)")
         let session = VaultCryptoSession(
             kind: .decoy,
             paths: paths,
-            rateLimitPaths: paths
+            rateLimitPaths: paths,
+            keychain: keychain
         )
-        _ = try await session.setup(password: "2468", enableBiometrics: false)
+        _ = try await session.setup(password: "24682468", enableBiometrics: false)
         let store = VaultStore(session: session, paths: paths)
 
         let count = 8
@@ -322,12 +330,6 @@ final class CryptoEngineTests: XCTestCase {
             try Data(repeating: UInt8(index), count: 512).write(to: url)
             sources.append(url)
         }
-        defer {
-            for url in sources {
-                Task { await VaultTemporaryFiles.shared.remove(url) }
-            }
-        }
-
         try await withThrowingTaskGroup(of: VaultItem.self) { group in
             for (index, url) in sources.enumerated() {
                 group.addTask {
@@ -345,6 +347,130 @@ final class CryptoEngineTests: XCTestCase {
         let items = try await store.listItems()
         XCTAssertEqual(items.count, count)
         XCTAssertEqual(Set(items.map(\.displayName)).count, count)
+        for url in sources {
+            await VaultTemporaryFiles.shared.remove(url)
+        }
+        try await keychain.deleteLockoutState()
+    }
+
+    func testConcurrentMetadataMutationsDoNotOverwriteEachOther() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let keychain = KeychainStore(service: "com.filesafe.calc.tests.\(UUID().uuidString)")
+        let session = VaultCryptoSession(
+            kind: .decoy,
+            paths: paths,
+            rateLimitPaths: paths,
+            keychain: keychain
+        )
+        _ = try await session.setup(password: "24682468", enableBiometrics: false)
+        let store = VaultStore(session: session, paths: paths)
+
+        let firstSource = try await VaultTemporaryFiles.shared.makeURL(filename: "First.jpg")
+        let secondSource = try await VaultTemporaryFiles.shared.makeURL(filename: "Second.jpg")
+        try Data(repeating: 0x11, count: 128).write(to: firstSource)
+        try Data(repeating: 0x22, count: 128).write(to: secondSource)
+        let first = try await store.importFile(
+            from: firstSource,
+            displayName: "First",
+            uti: .jpeg,
+            sourceLocalIdentifier: nil
+        )
+        let second = try await store.importFile(
+            from: secondSource,
+            displayName: "Second",
+            uti: .jpeg,
+            sourceLocalIdentifier: nil
+        )
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { try await store.renameItem(id: first.id, displayName: "Renamed") }
+            group.addTask { try await store.setFavorite(id: second.id, true) }
+            group.addTask { _ = try await store.createFolder(name: "Concurrent Folder") }
+            try await group.waitForAll()
+        }
+
+        let items = try await store.listItems()
+        let folders = try await store.listFolders()
+        XCTAssertEqual(items.first(where: { $0.id == first.id })?.displayName, "Renamed")
+        XCTAssertTrue(items.first(where: { $0.id == second.id })?.isFavorite == true)
+        XCTAssertTrue(folders.contains { $0.name == "Concurrent Folder" })
+
+        await VaultTemporaryFiles.shared.remove(firstSource)
+        await VaultTemporaryFiles.shared.remove(secondSource)
+        try await keychain.deleteLockoutState()
+    }
+
+    func testSessionRejectsShortSetupCode() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        let keychain = KeychainStore(service: "com.filesafe.calc.tests.\(UUID().uuidString)")
+        let session = VaultCryptoSession(
+            kind: .decoy,
+            paths: paths,
+            rateLimitPaths: paths,
+            keychain: keychain
+        )
+
+        do {
+            _ = try await session.setup(password: "1234567", enableBiometrics: false)
+            XCTFail("Expected a short code to be rejected")
+        } catch let error as SecurityError {
+            guard case .passwordTooShort = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+        }
+    }
+
+    func testLegacyLockoutMigratesToKeychain() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let paths = VaultPaths(kind: .decoy, baseURL: directory)
+        var legacyConfig = VaultConfig.default
+        legacyConfig.failedAttempts = 5
+        legacyConfig.lockoutUntil = Date().addingTimeInterval(60)
+        try legacyConfig.save(to: paths)
+
+        let keychain = KeychainStore(service: "com.filesafe.calc.tests.\(UUID().uuidString)")
+        let session = VaultCryptoSession(
+            kind: .decoy,
+            paths: paths,
+            rateLimitPaths: paths,
+            keychain: keychain
+        )
+
+        do {
+            try await session.unlock(password: "12345678")
+            XCTFail("Expected migrated lockout to block unlock")
+        } catch let error as SecurityError {
+            guard case .rateLimited = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+        }
+
+        let migrated = try await keychain.loadLockoutState()
+        XCTAssertEqual(migrated?.failedAttempts, 5)
+        XCTAssertNotNil(migrated?.lockoutUntil)
+        let scrubbedConfig = VaultConfig.load(from: paths)
+        XCTAssertEqual(scrubbedConfig.failedAttempts, 0)
+        XCTAssertNil(scrubbedConfig.lockoutUntil)
+        try await keychain.deleteLockoutState()
+    }
+
+    func testManagedTemporaryFileIsRemovedByGlobalCleanup() async throws {
+        let url = try await VaultTemporaryFiles.shared.makeURL(filename: "secret.txt")
+        try Data("sensitive".utf8).write(to: url, options: .completeFileProtection)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+
+        await VaultTemporaryFiles.shared.removeAll()
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
     private func encodedUInt32(_ value: UInt32) -> Data {

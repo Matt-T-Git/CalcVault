@@ -1083,7 +1083,7 @@ struct VaultHomeView: View {
         if isSelecting {
             ToolbarItemGroup(placement: .topBarLeading) {
                 Button {
-                    session.lockNow()
+                    Task { await session.lockNow() }
                 } label: {
                     Image(systemName: "lock.fill")
                         .foregroundStyle(CalcTheme.vaultSecondary)
@@ -1110,7 +1110,7 @@ struct VaultHomeView: View {
         } else {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
-                    session.lockNow()
+                    Task { await session.lockNow() }
                 } label: {
                     Image(systemName: "lock.fill")
                         .foregroundStyle(CalcTheme.vaultSecondary)

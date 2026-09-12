@@ -608,8 +608,7 @@ struct IPadCalculatorView: View {
             if session.isSetup {
                 try await session.unlock(password: memoryPassword)
             } else {
-                SetupPasswordHandoff.password = memoryPassword
-                session.showSetup()
+                session.beginSetup(with: memoryPassword)
                 dismissMemorySheet()
                 return
             }

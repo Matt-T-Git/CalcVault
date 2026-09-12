@@ -102,7 +102,8 @@ struct SettingsView: View {
                     } else if biometricType != .none {
                         Text("Unlock Memory with \(biometricLabel) by holding the calculator display, or use the calculator's Unlock with biometrics accessibility action. You can turn this off at any time.")
                     }
-                    Text("When enabled, screenshots hide decrypted photos and videos, while screen recording and AirPlay hide all of Memory. App-switcher protection remains enabled separately.")
+                    Text("When enabled, screenshots hide decrypted photos and videos, and screen recording or AirPlay hides all of Memory. The app-switcher cover stays on either way.")
+                    Text("This reduces casual capture. It can’t stop someone filming your screen, and protection may change with iOS updates. Lock Memory when you’re done.")
                 }
 
                 Section {
@@ -527,7 +528,7 @@ struct SettingsView: View {
         do {
             try await session.wipeActiveVault()
             session.refreshConfig()
-            session.lockNow()
+            await session.lockNow()
             dismiss()
             Haptics.warning()
         } catch {
