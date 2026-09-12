@@ -1,5 +1,5 @@
 ---
-description: Always load this project's SwiftUI, security, and interface-writing skills
+description: Always load this project's SwiftUI, concurrency, security, accessibility, and interface-writing skills
 alwaysApply: true
 ---
 
@@ -10,10 +10,16 @@ Read each skill's `SKILL.md` at the start of work and follow it for the rest of 
 1. **swiftui-pro** — `.agents/skills/swiftui-pro/SKILL.md`  
    Use for every SwiftUI/Swift UI change: layout, navigation, state, performance, accessibility, and API choice.
 
-2. **swift-security-expert** — `.agents/skills/swift-security-expert/SKILL.md`  
+2. **swift-concurrency-pro** — `.agents/skills/swift-concurrency-pro/SKILL.md`  
+   Use for every Swift concurrency change or review: actors, isolation, async/await, tasks, cancellation, streams, continuations, and strict-concurrency diagnostics.
+
+3. **swift-security-expert** — `.agents/skills/swift-security-expert/SKILL.md`  
    Use for vault, Keychain, biometrics, CryptoKit, PIN/password, panic, decoy, and any secret storage.
 
-3. **writing-for-interfaces** — `.agents/skills/writing-for-interfaces/SKILL.md`  
+4. **swift-accessibility-skill** — `.agents/skills/swift-accessibility-skill/SKILL.md`  
+   Use for every SwiftUI, UIKit, or AppKit implementation and accessibility audit: VoiceOver, Voice Control, Dynamic Type, Reduce Motion, motor input, semantic structure, and App Store Accessibility Nutrition Labels.
+
+5. **writing-for-interfaces** — `.agents/skills/writing-for-interfaces/SKILL.md`  
    Use for every user-visible string: buttons, alerts, empty states, settings, errors, accessibility labels.
 
 Do not skip these because the request looks small. If a skill conflicts with an explicit user instruction, follow the user.
