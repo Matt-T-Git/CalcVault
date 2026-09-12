@@ -13,6 +13,7 @@ struct ConfirmDialog<Message: View>: View {
     @ViewBuilder var message: () -> Message
     var onCancel: (() -> Void)?
     let onConfirm: () -> Void
+    @Environment(\.calcTheme) private var theme
     @AccessibilityFocusState private var focused: DialogElement?
 
     private enum DialogElement: Hashable {
@@ -29,25 +30,26 @@ struct ConfirmDialog<Message: View>: View {
             VStack(spacing: 12) {
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.primaryText)
                     .accessibilityFocused($focused, equals: .title)
 
                 message()
                     .font(.body)
-                    .foregroundStyle(CalcTheme.vaultSecondary)
+                    .foregroundStyle(theme.vaultSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 10) {
                     if let cancelTitle {
                         Button(cancelTitle) { (onCancel ?? {})() }
-                            .buttonStyle(DialogButtonStyle(tint: CalcTheme.digitKey))
+                            .buttonStyle(DialogButtonStyle(tint: theme.digitKey, label: theme.onDigitKey))
                             .accessibilityHint("Closes this dialog without making changes.")
                     }
 
                     Button(confirmTitle, role: isDestructive ? .destructive : nil, action: onConfirm)
                         .buttonStyle(DialogButtonStyle(
-                            tint: isDestructive ? Color(red: 0.85, green: 0.22, blue: 0.19) : CalcTheme.vaultAccent
+                            tint: isDestructive ? Color(red: 0.85, green: 0.22, blue: 0.19) : theme.vaultAccent,
+                            label: isDestructive ? .white : theme.accentForeground
                         ))
                 }
                 .padding(.top, 6)
@@ -56,11 +58,11 @@ struct ConfirmDialog<Message: View>: View {
             .frame(maxWidth: 330)
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(CalcTheme.vaultCard)
+                    .fill(theme.vaultCard)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(.white.opacity(0.08), lineWidth: 1)
+                    .stroke(theme.hairline, lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.55), radius: 28, y: 14)
             .padding(.horizontal, 28)
@@ -86,12 +88,13 @@ extension AnyTransition {
 
 private struct DialogButtonStyle: ButtonStyle {
     let tint: Color
+    var label: Color = .white
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(label)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .background(

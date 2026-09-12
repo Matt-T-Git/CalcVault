@@ -8,6 +8,7 @@ struct SlideshowSettingsSheet: View {
     var onChange: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.calcTheme) private var theme
     @State private var photoSlideshowSeconds: Double = 5
     @State private var videoPlaybackRate: Float = 1
 
@@ -40,7 +41,7 @@ struct SlideshowSettingsSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(CalcTheme.vaultBackground)
+            .background(theme.vaultBackground)
             .navigationTitle("Slideshow Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -48,7 +49,6 @@ struct SlideshowSettingsSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .presentationDetents([.height(240), .medium])
         .onAppear {

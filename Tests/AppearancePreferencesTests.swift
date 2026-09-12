@@ -1,0 +1,95 @@
+import XCTest
+@testable import Calc
+
+@MainActor
+final class AppearancePreferencesTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private var suiteName: String!
+
+    override func setUp() {
+        super.setUp()
+        suiteName = "appearance.tests.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suiteName)
+        defaults = nil
+        suiteName = nil
+        super.tearDown()
+    }
+
+    func testDefaultsToDarkAndOrange() {
+        let preferences = AppearancePreferences(defaults: defaults)
+
+        XCTAssertEqual(preferences.appearance, .dark)
+        XCTAssertEqual(preferences.accent, .orange)
+        XCTAssertEqual(preferences.appearance.preferredColorScheme, .dark)
+    }
+
+    func testPersistsAppearanceAndAccent() {
+        let first = AppearancePreferences(defaults: defaults)
+        first.appearance = .light
+        first.accent = .teal
+
+        let second = AppearancePreferences(defaults: defaults)
+        XCTAssertEqual(second.appearance, .light)
+        XCTAssertEqual(second.accent, .teal)
+        XCTAssertEqual(second.appearance.preferredColorScheme, .light)
+    }
+
+    func testInvalidStoredValuesFallBackToDefaults() {
+        defaults.set("midnight", forKey: AppearancePreferenceKey.appearance)
+        defaults.set("gold", forKey: AppearancePreferenceKey.accent)
+
+        let preferences = AppearancePreferences(defaults: defaults)
+        XCTAssertEqual(preferences.appearance, .dark)
+        XCTAssertEqual(preferences.accent, .orange)
+    }
+
+    func testSystemAppearanceDoesNotForceAColorScheme() {
+        XCTAssertNil(AppAppearance.system.preferredColorScheme)
+        XCTAssertEqual(AppAppearance.system.resolvedColorScheme(system: .light), .light)
+        XCTAssertEqual(AppAppearance.system.resolvedColorScheme(system: .dark), .dark)
+    }
+
+    func testEveryAccentHasASwatchAndForeground() {
+        for accent in AppAccent.allCases {
+            XCTAssertFalse(accent.title.isEmpty)
+            _ = accent.swatch
+            _ = accent.pressed
+            _ = accent.foreground
+        }
+    }
+
+    func testDarkThemePreservesDefaultOrangeSurfaces() {
+        let theme = CalcTheme(colorScheme: .dark, accent: .orange)
+
+        XCTAssertEqual(theme.operatorKey, AppAccent.orange.swatch)
+        XCTAssertEqual(theme.vaultAccent, AppAccent.orange.swatch)
+        XCTAssertEqual(theme.displayText, .white)
+        XCTAssertEqual(theme.digitKeyForeground, .white)
+        XCTAssertEqual(theme.accentForeground, .black)
+    }
+
+    func testLightThemeKeepsAccentIndependentOfBackground() {
+        let orange = CalcTheme(colorScheme: .light, accent: .orange)
+        let blue = CalcTheme(colorScheme: .light, accent: .blue)
+
+        XCTAssertEqual(orange.vaultBackground, blue.vaultBackground)
+        XCTAssertEqual(orange.vaultCard, blue.vaultCard)
+        XCTAssertEqual(orange.keypadBackground, blue.keypadBackground)
+        XCTAssertNotEqual(orange.vaultAccent, blue.vaultAccent)
+        XCTAssertEqual(orange.displayText, orange.primaryText)
+    }
+
+    func testStoredThemeReadsDefaults() {
+        defaults.set(AppAppearance.light.rawValue, forKey: AppearancePreferenceKey.appearance)
+        defaults.set(AppAccent.purple.rawValue, forKey: AppearancePreferenceKey.accent)
+
+        let theme = CalcTheme.stored(in: defaults, system: .dark)
+        XCTAssertEqual(theme.colorScheme, .light)
+        XCTAssertEqual(theme.accent, .purple)
+    }
+}

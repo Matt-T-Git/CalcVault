@@ -13,12 +13,13 @@ struct SplashView: View {
     @State private var titleIn = false
     @State private var readout = 0
 
+    private let splashTheme = CalcTheme.darkDefault
     private let bodyDark = Color(red: 0.09, green: 0.10, blue: 0.12)
     private let keyGray = Color(red: 0.24, green: 0.26, blue: 0.30)
 
     var body: some View {
         ZStack {
-            CalcTheme.keypadBackground
+            splashTheme.keypadBackground
                 .ignoresSafeArea()
 
             VStack(spacing: 22) {
@@ -45,7 +46,7 @@ struct SplashView: View {
 
     private var mark: some View {
         RoundedRectangle(cornerRadius: 42, style: .continuous)
-            .fill(CalcTheme.vaultAccent)
+            .fill(splashTheme.vaultAccent)
             .overlay {
                 VStack(spacing: 9) {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -83,7 +84,7 @@ struct SplashView: View {
 
     private func key(_ symbol: String, index: Int, isAccent: Bool = false) -> some View {
         RoundedRectangle(cornerRadius: 11, style: .continuous)
-            .fill(isAccent ? CalcTheme.vaultAccent : keyGray)
+            .fill(isAccent ? splashTheme.vaultAccent : keyGray)
             .overlay {
                 Image(systemName: symbol)
                     .font(.system(size: 13, weight: .bold))

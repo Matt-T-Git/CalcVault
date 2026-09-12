@@ -13,6 +13,7 @@ struct VerticalLevelSlider: View {
     var accessibilityTitle: String
     /// Called when a drag finishes, so the level is only written to disk once per adjustment.
     var onCommit: () -> Void = {}
+    @Environment(\.calcTheme) private var theme
 
     private let trackWidth: CGFloat = 44
     private let trackHeight: CGFloat = 190
@@ -23,7 +24,7 @@ struct VerticalLevelSlider: View {
                 .fill(.ultraThinMaterial)
 
             Capsule()
-                .fill(CalcTheme.vaultAccent)
+                .fill(theme.vaultAccent)
                 .frame(height: max(trackHeight * CGFloat(clamped), 0))
 
             Image(systemName: displayIcon)

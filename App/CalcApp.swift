@@ -4,12 +4,14 @@ import SwiftUI
 struct CalcApp: App {
     @UIApplicationDelegateAdaptor(CalcAppDelegate.self) private var appDelegate
     @State private var session = AppSession()
+    @State private var appearancePreferences = AppearancePreferences()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(session)
-                .preferredColorScheme(.dark)
+                .environment(appearancePreferences)
+                .modifier(PreferredAppearanceModifier(preferences: appearancePreferences))
         }
     }
 }

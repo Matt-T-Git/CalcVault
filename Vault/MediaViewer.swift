@@ -16,6 +16,7 @@ struct MediaViewer: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSession.self) private var session
+    @Environment(\.calcTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var items: [VaultItem]
     @State private var currentIndex: Int
@@ -369,7 +370,7 @@ struct MediaViewer: View {
                 if items.count > 1 {
                     Text("\(currentIndex + 1) of \(items.count)")
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                 }
             }
             .accessibilityElement(children: .combine)

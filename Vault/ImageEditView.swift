@@ -30,6 +30,7 @@ struct ImageEditView: View {
     }
 
     @Environment(AppSession.self) private var session
+    @Environment(\.calcTheme) private var theme
 
     /// Smallest fraction of the image either crop dimension may shrink to.
     private static let minimumCropSize: CGFloat = 0.05
@@ -71,11 +72,11 @@ struct ImageEditView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                CalcTheme.vaultBackground.ignoresSafeArea()
+                theme.vaultBackground.ignoresSafeArea()
 
                 if isLoading {
                     ProgressView()
-                        .tint(CalcTheme.vaultAccent)
+                        .tint(theme.vaultAccent)
                         .accessibilityLabel("Loading \(item.displayName)")
                 } else if let image = workingImage {
                     VStack(spacing: 14) {
@@ -145,7 +146,7 @@ struct ImageEditView: View {
                         Task { await save() }
                     } label: {
                         if isSaving {
-                            ProgressView().tint(CalcTheme.vaultAccent)
+                            ProgressView().tint(theme.vaultAccent)
                         } else {
                             Text("Save")
                                 .fontWeight(.semibold)
@@ -154,7 +155,6 @@ struct ImageEditView: View {
                     .disabled(workingImage == nil || isSaving)
                 }
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .task {
             await load()
@@ -219,10 +219,10 @@ struct ImageEditView: View {
                 Text(title)
                     .font(.callout)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(theme.primaryText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(CalcTheme.vaultCard))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.vaultCard))
         }
         .buttonStyle(.plain)
         .frame(minWidth: 44, minHeight: 44)
@@ -245,7 +245,7 @@ struct ImageEditView: View {
                     .allowsHitTesting(false)
 
                 CropRectangle(cropRect: cropRect(in: fitted))
-                    .stroke(CalcTheme.vaultAccent, lineWidth: 2)
+                    .stroke(theme.vaultAccent, lineWidth: 2)
 
                 // The handles are purely visual. Dragging is owned by the canvas below, because a
                 // gesture attached to a handle would measure its translation in a coordinate

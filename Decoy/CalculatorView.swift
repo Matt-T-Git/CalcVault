@@ -15,6 +15,7 @@ struct CalculatorView: View {
 
 struct IPhoneCalculatorView: View {
     @Environment(AppSession.self) private var session
+    @Environment(\.calcTheme) private var theme
     @State private var engine = CalculatorEngine()
     @State private var showMemoryEntry = false
     @State private var memoryPassword = ""
@@ -37,7 +38,7 @@ struct IPhoneCalculatorView: View {
 
     var body: some View {
         ZStack {
-            CalcTheme.keypadBackground.ignoresSafeArea()
+            theme.keypadBackground.ignoresSafeArea()
 
             GeometryReader { geo in
                 let keySize = keySize(for: geo.size)
@@ -129,13 +130,13 @@ struct IPhoneCalculatorView: View {
             if !engine.expressionHint.isEmpty {
                 Text(engine.expressionHint)
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundStyle(CalcTheme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
 
             Text(engine.display)
                 .font(.system(size: displayFontSize, weight: .light, design: .rounded))
-                .foregroundStyle(CalcTheme.displayText)
+                .foregroundStyle(theme.displayText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -144,7 +145,7 @@ struct IPhoneCalculatorView: View {
             if let biometricErrorText {
                 Text(biometricErrorText)
                     .font(.footnote)
-                    .foregroundStyle(CalcTheme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .multilineTextAlignment(.trailing)
             }
         }
@@ -206,7 +207,7 @@ struct IPhoneCalculatorView: View {
                 } label: {
                     Text(".")
                 }
-                .buttonStyle(keyStyle(fill: CalcTheme.digitKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .white, keySize: keySize))
+                .buttonStyle(keyStyle(fill: theme.digitKey, pressedFill: theme.digitKeyPressed, foreground: theme.digitKeyForeground, keySize: keySize))
                 .frame(width: keySize, height: keySize)
 
                 backspaceKey(keySize: keySize)
@@ -255,9 +256,9 @@ struct IPhoneCalculatorView: View {
                     Text("xʸ")
                 }
                 .buttonStyle(keyStyle(
-                    fill: powerOperationActive ? CalcTheme.operatorKey : CalcTheme.scientificKey,
-                    pressedFill: CalcTheme.operatorKeyPressed,
-                    foreground: .black,
+                    fill: powerOperationActive ? theme.operatorKey : theme.scientificKey,
+                    pressedFill: theme.operatorKeyPressed,
+                    foreground: powerOperationActive ? theme.accentForeground : theme.scientificKeyForeground,
                     keySize: keySize,
                     fontSize: scientificFontSize(keySize)
                 ))
@@ -282,9 +283,9 @@ struct IPhoneCalculatorView: View {
                 .minimumScaleFactor(0.6)
         }
         .buttonStyle(keyStyle(
-            fill: isActive ? CalcTheme.operatorKey : CalcTheme.scientificKey,
-            pressedFill: CalcTheme.digitKeyPressed,
-            foreground: .black,
+            fill: isActive ? theme.operatorKey : theme.scientificKey,
+            pressedFill: theme.digitKeyPressed,
+            foreground: isActive ? theme.accentForeground : theme.scientificKeyForeground,
             keySize: keySize,
             fontSize: scientificFontSize(keySize)
         ))
@@ -311,9 +312,9 @@ struct IPhoneCalculatorView: View {
                 .minimumScaleFactor(0.55)
         }
         .buttonStyle(keyStyle(
-            fill: CalcTheme.scientificKey,
-            pressedFill: CalcTheme.digitKeyPressed,
-            foreground: .black,
+            fill: theme.scientificKey,
+            pressedFill: theme.digitKeyPressed,
+            foreground: theme.scientificKeyForeground,
             keySize: keySize,
             fontSize: scientificFontSize(keySize)
         ))
@@ -351,9 +352,9 @@ struct IPhoneCalculatorView: View {
             Text(title)
         }
         .buttonStyle(keyStyle(
-            fill: CalcTheme.scientificKey,
-            pressedFill: CalcTheme.digitKeyPressed,
-            foreground: .black,
+            fill: theme.scientificKey,
+            pressedFill: theme.digitKeyPressed,
+            foreground: theme.scientificKeyForeground,
             keySize: keySize,
             fontSize: scientificFontSize(keySize)
         ))
@@ -391,11 +392,11 @@ struct IPhoneCalculatorView: View {
         } label: {
             Text(engine.clearButtonTitle)
                 .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
-                .foregroundStyle(.black)
+                .foregroundStyle(theme.utilityKeyForeground)
                 .contentTransition(.opacity)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: engine.clearButtonTitle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Circle().fill(CalcTheme.utilityKey))
+                .background(Circle().fill(theme.utilityKey))
         }
         .buttonStyle(.plain)
             .frame(width: keySize, height: keySize)
@@ -420,7 +421,7 @@ struct IPhoneCalculatorView: View {
             Image(systemName: "delete.left")
                 .frame(width: keySize * 0.42, height: keySize * 0.42)
         }
-        .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
+        .buttonStyle(keyStyle(fill: theme.utilityKey, pressedFill: theme.digitKeyPressed, foreground: theme.utilityKeyForeground, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityLabel("Backspace")
         .accessibilityIdentifier("calculator.backspace")
@@ -432,7 +433,7 @@ struct IPhoneCalculatorView: View {
         } label: {
             Image(systemName: "plus.forwardslash.minus")
         }
-        .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
+        .buttonStyle(keyStyle(fill: theme.utilityKey, pressedFill: theme.digitKeyPressed, foreground: theme.utilityKeyForeground, keySize: keySize))
         .frame(width: keySize, height: keySize)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Plus or minus")
@@ -444,7 +445,7 @@ struct IPhoneCalculatorView: View {
             powerOperationActive = false
             engine.inputDigit(d)
         } label: { Text(d) }
-            .buttonStyle(keyStyle(fill: CalcTheme.digitKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .white, keySize: keySize))
+            .buttonStyle(keyStyle(fill: theme.digitKey, pressedFill: theme.digitKeyPressed, foreground: theme.digitKeyForeground, keySize: keySize))
             .frame(width: keySize, height: keySize)
             .accessibilityIdentifier("calculator.digit.\(d)")
     }
@@ -457,7 +458,7 @@ struct IPhoneCalculatorView: View {
                 Text(title)
             }
         }
-            .buttonStyle(keyStyle(fill: CalcTheme.utilityKey, pressedFill: CalcTheme.digitKeyPressed, foreground: .black, keySize: keySize))
+            .buttonStyle(keyStyle(fill: theme.utilityKey, pressedFill: theme.digitKeyPressed, foreground: theme.utilityKeyForeground, keySize: keySize))
             .frame(width: keySize, height: keySize)
             .accessibilityLabel(title)
             .accessibilityIdentifier("calculator.function.\(title)")
@@ -474,7 +475,7 @@ struct IPhoneCalculatorView: View {
                 Text(title)
             }
         }
-            .buttonStyle(keyStyle(fill: CalcTheme.operatorKey, pressedFill: CalcTheme.operatorKeyPressed, foreground: .black, keySize: keySize))
+            .buttonStyle(keyStyle(fill: theme.operatorKey, pressedFill: theme.operatorKeyPressed, foreground: theme.accentForeground, keySize: keySize))
             .frame(width: keySize, height: keySize)
             .accessibilityLabel(title)
             .accessibilityIdentifier("calculator.operator.\(title)")
@@ -488,13 +489,13 @@ struct IPhoneCalculatorView: View {
 
             VStack(spacing: 16) {
                 Capsule()
-                    .fill(Color.white.opacity(0.25))
+                    .fill(theme.secondaryText.opacity(0.45))
                     .frame(width: 40, height: 4)
                     .padding(.top, 10)
 
                 Text("Memory")
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.primaryText)
                     .accessibilityFocused($memoryAccessibilityFocus, equals: .title)
 
                 SecureField("Enter code", text: $memoryPassword)
@@ -502,8 +503,8 @@ struct IPhoneCalculatorView: View {
                     .autocorrectionDisabled()
                     .font(.system(size: 18, design: .rounded))
                     .padding()
-                    .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.digitKey))
-                    .foregroundStyle(.white)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(theme.digitKey))
+                    .foregroundStyle(theme.onDigitKey)
                     .padding(.horizontal)
                     .accessibilityFocused($memoryAccessibilityFocus, equals: .code)
 
@@ -515,7 +516,7 @@ struct IPhoneCalculatorView: View {
 
                 HStack(spacing: 12) {
                     Button("Cancel") { dismissMemorySheet() }
-                        .foregroundStyle(CalcTheme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
 
                     Button {
                         Task { await submitMemory() }
@@ -524,8 +525,8 @@ struct IPhoneCalculatorView: View {
                             .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(Capsule().fill(CalcTheme.operatorKey))
-                            .foregroundStyle(.white)
+                            .background(Capsule().fill(theme.operatorKey))
+                            .foregroundStyle(theme.accentForeground)
                     }
                     .disabled(memoryPassword.count < 8 || session.isBusy)
                     .opacity(memoryPassword.count < 8 ? 0.5 : 1)
@@ -535,7 +536,7 @@ struct IPhoneCalculatorView: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(CalcTheme.displayBackground)
+                    .fill(theme.displayBackground)
             )
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -652,5 +653,11 @@ private struct CalculatorPreviewHost: View {
 #Preview("Calculator — Large Text") {
     CalculatorPreviewHost(scientificMode: false)
         .environment(\.dynamicTypeSize, .accessibility3)
+}
+
+#Preview("Calculator — Light") {
+    CalculatorPreviewHost(scientificMode: false)
+        .environment(\.calcTheme, CalcTheme(colorScheme: .light, accent: .orange))
+        .environment(\.colorScheme, .light)
 }
 #endif

@@ -3,6 +3,7 @@ import LocalAuthentication
 
 struct SetupView: View {
     @Environment(AppSession.self) private var session
+    @Environment(\.calcTheme) private var theme
     @State private var password: String = ""
     @State private var confirm: String = ""
     @State private var enableBiometrics = true
@@ -38,7 +39,7 @@ struct SetupView: View {
 
     var body: some View {
         ZStack {
-            CalcTheme.vaultBackground.ignoresSafeArea()
+            theme.vaultBackground.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 24) {
                 Button {
@@ -48,7 +49,7 @@ struct SetupView: View {
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                 }
                 .padding(.top, 8)
                 .accessibilityLabel("Back to calculator")
@@ -57,11 +58,11 @@ struct SetupView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Store Memory")
                         .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(theme.primaryText)
                         .accessibilityFocused($accessibilityFocus, equals: .title)
                     Text("Choose a code to protect calculator memory. At least 8 characters.")
                         .font(.body)
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -71,8 +72,8 @@ struct SetupView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .padding()
-                        .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.vaultCard))
-                        .foregroundStyle(.white)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(theme.vaultCard))
+                        .foregroundStyle(theme.primaryText)
                         .accessibilityLabel("Vault code")
                         .accessibilityHint("At least 8 characters.")
                         .accessibilityFocused($accessibilityFocus, equals: .password)
@@ -82,8 +83,8 @@ struct SetupView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .padding()
-                        .background(RoundedRectangle(cornerRadius: 14).fill(CalcTheme.vaultCard))
-                        .foregroundStyle(.white)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(theme.vaultCard))
+                        .foregroundStyle(theme.primaryText)
                         .accessibilityLabel("Confirm vault code")
 
                     strengthMeter
@@ -92,9 +93,9 @@ struct SetupView: View {
                 if biometricAvailable {
                     Toggle(isOn: $enableBiometrics) {
                         Label("Use \(biometricLabel)", systemImage: biometricSymbol)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(theme.primaryText)
                     }
-                    .tint(CalcTheme.vaultAccent)
+                    .tint(theme.vaultAccent)
                 }
 
                 if let errorText {
@@ -111,7 +112,7 @@ struct SetupView: View {
                 } label: {
                     Group {
                         if session.isBusy {
-                            ProgressView().tint(.white)
+                            ProgressView().tint(theme.accentForeground)
                         } else {
                             Text("Continue")
                                 .fontWeight(.semibold)
@@ -119,8 +120,8 @@ struct SetupView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Capsule().fill(canSubmit ? CalcTheme.vaultAccent : CalcTheme.vaultCard))
-                    .foregroundStyle(.white)
+                    .background(Capsule().fill(canSubmit ? theme.vaultAccent : theme.vaultCard))
+                    .foregroundStyle(canSubmit ? theme.accentForeground : theme.primaryText)
                 }
                 .disabled(!canSubmit || session.isBusy)
                 .accessibilityIdentifier("setup.continue")
@@ -154,7 +155,7 @@ struct SetupView: View {
         return VStack(alignment: .leading, spacing: 6) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(CalcTheme.vaultCard)
+                    Capsule().fill(theme.vaultCard)
                     Capsule()
                         .fill(score.color)
                         .frame(width: geo.size.width * score.fraction)
@@ -164,7 +165,7 @@ struct SetupView: View {
             .frame(height: 6)
             Text(score.label)
                 .font(.callout)
-                .foregroundStyle(CalcTheme.vaultSecondary)
+                .foregroundStyle(theme.vaultSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Password strength")

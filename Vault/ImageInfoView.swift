@@ -7,6 +7,7 @@ struct ImageInfoView: View {
     let store: VaultStore
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.calcTheme) private var theme
     @State private var sections: [ImageMetadataSection] = []
     @State private var isLoading = true
     @State private var errorText: String?
@@ -16,7 +17,7 @@ struct ImageInfoView: View {
             Group {
                 if isLoading {
                     ProgressView()
-                        .tint(CalcTheme.vaultAccent)
+                        .tint(theme.vaultAccent)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .accessibilityLabel("Loading details for \(item.displayName)")
                 } else if let errorText {
@@ -52,7 +53,7 @@ struct ImageInfoView: View {
                     .scrollContentBackground(.hidden)
                 }
             }
-            .background(CalcTheme.vaultBackground)
+            .background(theme.vaultBackground)
             .navigationTitle("Info")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -60,7 +61,6 @@ struct ImageInfoView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .task { await load() }
     }

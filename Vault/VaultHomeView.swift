@@ -91,6 +91,7 @@ struct VaultHomeView: View {
     }
 
     @Environment(AppSession.self) private var session
+    @Environment(\.calcTheme) private var theme
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     private let store: VaultStore
     @State private var model: VaultViewModel
@@ -232,8 +233,7 @@ struct VaultHomeView: View {
             .navigationTitle("Vault")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(content: vaultToolbar)
-            .toolbarBackground(CalcTheme.vaultBackground, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(theme.vaultBackground, for: .navigationBar)
         }
     }
 
@@ -337,11 +337,11 @@ struct VaultHomeView: View {
                 Text(title)
                     .font(.callout.weight(.semibold))
             }
-            .foregroundStyle(selected ? .black : .white)
+            .foregroundStyle(selected ? theme.accentForeground : theme.primaryText)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .background(
-                Capsule().fill(selected ? CalcTheme.vaultAccent : CalcTheme.vaultCard)
+                Capsule().fill(selected ? theme.vaultAccent : theme.vaultCard)
             )
             .overlay {
                 if selected && differentiateWithoutColor {
@@ -558,12 +558,12 @@ struct VaultHomeView: View {
                             Text("This puts the file back in the Photos library, where it is no longer protected by Calc’s encryption.")
                             Text("The encrypted copy is deleted from Memory.")
                                 .fontWeight(.bold)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(theme.primaryText)
                         } else {
                             Text("This decrypts a temporary copy outside Memory.")
                             Text("It will no longer be protected by Calc’s encryption.")
                                 .fontWeight(.bold)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(theme.primaryText)
                         }
                     }
                 },
@@ -605,7 +605,7 @@ struct VaultHomeView: View {
                             Text("The files go back to the Photos library, where they are no longer protected by Calc’s encryption.")
                             Text("The encrypted copies are deleted from Memory.")
                                 .fontWeight(.bold)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(theme.primaryText)
                         } else {
                             Text("This permanently removes “\(plan.folder.name)” and everything filed inside it.")
                             Text("This cannot be undone.")
@@ -665,7 +665,7 @@ struct VaultHomeView: View {
                                 : "They will no longer be protected by Calc’s encryption."
                         )
                             .fontWeight(.bold)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(theme.primaryText)
                     case .saveToPhotos:
                         Text("\(count) \(noun.capitalized) will be copied to the Photos library.")
                         Text("The encrypted copies stay in Memory.")
@@ -673,7 +673,7 @@ struct VaultHomeView: View {
                         Text("\(count) \(noun.capitalized) will be returned to the Photos library.")
                         Text("The encrypted copies will be deleted from Memory.")
                             .fontWeight(.bold)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(theme.primaryText)
                     case .delete:
                         Text("This permanently removes \(count) encrypted \(noun) from Calc.")
                         Text("This cannot be undone.")
@@ -916,7 +916,7 @@ struct VaultHomeView: View {
             .accessibilityLabel("More actions")
             .disabled(selectedItems.isEmpty)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(theme.primaryText)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(.ultraThinMaterial)
@@ -1086,25 +1086,25 @@ struct VaultHomeView: View {
                     Task { await session.lockNow() }
                 } label: {
                     Image(systemName: "lock.fill")
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                 }
                 .accessibilityLabel("Lock vault")
                 .accessibilityHint("Locks the vault and returns to the calculator.")
                 .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
 
                 Button("Cancel", action: endSelection)
-                    .foregroundStyle(CalcTheme.vaultAccent)
+                    .foregroundStyle(theme.vaultAccent)
             }
             ToolbarItem(placement: .principal) {
                 Text(selectionTitle)
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.primaryText)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(allDisplayedSelected ? "Deselect All" : "Select All") {
                     toggleSelectAll()
                 }
-                .foregroundStyle(CalcTheme.vaultAccent)
+                .foregroundStyle(theme.vaultAccent)
                 .disabled(displayedItems.isEmpty)
             }
         } else {
@@ -1113,7 +1113,7 @@ struct VaultHomeView: View {
                     Task { await session.lockNow() }
                 } label: {
                     Image(systemName: "lock.fill")
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                 }
                     .accessibilityLabel("Lock vault")
                     .accessibilityHint("Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers.")
@@ -1127,7 +1127,7 @@ struct VaultHomeView: View {
                     showSettings = true
                 } label: {
                     Image(systemName: "gearshape")
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                 }
                     .accessibilityLabel("Settings")
                     .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
@@ -1135,7 +1135,7 @@ struct VaultHomeView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Select", action: beginSelection)
-                    .foregroundStyle(CalcTheme.vaultAccent)
+                    .foregroundStyle(theme.vaultAccent)
                     .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
                     .accessibilityHint("Selects multiple items for group actions.")
             }
@@ -1148,7 +1148,7 @@ struct VaultHomeView: View {
                         startSlideshow(from: nil)
                     } label: {
                         Image(systemName: "play.rectangle.fill")
-                            .foregroundStyle(slideshowItems.isEmpty ? CalcTheme.vaultSecondary.opacity(0.45) : CalcTheme.vaultAccent)
+                            .foregroundStyle(slideshowItems.isEmpty ? theme.vaultSecondary.opacity(0.45) : theme.vaultAccent)
                     }
                     .disabled(slideshowItems.isEmpty || bulkActionRunning || model.isLoading)
                     .accessibilityLabel("Start slideshow")
@@ -1212,7 +1212,7 @@ struct VaultHomeView: View {
         } label: {
             Image(systemName: "plus")
                 .fontWeight(.semibold)
-                .foregroundStyle(CalcTheme.vaultAccent)
+                .foregroundStyle(theme.vaultAccent)
         }
         .accessibilityLabel("Add to vault")
         .accessibilityHint("Takes a photo or video, imports from Photos or Files, or creates a folder.")
@@ -1221,7 +1221,7 @@ struct VaultHomeView: View {
 
     private var vaultContent: AnyView {
         AnyView(ZStack {
-            CalcTheme.vaultBackground.ignoresSafeArea()
+            theme.vaultBackground.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 mediaPicker
@@ -1302,7 +1302,7 @@ struct VaultHomeView: View {
 
     private var loadingOverlay: some View {
         ProgressView()
-            .tint(CalcTheme.vaultAccent)
+            .tint(theme.vaultAccent)
             .scaleEffect(1.2)
             .padding(24)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
@@ -1529,18 +1529,18 @@ struct VaultHomeView: View {
     private func noticeBanner(_ text: String, dismiss: @escaping () -> Void) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle.fill")
-                .foregroundStyle(CalcTheme.vaultAccent)
+                .foregroundStyle(theme.vaultAccent)
                 .accessibilityHidden(true)
             Text(text)
                 .font(.callout)
-                .foregroundStyle(.white)
+                .foregroundStyle(theme.primaryText)
             Spacer(minLength: 0)
             Button {
                 withAnimation(CalcTheme.spring) { dismiss() }
             } label: {
                 Image(systemName: "xmark")
                     .font(.caption)
-                    .foregroundStyle(CalcTheme.vaultSecondary)
+                    .foregroundStyle(theme.vaultSecondary)
             }
             .accessibilityLabel("Dismiss notification")
         }
@@ -1567,14 +1567,14 @@ struct VaultHomeView: View {
             Spacer()
             Image(systemName: emptyIcon)
                 .font(.system(size: 44, weight: .light))
-                .foregroundStyle(CalcTheme.vaultAccent)
+                .foregroundStyle(theme.vaultAccent)
                 .accessibilityHidden(true)
             Text(emptyTitle)
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(theme.primaryText)
             Text(emptySubtitle)
                 .font(.body)
-                .foregroundStyle(CalcTheme.vaultSecondary)
+                .foregroundStyle(theme.vaultSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             Spacer()
@@ -1634,18 +1634,19 @@ struct VaultCell: View {
     let image: UIImage?
     var isSelecting = false
     var isSelected = false
+    @Environment(\.calcTheme) private var theme
 
     var body: some View {
         Color.clear
             .aspectRatio(1, contentMode: .fit)
-            .background(CalcTheme.vaultCard)
+            .background(theme.vaultCard)
             .overlay {
                 if let image {
                     ProtectedImageView(image: image, contentMode: .scaleAspectFill)
                 } else {
                     Image(systemName: fallbackIcon)
                         .font(.title2)
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                 }
             }
             .overlay(alignment: .topTrailing) {
@@ -1655,7 +1656,7 @@ struct VaultCell: View {
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(
                             isSelected ? Color.black : Color.white,
-                            isSelected ? CalcTheme.vaultAccent : Color.black.opacity(0.55)
+                            isSelected ? theme.vaultAccent : Color.black.opacity(0.55)
                         )
                         .padding(7)
                 } else if item.isFavorite || item.isHiddenFromLibrary {
@@ -1668,7 +1669,7 @@ struct VaultCell: View {
                         }
                     }
                     .font(.caption2)
-                    .foregroundStyle(CalcTheme.vaultAccent)
+                    .foregroundStyle(theme.vaultAccent)
                     .padding(6)
                     .background(Capsule().fill(.black.opacity(0.55)))
                     .padding(6)
@@ -1705,7 +1706,7 @@ struct VaultCell: View {
                 if isSelecting {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(
-                            isSelected ? CalcTheme.vaultAccent : Color.white.opacity(0.2),
+                            isSelected ? theme.vaultAccent : theme.selectionOverlay,
                             lineWidth: isSelected ? 3 : 1
                         )
                 }

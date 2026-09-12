@@ -12,6 +12,7 @@ final class SnapshotShield {
     static let shared = SnapshotShield()
 
     private var coverWindow: UIWindow?
+    private var coverGlyph: UIImageView?
     private var observers: [NSObjectProtocol] = []
     private var isArmed = false
     /// Set once the vault has been on screen, so cached snapshots get purged even after
@@ -88,15 +89,12 @@ final class SnapshotShield {
         guard coverWindow == nil else { return }
 
         let controller = UIViewController()
-        controller.view.backgroundColor = UIColor(CalcTheme.vaultBackground)
-
         let glyph = UIImageView(
             image: UIImage(
                 systemName: "lock.fill",
                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 34, weight: .light)
             )
         )
-        glyph.tintColor = UIColor(CalcTheme.vaultSecondary)
         glyph.translatesAutoresizingMaskIntoConstraints = false
         controller.view.addSubview(glyph)
         NSLayoutConstraint.activate([
@@ -107,14 +105,35 @@ final class SnapshotShield {
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
         window.isUserInteractionEnabled = false
-        window.backgroundColor = UIColor(CalcTheme.vaultBackground)
         window.rootViewController = controller
         window.isHidden = true
         // Lay the contents out now, while there is time to spare.
         window.frame = scene.coordinateSpace.bounds
         window.layoutIfNeeded()
 
+        coverGlyph = glyph
         coverWindow = window
+        applyCoverTheme()
+    }
+
+    private func applyCoverTheme() {
+        let system: ColorScheme = coverWindow?.windowScene?.traitCollection.userInterfaceStyle == .light
+            ? .light
+            : .dark
+        let appearance = AppAppearance(rawValue: UserDefaults.standard.string(forKey: AppearancePreferenceKey.appearance) ?? "") ?? .dark
+        switch appearance {
+        case .dark:
+            coverWindow?.overrideUserInterfaceStyle = .dark
+        case .light:
+            coverWindow?.overrideUserInterfaceStyle = .light
+        case .system:
+            coverWindow?.overrideUserInterfaceStyle = .unspecified
+        }
+        let theme = CalcTheme.stored(system: appearance.resolvedColorScheme(system: system))
+        let background = UIColor(theme.vaultBackground)
+        coverWindow?.backgroundColor = background
+        coverWindow?.rootViewController?.view.backgroundColor = background
+        coverGlyph?.tintColor = UIColor(theme.vaultSecondary)
     }
 
     private func show() {
@@ -128,6 +147,7 @@ final class SnapshotShield {
         if let scene = window.windowScene {
             window.frame = scene.coordinateSpace.bounds
         }
+        applyCoverTheme()
         window.isHidden = false
         window.layoutIfNeeded()
         // Push the covered frame to the render server synchronously. Without this the change is

@@ -11,6 +11,7 @@ struct MoveToFolderSheet: View {
     var onCreateFolder: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.calcTheme) private var theme
 
     private var roots: [VaultFolder] {
         folders.filter(\.isRoot).sorted {
@@ -36,7 +37,7 @@ struct MoveToFolderSheet: View {
                         Spacer()
                         if showsCurrentSelection && currentFolderID == nil {
                             Image(systemName: "checkmark")
-                                .foregroundStyle(CalcTheme.vaultAccent)
+                                .foregroundStyle(theme.vaultAccent)
                         }
                     }
                 }
@@ -57,7 +58,7 @@ struct MoveToFolderSheet: View {
                             Spacer()
                             if showsCurrentSelection && currentFolderID == root.id {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(CalcTheme.vaultAccent)
+                                    .foregroundStyle(theme.vaultAccent)
                             }
                         }
                     }
@@ -79,7 +80,7 @@ struct MoveToFolderSheet: View {
                                 Spacer()
                                 if showsCurrentSelection && currentFolderID == child.id {
                                     Image(systemName: "checkmark")
-                                        .foregroundStyle(CalcTheme.vaultAccent)
+                                        .foregroundStyle(theme.vaultAccent)
                                 }
                             }
                         }
@@ -104,7 +105,7 @@ struct MoveToFolderSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(CalcTheme.vaultBackground)
+            .background(theme.vaultBackground)
             .navigationTitle("Move to…")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -112,7 +113,6 @@ struct MoveToFolderSheet: View {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .presentationDetents([.medium, .large])
     }

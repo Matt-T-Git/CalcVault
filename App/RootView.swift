@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppSession.self) private var session
+    @Environment(\.calcTheme) private var theme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSplash = true
@@ -27,12 +28,12 @@ struct RootView: View {
             // The vault survives transient interruptions now, so hide its contents from
             // app-switcher snapshots instead of relying on an immediate lock.
             if session.isObscured, session.route == .vault {
-                CalcTheme.vaultBackground
+                theme.vaultBackground
                     .ignoresSafeArea()
                     .overlay {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 68, weight: .light))
-                            .foregroundStyle(CalcTheme.vaultSecondary)
+                            .foregroundStyle(theme.vaultSecondary)
                             .accessibilityHidden(true)
                     }
                     .accessibilityElement(children: .ignore)

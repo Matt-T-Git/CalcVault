@@ -12,7 +12,13 @@ final class AccessibilitySmokeTests: XCTestCase {
     }
 
     private var launchArguments: [String] {
-        var arguments = ["--accessibility-smoke"]
+        var arguments = [
+            "--accessibility-smoke",
+            "-appearance.mode",
+            name.contains("LightAppearance") ? "light" : "dark",
+            "-appearance.accent",
+            "orange"
+        ]
         if name.contains("LargeText") {
             arguments += [
                 "-UIPreferredContentSizeCategoryName",
@@ -59,5 +65,12 @@ final class AccessibilitySmokeTests: XCTestCase {
     func testCalculatorControlsRemainReachableInRTL() {
         XCTAssertTrue(app.buttons["calculator.digit.0"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["calculator.operator.+"].exists)
+    }
+
+    func testCalculatorControlsRemainReachableInLightAppearance() {
+        XCTAssertTrue(app.buttons["calculator.digit.0"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["calculator.memory"].exists)
+        XCTAssertTrue(app.buttons["calculator.operator.+"].exists)
+        XCTAssertTrue(app.buttons["calculator.backspace"].exists)
     }
 }

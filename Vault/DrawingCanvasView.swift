@@ -76,6 +76,7 @@ struct DrawingToolbar: View {
     @Binding var tool: DrawingToolKind
     @Binding var color: Color
     @Binding var lineWidth: CGFloat
+    @Environment(\.calcTheme) private var theme
 
     private let colors: [(name: String, color: Color)] = [
         ("White", .white), ("Black", .black), ("Red", .red), ("Orange", .orange),
@@ -103,7 +104,7 @@ struct DrawingToolbar: View {
                                 .frame(width: 28, height: 28)
                                 .overlay {
                                     Circle()
-                                        .stroke(color == swatch.color ? CalcTheme.vaultAccent : .clear, lineWidth: 2)
+                                        .stroke(color == swatch.color ? theme.vaultAccent : .clear, lineWidth: 2)
                                         .padding(-3)
                                 }
                         }
@@ -121,9 +122,9 @@ struct DrawingToolbar: View {
             HStack {
                 Text("Size")
                     .font(.caption)
-                    .foregroundStyle(CalcTheme.vaultSecondary)
+                    .foregroundStyle(theme.vaultSecondary)
                 Slider(value: $lineWidth, in: 2...28, step: 1)
-                    .tint(CalcTheme.vaultAccent)
+                    .tint(theme.vaultAccent)
                     .accessibilityLabel("Drawing size")
                     .accessibilityValue("\(Int(lineWidth)) points")
             }

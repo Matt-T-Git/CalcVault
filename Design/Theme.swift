@@ -18,26 +18,132 @@ enum CalcAccessibilityID {
     static let vaultSlideshow = "vault.slideshow"
 }
 
-enum CalcTheme {
-    static let displayBackground = Color(red: 0.07, green: 0.07, blue: 0.08)
-    static let keypadBackground = Color(red: 0.05, green: 0.05, blue: 0.06)
-    static let digitKey = Color(red: 0.20, green: 0.20, blue: 0.22)
-    static let digitKeyPressed = Color(red: 0.35, green: 0.35, blue: 0.38)
-    static let functionKey = Color(red: 0.52, green: 0.52, blue: 0.55)
-    static let utilityKey = Color(red: 0.91, green: 0.91, blue: 0.93)
-    static let scientificKey = Color(red: 0.45, green: 0.45, blue: 0.48)
-    static let operatorKey = Color(red: 1.0, green: 0.58, blue: 0.0)
-    static let operatorKeyPressed = Color(red: 1.0, green: 0.72, blue: 0.35)
-    static let displayText = Color.white
-    static let secondaryText = Color.white.opacity(0.75)
-
-    static let vaultBackground = Color(red: 0.06, green: 0.07, blue: 0.09)
-    static let vaultCard = Color(red: 0.12, green: 0.13, blue: 0.16)
-    static let vaultAccent = Color(red: 1.0, green: 0.58, blue: 0.0)
-    static let vaultSecondary = Color(red: 0.68, green: 0.71, blue: 0.78)
+struct CalcTheme: Equatable {
+    var colorScheme: ColorScheme
+    var accent: AppAccent
 
     static let spring = Animation.spring(response: 0.32, dampingFraction: 0.78)
     static let softSpring = Animation.spring(response: 0.45, dampingFraction: 0.86)
+    static let darkDefault = CalcTheme(colorScheme: .dark, accent: .orange)
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var displayBackground: Color {
+        isDark
+            ? Color(red: 0.07, green: 0.07, blue: 0.08)
+            : Color(red: 0.95, green: 0.95, blue: 0.97)
+    }
+
+    var keypadBackground: Color {
+        isDark
+            ? Color(red: 0.05, green: 0.05, blue: 0.06)
+            : Color(red: 0.90, green: 0.90, blue: 0.92)
+    }
+
+    var digitKey: Color {
+        isDark
+            ? Color(red: 0.20, green: 0.20, blue: 0.22)
+            : Color(red: 1.0, green: 1.0, blue: 1.0)
+    }
+
+    var digitKeyPressed: Color {
+        isDark
+            ? Color(red: 0.35, green: 0.35, blue: 0.38)
+            : Color(red: 0.84, green: 0.84, blue: 0.86)
+    }
+
+    var functionKey: Color {
+        isDark
+            ? Color(red: 0.52, green: 0.52, blue: 0.55)
+            : Color(red: 0.78, green: 0.78, blue: 0.80)
+    }
+
+    var utilityKey: Color {
+        isDark
+            ? Color(red: 0.91, green: 0.91, blue: 0.93)
+            : Color(red: 0.82, green: 0.82, blue: 0.84)
+    }
+
+    var scientificKey: Color {
+        isDark
+            ? Color(red: 0.45, green: 0.45, blue: 0.48)
+            : Color(red: 0.78, green: 0.78, blue: 0.80)
+    }
+
+    var operatorKey: Color { accent.swatch }
+    var operatorKeyPressed: Color { accent.pressed }
+    var vaultAccent: Color { accent.swatch }
+    var accentForeground: Color { accent.foreground }
+
+    var displayText: Color {
+        isDark ? Color.white : Color(red: 0.10, green: 0.10, blue: 0.12)
+    }
+
+    var secondaryText: Color {
+        isDark
+            ? Color.white.opacity(0.75)
+            : Color(red: 0.36, green: 0.38, blue: 0.42)
+    }
+
+    var primaryText: Color { displayText }
+
+    var vaultBackground: Color {
+        isDark
+            ? Color(red: 0.06, green: 0.07, blue: 0.09)
+            : Color(red: 0.94, green: 0.94, blue: 0.96)
+    }
+
+    var vaultCard: Color {
+        isDark
+            ? Color(red: 0.12, green: 0.13, blue: 0.16)
+            : Color(red: 1.0, green: 1.0, blue: 1.0)
+    }
+
+    var vaultSecondary: Color {
+        isDark
+            ? Color(red: 0.68, green: 0.71, blue: 0.78)
+            : Color(red: 0.36, green: 0.38, blue: 0.42)
+    }
+
+    var digitKeyForeground: Color { isDark ? .white : primaryText }
+    var utilityKeyForeground: Color { .black }
+    var scientificKeyForeground: Color { .black }
+    var onDigitKey: Color { digitKeyForeground }
+
+    var hairline: Color {
+        isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.08)
+    }
+
+    var contrastStroke: Color {
+        isDark ? Color.white.opacity(0.45) : Color.black.opacity(0.40)
+    }
+
+    var chipInactiveFill: Color {
+        isDark ? Color.black.opacity(0.55) : Color.black.opacity(0.12)
+    }
+
+    var selectionOverlay: Color {
+        isDark ? Color.white.opacity(0.2) : Color.black.opacity(0.12)
+    }
+
+    var optionRowFill: Color {
+        isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.05)
+    }
+
+    var optionRowPressedFill: Color {
+        isDark ? Color.white.opacity(0.16) : Color.black.opacity(0.10)
+    }
+}
+
+private struct CalcThemeKey: EnvironmentKey {
+    static let defaultValue = CalcTheme.darkDefault
+}
+
+extension EnvironmentValues {
+    var calcTheme: CalcTheme {
+        get { self[CalcThemeKey.self] }
+        set { self[CalcThemeKey.self] = newValue }
+    }
 }
 
 /// Maps the operator glyphs used as key titles to their SF Symbol equivalents so the
@@ -65,6 +171,7 @@ struct CalcKeyStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorSchemeContrast) private var accessibilityContrast
+    @Environment(\.calcTheme) private var theme
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -83,7 +190,7 @@ struct CalcKeyStyle: ButtonStyle {
             )
             .overlay {
                 if accessibilityContrast == .increased {
-                    Circle().stroke(.white.opacity(0.45), lineWidth: 1)
+                    Circle().stroke(theme.contrastStroke, lineWidth: 1)
                 }
             }
             .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.94 : 1))

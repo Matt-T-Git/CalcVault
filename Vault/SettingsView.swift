@@ -3,6 +3,8 @@ import LocalAuthentication
 
 struct SettingsView: View {
     @Environment(AppSession.self) private var session
+    @Environment(AppearancePreferences.self) private var appearancePreferences
+    @Environment(\.calcTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -48,6 +50,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        @Bindable var appearancePreferences = appearancePreferences
         NavigationStack {
             List {
                 Section {
@@ -62,7 +65,7 @@ struct SettingsView: View {
                         )) {
                             Label(biometricLabel, systemImage: biometricSymbol)
                         }
-                        .tint(CalcTheme.vaultAccent)
+                        .tint(theme.vaultAccent)
                         .disabled(biometricUnavailableReason != nil && !biometricsEnabled)
                     }
                     
@@ -75,7 +78,7 @@ struct SettingsView: View {
                     )) {
                         Label("Screen Capture Protection", systemImage: "eye.slash")
                     }
-                    .tint(CalcTheme.vaultAccent)
+                    .tint(theme.vaultAccent)
                     .accessibilityIdentifier("settings.screenCaptureProtection")
 
                     Button("Change Code") {
@@ -108,7 +111,7 @@ struct SettingsView: View {
 
                 Section {
                     Toggle("Scientific Mode", isOn: $scientificModeEnabled)
-                        .tint(CalcTheme.vaultAccent)
+                        .tint(theme.vaultAccent)
                         .onChange(of: scientificModeEnabled) { _, _ in
                             saveScientificMode()
                         }
@@ -117,6 +120,60 @@ struct SettingsView: View {
                     Text("Calculator")
                 } footer: {
                     Text("Adds advanced scientific functions to the calculator. It is off by default.")
+                }
+
+                Section {
+                    Picker("Appearance", selection: $appearancePreferences.appearance) {
+                        ForEach(AppAppearance.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.appearance")
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        LabeledContent("App Theme", value: appearancePreferences.accent.title)
+
+                        HStack(spacing: 16) {
+                            ForEach(AppAccent.allCases) { accent in
+                                let isSelected = appearancePreferences.accent == accent
+                                Button {
+                                    appearancePreferences.accent = accent
+                                } label: {
+                                    ZStack {
+                                        Circle()
+                                            .fill(accent.swatch)
+                                            .frame(width: 36, height: 36)
+                                        if isSelected {
+                                            Image(systemName: "checkmark")
+                                                .font(.body.weight(.bold))
+                                                .foregroundStyle(accent.foreground)
+                                                .accessibilityHidden(true)
+                                        }
+                                    }
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .overlay {
+                                        if isSelected {
+                                            Circle()
+                                                .stroke(theme.primaryText, lineWidth: 2)
+                                                .padding(1)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(accent.title)
+                                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                                .accessibilityValue(isSelected ? "Selected" : "Not selected")
+                                .accessibilityIdentifier("settings.accent.\(accent.rawValue)")
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("settings.accent")
+                } header: {
+                    Text("Appearance")
+                } footer: {
+                    Text("Dark is the default. System follows the iPhone or iPad appearance.")
+                    Text("App Color changes buttons, tints, and highlights. Backgrounds stay the same.")
                 }
 
                 if session.activeVaultKind == .primary {
@@ -133,7 +190,7 @@ struct SettingsView: View {
                         )) {
                             Label("Enable Decoy Vault", systemImage: "rectangle.on.rectangle")
                         }
-                        .tint(CalcTheme.vaultAccent)
+                        .tint(theme.vaultAccent)
 
                         if session.decoyConfigured {
                             Button {
@@ -148,7 +205,7 @@ struct SettingsView: View {
                         } else {
                             Text("Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault.")
                                 .font(.footnote)
-                                .foregroundStyle(CalcTheme.vaultSecondary)
+                                .foregroundStyle(theme.vaultSecondary)
                         }
                     } header: {
                         Text("Decoy Vault")
@@ -159,7 +216,7 @@ struct SettingsView: View {
 
                 Section {
                     Toggle("Enable Panic Mode", isOn: $panicModeEnabled)
-                        .tint(CalcTheme.vaultAccent)
+                        .tint(theme.vaultAccent)
                         .onChange(of: panicModeEnabled) { _, _ in
                             savePanicSettings()
                         }
@@ -248,7 +305,7 @@ struct SettingsView: View {
                 Section("Danger Zone") {
                     Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault. \n\nThis action cannot be undone.")
                         .font(.footnote)
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
 
                     Button("Erase All \(activeVaultName) Content", role: .destructive) {
                         showWipeConfirm = true
@@ -259,13 +316,13 @@ struct SettingsView: View {
                     Section {
                         Text(message)
                             .font(.footnote)
-                            .foregroundStyle(CalcTheme.vaultSecondary)
+                            .foregroundStyle(theme.vaultSecondary)
                             .accessibilityAddTraits(.isStaticText)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(CalcTheme.vaultBackground)
+            .background(theme.vaultBackground)
             .accessibilityHidden(showWipeConfirm || showDecoyWipeConfirm)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -274,7 +331,6 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
             .sheet(isPresented: $showChangePassword) {
                 changePasswordSheet
             }
@@ -317,7 +373,7 @@ struct SettingsView: View {
                                 Text("This permanently deletes all content stored in the decoy vault.")
                                 Text("The real vault is not affected.")
                                     .fontWeight(.bold)
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(theme.primaryText)
                             }
                         },
                         onCancel: { showDecoyWipeConfirm = false },
@@ -551,6 +607,7 @@ struct SettingsView: View {
 private struct PanicTriggerSettingsView: View {
     @Binding var selection: Set<PanicTrigger>
     let onChange: () -> Void
+    @Environment(\.calcTheme) private var theme
     @State private var infoTrigger: PanicTrigger?
 
     var body: some View {
@@ -571,14 +628,14 @@ private struct PanicTriggerSettingsView: View {
                         )) {
                             Label(trigger.title, systemImage: trigger.systemImage)
                         }
-                        .tint(CalcTheme.vaultAccent)
+                        .tint(theme.vaultAccent)
 
                         Button {
                             infoTrigger = trigger
                         } label: {
                             Image(systemName: "info.circle")
                                 .font(.title3)
-                                .foregroundStyle(CalcTheme.vaultAccent)
+                                .foregroundStyle(theme.vaultAccent)
                                 .frame(width: 30, height: 30)
                         }
                         .buttonStyle(.borderless)
@@ -591,10 +648,9 @@ private struct PanicTriggerSettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(CalcTheme.vaultBackground)
+        .background(theme.vaultBackground)
         .navigationTitle("Panic Triggers")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(item: $infoTrigger) { trigger in
             PanicTriggerInfoView(trigger: trigger)
         }
@@ -603,6 +659,7 @@ private struct PanicTriggerSettingsView: View {
 
 private struct PanicTriggerInfoView: View {
     let trigger: PanicTrigger
+    @Environment(\.calcTheme) private var theme
 
     private var instructions: String {
         switch trigger {
@@ -622,7 +679,7 @@ private struct PanicTriggerInfoView: View {
             VStack(spacing: 24) {
                 Text(trigger.title)
                     .font(.system(size: 25, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.primaryText)
 
                 PanicMotionIllustration(trigger: trigger)
                     .frame(height: 160)
@@ -630,7 +687,7 @@ private struct PanicTriggerInfoView: View {
 
                 Text(instructions)
                     .font(.system(size: 16, design: .rounded))
-                    .foregroundStyle(CalcTheme.vaultSecondary)
+                    .foregroundStyle(theme.vaultSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
                     .accessibilityLabel(instructions)
@@ -639,10 +696,9 @@ private struct PanicTriggerInfoView: View {
             }
             .padding(.top, 28)
             .frame(maxWidth: .infinity)
-            .background(CalcTheme.vaultBackground.ignoresSafeArea())
+            .background(theme.vaultBackground.ignoresSafeArea())
             .navigationTitle("How to use")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .presentationDetents([.medium])
     }
@@ -650,6 +706,7 @@ private struct PanicTriggerInfoView: View {
 
 private struct PanicMotionIllustration: View {
     let trigger: PanicTrigger
+    @Environment(\.calcTheme) private var theme
 
     var body: some View {
         switch trigger {
@@ -661,7 +718,7 @@ private struct PanicMotionIllustration: View {
                 Image(systemName: "arrow.right")
             }
             .font(.system(size: 30, weight: .semibold))
-            .foregroundStyle(CalcTheme.vaultAccent)
+            .foregroundStyle(theme.vaultAccent)
 
         case .faceDown:
             VStack(spacing: 10) {
@@ -672,7 +729,7 @@ private struct PanicMotionIllustration: View {
                 Text("Hold")
                     .font(.headline)
             }
-            .foregroundStyle(CalcTheme.vaultAccent)
+            .foregroundStyle(theme.vaultAccent)
 
         case .flick:
             HStack(spacing: 20) {
@@ -681,7 +738,7 @@ private struct PanicMotionIllustration: View {
                 Image(systemName: "arrow.right")
                     .font(.system(size: 34, weight: .semibold))
             }
-            .foregroundStyle(CalcTheme.vaultAccent)
+            .foregroundStyle(theme.vaultAccent)
 
         case .flip:
             HStack(spacing: 14) {
@@ -700,7 +757,7 @@ private struct PanicMotionIllustration: View {
                         .font(.title3.weight(.semibold))
                 }
             }
-            .foregroundStyle(CalcTheme.vaultAccent)
+            .foregroundStyle(theme.vaultAccent)
         }
     }
 }
@@ -755,7 +812,6 @@ private struct DecoyCodeSheet: View {
                     .disabled(!canSave || isSaving)
                 }
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .presentationDetents([.medium])
     }

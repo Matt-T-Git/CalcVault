@@ -11,6 +11,7 @@ struct TextInputDialog: View {
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
+    @Environment(\.calcTheme) private var theme
     @FocusState private var focused: Bool
     @AccessibilityFocusState private var accessibilityFocused: DialogElement?
 
@@ -32,12 +33,12 @@ struct TextInputDialog: View {
             VStack(spacing: 14) {
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.primaryText)
 
                 if let message {
                     Text(message)
                         .font(.body)
-                        .foregroundStyle(CalcTheme.vaultSecondary)
+                        .foregroundStyle(theme.vaultSecondary)
                         .multilineTextAlignment(.center)
                 }
 
@@ -45,18 +46,18 @@ struct TextInputDialog: View {
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(CalcTheme.digitKey))
-                    .foregroundStyle(.white)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(theme.digitKey))
+                    .foregroundStyle(theme.onDigitKey)
                     .focused($focused)
                     .accessibilityLabel(title)
                     .accessibilityFocused($accessibilityFocused, equals: .input)
 
                 HStack(spacing: 10) {
                     Button(cancelTitle, action: onCancel)
-                        .buttonStyle(PromptButtonStyle(tint: CalcTheme.digitKey))
+                        .buttonStyle(PromptButtonStyle(tint: theme.digitKey, label: theme.onDigitKey))
 
                     Button(confirmTitle, action: onConfirm)
-                        .buttonStyle(PromptButtonStyle(tint: CalcTheme.vaultAccent))
+                        .buttonStyle(PromptButtonStyle(tint: theme.vaultAccent, label: theme.accentForeground))
                         .disabled(!canConfirm)
                         .opacity(canConfirm ? 1 : 0.45)
                 }
@@ -65,11 +66,11 @@ struct TextInputDialog: View {
             .frame(maxWidth: 330)
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(CalcTheme.vaultCard)
+                    .fill(theme.vaultCard)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(.white.opacity(0.08), lineWidth: 1)
+                    .stroke(theme.hairline, lineWidth: 1)
             )
             .padding(.horizontal, 28)
             .accessibilityElement(children: .contain)
@@ -89,11 +90,12 @@ struct TextInputDialog: View {
 
 private struct PromptButtonStyle: ButtonStyle {
     let tint: Color
+    var label: Color = .white
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(label)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .background(

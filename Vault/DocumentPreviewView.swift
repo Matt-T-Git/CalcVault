@@ -7,6 +7,7 @@ struct DocumentPreviewView: View {
     let isActive: Bool
     let store: VaultStore
 
+    @Environment(\.calcTheme) private var theme
     @State private var text: String?
     @State private var previewURL: URL?
     @State private var isLoading = false
@@ -63,7 +64,7 @@ struct DocumentPreviewView: View {
                 VStack(spacing: 16) {
                     Image(systemName: "doc.fill")
                         .font(.system(size: 48, weight: .light))
-                        .foregroundStyle(CalcTheme.vaultAccent)
+                        .foregroundStyle(theme.vaultAccent)
                     Text(item.displayName)
                         .font(.headline)
                         .foregroundStyle(.white)
@@ -72,7 +73,7 @@ struct DocumentPreviewView: View {
                         showQuickLookWarning = true
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(CalcTheme.vaultAccent)
+                    .tint(theme.vaultAccent)
                 }
                 .padding(32)
             }

@@ -31,6 +31,7 @@ struct OptionsDialog<Message: View>: View {
     let options: [OptionsDialogOption]
     var cancelTitle: String = "Cancel"
     let onCancel: () -> Void
+    @Environment(\.calcTheme) private var theme
     @AccessibilityFocusState private var focused: DialogElement?
 
     private enum DialogElement: Hashable {
@@ -47,12 +48,12 @@ struct OptionsDialog<Message: View>: View {
             VStack(spacing: 14) {
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.primaryText)
                     .accessibilityFocused($focused, equals: .title)
 
                 message()
                     .font(.body)
-                    .foregroundStyle(CalcTheme.vaultSecondary)
+                    .foregroundStyle(theme.vaultSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -83,18 +84,18 @@ struct OptionsDialog<Message: View>: View {
 
                 Button(cancelTitle, action: onCancel)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(CalcTheme.vaultSecondary)
+                    .foregroundStyle(theme.vaultSecondary)
                     .padding(.top, 2)
             }
             .padding(22)
             .frame(maxWidth: 340)
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(CalcTheme.vaultCard)
+                    .fill(theme.vaultCard)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(.white.opacity(0.08), lineWidth: 1)
+                    .stroke(theme.hairline, lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.55), radius: 28, y: 14)
             .padding(.horizontal, 24)
@@ -115,16 +116,17 @@ struct OptionsDialog<Message: View>: View {
 private struct OptionRowStyle: ButtonStyle {
     let isDestructive: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.calcTheme) private var theme
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(isDestructive ? Color(red: 1, green: 0.45, blue: 0.4) : .white)
+            .foregroundStyle(isDestructive ? Color(red: 1, green: 0.45, blue: 0.4) : theme.primaryText)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(.white.opacity(configuration.isPressed ? 0.16 : 0.08))
+                    .fill(configuration.isPressed ? theme.optionRowPressedFill : theme.optionRowFill)
             )
             .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.98 : 1))
             .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)

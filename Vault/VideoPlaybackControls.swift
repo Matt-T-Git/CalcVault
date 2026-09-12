@@ -37,6 +37,7 @@ struct VideoPlaybackControls: View {
     var isLandscape = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.calcTheme) private var theme
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
@@ -106,7 +107,7 @@ struct VideoPlaybackControls: View {
                 }
             )
             .frame(minHeight: 44)
-            .tint(CalcTheme.vaultAccent)
+            .tint(theme.vaultAccent)
             .accessibilityLabel("Playback position")
             .accessibilityValue("\(timeLabel(displayTime)) of \(timeLabel(duration))")
             .accessibilityHint("Adjusts the current playback position.")
@@ -261,7 +262,7 @@ struct VideoPlaybackControls: View {
             .foregroundStyle(isActive ? .black : .white)
             .frame(width: diameter, height: diameter)
             .background(
-                Circle().fill(isActive ? CalcTheme.vaultAccent : Color.white.opacity(0.18))
+                Circle().fill(isActive ? theme.vaultAccent : Color.white.opacity(0.18))
             )
             .contentShape(Circle())
     }
