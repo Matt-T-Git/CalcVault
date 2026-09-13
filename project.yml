@@ -5,6 +5,15 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
   developmentLanguage: en
+  knownRegions:
+    - en
+    - Base
+    - es
+    - fr
+    - de
+    - pt-BR
+    - nl
+    - ar
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -26,6 +35,7 @@ settings:
     INFOPLIST_KEY_NSMicrophoneUsageDescription: "Record audio with videos saved to calculator memory"
     CODE_SIGN_STYLE: Automatic
     ENABLE_PREVIEWS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 targets:
   Calc:
     type: application

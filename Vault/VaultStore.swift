@@ -66,16 +66,16 @@ actor VaultStore {
     @discardableResult
     func createFolder(name: String, parentID: UUID? = nil) async throws -> VaultFolder {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Folder name can’t be empty.") }
+        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder(String(localized: "Folder name can’t be empty.")) }
 
         let folder = VaultFolder(name: trimmed, parentID: parentID)
         try await mutateManifest { manifest in
             if let parentID {
                 guard let parent = manifest.folders.first(where: { $0.id == parentID }) else {
-                    throw SecurityError.invalidFolder("Parent folder not found.")
+                    throw SecurityError.invalidFolder(String(localized: "Parent folder not found."))
                 }
                 guard parent.isRoot else {
-                    throw SecurityError.invalidFolder("Folders can only nest one level deep.")
+                    throw SecurityError.invalidFolder(String(localized: "Folders can only nest one level deep."))
                 }
             }
             manifest.folders.append(folder)
@@ -85,11 +85,11 @@ actor VaultStore {
 
     func renameFolder(id: UUID, name: String) async throws {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Folder name can’t be empty.") }
+        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder(String(localized: "Folder name can’t be empty.")) }
 
         try await mutateManifest { manifest in
             guard let index = manifest.folders.firstIndex(where: { $0.id == id }) else {
-                throw SecurityError.invalidFolder("Folder not found.")
+                throw SecurityError.invalidFolder(String(localized: "Folder not found."))
             }
             manifest.folders[index].name = trimmed
         }
@@ -98,7 +98,7 @@ actor VaultStore {
     func deleteFolder(id: UUID) async throws {
         try await mutateManifest { manifest in
             guard manifest.folders.contains(where: { $0.id == id }) else {
-                throw SecurityError.invalidFolder("Folder not found.")
+                throw SecurityError.invalidFolder(String(localized: "Folder not found."))
             }
 
             let removedIDs = Set(
@@ -114,7 +114,7 @@ actor VaultStore {
 
     func renameItem(id: UUID, displayName: String) async throws {
         let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder("Name can’t be empty.") }
+        guard !trimmed.isEmpty else { throw SecurityError.invalidFolder(String(localized: "Name can’t be empty.")) }
 
         try await mutateManifest { manifest in
             guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
@@ -149,7 +149,7 @@ actor VaultStore {
                 throw SecurityError.fileNotFound
             }
             guard !isHidden || manifest.items[index].folderID != nil else {
-                throw SecurityError.invalidFolder("Move this item into a folder before hiding it.")
+                throw SecurityError.invalidFolder(String(localized: "Move this item into a folder before hiding it."))
             }
             manifest.items[index].isHiddenFromLibrary = isHidden
         }
@@ -163,7 +163,7 @@ actor VaultStore {
                 guard manifest.items
                     .filter({ ids.contains($0.id) })
                     .allSatisfy({ $0.folderID != nil }) else {
-                    throw SecurityError.invalidFolder("Move every selected item into a folder before hiding them.")
+                    throw SecurityError.invalidFolder(String(localized: "Move every selected item into a folder before hiding them."))
                 }
             }
             for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
@@ -176,7 +176,7 @@ actor VaultStore {
         try await mutateManifest { manifest in
             if let folderID {
                 guard manifest.folders.contains(where: { $0.id == folderID }) else {
-                    throw SecurityError.invalidFolder("Folder not found.")
+                    throw SecurityError.invalidFolder(String(localized: "Folder not found."))
                 }
             }
             guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
@@ -194,7 +194,7 @@ actor VaultStore {
         try await mutateManifest { manifest in
             if let folderID {
                 guard manifest.folders.contains(where: { $0.id == folderID }) else {
-                    throw SecurityError.invalidFolder("Folder not found.")
+                    throw SecurityError.invalidFolder(String(localized: "Folder not found."))
                 }
             }
             try validateItemIDs(ids, in: manifest)
@@ -260,7 +260,7 @@ actor VaultStore {
         try await mutateManifest { manifest in
             if let folderID {
                 guard manifest.folders.contains(where: { $0.id == folderID }) else {
-                    throw SecurityError.invalidFolder("Folder not found.")
+                    throw SecurityError.invalidFolder(String(localized: "Folder not found."))
                 }
             }
             manifest.items.append(item)

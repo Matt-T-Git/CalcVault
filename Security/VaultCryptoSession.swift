@@ -156,8 +156,8 @@ actor VaultCryptoSession {
         guard config.biometricsEnabled else { throw SecurityError.biometricsNotEnabled }
 
         let context = LAContext()
-        context.localizedReason = "Unlock calculator memory"
-        context.localizedCancelTitle = "Cancel"
+        context.localizedReason = String(localized: "Unlock calculator memory")
+        context.localizedCancelTitle = String(localized: "Cancel")
 
         do {
             let wrapped = try await keychain.loadBiometricWrappedVMK(context: context)

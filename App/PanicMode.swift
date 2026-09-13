@@ -16,10 +16,10 @@ enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendab
 
     var title: String {
         switch self {
-        case .shake: "Shake"
-        case .faceDown: "Face-down hold"
-        case .flick: "Flick"
-        case .flip: "Face-down and back"
+        case .shake: String(localized: "Shake")
+        case .faceDown: String(localized: "Face-down hold")
+        case .flick: String(localized: "Flick")
+        case .flip: String(localized: "Face-down and back")
         }
     }
 
@@ -44,11 +44,11 @@ enum PanicDestination: String, Codable, CaseIterable, Hashable, Identifiable, Se
 
     var title: String {
         switch self {
-        case .calculator: "Calculator decoy"
-        case .safari: "Safari / browser"
-        case .maps: "Maps"
-        case .music: "Music"
-        case .weather: "Weather"
+        case .calculator: String(localized: "Calculator decoy")
+        case .safari: String(localized: "Safari / browser")
+        case .maps: String(localized: "Maps")
+        case .music: String(localized: "Music")
+        case .weather: String(localized: "Weather")
         }
     }
 

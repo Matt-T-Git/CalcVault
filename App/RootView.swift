@@ -37,7 +37,7 @@ struct RootView: View {
                             .accessibilityHidden(true)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Vault temporarily hidden")
+                    .accessibilityLabel(String(localized: "Vault temporarily hidden"))
                     .transition(.opacity)
             }
         }
@@ -64,11 +64,11 @@ struct RootView: View {
             updatePanicMonitor()
             switch newRoute {
             case .calculator:
-                CalcAccessibility.announce("Calculator")
+                CalcAccessibility.announce(String(localized: "Calculator"))
             case .setup:
-                CalcAccessibility.announce("Vault setup")
+                CalcAccessibility.announce(String(localized: "Vault setup"))
             case .vault:
-                CalcAccessibility.announce("Vault")
+                CalcAccessibility.announce(String(localized: "Vault"))
             }
         }
         .onChange(of: session.isUnlocked) { _, _ in

@@ -62,9 +62,9 @@ final class VaultViewModel {
 
         var title: String {
             switch self {
-            case .item: "Rename"
-            case .folder: "Rename Folder"
-            case .newFolder(let parentID): parentID == nil ? "New Folder" : "New Subfolder"
+            case .item: String(localized: "Rename")
+            case .folder: String(localized: "Rename Folder")
+            case .newFolder(let parentID): parentID == nil ? String(localized: "New Folder") : String(localized: "New Subfolder")
             }
         }
 
@@ -78,8 +78,8 @@ final class VaultViewModel {
 
         var confirmTitle: String {
             switch self {
-            case .newFolder: "Create"
-            default: "Save"
+            case .newFolder: String(localized: "Create")
+            default: String(localized: "Save")
             }
         }
     }
@@ -105,17 +105,17 @@ final class VaultViewModel {
 
         var title: String {
             switch self {
-            case .share: "Share outside Memory?"
-            case .saveToPhotos: "Save to Photos?"
-            case .restoreToPhotos: "Restore to Photos?"
+            case .share: String(localized: "Share outside Memory?")
+            case .saveToPhotos: String(localized: "Save to Photos?")
+            case .restoreToPhotos: String(localized: "Restore to Photos?")
             }
         }
 
         var confirmTitle: String {
             switch self {
-            case .share: "Share"
-            case .saveToPhotos: "Save"
-            case .restoreToPhotos: "Restore"
+            case .share: String(localized: "Share")
+            case .saveToPhotos: String(localized: "Save")
+            case .restoreToPhotos: String(localized: "Restore")
             }
         }
 
@@ -205,8 +205,8 @@ final class VaultViewModel {
             await refresh()
             guard generation == stateGeneration else { return }
             notice = item.mediaType == .video
-                ? "Video saved to Memory."
-                : "Photo saved to Memory."
+                ? String(localized: "Video saved to Memory.")
+                : String(localized: "Photo saved to Memory.")
             Haptics.success()
         } catch is CancellationError {
             return
@@ -406,7 +406,7 @@ final class VaultViewModel {
 
         if wasCancelled {
             if successCount > 0 {
-                notice = "Imported \(successCount) item(s) before the import was cancelled."
+                notice = String(localized: "Imported \(successCount) items before the import was cancelled.")
             }
             return
         }
@@ -416,18 +416,18 @@ final class VaultViewModel {
                 pendingDeleteIdentifiers = importedIDs
                 showDeleteOriginals = true
             } else if PHPhotoLibrary.authorizationStatus(for: .readWrite) != .authorized {
-                notice = "Imported. To also remove the originals, allow full photo library access for this app in Settings."
+                notice = String(localized: "Imported. To also remove the originals, allow full photo library access for this app in Settings.")
             }
             Haptics.success()
         } else if successCount > 0 {
-            notice = "Imported \(successCount) item(s). Some selected items could not be imported."
+            notice = String(localized: "Imported \(successCount) items. Some selected items could not be imported.")
             if !importedIDs.isEmpty {
                 pendingDeleteIdentifiers = importedIDs
                 showDeleteOriginals = true
             }
             Haptics.error()
         } else {
-            errorText = "Couldn't import the selected items. Try again."
+            errorText = String(localized: "Couldn't import the selected items. Try again.")
             Haptics.error()
         }
     }
@@ -534,27 +534,25 @@ final class VaultViewModel {
 
         if wasCancelled {
             if !importedSources.isEmpty {
-                notice = "Imported \(importedSources.count) file(s) before the import was cancelled."
+                notice = String(localized: "Imported \(importedSources.count) files before the import was cancelled.")
             }
             return
         }
 
         if failureCount == 0 {
-            notice = importedSources.count == 1
-                ? "Imported 1 file."
-                : "Imported \(importedSources.count) files."
+            notice = String(localized: "Imported \(importedSources.count) files.")
             Haptics.success()
             if !importedSources.isEmpty {
                 pendingFileDeleteURLs = importedSources
                 showDeleteImportedFiles = true
             }
         } else if !importedSources.isEmpty {
-            notice = "Imported \(importedSources.count) file(s). Some selected files could not be imported."
+            notice = String(localized: "Imported \(importedSources.count) files. Some selected files could not be imported.")
             pendingFileDeleteURLs = importedSources
             showDeleteImportedFiles = true
             Haptics.error()
         } else {
-            errorText = "Couldn't import the selected files. Try again."
+            errorText = String(localized: "Couldn't import the selected files. Try again.")
             Haptics.error()
         }
     }
@@ -598,15 +596,14 @@ final class VaultViewModel {
 
         let outcome = await ImportedFileDeleter.shared.deleteOriginals(at: urls)
         if outcome.isCompleteSuccess {
-            let noun = outcome.deleted.count == 1 ? "original" : "originals"
-            notice = "Deleted \(outcome.deleted.count) \(noun) from Files."
+            notice = String(localized: "Deleted \(outcome.deleted.count) originals from Files.")
             showFilesRecentlyDeletedReminder = true
             Haptics.success()
         } else if outcome.deleted.isEmpty {
             Haptics.error()
-            errorText = "Calc could not delete \(outcome.failed.count == 1 ? "that file" : "those files"). They may be read-only or stored somewhere it isn’t allowed to modify, so delete them in the Files app instead."
+            errorText = String(localized: "Calc could not delete those files. They may be read-only or stored somewhere it isn’t allowed to modify, so delete them in the Files app instead.")
         } else {
-            notice = "Deleted \(outcome.deleted.count) of \(outcome.deleted.count + outcome.failed.count). Delete the rest in the Files app — Calc isn’t allowed to modify where they’re stored."
+            notice = String(localized: "Deleted \(outcome.deleted.count) of \(outcome.deleted.count + outcome.failed.count). Delete the rest in the Files app — Calc isn’t allowed to modify where they’re stored.")
             showFilesRecentlyDeletedReminder = true
             Haptics.warning()
         }
@@ -625,7 +622,7 @@ final class VaultViewModel {
     func refreshAfterEdit(of item: VaultItem) async {
         thumbnailCache[item.id] = nil
         await refresh()
-        notice = "Photo updated."
+        notice = String(localized: "Photo updated.")
     }
 
     func loadThumbnails(for items: [VaultItem]) async {
@@ -671,7 +668,7 @@ final class VaultViewModel {
             showRecentlyDeletedReminder = true
         } catch PhotoLibraryDeleter.DeletionError.cancelled {
             // User declined the system confirmation.
-            notice = "Deletion cancelled. Originals were kept."
+            notice = String(localized: "Deletion cancelled. Originals were kept.")
         } catch {
             Haptics.error()
             errorText = error.localizedDescription
@@ -700,7 +697,7 @@ final class VaultViewModel {
         do {
             try await store.setFavorite(id: item.id, !item.isFavorite)
             await refresh()
-            notice = item.isFavorite ? "Removed from Favourites." : "Added to Favourites."
+            notice = item.isFavorite ? String(localized: "Removed from Favourites.") : String(localized: "Added to Favourites.")
             Haptics.keyTap()
         } catch {
             errorText = error.localizedDescription
@@ -713,8 +710,8 @@ final class VaultViewModel {
             try await store.setHiddenFromLibrary(id: item.id, hidden)
             await refresh()
             notice = hidden
-                ? "Hidden from All and Favourites."
-                : "Shown in All and Favourites."
+                ? String(localized: "Hidden from All and Favourites.")
+                : String(localized: "Shown in All and Favourites.")
             Haptics.keyTap()
         } catch {
             errorText = error.localizedDescription
@@ -727,9 +724,9 @@ final class VaultViewModel {
             try await store.moveItem(id: item.id, folderID: folderID)
             await refresh()
             if let folderID, let folder = folder(withID: folderID) {
-                notice = "Moved to \(folder.name)."
+                notice = String(localized: "Moved to \(folder.name).")
             } else {
-                notice = "Removed from folder."
+                notice = String(localized: "Removed from folder.")
             }
             Haptics.success()
         } catch {
@@ -747,13 +744,10 @@ final class VaultViewModel {
             try await store.moveItems(ids: Set(items.map(\.id)), folderID: folderID)
             guard generation == stateGeneration else { return }
             await refresh()
-            let noun = items.count == 1 ? "item" : "items"
             if let folderID, let folder = folder(withID: folderID) {
-                notice = "Moved \(items.count) \(noun) to \(folder.name)."
+                notice = String(localized: "Moved \(items.count) items to \(folder.name).")
             } else {
-                notice = items.count == 1
-                    ? "Removed 1 item from its folder."
-                    : "Removed \(items.count) items from their folders."
+                notice = String(localized: "Removed \(items.count) items from their folders.")
             }
             Haptics.success()
         } catch is CancellationError {
@@ -775,10 +769,9 @@ final class VaultViewModel {
             try await store.setFavorite(ids: Set(items.map(\.id)), isFavourite)
             guard generation == stateGeneration else { return }
             await refresh()
-            let noun = items.count == 1 ? "item" : "items"
             notice = isFavourite
-                ? "Added \(items.count) \(noun) to Favourites."
-                : "Removed \(items.count) \(noun) from Favourites."
+                ? String(localized: "Added \(items.count) items to Favourites.")
+                : String(localized: "Removed \(items.count) items from Favourites.")
             Haptics.success()
         } catch is CancellationError {
             return
@@ -799,10 +792,9 @@ final class VaultViewModel {
             try await store.setHiddenFromLibrary(ids: Set(items.map(\.id)), isHidden)
             guard generation == stateGeneration else { return }
             await refresh()
-            let noun = items.count == 1 ? "item" : "items"
             notice = isHidden
-                ? "Hidden \(items.count) \(noun) from All and Favourites."
-                : "Shown \(items.count) \(noun) in All and Favourites."
+                ? String(localized: "Hidden \(items.count) items from All and Favourites.")
+                : String(localized: "Shown \(items.count) items in All and Favourites.")
             Haptics.success()
         } catch is CancellationError {
             return
@@ -827,8 +819,7 @@ final class VaultViewModel {
                 thumbnailCache[id] = nil
             }
             await refresh()
-            let noun = items.count == 1 ? "item" : "items"
-            notice = "Deleted \(items.count) \(noun) from Memory."
+            notice = String(localized: "Deleted \(items.count) items from Memory.")
             Haptics.warning()
         } catch is CancellationError {
             return
@@ -847,14 +838,14 @@ final class VaultViewModel {
             switch target {
             case .item(let item):
                 try await store.renameItem(id: item.id, displayName: trimmed)
-                notice = "Renamed."
+                notice = String(localized: "Renamed.")
             case .folder(let folder):
                 try await store.renameFolder(id: folder.id, name: trimmed)
-                notice = "Folder renamed."
+                notice = String(localized: "Folder renamed.")
             case .newFolder(let parentID):
                 let folder = try await store.createFolder(name: trimmed, parentID: parentID)
                 libraryFilter = .folder(folder.id)
-                notice = "Folder created."
+                notice = String(localized: "Folder created.")
             }
             await refresh()
             Haptics.success()
@@ -922,7 +913,7 @@ final class VaultViewModel {
         } catch {
             await refresh()
             if processed > 0 {
-                notice = "Operation partially completed: \(processed) of \(affected.count) item(s) processed. Try again for the remaining items."
+                notice = String(localized: "Operation partially completed: \(processed) of \(affected.count) items processed. Try again for the remaining items.")
             } else {
                 errorText = error.localizedDescription
             }
@@ -931,21 +922,20 @@ final class VaultViewModel {
     }
 
     private func deletionNotice(for disposition: FolderItemDisposition, count: Int) -> String {
-        let noun = count == 1 ? "item" : "items"
         switch disposition {
         case .unfile:
             return count == 0
-                ? "Folder deleted."
-                : "Folder deleted. \(count) \(noun) kept in Memory."
+                ? String(localized: "Folder deleted.")
+                : String(localized: "Folder deleted. \(count) items kept in Memory.")
         case .moveTo(let destination):
             if let destination, let folder = folder(withID: destination) {
-                return "Folder deleted. \(count) \(noun) moved to \(folder.name)."
+                return String(localized: "Folder deleted. \(count) items moved to \(folder.name).")
             }
-            return "Folder deleted. \(count) \(noun) kept in Memory."
+            return String(localized: "Folder deleted. \(count) items kept in Memory.")
         case .restoreToPhotos:
-            return "Folder deleted. \(count) \(noun) restored to Photos."
+            return String(localized: "Folder deleted. \(count) items restored to Photos.")
         case .deleteItems:
-            return "Folder and \(count) \(noun) deleted."
+            return String(localized: "Folder and \(count) items deleted.")
         }
     }
 
@@ -998,7 +988,7 @@ final class VaultViewModel {
         reportBulkExport(
             completed: restored,
             total: items.count,
-            successVerb: "restored to Photos and removed from Memory",
+            kind: .restored,
             lastError: lastError
         )
         if restored == items.count {
@@ -1053,7 +1043,7 @@ final class VaultViewModel {
         reportBulkExport(
             completed: saved,
             total: items.count,
-            successVerb: "saved to Photos",
+            kind: .saved,
             lastError: lastError
         )
         if saved == items.count {
@@ -1069,21 +1059,35 @@ final class VaultViewModel {
         Task { await VaultTempExport.removeTempFiles(urls) }
     }
 
+    private enum BulkExportKind {
+        case restored
+        case saved
+    }
+
     private func reportBulkExport(
         completed: Int,
         total: Int,
-        successVerb: String,
+        kind: BulkExportKind,
         lastError: Error?
     ) {
-        let noun = completed == 1 ? "item" : "items"
         if completed == total {
-            notice = "\(completed) \(noun) \(successVerb)."
+            switch kind {
+            case .restored:
+                notice = String(localized: "\(completed) items restored to Photos and removed from Memory.")
+            case .saved:
+                notice = String(localized: "\(completed) items saved to Photos.")
+            }
         } else if completed > 0 {
-            notice = "\(completed) of \(total) items \(successVerb). The remaining items could not be processed."
+            switch kind {
+            case .restored:
+                notice = String(localized: "\(completed) of \(total) items restored to Photos and removed from Memory. The remaining items could not be processed.")
+            case .saved:
+                notice = String(localized: "\(completed) of \(total) items saved to Photos. The remaining items could not be processed.")
+            }
         } else if let lastError {
             errorText = lastError.localizedDescription
         } else {
-            notice = "Operation cancelled."
+            notice = String(localized: "Operation cancelled.")
         }
     }
 
@@ -1097,9 +1101,9 @@ final class VaultViewModel {
             let seconds = VaultConfig.load(from: paths).clipboardClearSeconds
             SecurePasteboard.copyImage(image, clearAfter: seconds)
             if seconds > 0 {
-                notice = "Copied. Clipboard clears in \(Self.formatTTL(seconds))."
+                notice = String(localized: "Copied. Clipboard clears in \(Self.formatTTL(seconds)).")
             } else {
-                notice = "Copied to clipboard."
+                notice = String(localized: "Copied to clipboard.")
             }
             Haptics.success()
         } catch {

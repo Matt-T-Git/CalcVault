@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(\.calcTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
 
     @State private var biometricsEnabled = false
     @State private var biometricType: LABiometryType = .none
@@ -138,7 +139,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         LabeledContent("App Color", value: appearancePreferences.accent.title)
 
-                        AccentChipFlow(spacing: 12) {
+                        AccentChipFlow(spacing: 12, layoutDirection: layoutDirection) {
                             ForEach(AppAccent.allCases) { accent in
                                 let isSelected = appearancePreferences.accent == accent
                                 Button {
@@ -497,7 +498,7 @@ struct SettingsView: View {
             config.videoPlaybackRate = videoPlaybackRate
             try config.save(to: session.activePaths)
         } catch {
-            message = "Could not save slideshow settings: \(error.localizedDescription)"
+            message = String(localized: "Could not save slideshow settings: \(error.localizedDescription)")
         }
     }
 
@@ -507,10 +508,10 @@ struct SettingsView: View {
             config.clipboardClearSeconds = clipboardClearSeconds
             try config.save(to: session.activePaths)
             message = clipboardClearSeconds == 0
-                ? "Clipboard auto-clear off. Copies still clear when Memory locks."
-                : "Clipboard will clear after \(VaultConfig.clipboardTTLOptions.first { $0.seconds == clipboardClearSeconds }?.label.lowercased() ?? "\(clipboardClearSeconds)s")."
+                ? String(localized: "Clipboard auto-clear off. Copies still clear when Memory locks.")
+                : String(localized: "Clipboard will clear after \(VaultConfig.clipboardTTLOptions.first { $0.seconds == clipboardClearSeconds }?.label.lowercased() ?? "\(clipboardClearSeconds)s").")
         } catch {
-            message = "Could not save clipboard settings: \(error.localizedDescription)"
+            message = String(localized: "Could not save clipboard settings: \(error.localizedDescription)")
         }
     }
 
@@ -521,11 +522,11 @@ struct SettingsView: View {
             try config.save(to: session.activePaths)
             session.refreshConfig()
             message = screenCaptureProtectionEnabled
-                ? "Screen capture protection enabled."
-                : "Screen capture protection disabled."
+                ? String(localized: "Screen capture protection enabled.")
+                : String(localized: "Screen capture protection disabled.")
         } catch {
             screenCaptureProtectionEnabled = session.screenCaptureProtectionEnabled
-            message = "Could not save screen capture protection: \(error.localizedDescription)"
+            message = String(localized: "Could not save screen capture protection: \(error.localizedDescription)")
         }
     }
 
@@ -538,7 +539,7 @@ struct SettingsView: View {
             try config.save(to: session.activePaths)
             session.refreshConfig()
         } catch {
-            message = "Could not save panic settings: \(error.localizedDescription)"
+            message = String(localized: "Could not save panic settings: \(error.localizedDescription)")
         }
     }
 
@@ -550,8 +551,8 @@ struct SettingsView: View {
             session.refreshConfig()
         } catch {
             scientificModeEnabled = session.scientificModeEnabled
-            message = "Could not save calculator settings: \(error.localizedDescription)"
-            CalcAccessibility.announce(message ?? "Could not save calculator settings.")
+            message = String(localized: "Could not save calculator settings: \(error.localizedDescription)")
+            CalcAccessibility.announce(message ?? String(localized: "Could not save calculator settings."))
         }
     }
 
@@ -560,8 +561,8 @@ struct SettingsView: View {
             try session.updateAutoLockSeconds(seconds)
         } catch {
             autoLockSeconds = session.autoLockSeconds
-            message = "Could not save auto-lock settings: \(error.localizedDescription)"
-            CalcAccessibility.announce(message ?? "Could not save auto-lock settings.")
+            message = String(localized: "Could not save auto-lock settings: \(error.localizedDescription)")
+            CalcAccessibility.announce(message ?? String(localized: "Could not save auto-lock settings."))
         }
     }
 
@@ -596,7 +597,7 @@ struct SettingsView: View {
             newPassword = ""
             confirmPassword = ""
             showChangePassword = false
-            message = "Code updated."
+            message = String(localized: "Code updated.")
             Haptics.success()
         } catch {
             message = error.localizedDescription
@@ -620,7 +621,7 @@ struct SettingsView: View {
         do {
             try await session.wipeDecoyVault()
             decoyModeEnabled = false
-            message = "Decoy vault erased."
+            message = String(localized: "Decoy vault erased.")
             Haptics.warning()
         } catch {
             message = error.localizedDescription
@@ -645,6 +646,7 @@ private extension View {
 
 private struct AccentChipFlow: Layout {
     var spacing: CGFloat = 12
+    var layoutDirection: LayoutDirection = .leftToRight
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         layout(in: proposal.width ?? 0, subviews: subviews).size
@@ -653,7 +655,11 @@ private struct AccentChipFlow: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let frames = layout(in: bounds.width, subviews: subviews).frames
         for (index, subview) in subviews.enumerated() {
-            subview.place(at: CGPoint(x: bounds.minX + frames[index].minX, y: bounds.minY + frames[index].minY), proposal: ProposedViewSize(frames[index].size))
+            var frame = frames[index]
+            if layoutDirection == .rightToLeft, bounds.width > 0 {
+                frame.origin.x = bounds.width - frame.maxX
+            }
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
         }
     }
 
@@ -741,13 +747,13 @@ private struct PanicTriggerInfoView: View {
     private var instructions: String {
         switch trigger {
         case .shake:
-            "Give the device a firm shake while Memory is open."
+            String(localized: "Give the device a firm shake while Memory is open.")
         case .faceDown:
-            "Place the screen face-down and keep it there for about 1.5 seconds."
+            String(localized: "Place the screen face-down and keep it there for about 1.5 seconds.")
         case .flick:
-            "Make one sharp, forceful flick of the device."
+            String(localized: "Make one sharp, forceful flick of the device.")
         case .flip:
-            "Turn the screen face-down, then face-up again within about 1.25 seconds."
+            String(localized: "Turn the screen face-down, then face-up again within about 1.25 seconds.")
         }
     }
 

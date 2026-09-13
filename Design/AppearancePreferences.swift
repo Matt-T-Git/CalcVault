@@ -10,9 +10,9 @@ enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .dark: "Dark"
-        case .light: "Light"
-        case .system: "System"
+        case .dark: String(localized: "Dark")
+        case .light: String(localized: "Light")
+        case .system: String(localized: "System")
         }
     }
 
@@ -41,12 +41,12 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .orange: "Orange"
-        case .red: "Red"
-        case .blue: "Blue"
-        case .teal: "Teal"
-        case .green: "Green"
-        case .purple: "Purple"
+        case .orange: String(localized: "Orange")
+        case .red: String(localized: "Red")
+        case .blue: String(localized: "Blue")
+        case .teal: String(localized: "Teal")
+        case .green: String(localized: "Green")
+        case .purple: String(localized: "Purple")
         }
     }
 

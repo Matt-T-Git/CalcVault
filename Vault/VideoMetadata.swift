@@ -64,13 +64,13 @@ enum VideoMetadataReader {
         }
 
         if !cameraFields.isEmpty {
-            sections.append(.init(title: "Camera", fields: uniqueFields(cameraFields)))
+            sections.append(.init(title: String(localized: "Camera"), fields: uniqueFields(cameraFields)))
         }
         if !locationFields.isEmpty {
-            sections.append(.init(title: "Location", fields: uniqueFields(locationFields)))
+            sections.append(.init(title: String(localized: "Location"), fields: uniqueFields(locationFields)))
         }
         if !otherFields.isEmpty {
-            sections.append(.init(title: "Details", fields: uniqueFields(otherFields).prefix(20).map { $0 }))
+            sections.append(.init(title: String(localized: "Details"), fields: uniqueFields(otherFields).prefix(20).map { $0 }))
         }
 
         return sections
@@ -81,7 +81,7 @@ enum VideoMetadataReader {
 
         let duration = try await asset.load(.duration)
         if duration.isNumeric, !duration.isIndefinite {
-            fields.append(.init(label: "Duration", value: formatDuration(duration.seconds)))
+            fields.append(.init(label: String(localized: "Duration"), value: formatDuration(duration.seconds)))
         }
 
         if let track = try await asset.loadTracks(withMediaType: .video).first {
@@ -91,26 +91,26 @@ enum VideoMetadataReader {
             let width = abs(rendered.width)
             let height = abs(rendered.height)
             if width > 0, height > 0 {
-                fields.append(.init(label: "Resolution", value: "\(Int(width)) × \(Int(height))"))
+                fields.append(.init(label: String(localized: "Resolution"), value: "\(Int(width)) × \(Int(height))"))
             }
 
             let fps = try await track.load(.nominalFrameRate)
             if fps > 0 {
-                fields.append(.init(label: "Frame rate", value: String(format: "%.2f fps", fps)))
+                fields.append(.init(label: String(localized: "Frame rate"), value: String(format: "%.2f fps", fps)))
             }
 
             let bitrate = try await track.load(.estimatedDataRate)
             if bitrate > 0 {
-                fields.append(.init(label: "Video bitrate", value: ByteCountFormatter.string(fromByteCount: Int64(bitrate / 8), countStyle: .memory) + "/s"))
+                fields.append(.init(label: String(localized: "Video bitrate"), value: ByteCountFormatter.string(fromByteCount: Int64(bitrate / 8), countStyle: .memory) + "/s"))
             }
         }
 
         fields.append(.init(
-            label: "File size",
+            label: String(localized: "File size"),
             value: ByteCountFormatter.string(fromByteCount: byteCount, countStyle: .file)
         ))
 
-        return fields.isEmpty ? nil : ImageMetadataSection(title: "Video", fields: fields)
+        return fields.isEmpty ? nil : ImageMetadataSection(title: String(localized: "Video"), fields: fields)
     }
 
     private static func stringValue(for item: AVMetadataItem) async throws -> String? {
@@ -143,14 +143,14 @@ enum VideoMetadataReader {
 
     private static func friendlyLabel(for key: String) -> String {
         let lowered = key.lowercased()
-        if lowered.contains("creationdate") || lowered.contains("creation_date") { return "Created" }
-        if lowered.contains("make") { return "Make" }
-        if lowered.contains("model") { return "Model" }
-        if lowered.contains("software") { return "Software" }
-        if lowered.contains("location") || lowered.contains("iso6709") { return "Location" }
-        if lowered.contains("artist") { return "Artist" }
-        if lowered.contains("description") { return "Description" }
-        if lowered.contains("title") { return "Title" }
+        if lowered.contains("creationdate") || lowered.contains("creation_date") { return String(localized: "Created") }
+        if lowered.contains("make") { return String(localized: "Make") }
+        if lowered.contains("model") { return String(localized: "Model") }
+        if lowered.contains("software") { return String(localized: "Software") }
+        if lowered.contains("location") || lowered.contains("iso6709") { return String(localized: "Location") }
+        if lowered.contains("artist") { return String(localized: "Artist") }
+        if lowered.contains("description") { return String(localized: "Description") }
+        if lowered.contains("title") { return String(localized: "Title") }
         if let last = key.split(separator: "/").last {
             return last
                 .replacingOccurrences(of: "com.apple.quicktime.", with: "")

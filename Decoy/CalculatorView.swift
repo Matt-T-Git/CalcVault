@@ -65,6 +65,7 @@ struct IPhoneCalculatorView: View {
                             : Self.keySpacing
                     )
                 }
+                .environment(\.layoutDirection, .leftToRight)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(.bottom, 10)

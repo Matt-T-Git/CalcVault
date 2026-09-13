@@ -29,38 +29,56 @@ enum SecurityError: Error, LocalizedError, Sendable {
 
     var errorDescription: String? {
         switch self {
-        case .keyDerivationFailed: return "Could not derive encryption key."
-        case .passwordTooShort: return "Use at least 8 characters for your code."
-        case .encryptionFailed: return "Encryption failed."
-        case .decryptionFailed: return "Decryption failed."
-        case .invalidPassword: return "Incorrect password."
-        case .decoyPasswordMatchesPrimary: return "The decoy code must be different from the real vault code."
-        case .keychain(let status): return "Keychain error (\(status))."
-        case .notSetup: return "Vault is not set up."
-        case .alreadySetup: return "Vault is already set up."
-        case .biometricsUnavailable: return "Biometrics unavailable."
-        case .biometricsNotEnabled: return "Biometrics not enabled."
-        case .biometricsCancelled: return "Biometric unlock was cancelled."
-        case .biometricsFailed: return "Biometric unlock failed. Try again or use your code."
-        case .sessionLocked: return "Session is locked."
-        case .fileNotFound: return "File not found."
-        case .invalidBlob: return "Invalid encrypted data."
-        case .rateLimited(let seconds): return "Too many attempts. Try again in \(seconds)s."
-        case .accessControlCreationFailed(let reason): return "Could not create biometric protection: \(reason)"
-        case .invalidFolder(let reason): return reason
+        case .keyDerivationFailed:
+            String(localized: "Could not derive encryption key.")
+        case .passwordTooShort:
+            String(localized: "Use at least 8 characters for your code.")
+        case .encryptionFailed:
+            String(localized: "Encryption failed.")
+        case .decryptionFailed:
+            String(localized: "Decryption failed.")
+        case .invalidPassword:
+            String(localized: "Incorrect password.")
+        case .decoyPasswordMatchesPrimary:
+            String(localized: "The decoy code must be different from the real vault code.")
+        case .keychain(let status):
+            String(localized: "Keychain error (\(status)).")
+        case .notSetup:
+            String(localized: "Vault is not set up.")
+        case .alreadySetup:
+            String(localized: "Vault is already set up.")
+        case .biometricsUnavailable:
+            String(localized: "Biometrics unavailable.")
+        case .biometricsNotEnabled:
+            String(localized: "Biometrics not enabled.")
+        case .biometricsCancelled:
+            String(localized: "Biometric unlock was cancelled.")
+        case .biometricsFailed:
+            String(localized: "Biometric unlock failed. Try again or use your code.")
+        case .sessionLocked:
+            String(localized: "Session is locked.")
+        case .fileNotFound:
+            String(localized: "File not found.")
+        case .invalidBlob:
+            String(localized: "Invalid encrypted data.")
+        case .rateLimited(let seconds):
+            String(localized: "Too many attempts. Try again in \(seconds) seconds.")
+        case .accessControlCreationFailed(let reason):
+            String(localized: "Could not create biometric protection: \(reason)")
+        case .invalidFolder(let reason):
+            reason
         case .photoLibraryAccessDenied:
-            // iOS only prompts once, so after a denial the user has to be sent to Settings.
-            return "Photos access is off. Turn it on in Settings › Privacy & Security › Photos to save items back to your library."
+            String(localized: "Photos access is off. Open Settings to allow Photos access so you can save items back to your library.")
         case .cameraUnavailable:
-            return "Camera isn’t available on this device."
+            String(localized: "Camera isn’t available on this device.")
         case .cameraAccessDenied:
-            return "Camera access is off. Turn it on in Settings › Privacy & Security › Camera to take photos and videos."
+            String(localized: "Camera access is off. Open Settings to allow Camera access so you can take photos and videos.")
         case .unsupportedFile:
-            return "This item is not a regular file or is not supported."
+            String(localized: "This item is not a regular file or is not supported.")
         case .previewUnavailable:
-            return "A preview is not available for this file."
+            String(localized: "A preview is not available for this file.")
         case .textPreviewTooLarge:
-            return "This text file is too large to preview safely. You can still share or export it."
+            String(localized: "This text file is too large to preview safely. You can still share or export it.")
         }
     }
 }

@@ -106,7 +106,7 @@ final class AppSession {
         let outcome = try await primarySession.setup(password: password, enableBiometrics: enableBiometrics)
         refreshConfig()
         if enableBiometrics, !outcome.biometricsEnabled {
-            statusMessage = "Face ID could not be enabled: \(outcome.biometricFailure ?? "unknown error"). You can retry from Settings."
+            statusMessage = String(localized: "Face ID could not be enabled: \(outcome.biometricFailure ?? String(localized: "unknown error")). You can retry from Settings.")
         }
         activeVaultKind = .primary
         isUnlocked = true
@@ -254,7 +254,7 @@ final class AppSession {
             route = .calculator
             statusMessage = nil
         }
-        CalcAccessibility.announce("Vault locked")
+        CalcAccessibility.announce(String(localized: "Vault locked"))
 
         await primarySession.lock()
         await decoySession.lock()

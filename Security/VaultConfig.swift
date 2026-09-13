@@ -75,13 +75,15 @@ struct VaultConfig: Codable, Sendable {
     )
 
     /// Preset options for the Settings picker.
-    static let clipboardTTLOptions: [(label: String, seconds: Int)] = [
-        ("Off", 0),
-        ("30 seconds", 30),
-        ("1 minute", 60),
-        ("5 minutes", 300),
-        ("15 minutes", 900)
-    ]
+    static var clipboardTTLOptions: [(label: String, seconds: Int)] {
+        [
+            (String(localized: "Off"), 0),
+            (String(localized: "30 seconds"), 30),
+            (String(localized: "1 minute"), 60),
+            (String(localized: "5 minutes"), 300),
+            (String(localized: "15 minutes"), 900)
+        ]
+    }
 
     private enum CodingKeys: String, CodingKey {
         case biometricsEnabled

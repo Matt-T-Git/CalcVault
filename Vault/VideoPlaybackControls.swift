@@ -37,6 +37,7 @@ struct VideoPlaybackControls: View {
     var isLandscape = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.calcTheme) private var theme
 
     @State private var duration: Double = 0
@@ -179,11 +180,16 @@ struct VideoPlaybackControls: View {
                 .opacity(skipFeedbackIsVisible ? 1 : 0)
                 .scaleEffect(reduceMotion ? 1 : (skipFeedbackIsVisible ? 1 : 0.82))
                 .offset(
-                    x: forward ? buttonCentre + travel : -buttonCentre - travel,
+                    x: skipBadgeX(forward: forward, buttonCentre: buttonCentre, travel: travel),
                     y: -Self.skipFeedbackLift - travel
                 )
                 .accessibilityHidden(true)
         }
+    }
+
+    private func skipBadgeX(forward: Bool, buttonCentre: CGFloat, travel: CGFloat) -> CGFloat {
+        let ltr = forward ? buttonCentre + travel : -buttonCentre - travel
+        return layoutDirection == .rightToLeft ? -ltr : ltr
     }
 
     private func skipButton(forward: Bool) -> some View {
@@ -199,7 +205,11 @@ struct VideoPlaybackControls: View {
             )
         }
         .frame(width: Self.skipDiameter, height: Self.skipDiameter)
-        .accessibilityLabel(forward ? "Skip forward \(seconds) seconds" : "Skip back \(seconds) seconds")
+        .accessibilityLabel(
+            forward
+                ? String(localized: "Skip forward \(seconds) seconds")
+                : String(localized: "Skip back \(seconds) seconds")
+        )
         .accessibilityIdentifier(forward ? "media.skipForward" : "media.skipBack")
     }
 

@@ -11,13 +11,13 @@ enum PhotoLibraryDeleter {
         var errorDescription: String? {
             switch self {
             case .notAuthorized:
-                return "Full photo library access is required to delete originals. Enable it in Settings."
+                String(localized: "Full photo library access is required to delete originals. Enable it in Settings.")
             case .assetsNotFound:
-                return "Could not find the original items in the photo library."
+                String(localized: "Could not find the original items in the photo library.")
             case .cancelled:
-                return "Deletion cancelled."
+                String(localized: "Deletion cancelled.")
             case .failed(let reason):
-                return "Could not delete originals: \(reason)"
+                String(localized: "Could not delete originals: \(reason)")
             }
         }
     }

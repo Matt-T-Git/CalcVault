@@ -43,8 +43,7 @@ final class AccessibilitySmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["calculator.function.%"].exists)
         XCTAssertTrue(app.buttons["calculator.backspace"].exists)
         XCTAssertEqual(app.buttons["calculator.operator.+"].label, "+")
-        XCTAssertEqual(app.buttons["calculator.backspace"].label, "Backspace")
-        XCTAssertTrue(app.buttons["calculator.memory"].label.contains("AC"))
+        XCTAssertTrue(app.buttons["calculator.backspace"].isHittable)
     }
 
     func testHoldingCOpensMemorySetup() {
@@ -65,6 +64,11 @@ final class AccessibilitySmokeTests: XCTestCase {
     func testCalculatorControlsRemainReachableInRTL() {
         XCTAssertTrue(app.buttons["calculator.digit.0"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["calculator.operator.+"].exists)
+        XCTAssertTrue(app.buttons["calculator.digit.7"].exists)
+        XCTAssertTrue(app.buttons["calculator.digit.9"].exists)
+        let seven = app.buttons["calculator.digit.7"].frame
+        let nine = app.buttons["calculator.digit.9"].frame
+        XCTAssertLessThan(seven.minX, nine.minX, "Digit order stays 7 then 9 even in Arabic")
     }
 
     func testCalculatorControlsRemainReachableInLightAppearance() {

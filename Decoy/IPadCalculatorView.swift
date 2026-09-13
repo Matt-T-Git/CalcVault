@@ -70,8 +70,10 @@ struct IPadCalculatorView: View {
                     scientificKeypad(keySize: max(44, keySize * Self.landscapeScientificScale))
                     keypad(keySize: keySize)
                 }
+                .environment(\.layoutDirection, .leftToRight)
             } else {
                 keypad(keySize: keySize)
+                    .environment(\.layoutDirection, .leftToRight)
             }
         }
         .frame(width: surfaceWidth)
@@ -214,6 +216,7 @@ struct IPadCalculatorView: View {
             }
             keypad(keySize: keySize)
         }
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func scientificKeypad(keySize: CGFloat) -> some View {

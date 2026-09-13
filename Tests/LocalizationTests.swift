@@ -1,0 +1,44 @@
+import XCTest
+@testable import Calc
+
+@MainActor
+final class LocalizationTests: XCTestCase {
+    func testCommonChromeLooksUpCatalog() {
+        XCTAssertEqual(String(localized: "Cancel"), "Cancel")
+        XCTAssertEqual(String(localized: "Settings"), "Settings")
+        XCTAssertEqual(String(localized: "Memory"), "Memory")
+        XCTAssertEqual(String(localized: "Vault"), "Vault")
+    }
+
+    func testSecurityErrorsUseLocalizedCopy() {
+        XCTAssertEqual(SecurityError.invalidPassword.localizedDescription, "Incorrect password.")
+        XCTAssertTrue(SecurityError.photoLibraryAccessDenied.localizedDescription.contains("Open Settings"))
+        XCTAssertTrue(SecurityError.cameraAccessDenied.localizedDescription.contains("Open Settings"))
+        XCTAssertTrue(
+            SecurityError.rateLimited(secondsRemaining: 1).localizedDescription.contains("1")
+        )
+    }
+
+    func testEnumTitlesAreLocalized() {
+        XCTAssertEqual(AppAppearance.dark.title, "Dark")
+        XCTAssertEqual(AppAccent.red.title, "Red")
+        XCTAssertEqual(PanicTrigger.shake.title, "Shake")
+        XCTAssertEqual(PanicDestination.calculator.title, "Calculator decoy")
+    }
+
+    func testPluralNoticesFormatCount() {
+        let one = String(localized: "Deleted \(1) items from Memory.")
+        let many = String(localized: "Deleted \(4) items from Memory.")
+        XCTAssertTrue(one.contains("1"))
+        XCTAssertTrue(many.contains("4"))
+        XCTAssertNotEqual(one, many)
+    }
+
+    func testSpanishBundleTranslatesCancel() throws {
+        guard let path = Bundle(for: AppearancePreferences.self).path(forResource: "es", ofType: "lproj"),
+              let bundle = Bundle(path: path) else {
+            throw XCTSkip("Spanish localization not copied into the test host")
+        }
+        XCTAssertEqual(bundle.localizedString(forKey: "Cancel", value: "MISSING", table: nil), "Cancelar")
+    }
+}
