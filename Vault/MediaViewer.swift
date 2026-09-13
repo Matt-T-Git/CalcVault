@@ -96,9 +96,13 @@ struct MediaViewer: View {
         favoriteIDs.contains(currentItem.id)
     }
 
+    private var isPlayingAudio: Bool {
+        currentItem.mediaType == .audio
+    }
+
     @ViewBuilder
     private var brightnessOverlay: some View {
-        if showBrightness, activePlayer != nil, !isImmersive {
+        if showBrightness, activePlayer != nil, !isImmersive, !isPlayingAudio {
             VerticalLevelSlider(
                 value: $brightness,
                 icon: "sun.max.fill",
@@ -167,7 +171,8 @@ struct MediaViewer: View {
                     showBrightness: $showBrightness,
                     videoFillsScreen: $videoFillsScreen,
                     onInteraction: { chromeInteractionToken = UUID() },
-                    isLandscape: isLandscape
+                    isLandscape: isLandscape,
+                    includesVideoChrome: !isPlayingAudio
                 )
                 .id(ObjectIdentifier(activePlayer))
                 .padding(.bottom, 10)
@@ -243,6 +248,10 @@ struct MediaViewer: View {
         }
         .onChange(of: currentIndex) { _, _ in
             isPageZoomed = false
+            if !isPlayingAudio {
+                showBrightness = false
+                VaultForegroundAudioSession.deactivate()
+            }
             // Each new item starts with its chrome visible, otherwise the previous item's
             // auto-hide carries over and the new video appears to have no controls at all.
             withAnimation(.easeInOut(duration: 0.25)) {
@@ -290,9 +299,21 @@ struct MediaViewer: View {
         }
         .onDisappear {
             OrientationLock.lockPortrait()
+            stopForegroundAudio()
             if let systemBrightness {
                 UIScreen.main.brightness = systemBrightness
             }
+        }
+        .onChange(of: session.isObscured) { _, obscured in
+            if obscured {
+                stopForegroundAudio()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultDidLock)) { _ in
+            stopForegroundAudio()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
+            handleAudioInterruption(notification)
         }
         .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
     }
@@ -328,7 +349,7 @@ struct MediaViewer: View {
                 Button { onShare?(currentItem) } label: {
                     Label("Share…", systemImage: "square.and.arrow.up")
                 }
-                if currentItem.mediaType != .file {
+                if currentItem.mediaType.supportsPhotos {
                     Button { onSaveToPhotos?(currentItem) } label: {
                         Label("Save to Photos", systemImage: "square.and.arrow.down")
                     }
@@ -400,6 +421,36 @@ struct MediaViewer: View {
             var config = VaultConfig.load(from: paths)
             config.videoVolume = level
             try? config.save(to: paths)
+        }
+    }
+
+    private func stopForegroundAudio() {
+        activePlayer?.pause()
+        isVideoPlaying = false
+        VaultForegroundAudioSession.deactivate()
+    }
+
+    private func handleAudioInterruption(_ notification: Notification) {
+        guard isPlayingAudio else { return }
+        guard let typeValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
+
+        switch type {
+        case .began:
+            activePlayer?.pause()
+            isVideoPlaying = false
+        case .ended:
+            let optionsValue = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+            let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
+            guard options.contains(.shouldResume),
+                  session.isUnlocked,
+                  session.route == .vault,
+                  !session.isObscured else { return }
+            VaultForegroundAudioSession.activate()
+            activePlayer?.play()
+            isVideoPlaying = true
+        @unknown default:
+            break
         }
     }
 

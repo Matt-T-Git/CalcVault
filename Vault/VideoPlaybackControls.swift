@@ -35,6 +35,8 @@ struct VideoPlaybackControls: View {
     /// Landscape gives the bar far more width than the transport needs, so the cluster is
     /// opened up rather than left looking cramped in the middle of a wide capsule.
     var isLandscape = false
+    /// Audio keeps play/pause, skip, timeline, and volume — brightness and fit/fill are video-only.
+    var includesVideoChrome = true
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
@@ -125,8 +127,16 @@ struct VideoPlaybackControls: View {
 
     private var transportRow: some View {
         HStack(spacing: 0) {
-            brightnessButton
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Group {
+                if includesVideoChrome {
+                    brightnessButton
+                } else {
+                    Color.clear
+                        .frame(width: 48, height: 48)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: isLandscape ? Self.transportSpacingLandscape : Self.transportSpacing) {
                 skipButton(forward: false)
@@ -134,8 +144,16 @@ struct VideoPlaybackControls: View {
                 skipButton(forward: true)
             }
 
-            fitFillButton
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            Group {
+                if includesVideoChrome {
+                    fitFillButton
+                } else {
+                    Color.clear
+                        .frame(width: 48, height: 48)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 

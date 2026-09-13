@@ -3,11 +3,13 @@ import XCTest
 
 @MainActor
 final class LocalizationTests: XCTestCase {
-    func testCommonChromeLooksUpCatalog() {
+    func testCommonChromeLooksUpStrings() {
         XCTAssertEqual(String(localized: "Cancel"), "Cancel")
         XCTAssertEqual(String(localized: "Settings"), "Settings")
         XCTAssertEqual(String(localized: "Memory"), "Memory")
         XCTAssertEqual(String(localized: "Vault"), "Vault")
+        XCTAssertEqual(String(localized: "Audio"), "Audio")
+        XCTAssertEqual(String(localized: "No audio is available."), "No audio is available.")
     }
 
     func testSecurityErrorsUseLocalizedCopy() {

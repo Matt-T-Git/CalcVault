@@ -459,7 +459,7 @@ final class VaultViewModel {
         }
 
         do {
-            let name = "Item \(Date().formatted(date: .abbreviated, time: .shortened))"
+            let name = Self.generatedDisplayName(for: uti)
             let vaultItem = try await store.importFile(
                 from: temp,
                 displayName: name,
@@ -486,10 +486,11 @@ final class VaultViewModel {
             return nil
         }()
         var importedSources: [URL] = []
+        var importedTypes: [VaultMediaType] = []
         var failureCount = 0
         var wasCancelled = false
 
-        await withTaskGroup(of: Result<URL, Error>.self) { group in
+        await withTaskGroup(of: Result<(URL, VaultMediaType), Error>.self) { group in
             var index = 0
             var inFlight = 0
             let maxConcurrent = 2
@@ -501,12 +502,12 @@ final class VaultViewModel {
                     inFlight += 1
                     group.addTask {
                         do {
-                            _ = try await Self.importOneFileURL(
+                            let item = try await Self.importOneFileURL(
                                 url,
                                 store: store,
                                 folderID: destinationFolder
                             )
-                            return .success(url)
+                            return .success((url, item.mediaType))
                         } catch {
                             return .failure(error)
                         }
@@ -516,8 +517,9 @@ final class VaultViewModel {
                 if let outcome = await group.next() {
                     inFlight -= 1
                     switch outcome {
-                    case .success(let sourceURL):
-                        importedSources.append(sourceURL)
+                    case .success(let imported):
+                        importedSources.append(imported.0)
+                        importedTypes.append(imported.1)
                     case .failure(let error):
                         failureCount += 1
                         if error is CancellationError {
@@ -534,20 +536,35 @@ final class VaultViewModel {
 
         if wasCancelled {
             if !importedSources.isEmpty {
-                notice = String(localized: "Imported \(importedSources.count) files before the import was cancelled.")
+                notice = Self.importedFilesNotice(
+                    count: importedSources.count,
+                    types: importedTypes,
+                    cancelled: true,
+                    partial: false
+                )
             }
             return
         }
 
         if failureCount == 0 {
-            notice = String(localized: "Imported \(importedSources.count) files.")
+            notice = Self.importedFilesNotice(
+                count: importedSources.count,
+                types: importedTypes,
+                cancelled: false,
+                partial: false
+            )
             Haptics.success()
             if !importedSources.isEmpty {
                 pendingFileDeleteURLs = importedSources
                 showDeleteImportedFiles = true
             }
         } else if !importedSources.isEmpty {
-            notice = String(localized: "Imported \(importedSources.count) files. Some selected files could not be imported.")
+            notice = Self.importedFilesNotice(
+                count: importedSources.count,
+                types: importedTypes,
+                cancelled: false,
+                partial: true
+            )
             pendingFileDeleteURLs = importedSources
             showDeleteImportedFiles = true
             Haptics.error()
@@ -555,6 +572,41 @@ final class VaultViewModel {
             errorText = String(localized: "Couldn't import the selected files. Try again.")
             Haptics.error()
         }
+    }
+
+    private static func generatedDisplayName(for uti: UTType) -> String {
+        let date = Date().formatted(date: .abbreviated, time: .shortened)
+        switch uti.vaultMediaType {
+        case .image: return "Photo \(date)"
+        case .video: return "Video \(date)"
+        case .audio: return "Audio \(date)"
+        case .file: return "Item \(date)"
+        }
+    }
+
+    private static func importedFilesNotice(
+        count: Int,
+        types: [VaultMediaType],
+        cancelled: Bool,
+        partial: Bool
+    ) -> String {
+        let allAudio = !types.isEmpty && types.allSatisfy { $0 == .audio }
+        if allAudio {
+            if cancelled {
+                return String(localized: "Imported \(count) audio files before the import was cancelled.")
+            }
+            if partial {
+                return String(localized: "Imported \(count) audio files. Some selected files could not be imported.")
+            }
+            return String(localized: "Imported \(count) audio files.")
+        }
+        if cancelled {
+            return String(localized: "Imported \(count) files before the import was cancelled.")
+        }
+        if partial {
+            return String(localized: "Imported \(count) files. Some selected files could not be imported.")
+        }
+        return String(localized: "Imported \(count) files.")
     }
 
     private static func importOneFileURL(

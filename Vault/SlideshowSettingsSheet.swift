@@ -35,9 +35,7 @@ struct SlideshowSettingsSheet: View {
                 } header: {
                     Text("Slideshow")
                 } footer: {
-                    Text(mode == .photos
-                         ? "How long each photo stays on screen. Applies to the current photo too."
-                         : "Playback rate for each video in the slideshow.")
+                    Text(settingsFooter)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -55,6 +53,17 @@ struct SlideshowSettingsSheet: View {
             let config = VaultConfig.load(from: paths)
             photoSlideshowSeconds = config.photoSlideshowSeconds
             videoPlaybackRate = config.videoPlaybackRate
+        }
+    }
+
+    private var settingsFooter: String {
+        switch mode {
+        case .photos:
+            "How long each photo stays on screen. Applies to the current photo too."
+        case .videos:
+            "Playback rate for each video in the slideshow."
+        case .audio:
+            "Playback rate for each track in the slideshow."
         }
     }
 

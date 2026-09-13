@@ -35,7 +35,10 @@ settings:
     INFOPLIST_KEY_NSMicrophoneUsageDescription: "Record audio with videos saved to calculator memory"
     CODE_SIGN_STYLE: Automatic
     ENABLE_PREVIEWS: YES
-    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: NO
+    # Classic .strings / .stringsdict. The String Catalog editor balloons RAM
+    # (100s of GB) on this project and pauses Xcode.
+    SWIFT_EMIT_LOC_STRINGS: NO
 targets:
   Calc:
     type: application

@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld items restored to Photos and removed from Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُعيدت %lld عناصر إلى الصور وأُزيلت من الذاكرة.</string>
+			<key>many</key>
+			<string>استُعيد %lld عنصرًا إلى الصور وأُزيلت من الذاكرة.</string>
+			<key>one</key>
+			<string>استُعيد عنصر واحد إلى الصور وأُزيل من الذاكرة.</string>
+			<key>other</key>
+			<string>استُعيد %lld عنصر إلى الصور وأُزيلت من الذاكرة.</string>
+			<key>two</key>
+			<string>استُعيد عنصران إلى الصور وأُزيلا من الذاكرة.</string>
+			<key>zero</key>
+			<string>لم تُستعد أي عناصر إلى الصور ولم تُزل من الذاكرة.</string>
+		</dict>
+	</dict>
+	<key>%lld items saved to Photos.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>حُفظت %lld عناصر في الصور.</string>
+			<key>many</key>
+			<string>حُفظ %lld عنصرًا في الصور.</string>
+			<key>one</key>
+			<string>حُفظ عنصر واحد في الصور.</string>
+			<key>other</key>
+			<string>حُفظ %lld عنصر في الصور.</string>
+			<key>two</key>
+			<string>حُفظ عنصران في الصور.</string>
+			<key>zero</key>
+			<string>لم يُحفظ أي عنصر في الصور.</string>
+		</dict>
+	</dict>
+	<key>Added %lld items to Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>أُضيفت %lld عناصر إلى المفضلة.</string>
+			<key>many</key>
+			<string>أُضيف %lld عنصرًا إلى المفضلة.</string>
+			<key>one</key>
+			<string>أُضيف عنصر واحد إلى المفضلة.</string>
+			<key>other</key>
+			<string>أُضيف %lld عنصر إلى المفضلة.</string>
+			<key>two</key>
+			<string>أُضيف عنصران إلى المفضلة.</string>
+			<key>zero</key>
+			<string>لم يُضف أي عنصر إلى المفضلة.</string>
+		</dict>
+	</dict>
+	<key>Deleted %lld items from Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>حُذفت %lld عناصر من الذاكرة.</string>
+			<key>many</key>
+			<string>حُذف %lld عنصرًا من الذاكرة.</string>
+			<key>one</key>
+			<string>حُذف عنصر واحد من الذاكرة.</string>
+			<key>other</key>
+			<string>حُذف %lld عنصر من الذاكرة.</string>
+			<key>two</key>
+			<string>حُذف عنصران من الذاكرة.</string>
+			<key>zero</key>
+			<string>لم يُحذف أي عنصر من الذاكرة.</string>
+		</dict>
+	</dict>
+	<key>Deleted %lld originals from Files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>حُذفت %lld أصول من الملفات.</string>
+			<key>many</key>
+			<string>حُذف %lld أصلًا من الملفات.</string>
+			<key>one</key>
+			<string>حُذف أصل واحد من الملفات.</string>
+			<key>other</key>
+			<string>حُذف %lld أصل من الملفات.</string>
+			<key>two</key>
+			<string>حُذف أصلان من الملفات.</string>
+			<key>zero</key>
+			<string>لم يُحذف أي أصل من الملفات.</string>
+		</dict>
+	</dict>
+	<key>Folder and %lld items deleted.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>حُذف المجلد و%lld عناصر.</string>
+			<key>many</key>
+			<string>حُذف المجلد و%lld عنصرًا.</string>
+			<key>one</key>
+			<string>حُذف المجلد وعنصر واحد.</string>
+			<key>other</key>
+			<string>حُذف المجلد و%lld عنصر.</string>
+			<key>two</key>
+			<string>حُذف المجلد وعنصران.</string>
+			<key>zero</key>
+			<string>حُذف المجلد ولم يُحذف أي عنصر.</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items kept in Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>حُذف المجلد. أُبقيت %lld عناصر في الذاكرة.</string>
+			<key>many</key>
+			<string>حُذف المجلد. أُبقي %lld عنصرًا في الذاكرة.</string>
+			<key>one</key>
+			<string>حُذف المجلد. أُبقي عنصر واحد في الذاكرة.</string>
+			<key>other</key>
+			<string>حُذف المجلد. أُبقي %lld عنصر في الذاكرة.</string>
+			<key>two</key>
+			<string>حُذف المجلد. أُبقي عنصران في الذاكرة.</string>
+			<key>zero</key>
+			<string>حُذف المجلد. لم يُبقَ أي عنصر في الذاكرة.</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items moved to %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>حُذف المجلد. %#@count@ إلى %#@name@.</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>نُقلت %lld عناصر</string>
+			<key>many</key>
+			<string>نُقل %lld عنصرًا</string>
+			<key>one</key>
+			<string>نُقل عنصر واحد</string>
+			<key>other</key>
+			<string>نُقل %lld عنصر</string>
+			<key>two</key>
+			<string>نُقل عنصران</string>
+			<key>zero</key>
+			<string>لم يُنقل أي عنصر</string>
+		</dict>
+		<key>name</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>other</key>
+			<string>%@</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items restored to Photos.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>حُذف المجلد. استُعيدت %lld عناصر إلى الصور.</string>
+			<key>many</key>
+			<string>حُذف المجلد. استُعيد %lld عنصرًا إلى الصور.</string>
+			<key>one</key>
+			<string>حُذف المجلد. استُعيد عنصر واحد إلى الصور.</string>
+			<key>other</key>
+			<string>حُذف المجلد. استُعيد %lld عنصر إلى الصور.</string>
+			<key>two</key>
+			<string>حُذف المجلد. استُعيد عنصران إلى الصور.</string>
+			<key>zero</key>
+			<string>حُذف المجلد. لم تُستعد أي عناصر إلى الصور.</string>
+		</dict>
+	</dict>
+	<key>Hidden %lld items from All and Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>أُخفيت %lld عناصر من الكل والمفضلة.</string>
+			<key>many</key>
+			<string>أُخفي %lld عنصرًا من الكل والمفضلة.</string>
+			<key>one</key>
+			<string>أُخفي عنصر واحد من الكل والمفضلة.</string>
+			<key>other</key>
+			<string>أُخفي %lld عنصر من الكل والمفضلة.</string>
+			<key>two</key>
+			<string>أُخفي عنصران من الكل والمفضلة.</string>
+			<key>zero</key>
+			<string>لم يُخفَ أي عنصر من الكل والمفضلة.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld ملفات صوتية قبل إلغاء الاستيراد.</string>
+			<key>many</key>
+			<string>استُورد %lld ملفًا صوتيًا قبل إلغاء الاستيراد.</string>
+			<key>one</key>
+			<string>استُورد ملف صوتي واحد قبل إلغاء الاستيراد.</string>
+			<key>other</key>
+			<string>استُورد %lld ملف صوتي قبل إلغاء الاستيراد.</string>
+			<key>two</key>
+			<string>استُورد ملفان صوتيان قبل إلغاء الاستيراد.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي ملف صوتي قبل إلغاء الاستيراد.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld ملفات صوتية.</string>
+			<key>many</key>
+			<string>استُورد %lld ملفًا صوتيًا.</string>
+			<key>one</key>
+			<string>استُورد ملف صوتي واحد.</string>
+			<key>other</key>
+			<string>استُورد %lld ملف صوتي.</string>
+			<key>two</key>
+			<string>استُورد ملفان صوتيان.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي ملف صوتي.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files. Some selected files could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld ملفات صوتية. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>many</key>
+			<string>استُورد %lld ملفًا صوتيًا. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>one</key>
+			<string>استُورد ملف صوتي واحد. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>other</key>
+			<string>استُورد %lld ملف صوتي. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>two</key>
+			<string>استُورد ملفان صوتيان. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي ملف صوتي. تعذّر استيراد بعض الملفات المحددة.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld ملفات قبل إلغاء الاستيراد.</string>
+			<key>many</key>
+			<string>استُورد %lld ملفًا قبل إلغاء الاستيراد.</string>
+			<key>one</key>
+			<string>استُورد ملف واحد قبل إلغاء الاستيراد.</string>
+			<key>other</key>
+			<string>استُورد %lld ملف قبل إلغاء الاستيراد.</string>
+			<key>two</key>
+			<string>استُورد ملفان قبل إلغاء الاستيراد.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي ملف قبل إلغاء الاستيراد.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld ملفات.</string>
+			<key>many</key>
+			<string>استُورد %lld ملفًا.</string>
+			<key>one</key>
+			<string>استُورد ملف واحد.</string>
+			<key>other</key>
+			<string>استُورد %lld ملف.</string>
+			<key>two</key>
+			<string>استُورد ملفان.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي ملف.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files. Some selected files could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld ملفات. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>many</key>
+			<string>استُورد %lld ملفًا. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>one</key>
+			<string>استُورد ملف واحد. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>other</key>
+			<string>استُورد %lld ملف. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>two</key>
+			<string>استُورد ملفان. تعذّر استيراد بعض الملفات المحددة.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي ملف. تعذّر استيراد بعض الملفات المحددة.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld items before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld عناصر قبل إلغاء الاستيراد.</string>
+			<key>many</key>
+			<string>استُورد %lld عنصرًا قبل إلغاء الاستيراد.</string>
+			<key>one</key>
+			<string>استُورد عنصر واحد قبل إلغاء الاستيراد.</string>
+			<key>other</key>
+			<string>استُورد %lld عنصر قبل إلغاء الاستيراد.</string>
+			<key>two</key>
+			<string>استُورد عنصران قبل إلغاء الاستيراد.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي عنصر قبل إلغاء الاستيراد.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld items. Some selected items could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>استُوردت %lld عناصر. تعذّر استيراد بعض العناصر المحددة.</string>
+			<key>many</key>
+			<string>استُورد %lld عنصرًا. تعذّر استيراد بعض العناصر المحددة.</string>
+			<key>one</key>
+			<string>استُورد عنصر واحد. تعذّر استيراد بعض العناصر المحددة.</string>
+			<key>other</key>
+			<string>استُورد %lld عنصر. تعذّر استيراد بعض العناصر المحددة.</string>
+			<key>two</key>
+			<string>استُورد عنصران. تعذّر استيراد بعض العناصر المحددة.</string>
+			<key>zero</key>
+			<string>لم يُستورد أي عنصر. تعذّر استيراد بعض العناصر المحددة.</string>
+		</dict>
+	</dict>
+	<key>Moved %lld items to %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@ إلى %#@name@.</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>نُقلت %lld عناصر</string>
+			<key>many</key>
+			<string>نُقل %lld عنصرًا</string>
+			<key>one</key>
+			<string>نُقل عنصر واحد</string>
+			<key>other</key>
+			<string>نُقل %lld عنصر</string>
+			<key>two</key>
+			<string>نُقل عنصران</string>
+			<key>zero</key>
+			<string>لم يُنقل أي عنصر</string>
+		</dict>
+		<key>name</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>other</key>
+			<string>%@</string>
+		</dict>
+	</dict>
+	<key>Removed %lld items from Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>أُزيلت %lld عناصر من المفضلة.</string>
+			<key>many</key>
+			<string>أُزيل %lld عنصرًا من المفضلة.</string>
+			<key>one</key>
+			<string>أُزيل عنصر واحد من المفضلة.</string>
+			<key>other</key>
+			<string>أُزيل %lld عنصر من المفضلة.</string>
+			<key>two</key>
+			<string>أُزيل عنصران من المفضلة.</string>
+			<key>zero</key>
+			<string>لم يُزل أي عنصر من المفضلة.</string>
+		</dict>
+	</dict>
+	<key>Removed %lld items from their folders.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>أُزيلت %lld عناصر من مجلداتها.</string>
+			<key>many</key>
+			<string>أُزيل %lld عنصرًا من مجلداتها.</string>
+			<key>one</key>
+			<string>أُزيل عنصر واحد من مجلده.</string>
+			<key>other</key>
+			<string>أُزيل %lld عنصر من مجلداتها.</string>
+			<key>two</key>
+			<string>أُزيل عنصران من مجلداتهما.</string>
+			<key>zero</key>
+			<string>لم يُزل أي عنصر من مجلداته.</string>
+		</dict>
+	</dict>
+	<key>Shown %lld items in All and Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>أُظهرت %lld عناصر في الكل والمفضلة.</string>
+			<key>many</key>
+			<string>أُظهر %lld عنصرًا في الكل والمفضلة.</string>
+			<key>one</key>
+			<string>أُظهر عنصر واحد في الكل والمفضلة.</string>
+			<key>other</key>
+			<string>أُظهر %lld عنصر في الكل والمفضلة.</string>
+			<key>two</key>
+			<string>أُظهر عنصران في الكل والمفضلة.</string>
+			<key>zero</key>
+			<string>لم يُعرض أي عنصر في الكل والمفضلة.</string>
+		</dict>
+	</dict>
+	<key>Skip back %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>ترجيع %lld ثوانٍ</string>
+			<key>many</key>
+			<string>ترجيع %lld ثانية</string>
+			<key>one</key>
+			<string>ترجيع ثانية واحدة</string>
+			<key>other</key>
+			<string>ترجيع %lld ثانية</string>
+			<key>two</key>
+			<string>ترجيع ثانيتين</string>
+			<key>zero</key>
+			<string>ترجيع %lld ثانية</string>
+		</dict>
+	</dict>
+	<key>Skip forward %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>تقديم %lld ثوانٍ</string>
+			<key>many</key>
+			<string>تقديم %lld ثانية</string>
+			<key>one</key>
+			<string>تقديم ثانية واحدة</string>
+			<key>other</key>
+			<string>تقديم %lld ثانية</string>
+			<key>two</key>
+			<string>تقديم ثانيتين</string>
+			<key>zero</key>
+			<string>تقديم %lld ثانية</string>
+		</dict>
+	</dict>
+	<key>Too many attempts. Try again in %lld seconds.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>محاولات كثيرة جدًا. أعد المحاولة خلال %lld ثوانٍ.</string>
+			<key>many</key>
+			<string>محاولات كثيرة جدًا. أعد المحاولة خلال %lld ثانية.</string>
+			<key>one</key>
+			<string>محاولات كثيرة جدًا. أعد المحاولة خلال ثانية واحدة.</string>
+			<key>other</key>
+			<string>محاولات كثيرة جدًا. أعد المحاولة خلال %lld ثانية.</string>
+			<key>two</key>
+			<string>محاولات كثيرة جدًا. أعد المحاولة خلال ثانيتين.</string>
+			<key>zero</key>
+			<string>محاولات كثيرة جدًا. أعد المحاولة خلال %lld ثانية.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

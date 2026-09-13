@@ -42,19 +42,28 @@ actor VaultStore {
             }
         }
 
-        var manifest = try await session.loadManifest()
+        var manifest = try await loadManifestMigratingAudio()
         let result = try await operation(&manifest)
         try await session.persistManifest(manifest)
         return result
     }
 
+    /// Promotes legacy `.file` audio items and persists when the type map changed.
+    private func loadManifestMigratingAudio() async throws -> VaultManifest {
+        var manifest = try await session.loadManifest()
+        if manifest.migrateLegacyAudioItems() {
+            try await session.persistManifest(manifest)
+        }
+        return manifest
+    }
+
     func listItems() async throws -> [VaultItem] {
-        let manifest = try await session.loadManifest()
+        let manifest = try await loadManifestMigratingAudio()
         return manifest.items.sorted { $0.createdAt > $1.createdAt }
     }
 
     func listFolders() async throws -> [VaultFolder] {
-        let manifest = try await session.loadManifest()
+        let manifest = try await loadManifestMigratingAudio()
         return manifest.folders.sorted {
             if $0.parentID != $1.parentID {
                 return ($0.parentID?.uuidString ?? "") < ($1.parentID?.uuidString ?? "")
@@ -365,6 +374,8 @@ actor VaultStore {
             return downsampleImage(at: url, maxPixel: 400)
         case .video:
             return await videoThumbnail(at: url)
+        case .audio:
+            return await audioArtworkThumbnail(at: url)
         case .file:
             guard uti.conforms(to: .pdf),
                   let document = PDFDocument(url: url),
@@ -400,5 +411,34 @@ actor VaultStore {
         } catch {
             return nil
         }
+    }
+
+    /// Embedded album art when present; otherwise the grid falls back to a waveform symbol.
+    private func audioArtworkThumbnail(at url: URL) async -> Data? {
+        let asset = AVURLAsset(url: url)
+        do {
+            let metadata = try await asset.load(.commonMetadata)
+            for item in metadata where item.commonKey == .commonKeyArtwork {
+                guard let data = try await item.load(.dataValue),
+                      let image = UIImage(data: data) else { continue }
+                return downsampleImage(image, maxPixel: 400)
+            }
+        } catch {
+            return nil
+        }
+        return nil
+    }
+
+    private func downsampleImage(_ image: UIImage, maxPixel: CGFloat) -> Data? {
+        let longest = max(image.size.width, image.size.height)
+        guard longest > 0 else { return image.jpegData(compressionQuality: 0.7) }
+        let scale = min(maxPixel / longest, 1)
+        let target = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        let rendered = UIGraphicsImageRenderer(size: target, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
+        return rendered.jpegData(compressionQuality: 0.7)
     }
 }

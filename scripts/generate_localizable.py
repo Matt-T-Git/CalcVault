@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Write Resources/Localizable.xcstrings for Calc.
+"""Write Resources/<locale>.lproj/Localizable.strings(+dict) and InfoPlist.strings.
+
+Do not emit String Catalogs. Xcode's .xcstrings editor leaks tens or hundreds
+of GB on this catalog and pauses the IDE.
 
 English keys match String(localized:) / Text() source. Memory is the hidden
 vault (not a calculator register). Calc stays untranslated. Face ID is kept.
@@ -7,7 +10,7 @@ vault (not a calculator register). Calc stays untranslated. Face ID is kept.
 
 from __future__ import annotations
 
-import json
+import plistlib
 from pathlib import Path
 
 LOCALES = ("en", "es", "fr", "de", "pt-BR", "nl", "ar")
@@ -15,7 +18,11 @@ AR_PLURAL = ("zero", "one", "two", "few", "many", "other")
 WESTERN_PLURAL = ("one", "other")
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "Resources" / "Localizable.xcstrings"
+RESOURCES = ROOT / "Resources"
+LEGACY_CATALOGS = (
+    RESOURCES / "Localizable.xcstrings",
+    RESOURCES / "InfoPlist.xcstrings",
+)
 
 strings: dict[str, dict] = {}
 
@@ -79,6 +86,57 @@ def add_plural(key: str, comment: str, forms: dict[str, dict[str, str]]) -> None
     strings[key] = entry
 
 
+def add_count_name_plural(
+    key: str,
+    comment: str,
+    templates: dict[str, str],
+    count_forms: dict[str, dict[str, str]],
+) -> None:
+    """Pluralize a count while a second %@ argument (folder name) is always present.
+
+    Arabic zero/one/two omit the number. A top-level plural would drop argument 1.
+    Substitutions keep both the count and the folder name declared.
+    """
+    if key in strings:
+        raise SystemExit(f"Duplicate key: {key!r}")
+    missing = [loc for loc in LOCALES if loc not in templates or loc not in count_forms]
+    if missing:
+        raise SystemExit(f"Count-name plural {key!r} missing locales: {missing}")
+    locs: dict[str, dict] = {}
+    for loc in LOCALES:
+        cats = count_forms[loc]
+        needed = AR_PLURAL if loc == "ar" else WESTERN_PLURAL
+        absent = [c for c in needed if c not in cats]
+        if absent:
+            raise SystemExit(f"Count-name plural {key!r} {loc} missing {absent}")
+        locs[loc] = {
+            "stringUnit": {"state": "translated", "value": templates[loc]},
+            "substitutions": {
+                "count": {
+                    "argNum": 1,
+                    "formatSpecifier": "lld",
+                    "variations": {
+                        "plural": {cat: unit(value) for cat, value in cats.items()}
+                    },
+                },
+                "name": {
+                    "argNum": 2,
+                    "formatSpecifier": "@",
+                    "variations": {
+                        "plural": {
+                            "other": unit("%arg"),
+                        }
+                    },
+                },
+            },
+        }
+    entry: dict = {}
+    if comment:
+        entry["comment"] = comment
+    entry["localizations"] = locs
+    strings[key] = entry
+
+
 def build() -> None:
     common()
     settings()
@@ -133,6 +191,7 @@ def common() -> None:
     add("All", "Library filter and media segment.", es="Todo", fr="Tout", de="Alle", pt="Tudo", nl="Alles", ar="الكل")
     add("Photos", "Media type and Apple Photos app name where used as a destination.", es="Fotos", fr="Photos", de="Fotos", pt="Fotos", nl="Foto’s", ar="الصور")
     add("Videos", "Media segment.", es="Vídeos", fr="Vidéos", de="Videos", pt="Vídeos", nl="Video’s", ar="الفيديو")
+    add("Audio", "Media segment, item type, and metadata section.", es="Audio", fr="Audio", de="Audio", pt="Áudio", nl="Audio", ar="الصوت")
     add("Files", "Media segment and Apple Files app.", es="Archivos", fr="Fichiers", de="Dateien", pt="Arquivos", nl="Bestanden", ar="الملفات")
     add("Select", "Enters multi-select.", es="Seleccionar", fr="Sélectionner", de="Auswählen", pt="Selecionar", nl="Selecteer", ar="تحديد")
     add("Select All", "Selects every visible item.", es="Seleccionar todo", fr="Tout sélectionner", de="Alle auswählen", pt="Selecionar tudo", nl="Alles selecteren", ar="تحديد الكل")
@@ -625,6 +684,8 @@ def vault_home() -> None:
     add("Start slideshow", "Toolbar slideshow.", es="Iniciar pase de diapositivas", fr="Lancer le diaporama", de="Diaschau starten", pt="Iniciar apresentação", nl="Start diavoorstelling", ar="بدء العرض")
     add("Start Slideshow", "Context menu slideshow.", es="Iniciar pase de diapositivas", fr="Lancer le diaporama", de="Diaschau starten", pt="Iniciar apresentação", nl="Start diavoorstelling", ar="بدء العرض")
     add("No photos or videos are available.", "Empty slideshow hint.", es="No hay fotos ni vídeos disponibles.", fr="Aucune photo ni vidéo n’est disponible.", de="Keine Fotos oder Videos verfügbar.", pt="Não há fotos nem vídeos disponíveis.", nl="Er zijn geen foto’s of video’s beschikbaar.", ar="لا صور ولا فيديوهات متاحة.")
+    add("No audio is available.", "Empty audio slideshow hint.", es="No hay audio disponible.", fr="Aucun audio n’est disponible.", de="Kein Audio verfügbar.", pt="Não há áudio disponível.", nl="Er is geen audio beschikbaar.", ar="لا يوجد صوت.")
+    add("Playback rate for each track in the slideshow.", "Audio slideshow settings footer.", es="Velocidad de reproducción de cada pista del pase.", fr="Vitesse de lecture de chaque morceau du diaporama.", de="Wiedergabegeschwindigkeit für jedes Stück in der Diaschau.", pt="Velocidade de reprodução de cada faixa da apresentação.", nl="Afspeelsnelheid voor elk nummer in de diavoorstelling.", ar="سرعة تشغيل كل مقطع في العرض.")
     add("Opens the slideshow.", "Slideshow hint.", es="Abre el pase de diapositivas.", fr="Ouvre le diaporama.", de="Öffnet die Diaschau.", pt="Abre a apresentação.", nl="Opent de diavoorstelling.", ar="يفتح العرض.")
     add("Takes a photo or video, imports from Photos or Files, or creates a folder.", "Add-to-vault hint.", es="Hace una foto o un vídeo, importa desde Fotos o Archivos, o crea una carpeta.", fr="Prend une photo ou une vidéo, importe depuis Photos ou Fichiers, ou crée un dossier.", de="Nimmt ein Foto oder Video auf, importiert aus Fotos oder Dateien oder erstellt einen Ordner.", pt="Tira uma foto ou vídeo, importa de Fotos ou Arquivos, ou cria uma pasta.", nl="Maakt een foto of video, importeert uit Foto’s of Bestanden, of maakt een map.", ar="يلتقط صورة أو فيديو، أو يستورد من الصور أو الملفات، أو ينشئ مجلدًا.")
     add("Loading vault", "Loading overlay.", es="Cargando bóveda", fr="Chargement du coffre", de="Tresor wird geladen", pt="Carregando cofre", nl="Kluis laden", ar="جارٍ تحميل الخزنة")
@@ -657,6 +718,7 @@ def vault_home() -> None:
     add("Photo", "Item type.", es="Foto", fr="Photo", de="Foto", pt="Foto", nl="Foto", ar="صورة")
     add("Video", "Item type.", es="Vídeo", fr="Vidéo", de="Video", pt="Vídeo", nl="Video", ar="فيديو")
     add("File", "Item type.", es="Archivo", fr="Fichier", de="Datei", pt="Arquivo", nl="Bestand", ar="ملف")
+    add("audio files", "Empty-state noun for the Audio tab.", es="archivos de audio", fr="fichiers audio", de="Audiodateien", pt="arquivos de áudio", nl="audiobestanden", ar="ملفات صوتية")
     add("No additional status", "Accessibility value when not favourite or hidden.", es="Sin estado adicional", fr="Aucun statut supplémentaire", de="Kein weiterer Status", pt="Nenhum status adicional", nl="Geen extra status", ar="لا حالة إضافية")
     add("Keep in Memory", "Disguise: Memory is the hidden vault.", es="Conservar en Memoria", fr="Conserver dans Mémoire", de="In Speicher behalten", pt="Manter na Memória", nl="Bewaar in Geheugen", ar="الإبقاء في الذاكرة")
     add("Stay encrypted, shown under All", "Keep-in-Memory subtitle.", es="Siguen cifrados y visibles en Todo", fr="Restent chiffrés, affichés dans Tout", de="Bleiben verschlüsselt, unter Alle sichtbar", pt="Continuam criptografados, visíveis em Tudo", nl="Blijven versleuteld, zichtbaar onder Alles", ar="تبقى مشفّرة وتظهر تحت الكل")
@@ -746,6 +808,7 @@ def media() -> None:
     add("Zoom out", "Image zoom action.", es="Alejar", fr="Dézoomer", de="Verkleinern", pt="Reduzir", nl="Zoom uit", ar="تصغير")
     add("Show or hide controls", "Tap-to-toggle chrome.", es="Mostrar u ocultar controles", fr="Afficher ou masquer les commandes", de="Steuerung ein- oder ausblenden", pt="Mostrar ou ocultar controles", nl="Toon of verberg bediening", ar="إظهار أو إخفاء عناصر التحكم")
     add("Display Hidden", "Screen-recording cover.", es="Pantalla oculta", fr="Affichage masqué", de="Anzeige ausgeblendet", pt="Tela oculta", nl="Weergave verborgen", ar="الشاشة مخفية")
+    add("Audio, %@", "VoiceOver label for an audio item. %@ is the display name.", es="Audio, %@", fr="Audio, %@", de="Audio, %@", pt="Áudio, %@", nl="Audio, %@", ar="صوت، %@")
 
 
 def metadata() -> None:
@@ -813,6 +876,26 @@ def plurals() -> None:
                 "few": "حُذفت %lld عناصر من الذاكرة.",
                 "many": "حُذف %lld عنصرًا من الذاكرة.",
                 "other": "حُذف %lld عنصر من الذاكرة.",
+            },
+        },
+    )
+    add_plural(
+        "Imported %lld audio files.",
+        "Audio-only Files import success.",
+        {
+            "en": {"one": "Imported %lld audio file.", "other": "Imported %lld audio files."},
+            "es": {"one": "Se importó %lld archivo de audio.", "other": "Se importaron %lld archivos de audio."},
+            "fr": {"one": "%lld fichier audio importé.", "other": "%lld fichiers audio importés."},
+            "de": {"one": "%lld Audiodatei importiert.", "other": "%lld Audiodateien importiert."},
+            "pt-BR": {"one": "%lld arquivo de áudio importado.", "other": "%lld arquivos de áudio importados."},
+            "nl": {"one": "%lld audiobestand geïmporteerd.", "other": "%lld audiobestanden geïmporteerd."},
+            "ar": {
+                "zero": "لم يُستورد أي ملف صوتي.",
+                "one": "استُورد ملف صوتي واحد.",
+                "two": "استُورد ملفان صوتيان.",
+                "few": "استُوردت %lld ملفات صوتية.",
+                "many": "استُورد %lld ملفًا صوتيًا.",
+                "other": "استُورد %lld ملف صوتي.",
             },
         },
     )
@@ -896,45 +979,45 @@ def plurals() -> None:
             },
         },
     )
-    add_plural(
+    add_count_name_plural(
         "Moved %lld items to %@.",
         "Bulk move. First is count, second is folder name.",
         {
-            "en": {"one": "Moved %lld item to %@.", "other": "Moved %lld items to %@."},
-            "es": {"one": "Se movió %lld elemento a %@.", "other": "Se movieron %lld elementos a %@."},
-            "fr": {"one": "%lld élément déplacé vers %@.", "other": "%lld éléments déplacés vers %@."},
-            "de": {"one": "%lld Element nach %@ bewegt.", "other": "%lld Elemente nach %@ bewegt."},
-            "pt-BR": {"one": "%lld item movido para %@.", "other": "%lld itens movidos para %@."},
-            "nl": {"one": "%lld item verplaatst naar %@.", "other": "%lld items verplaatst naar %@."},
+            "en": "Moved %#@count@ to %#@name@.",
+            "es": "%#@count@ a %#@name@.",
+            "fr": "%#@count@ vers %#@name@.",
+            "de": "%#@count@ nach %#@name@ bewegt.",
+            "pt-BR": "%#@count@ para %#@name@.",
+            "nl": "%#@count@ verplaatst naar %#@name@.",
+            "ar": "%#@count@ إلى %#@name@.",
+        },
+        {
+            "en": {"one": "%arg item", "other": "%arg items"},
+            "es": {"one": "Se movió %arg elemento", "other": "Se movieron %arg elementos"},
+            "fr": {"one": "%arg élément déplacé", "other": "%arg éléments déplacés"},
+            "de": {"one": "%arg Element", "other": "%arg Elemente"},
+            "pt-BR": {"one": "%arg item movido", "other": "%arg itens movidos"},
+            "nl": {"one": "%arg item", "other": "%arg items"},
             "ar": {
-                "zero": "لم يُنقل أي عنصر إلى %@.",
-                "one": "نُقل عنصر واحد إلى %@.",
-                "two": "نُقل عنصران إلى %@.",
-                "few": "نُقلت %lld عناصر إلى %@.",
-                "many": "نُقل %lld عنصرًا إلى %@.",
-                "other": "نُقل %lld عنصر إلى %@.",
+                "zero": "لم يُنقل أي عنصر",
+                "one": "نُقل عنصر واحد",
+                "two": "نُقل عنصران",
+                "few": "نُقلت %arg عناصر",
+                "many": "نُقل %arg عنصرًا",
+                "other": "نُقل %arg عنصر",
             },
         },
     )
-    add_plural(
+    add(
         "%lld of %lld",
-        "Position counter. First is current index, second is total.",
-        {
-            "en": {"one": "%lld of %lld", "other": "%lld of %lld"},
-            "es": {"one": "%lld de %lld", "other": "%lld de %lld"},
-            "fr": {"one": "%lld sur %lld", "other": "%lld sur %lld"},
-            "de": {"one": "%lld von %lld", "other": "%lld von %lld"},
-            "pt-BR": {"one": "%lld de %lld", "other": "%lld de %lld"},
-            "nl": {"one": "%lld van %lld", "other": "%lld van %lld"},
-            "ar": {
-                "zero": "%lld من %lld",
-                "one": "%lld من %lld",
-                "two": "%lld من %lld",
-                "few": "%lld من %lld",
-                "many": "%lld من %lld",
-                "other": "%lld من %lld",
-            },
-        },
+        "Position counter. Positional specifiers: Xcode cannot infer two %lld plurals.",
+        en="%1$lld of %2$lld",
+        es="%1$lld de %2$lld",
+        fr="%1$lld sur %2$lld",
+        de="%1$lld von %2$lld",
+        pt="%1$lld de %2$lld",
+        nl="%1$lld van %2$lld",
+        ar="%1$lld من %2$lld",
     )
     add_plural(
         "Too many attempts. Try again in %lld seconds.",
@@ -997,6 +1080,26 @@ def plurals() -> None:
         },
     )
     add_plural(
+        "Imported %lld audio files before the import was cancelled.",
+        "Partial audio Files import after cancel.",
+        {
+            "en": {"one": "Imported %lld audio file before the import was cancelled.", "other": "Imported %lld audio files before the import was cancelled."},
+            "es": {"one": "Se importó %lld archivo de audio antes de cancelar la importación.", "other": "Se importaron %lld archivos de audio antes de cancelar la importación."},
+            "fr": {"one": "%lld fichier audio importé avant l’annulation.", "other": "%lld fichiers audio importés avant l’annulation."},
+            "de": {"one": "%lld Audiodatei importiert, bevor der Import abgebrochen wurde.", "other": "%lld Audiodateien importiert, bevor der Import abgebrochen wurde."},
+            "pt-BR": {"one": "%lld arquivo de áudio importado antes de a importação ser cancelada.", "other": "%lld arquivos de áudio importados antes de a importação ser cancelada."},
+            "nl": {"one": "%lld audiobestand geïmporteerd voordat het importeren werd geannuleerd.", "other": "%lld audiobestanden geïmporteerd voordat het importeren werd geannuleerd."},
+            "ar": {
+                "zero": "لم يُستورد أي ملف صوتي قبل إلغاء الاستيراد.",
+                "one": "استُورد ملف صوتي واحد قبل إلغاء الاستيراد.",
+                "two": "استُورد ملفان صوتيان قبل إلغاء الاستيراد.",
+                "few": "استُوردت %lld ملفات صوتية قبل إلغاء الاستيراد.",
+                "many": "استُورد %lld ملفًا صوتيًا قبل إلغاء الاستيراد.",
+                "other": "استُورد %lld ملف صوتي قبل إلغاء الاستيراد.",
+            },
+        },
+    )
+    add_plural(
         "Imported %lld files before the import was cancelled.",
         "Partial file import after cancel.",
         {
@@ -1033,6 +1136,26 @@ def plurals() -> None:
                 "few": "استُوردت %lld عناصر. تعذّر استيراد بعض العناصر المحددة.",
                 "many": "استُورد %lld عنصرًا. تعذّر استيراد بعض العناصر المحددة.",
                 "other": "استُورد %lld عنصر. تعذّر استيراد بعض العناصر المحددة.",
+            },
+        },
+    )
+    add_plural(
+        "Imported %lld audio files. Some selected files could not be imported.",
+        "Partial audio Files import.",
+        {
+            "en": {"one": "Imported %lld audio file. Some selected files could not be imported.", "other": "Imported %lld audio files. Some selected files could not be imported."},
+            "es": {"one": "Se importó %lld archivo de audio. Algunos de los seleccionados no se pudieron importar.", "other": "Se importaron %lld archivos de audio. Algunos de los seleccionados no se pudieron importar."},
+            "fr": {"one": "%lld fichier audio importé. Certains fichiers sélectionnés n’ont pas pu l’être.", "other": "%lld fichiers audio importés. Certains fichiers sélectionnés n’ont pas pu l’être."},
+            "de": {"one": "%lld Audiodatei importiert. Einige ausgewählte Dateien konnten nicht importiert werden.", "other": "%lld Audiodateien importiert. Einige ausgewählte Dateien konnten nicht importiert werden."},
+            "pt-BR": {"one": "%lld arquivo de áudio importado. Alguns arquivos selecionados não puderam ser importados.", "other": "%lld arquivos de áudio importados. Alguns arquivos selecionados não puderam ser importados."},
+            "nl": {"one": "%lld audiobestand geïmporteerd. Sommige geselecteerde bestanden konden niet worden geïmporteerd.", "other": "%lld audiobestanden geïmporteerd. Sommige geselecteerde bestanden konden niet worden geïmporteerd."},
+            "ar": {
+                "zero": "لم يُستورد أي ملف صوتي. تعذّر استيراد بعض الملفات المحددة.",
+                "one": "استُورد ملف صوتي واحد. تعذّر استيراد بعض الملفات المحددة.",
+                "two": "استُورد ملفان صوتيان. تعذّر استيراد بعض الملفات المحددة.",
+                "few": "استُوردت %lld ملفات صوتية. تعذّر استيراد بعض الملفات المحددة.",
+                "many": "استُورد %lld ملفًا صوتيًا. تعذّر استيراد بعض الملفات المحددة.",
+                "other": "استُورد %lld ملف صوتي. تعذّر استيراد بعض الملفات المحددة.",
             },
         },
     )
@@ -1156,23 +1279,32 @@ def plurals() -> None:
             },
         },
     )
-    add_plural(
+    add_count_name_plural(
         "Folder deleted. %lld items moved to %@.",
         "Folder deleted and contents moved.",
         {
-            "en": {"one": "Folder deleted. %lld item moved to %@.", "other": "Folder deleted. %lld items moved to %@."},
-            "es": {"one": "Carpeta eliminada. Se movió %lld elemento a %@.", "other": "Carpeta eliminada. Se movieron %lld elementos a %@."},
-            "fr": {"one": "Dossier supprimé. %lld élément déplacé vers %@.", "other": "Dossier supprimé. %lld éléments déplacés vers %@."},
-            "de": {"one": "Ordner gelöscht. %lld Element nach %@ bewegt.", "other": "Ordner gelöscht. %lld Elemente nach %@ bewegt."},
-            "pt-BR": {"one": "Pasta apagada. %lld item movido para %@.", "other": "Pasta apagada. %lld itens movidos para %@."},
-            "nl": {"one": "Map verwijderd. %lld item verplaatst naar %@.", "other": "Map verwijderd. %lld items verplaatst naar %@."},
+            "en": "Folder deleted. %#@count@ moved to %#@name@.",
+            "es": "Carpeta eliminada. %#@count@ a %#@name@.",
+            "fr": "Dossier supprimé. %#@count@ vers %#@name@.",
+            "de": "Ordner gelöscht. %#@count@ nach %#@name@ bewegt.",
+            "pt-BR": "Pasta apagada. %#@count@ para %#@name@.",
+            "nl": "Map verwijderd. %#@count@ verplaatst naar %#@name@.",
+            "ar": "حُذف المجلد. %#@count@ إلى %#@name@.",
+        },
+        {
+            "en": {"one": "%arg item", "other": "%arg items"},
+            "es": {"one": "Se movió %arg elemento", "other": "Se movieron %arg elementos"},
+            "fr": {"one": "%arg élément déplacé", "other": "%arg éléments déplacés"},
+            "de": {"one": "%arg Element", "other": "%arg Elemente"},
+            "pt-BR": {"one": "%arg item movido", "other": "%arg itens movidos"},
+            "nl": {"one": "%arg item", "other": "%arg items"},
             "ar": {
-                "zero": "حُذف المجلد. لم يُنقل أي عنصر إلى %@.",
-                "one": "حُذف المجلد. نُقل عنصر واحد إلى %@.",
-                "two": "حُذف المجلد. نُقل عنصران إلى %@.",
-                "few": "حُذف المجلد. نُقلت %lld عناصر إلى %@.",
-                "many": "حُذف المجلد. نُقل %lld عنصرًا إلى %@.",
-                "other": "حُذف المجلد. نُقل %lld عنصر إلى %@.",
+                "zero": "لم يُنقل أي عنصر",
+                "one": "نُقل عنصر واحد",
+                "two": "نُقل عنصران",
+                "few": "نُقلت %arg عناصر",
+                "many": "نُقل %arg عنصرًا",
+                "other": "نُقل %arg عنصر",
             },
         },
     )
@@ -1256,85 +1388,49 @@ def plurals() -> None:
             },
         },
     )
-    add_plural(
+    add(
         "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed.",
         memory,
-        {
-            "en": {"one": "%lld of %lld item restored to Photos and removed from Memory. The remaining items could not be processed.", "other": "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed."},
-            "es": {"one": "Se restauró %lld de %lld elemento en Fotos y se quitó de Memoria. No se pudieron procesar los restantes.", "other": "Se restauraron %lld de %lld elementos en Fotos y se quitaron de Memoria. No se pudieron procesar los restantes."},
-            "fr": {"one": "%lld élément sur %lld restauré dans Photos et retiré de Mémoire. Les autres n’ont pas pu être traités.", "other": "%lld éléments sur %lld restaurés dans Photos et retirés de Mémoire. Les autres n’ont pas pu être traités."},
-            "de": {"one": "%lld von %lld Element in Fotos wiederhergestellt und aus Speicher entfernt. Die übrigen konnten nicht verarbeitet werden.", "other": "%lld von %lld Elementen in Fotos wiederhergestellt und aus Speicher entfernt. Die übrigen konnten nicht verarbeitet werden."},
-            "pt-BR": {"one": "%lld de %lld item restaurado em Fotos e removido da Memória. Os restantes não puderam ser processados.", "other": "%lld de %lld itens restaurados em Fotos e removidos da Memória. Os restantes não puderam ser processados."},
-            "nl": {"one": "%lld van %lld item teruggezet naar Foto’s en verwijderd uit Geheugen. De overige items konden niet worden verwerkt.", "other": "%lld van %lld items teruggezet naar Foto’s en verwijderd uit Geheugen. De overige items konden niet worden verwerkt."},
-            "ar": {
-                "zero": "لم تُستعد أي عناصر من %lld إلى الصور. تعذّر معالجة البقية.",
-                "one": "استُعيد عنصر واحد من %lld إلى الصور وأُزيل من الذاكرة. تعذّر معالجة البقية.",
-                "two": "استُعيد عنصران من %lld إلى الصور وأُزيلا من الذاكرة. تعذّر معالجة البقية.",
-                "few": "استُعيدت %lld من %lld عناصر إلى الصور وأُزيلت من الذاكرة. تعذّر معالجة البقية.",
-                "many": "استُعيد %lld من %lld عنصرًا إلى الصور وأُزيلت من الذاكرة. تعذّر معالجة البقية.",
-                "other": "استُعيد %lld من %lld عنصر إلى الصور وأُزيلت من الذاكرة. تعذّر معالجة البقية.",
-            },
-        },
+        en="%1$lld of %2$lld items restored to Photos and removed from Memory. The remaining items could not be processed.",
+        es="Se restauraron %1$lld de %2$lld elementos en Fotos y se quitaron de Memoria. No se pudieron procesar los restantes.",
+        fr="%1$lld éléments sur %2$lld restaurés dans Photos et retirés de Mémoire. Les autres n’ont pas pu être traités.",
+        de="%1$lld von %2$lld Elementen in Fotos wiederhergestellt und aus Speicher entfernt. Die übrigen konnten nicht verarbeitet werden.",
+        pt="%1$lld de %2$lld itens restaurados em Fotos e removidos da Memória. Os restantes não puderam ser processados.",
+        nl="%1$lld van %2$lld items teruggezet naar Foto’s en verwijderd uit Geheugen. De overige items konden niet worden verwerkt.",
+        ar="استُعيد %1$lld من %2$lld عنصر إلى الصور وأُزيلت من الذاكرة. تعذّر معالجة البقية.",
     )
-    add_plural(
+    add(
         "%lld of %lld items saved to Photos. The remaining items could not be processed.",
         "Partial save to Photos.",
-        {
-            "en": {"one": "%lld of %lld item saved to Photos. The remaining items could not be processed.", "other": "%lld of %lld items saved to Photos. The remaining items could not be processed."},
-            "es": {"one": "Se guardó %lld de %lld elemento en Fotos. No se pudieron procesar los restantes.", "other": "Se guardaron %lld de %lld elementos en Fotos. No se pudieron procesar los restantes."},
-            "fr": {"one": "%lld élément sur %lld enregistré dans Photos. Les autres n’ont pas pu être traités.", "other": "%lld éléments sur %lld enregistrés dans Photos. Les autres n’ont pas pu être traités."},
-            "de": {"one": "%lld von %lld Element in Fotos gesichert. Die übrigen konnten nicht verarbeitet werden.", "other": "%lld von %lld Elementen in Fotos gesichert. Die übrigen konnten nicht verarbeitet werden."},
-            "pt-BR": {"one": "%lld de %lld item salvo em Fotos. Os restantes não puderam ser processados.", "other": "%lld de %lld itens salvos em Fotos. Os restantes não puderam ser processados."},
-            "nl": {"one": "%lld van %lld item bewaard in Foto’s. De overige items konden niet worden verwerkt.", "other": "%lld van %lld items bewaard in Foto’s. De overige items konden niet worden verwerkt."},
-            "ar": {
-                "zero": "لم يُحفظ أي عنصر من %lld في الصور. تعذّر معالجة البقية.",
-                "one": "حُفظ عنصر واحد من %lld في الصور. تعذّر معالجة البقية.",
-                "two": "حُفظ عنصران من %lld في الصور. تعذّر معالجة البقية.",
-                "few": "حُفظت %lld من %lld عناصر في الصور. تعذّر معالجة البقية.",
-                "many": "حُفظ %lld من %lld عنصرًا في الصور. تعذّر معالجة البقية.",
-                "other": "حُفظ %lld من %lld عنصر في الصور. تعذّر معالجة البقية.",
-            },
-        },
+        en="%1$lld of %2$lld items saved to Photos. The remaining items could not be processed.",
+        es="Se guardaron %1$lld de %2$lld elementos en Fotos. No se pudieron procesar los restantes.",
+        fr="%1$lld éléments sur %2$lld enregistrés dans Photos. Les autres n’ont pas pu être traités.",
+        de="%1$lld von %2$lld Elementen in Fotos gesichert. Die übrigen konnten nicht verarbeitet werden.",
+        pt="%1$lld de %2$lld itens salvos em Fotos. Os restantes não puderam ser processados.",
+        nl="%1$lld van %2$lld items bewaard in Foto’s. De overige items konden niet worden verwerkt.",
+        ar="حُفظ %1$lld من %2$lld عنصر في الصور. تعذّر معالجة البقية.",
     )
-    add_plural(
+    add(
         "Operation partially completed: %lld of %lld items processed. Try again for the remaining items.",
         "Partial folder operation.",
-        {
-            "en": {"one": "Operation partially completed: %lld of %lld item processed. Try again for the remaining items.", "other": "Operation partially completed: %lld of %lld items processed. Try again for the remaining items."},
-            "es": {"one": "Operación incompleta: se procesó %lld de %lld elemento. Inténtalo de nuevo con los restantes.", "other": "Operación incompleta: se procesaron %lld de %lld elementos. Inténtalo de nuevo con los restantes."},
-            "fr": {"one": "Opération partielle : %lld élément sur %lld traité. Réessayez pour le reste.", "other": "Opération partielle : %lld éléments sur %lld traités. Réessayez pour le reste."},
-            "de": {"one": "Vorgang teilweise abgeschlossen: %lld von %lld Element verarbeitet. Versuche es für die übrigen erneut.", "other": "Vorgang teilweise abgeschlossen: %lld von %lld Elementen verarbeitet. Versuche es für die übrigen erneut."},
-            "pt-BR": {"one": "Operação parcial: %lld de %lld item processado. Tente de novo com os restantes.", "other": "Operação parcial: %lld de %lld itens processados. Tente de novo com os restantes."},
-            "nl": {"one": "Bewerking deels voltooid: %lld van %lld item verwerkt. Probeer de overige items opnieuw.", "other": "Bewerking deels voltooid: %lld van %lld items verwerkt. Probeer de overige items opnieuw."},
-            "ar": {
-                "zero": "اكتمل الإجراء جزئيًا: لم تُعالَج أي عناصر من %lld. أعد المحاولة للبقية.",
-                "one": "اكتمل الإجراء جزئيًا: عولج عنصر واحد من %lld. أعد المحاولة للبقية.",
-                "two": "اكتمل الإجراء جزئيًا: عولج عنصران من %lld. أعد المحاولة للبقية.",
-                "few": "اكتمل الإجراء جزئيًا: عولجت %lld من %lld عناصر. أعد المحاولة للبقية.",
-                "many": "اكتمل الإجراء جزئيًا: عولج %lld من %lld عنصرًا. أعد المحاولة للبقية.",
-                "other": "اكتمل الإجراء جزئيًا: عولج %lld من %lld عنصر. أعد المحاولة للبقية.",
-            },
-        },
+        en="Operation partially completed: %1$lld of %2$lld items processed. Try again for the remaining items.",
+        es="Operación incompleta: se procesaron %1$lld de %2$lld elementos. Inténtalo de nuevo con los restantes.",
+        fr="Opération partielle : %1$lld éléments sur %2$lld traités. Réessayez pour le reste.",
+        de="Vorgang teilweise abgeschlossen: %1$lld von %2$lld Elementen verarbeitet. Versuche es für die übrigen erneut.",
+        pt="Operação parcial: %1$lld de %2$lld itens processados. Tente de novo com os restantes.",
+        nl="Bewerking deels voltooid: %1$lld van %2$lld items verwerkt. Probeer de overige items opnieuw.",
+        ar="اكتمل الإجراء جزئيًا: عولج %1$lld من %2$lld عنصر. أعد المحاولة للبقية.",
     )
-    add_plural(
+    add(
         "Deleted %lld of %lld. Delete the rest in the Files app — Calc isn’t allowed to modify where they’re stored.",
         "Calc stays untranslated.",
-        {
-            "en": {"one": "Deleted %lld of %lld. Delete the rest in the Files app — Calc isn’t allowed to modify where they’re stored.", "other": "Deleted %lld of %lld. Delete the rest in the Files app — Calc isn’t allowed to modify where they’re stored."},
-            "es": {"one": "Se eliminó %lld de %lld. Elimina el resto en la app Archivos: Calc no puede modificar ese destino.", "other": "Se eliminaron %lld de %lld. Elimina el resto en la app Archivos: Calc no puede modificar ese destino."},
-            "fr": {"one": "%lld sur %lld supprimé. Supprimez le reste dans l’app Fichiers — Calc n’est pas autorisé à modifier cet emplacement.", "other": "%lld sur %lld supprimés. Supprimez le reste dans l’app Fichiers — Calc n’est pas autorisé à modifier cet emplacement."},
-            "de": {"one": "%lld von %lld gelöscht. Lösche den Rest in der Dateien-App — Calc darf den Speicherort nicht ändern.", "other": "%lld von %lld gelöscht. Lösche den Rest in der Dateien-App — Calc darf den Speicherort nicht ändern."},
-            "pt-BR": {"one": "Apagado %lld de %lld. Apague o restante no app Arquivos — o Calc não pode alterar esse local.", "other": "Apagados %lld de %lld. Apague o restante no app Arquivos — o Calc não pode alterar esse local."},
-            "nl": {"one": "%lld van %lld verwijderd. Verwijder de rest in de Bestanden-app — Calc mag die locatie niet wijzigen.", "other": "%lld van %lld verwijderd. Verwijder de rest in de Bestanden-app — Calc mag die locatie niet wijzigen."},
-            "ar": {
-                "zero": "لم يُحذف أي عنصر من %lld. احذف البقية في تطبيق الملفات — لا يُسمح لـ Calc بتعديل مكان تخزينها.",
-                "one": "حُذف عنصر واحد من %lld. احذف البقية في تطبيق الملفات — لا يُسمح لـ Calc بتعديل مكان تخزينها.",
-                "two": "حُذف عنصران من %lld. احذف البقية في تطبيق الملفات — لا يُسمح لـ Calc بتعديل مكان تخزينها.",
-                "few": "حُذفت %lld من %lld. احذف البقية في تطبيق الملفات — لا يُسمح لـ Calc بتعديل مكان تخزينها.",
-                "many": "حُذف %lld من %lld. احذف البقية في تطبيق الملفات — لا يُسمح لـ Calc بتعديل مكان تخزينها.",
-                "other": "حُذف %lld من %lld. احذف البقية في تطبيق الملفات — لا يُسمح لـ Calc بتعديل مكان تخزينها.",
-            },
-        },
+        en="Deleted %1$lld of %2$lld. Delete the rest in the Files app — Calc isn’t allowed to modify where they’re stored.",
+        es="Se eliminaron %1$lld de %2$lld. Elimina el resto en la app Archivos: Calc no puede modificar ese destino.",
+        fr="%1$lld sur %2$lld supprimés. Supprimez le reste dans l’app Fichiers — Calc n’est pas autorisé à modifier cet emplacement.",
+        de="%1$lld von %2$lld gelöscht. Lösche den Rest in der Dateien-App — Calc darf den Speicherort nicht ändern.",
+        pt="Apagados %1$lld de %2$lld. Apague o restante no app Arquivos — o Calc não pode alterar esse local.",
+        nl="%1$lld van %2$lld verwijderd. Verwijder de rest in de Bestanden-app — Calc mag die locatie niet wijzigen.",
+        ar="حُذف %1$lld من %2$lld. احذف البقية في تطبيق الملفات — لا يُسمح لـ Calc بتعديل مكان تخزينها.",
     )
 
 
@@ -1355,24 +1451,188 @@ def validate() -> None:
                 absent = [c for c in needed if c not in cats]
                 if absent:
                     raise SystemExit(f"Plural {key!r} {loc} missing {absent}")
+            elif "substitutions" in payload:
+                if "stringUnit" not in payload:
+                    raise SystemExit(f"Substitution {key!r} {loc} missing stringUnit")
             else:
                 raise SystemExit(f"Bad localization payload for {key!r} ({loc})")
+
+
+def escape_strings_value(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def write_strings_file(path: Path, pairs: dict[str, str]) -> None:
+    lines = [
+        f'"{escape_strings_value(key)}" = "{escape_strings_value(value)}";\n'
+        for key, value in sorted(pairs.items())
+    ]
+    path.write_text("".join(lines), encoding="utf-8")
+
+
+def substitution_placeholder(specifier: str) -> str:
+    return "%@" if specifier == "@" else f"%{specifier}"
+
+
+def expand_arg_token(value: str, specifier: str) -> str:
+    return value.replace("%arg", substitution_placeholder(specifier))
+
+
+def stringsdict_entry_from_plural(loc_payload: dict) -> dict:
+    variants = loc_payload["variations"]["plural"]
+    count = {
+        "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+        "NSStringFormatValueTypeKey": "lld",
+    }
+    for cat, payload in variants.items():
+        count[cat] = payload["stringUnit"]["value"]
+    return {
+        "NSStringLocalizedFormatKey": "%#@count@",
+        "count": count,
+    }
+
+
+def stringsdict_entry_from_substitutions(loc_payload: dict) -> dict:
+    entry: dict = {
+        "NSStringLocalizedFormatKey": loc_payload["stringUnit"]["value"],
+    }
+    for name, sub in loc_payload["substitutions"].items():
+        specifier = sub["formatSpecifier"]
+        variable = {
+            "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+            "NSStringFormatValueTypeKey": specifier,
+        }
+        if "variations" in sub:
+            for cat, payload in sub["variations"]["plural"].items():
+                variable[cat] = expand_arg_token(payload["stringUnit"]["value"], specifier)
+        else:
+            variable["other"] = expand_arg_token(
+                sub.get("stringUnit", {}).get("value", substitution_placeholder(specifier)),
+                specifier,
+            )
+        entry[name] = variable
+    return entry
+
+
+def localization_kind(loc_payload: dict) -> str:
+    if "substitutions" in loc_payload:
+        return "substitutions"
+    if "variations" in loc_payload:
+        return "plural"
+    return "simple"
+
+
+def write_localizable() -> tuple[int, int]:
+    simple_count = 0
+    plural_count = 0
+    for loc in LOCALES:
+        simple: dict[str, str] = {}
+        plural: dict[str, dict] = {}
+        for key, entry in strings.items():
+            payload = entry["localizations"][loc]
+            kind = localization_kind(payload)
+            if kind == "simple":
+                simple[key] = payload["stringUnit"]["value"]
+                simple_count += 1
+            elif kind == "plural":
+                plural[key] = stringsdict_entry_from_plural(payload)
+                plural_count += 1
+            else:
+                plural[key] = stringsdict_entry_from_substitutions(payload)
+                plural_count += 1
+
+        folder = RESOURCES / f"{loc}.lproj"
+        folder.mkdir(parents=True, exist_ok=True)
+        write_strings_file(folder / "Localizable.strings", simple)
+        dict_path = folder / "Localizable.stringsdict"
+        if plural:
+            dict_path.write_bytes(plistlib.dumps(plural, fmt=plistlib.FMT_XML, sort_keys=True))
+        elif dict_path.exists():
+            dict_path.unlink()
+    return simple_count // len(LOCALES), plural_count // len(LOCALES)
+
+
+INFO_PLIST: dict[str, dict[str, str]] = {
+    "CFBundleDisplayName": {"en": "Calc"},
+    "CFBundleName": {"en": "Calc"},
+    "NSCameraUsageDescription": {
+        "en": "Take photos and videos directly into calculator memory",
+        "es": "Haz fotos y vídeos directamente en la memoria de la calculadora",
+        "fr": "Prendre des photos et des vidéos directement dans la mémoire de la calculatrice",
+        "de": "Fotos und Videos direkt im Taschenrechner-Speicher aufnehmen",
+        "pt-BR": "Tirar fotos e vídeos diretamente na memória da calculadora",
+        "nl": "Maak foto’s en video’s rechtstreeks in het rekenmachinegeheugen",
+        "ar": "التقاط صور وفيديوهات مباشرة في ذاكرة الآلة الحاسبة",
+    },
+    "NSFaceIDUsageDescription": {
+        "en": "Unlock your calculator memory",
+        "es": "Desbloquear la memoria de la calculadora",
+        "fr": "Déverrouiller la mémoire de la calculatrice",
+        "de": "Taschenrechner-Speicher entsperren",
+        "pt-BR": "Desbloquear a memória da calculadora",
+        "nl": "Rekenmachinegeheugen ontgrendelen",
+        "ar": "فتح ذاكرة الآلة الحاسبة",
+    },
+    "NSMicrophoneUsageDescription": {
+        "en": "Record audio with videos saved to calculator memory",
+        "es": "Grabar audio con los vídeos guardados en la memoria de la calculadora",
+        "fr": "Enregistrer le son des vidéos enregistrées dans la mémoire de la calculatrice",
+        "de": "Ton zu Videos aufnehmen, die im Taschenrechner-Speicher gespeichert werden",
+        "pt-BR": "Gravar áudio nos vídeos salvos na memória da calculadora",
+        "nl": "Audio opnemen bij video’s in het rekenmachinegeheugen",
+        "ar": "تسجيل الصوت مع الفيديوهات المحفوظة في ذاكرة الآلة الحاسبة",
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+        "en": "Save items from calculator memory",
+        "es": "Guardar elementos de la memoria de la calculadora",
+        "fr": "Enregistrer des éléments depuis la mémoire de la calculatrice",
+        "de": "Elemente aus dem Taschenrechner-Speicher sichern",
+        "pt-BR": "Salvar itens da memória da calculadora",
+        "nl": "Items uit het rekenmachinegeheugen bewaren",
+        "ar": "حفظ العناصر من ذاكرة الآلة الحاسبة",
+    },
+    "NSPhotoLibraryUsageDescription": {
+        "en": "Import photos and videos into calculator memory",
+        "es": "Importar fotos y vídeos a la memoria de la calculadora",
+        "fr": "Importer des photos et des vidéos dans la mémoire de la calculatrice",
+        "de": "Fotos und Videos in den Taschenrechner-Speicher importieren",
+        "pt-BR": "Importar fotos e vídeos para a memória da calculadora",
+        "nl": "Foto’s en video’s importeren in het rekenmachinegeheugen",
+        "ar": "استيراد الصور والفيديوهات إلى ذاكرة الآلة الحاسبة",
+    },
+}
+
+
+def write_info_plist_strings() -> None:
+    for loc in LOCALES:
+        pairs = {
+            key: translations[loc]
+            for key, translations in INFO_PLIST.items()
+            if loc in translations
+        }
+        folder = RESOURCES / f"{loc}.lproj"
+        folder.mkdir(parents=True, exist_ok=True)
+        write_strings_file(folder / "InfoPlist.strings", pairs)
+
+
+def remove_legacy_catalogs() -> list[str]:
+    removed: list[str] = []
+    for path in LEGACY_CATALOGS:
+        if path.exists():
+            path.unlink()
+            removed.append(path.name)
+    return removed
 
 
 def main() -> None:
     build()
     validate()
-    catalog = {
-        "sourceLanguage": "en",
-        "strings": strings,
-        "version": "1.0",
-    }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(
-        json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Wrote {len(strings)} keys to {OUTPUT}")
+    RESOURCES.mkdir(parents=True, exist_ok=True)
+    simple, plural = write_localizable()
+    write_info_plist_strings()
+    removed = remove_legacy_catalogs()
+    extra = f"; removed {', '.join(removed)}" if removed else ""
+    print(f"Wrote {simple} strings and {plural} plurals in {len(LOCALES)} locales{extra}")
 
 
 if __name__ == "__main__":

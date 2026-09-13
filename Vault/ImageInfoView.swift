@@ -73,10 +73,16 @@ struct ImageInfoView: View {
             case .image:
                 let data = try await store.decryptItemData(item)
                 sections = ImageMetadataReader.sections(from: data)
-            case .video:
+            case .video, .audio:
                 let url = try await VaultTempExport.decryptToTempFile(item, store: store)
                 defer { VaultTempExport.removeTempFile(url) }
-                sections = await VideoMetadataReader.sections(from: url, byteCount: item.byteSize)
+                sections = await VideoMetadataReader.sections(
+                    from: url,
+                    byteCount: item.byteSize,
+                    title: item.mediaType == .audio
+                        ? String(localized: "Audio")
+                        : String(localized: "Video")
+                )
             case .file:
                 sections = try await documentSections()
             }
@@ -91,6 +97,7 @@ struct ImageInfoView: View {
                 switch item.mediaType {
                 case .image: "Image"
                 case .video: "Video"
+                case .audio: "Audio"
                 case .file: "File"
                 }
             }()

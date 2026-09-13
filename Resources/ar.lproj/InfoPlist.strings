@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "التقاط صور وفيديوهات مباشرة في ذاكرة الآلة الحاسبة";
+"NSFaceIDUsageDescription" = "فتح ذاكرة الآلة الحاسبة";
+"NSMicrophoneUsageDescription" = "تسجيل الصوت مع الفيديوهات المحفوظة في ذاكرة الآلة الحاسبة";
+"NSPhotoLibraryAddUsageDescription" = "حفظ العناصر من ذاكرة الآلة الحاسبة";
+"NSPhotoLibraryUsageDescription" = "استيراد الصور والفيديوهات إلى ذاكرة الآلة الحاسبة";

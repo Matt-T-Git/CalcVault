@@ -169,6 +169,14 @@ final class CryptoEngineTests: XCTestCase {
             uti: "public.data",
             isLarge: false
         )
+        let audio = VaultItem(
+            displayName: "Track",
+            mediaType: .audio,
+            byteSize: 1,
+            uti: "public.mp3",
+            isLarge: false,
+            folderID: folderID
+        )
 
         let media = VaultSelectionCapabilities(items: [photo, video])
         XCTAssertTrue(media.supportsPhotos)
@@ -182,6 +190,10 @@ final class CryptoEngineTests: XCTestCase {
         XCTAssertFalse(mixed.canHide)
         XCTAssertFalse(mixed.sharesFolder)
         XCTAssertNil(mixed.commonFolderID)
+
+        let withAudio = VaultSelectionCapabilities(items: [photo, audio])
+        XCTAssertFalse(withAudio.supportsPhotos)
+        XCTAssertTrue(withAudio.canHide)
     }
 
     @MainActor
@@ -211,6 +223,14 @@ final class CryptoEngineTests: XCTestCase {
             isLarge: false,
             folderID: folderID
         )
+        let audio = VaultItem(
+            displayName: "Track",
+            mediaType: .audio,
+            byteSize: 1,
+            uti: "public.mp3",
+            isLarge: false,
+            folderID: folderID
+        )
         let elsewhere = VaultItem(
             displayName: "Other",
             mediaType: .image,
@@ -220,15 +240,16 @@ final class CryptoEngineTests: XCTestCase {
         )
 
         let model = VaultViewModel()
-        model.items = [photo, video, file, elsewhere]
+        model.items = [photo, video, file, audio, elsewhere]
         model.libraryFilter = .folder(folderID)
 
         XCTAssertEqual(
             Set(model.displayedItems(mediaType: nil).map(\.id)),
-            Set([photo.id, video.id, file.id])
+            Set([photo.id, video.id, file.id, audio.id])
         )
         XCTAssertEqual(model.displayedItems(mediaType: .image).map(\.id), [photo.id])
         XCTAssertEqual(model.displayedItems(mediaType: .video).map(\.id), [video.id])
+        XCTAssertEqual(model.displayedItems(mediaType: .audio).map(\.id), [audio.id])
         XCTAssertEqual(model.displayedItems(mediaType: .file).map(\.id), [file.id])
     }
 

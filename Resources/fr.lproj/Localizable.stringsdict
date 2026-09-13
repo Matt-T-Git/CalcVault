@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld items restored to Photos and removed from Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément restauré dans Photos et retiré de Mémoire.</string>
+			<key>other</key>
+			<string>%lld éléments restaurés dans Photos et retirés de Mémoire.</string>
+		</dict>
+	</dict>
+	<key>%lld items saved to Photos.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément enregistré dans Photos.</string>
+			<key>other</key>
+			<string>%lld éléments enregistrés dans Photos.</string>
+		</dict>
+	</dict>
+	<key>Added %lld items to Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément ajouté aux favoris.</string>
+			<key>other</key>
+			<string>%lld éléments ajoutés aux favoris.</string>
+		</dict>
+	</dict>
+	<key>Deleted %lld items from Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément supprimé de Mémoire.</string>
+			<key>other</key>
+			<string>%lld éléments supprimés de Mémoire.</string>
+		</dict>
+	</dict>
+	<key>Deleted %lld originals from Files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld original supprimé de Fichiers.</string>
+			<key>other</key>
+			<string>%lld originaux supprimés de Fichiers.</string>
+		</dict>
+	</dict>
+	<key>Folder and %lld items deleted.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Dossier et %lld élément supprimés.</string>
+			<key>other</key>
+			<string>Dossier et %lld éléments supprimés.</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items kept in Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Dossier supprimé. %lld élément conservé dans Mémoire.</string>
+			<key>other</key>
+			<string>Dossier supprimé. %lld éléments conservés dans Mémoire.</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items moved to %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Dossier supprimé. %#@count@ vers %#@name@.</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément déplacé</string>
+			<key>other</key>
+			<string>%lld éléments déplacés</string>
+		</dict>
+		<key>name</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>other</key>
+			<string>%@</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items restored to Photos.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Dossier supprimé. %lld élément restauré dans Photos.</string>
+			<key>other</key>
+			<string>Dossier supprimé. %lld éléments restaurés dans Photos.</string>
+		</dict>
+	</dict>
+	<key>Hidden %lld items from All and Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément masqué dans Tout et Favoris.</string>
+			<key>other</key>
+			<string>%lld éléments masqués dans Tout et Favoris.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld fichier audio importé avant l’annulation.</string>
+			<key>other</key>
+			<string>%lld fichiers audio importés avant l’annulation.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld fichier audio importé.</string>
+			<key>other</key>
+			<string>%lld fichiers audio importés.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files. Some selected files could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld fichier audio importé. Certains fichiers sélectionnés n’ont pas pu l’être.</string>
+			<key>other</key>
+			<string>%lld fichiers audio importés. Certains fichiers sélectionnés n’ont pas pu l’être.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld fichier importé avant l’annulation.</string>
+			<key>other</key>
+			<string>%lld fichiers importés avant l’annulation.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld fichier importé.</string>
+			<key>other</key>
+			<string>%lld fichiers importés.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files. Some selected files could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld fichier importé. Certains fichiers sélectionnés n’ont pas pu l’être.</string>
+			<key>other</key>
+			<string>%lld fichiers importés. Certains fichiers sélectionnés n’ont pas pu l’être.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld items before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément importé avant l’annulation.</string>
+			<key>other</key>
+			<string>%lld éléments importés avant l’annulation.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld items. Some selected items could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément importé. Certains éléments sélectionnés n’ont pas pu l’être.</string>
+			<key>other</key>
+			<string>%lld éléments importés. Certains éléments sélectionnés n’ont pas pu l’être.</string>
+		</dict>
+	</dict>
+	<key>Moved %lld items to %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@ vers %#@name@.</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément déplacé</string>
+			<key>other</key>
+			<string>%lld éléments déplacés</string>
+		</dict>
+		<key>name</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>other</key>
+			<string>%@</string>
+		</dict>
+	</dict>
+	<key>Removed %lld items from Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément retiré des favoris.</string>
+			<key>other</key>
+			<string>%lld éléments retirés des favoris.</string>
+		</dict>
+	</dict>
+	<key>Removed %lld items from their folders.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément retiré de son dossier.</string>
+			<key>other</key>
+			<string>%lld éléments retirés de leurs dossiers.</string>
+		</dict>
+	</dict>
+	<key>Shown %lld items in All and Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld élément affiché dans Tout et Favoris.</string>
+			<key>other</key>
+			<string>%lld éléments affichés dans Tout et Favoris.</string>
+		</dict>
+	</dict>
+	<key>Skip back %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Reculer de %lld seconde</string>
+			<key>other</key>
+			<string>Reculer de %lld secondes</string>
+		</dict>
+	</dict>
+	<key>Skip forward %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Avancer de %lld seconde</string>
+			<key>other</key>
+			<string>Avancer de %lld secondes</string>
+		</dict>
+	</dict>
+	<key>Too many attempts. Try again in %lld seconds.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Trop de tentatives. Réessayez dans %lld seconde.</string>
+			<key>other</key>
+			<string>Trop de tentatives. Réessayez dans %lld secondes.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

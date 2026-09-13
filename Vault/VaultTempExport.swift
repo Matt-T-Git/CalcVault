@@ -13,6 +13,7 @@ enum VaultTempExport {
                     switch item.mediaType {
                     case .image: "jpg"
                     case .video: "mov"
+                    case .audio: audioFallbackExtension(for: item.uti)
                     case .file: "bin"
                     }
                 }()
@@ -60,7 +61,7 @@ enum VaultTempExport {
     }
 
     static func saveToPhotoLibrary(item: VaultItem, store: VaultStore = .shared) async throws {
-        guard item.mediaType != .file else { throw SecurityError.unsupportedFile }
+        guard item.mediaType.supportsPhotos else { throw SecurityError.unsupportedFile }
         let url = try await decryptToTempFile(item, store: store)
         defer { removeTempFile(url) }
 
@@ -87,5 +88,13 @@ enum VaultTempExport {
                 }
             })
         }
+    }
+
+    private static func audioFallbackExtension(for uti: String) -> String {
+        let type = UTType(uti)
+        if type?.conforms(to: .mp3) == true { return "mp3" }
+        if type?.conforms(to: .wav) == true { return "wav" }
+        if type?.conforms(to: .aiff) == true { return "aiff" }
+        return "m4a"
     }
 }

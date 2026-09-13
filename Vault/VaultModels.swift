@@ -4,7 +4,16 @@ import UniformTypeIdentifiers
 enum VaultMediaType: String, Codable, Sendable {
     case image
     case video
+    case audio
     case file
+
+    /// Photos Library save/restore is image and video only — audio stays a file share.
+    var supportsPhotos: Bool {
+        switch self {
+        case .image, .video: true
+        case .audio, .file: false
+        }
+    }
 }
 
 struct VaultFolder: Identifiable, Codable, Sendable, Hashable {
@@ -111,12 +120,27 @@ struct VaultManifest: Codable, Sendable {
         items = try values.decode([VaultItem].self, forKey: .items)
         folders = try values.decodeIfPresent([VaultFolder].self, forKey: .folders) ?? []
     }
+
+    /// Older Files imports stored audio as `.file`. Promote those so they appear under Audio.
+    @discardableResult
+    mutating func migrateLegacyAudioItems() -> Bool {
+        var changed = false
+        for index in items.indices {
+            guard items[index].mediaType == .file else { continue }
+            guard let type = UTType(items[index].uti), type.vaultMediaType == .audio else { continue }
+            items[index].mediaType = .audio
+            changed = true
+        }
+        return changed
+    }
 }
 
 extension UTType {
     var vaultMediaType: VaultMediaType {
+        // Movies can also carry an audio track; keep them as video.
         if conforms(to: .movie) || conforms(to: .video) { return .video }
         if conforms(to: .image) { return .image }
+        if conforms(to: .audio) || conforms(to: .mpeg4Audio) { return .audio }
         return .file
     }
 }

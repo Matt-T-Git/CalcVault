@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Prendre des photos et des vidéos directement dans la mémoire de la calculatrice";
+"NSFaceIDUsageDescription" = "Déverrouiller la mémoire de la calculatrice";
+"NSMicrophoneUsageDescription" = "Enregistrer le son des vidéos enregistrées dans la mémoire de la calculatrice";
+"NSPhotoLibraryAddUsageDescription" = "Enregistrer des éléments depuis la mémoire de la calculatrice";
+"NSPhotoLibraryUsageDescription" = "Importer des photos et des vidéos dans la mémoire de la calculatrice";

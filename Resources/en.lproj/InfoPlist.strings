@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "Calc";
+"CFBundleName" = "Calc";
+"NSCameraUsageDescription" = "Take photos and videos directly into calculator memory";
+"NSFaceIDUsageDescription" = "Unlock your calculator memory";
+"NSMicrophoneUsageDescription" = "Record audio with videos saved to calculator memory";
+"NSPhotoLibraryAddUsageDescription" = "Save items from calculator memory";
+"NSPhotoLibraryUsageDescription" = "Import photos and videos into calculator memory";

@@ -21,6 +21,7 @@ struct MediaPageView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
+    @State private var artwork: UIImage?
     @State private var player: AVPlayer?
     @State private var videoURL: URL?
     @State private var errorText: String?
@@ -103,6 +104,9 @@ struct MediaPageView: View {
                     .aspectRatio(image.size, contentMode: .fit)
             }
             .transition(.opacity)
+        } else if player != nil, item.mediaType == .audio {
+            audioStage
+                .transition(.opacity)
         } else if let player {
             ZoomableContentView(
                 contentSize: videoContentSize(for: player),
@@ -129,6 +133,33 @@ struct MediaPageView: View {
                 .accessibilityLabel("Loading \(item.displayName)")
                 .onTapGesture(perform: onTap)
         }
+    }
+
+    private var audioStage: some View {
+        VStack(spacing: 20) {
+            if let artwork {
+                ProtectedImageView(image: artwork, contentMode: .scaleAspectFit)
+                    .frame(maxWidth: 280, maxHeight: 280)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .accessibilityHidden(true)
+            } else {
+                Image(systemName: "waveform")
+                    .font(.system(size: 64, weight: .medium))
+                    .foregroundStyle(.white)
+                    .accessibilityHidden(true)
+            }
+            Text(item.displayName)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTap)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Audio, \(item.displayName)")
+        .accessibilityAddTraits(.isButton)
     }
 
     /// Shrinks slightly as the media is pulled away, so the drag reads as a dismissal.
@@ -179,6 +210,7 @@ struct MediaPageView: View {
         isLoading = true
         errorText = nil
         image = nil
+        artwork = nil
         pageZoomed = false
         cleanUp()
 
@@ -200,16 +232,14 @@ struct MediaPageView: View {
                 image = decoded
 
             case .video:
-                let url = try await VaultTempExport.decryptToTempFile(item, store: store)
-                try Task.checkCancellation()
-                videoURL = url
-                let newPlayer = AVPlayer(url: url)
-                newPlayer.volume = VaultConfig.load(from: paths).videoVolume
-                player = newPlayer
-                if isActive {
-                    play(newPlayer)
+                try await loadPlayer()
+
+            case .audio:
+                try await loadPlayer()
+                if let thumb = try? await store.loadThumbnail(item.id),
+                   let decoded = UIImage(data: thumb) {
+                    artwork = decoded
                 }
-                publishActivePlayer()
 
             case .file:
                 break
@@ -231,9 +261,25 @@ struct MediaPageView: View {
         image == nil && player == nil && errorText == nil && !isLoading
     }
 
+    private func loadPlayer() async throws {
+        let url = try await VaultTempExport.decryptToTempFile(item, store: store)
+        try Task.checkCancellation()
+        videoURL = url
+        let newPlayer = AVPlayer(url: url)
+        newPlayer.volume = VaultConfig.load(from: paths).videoVolume
+        player = newPlayer
+        if isActive {
+            play(newPlayer)
+        }
+        publishActivePlayer()
+    }
+
     /// `playImmediately` starts as soon as enough is buffered rather than waiting on the
     /// player's own rate ramp, which is what made a freshly swiped-to video sit still.
     private func play(_ player: AVPlayer) {
+        if item.mediaType == .audio {
+            VaultForegroundAudioSession.activate()
+        }
         if let duration = player.currentItem?.duration.seconds,
            duration.isFinite,
            player.currentTime().seconds >= duration - 0.05 {

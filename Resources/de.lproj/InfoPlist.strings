@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Fotos und Videos direkt im Taschenrechner-Speicher aufnehmen";
+"NSFaceIDUsageDescription" = "Taschenrechner-Speicher entsperren";
+"NSMicrophoneUsageDescription" = "Ton zu Videos aufnehmen, die im Taschenrechner-Speicher gespeichert werden";
+"NSPhotoLibraryAddUsageDescription" = "Elemente aus dem Taschenrechner-Speicher sichern";
+"NSPhotoLibraryUsageDescription" = "Fotos und Videos in den Taschenrechner-Speicher importieren";

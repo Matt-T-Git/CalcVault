@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Maak foto’s en video’s rechtstreeks in het rekenmachinegeheugen";
+"NSFaceIDUsageDescription" = "Rekenmachinegeheugen ontgrendelen";
+"NSMicrophoneUsageDescription" = "Audio opnemen bij video’s in het rekenmachinegeheugen";
+"NSPhotoLibraryAddUsageDescription" = "Items uit het rekenmachinegeheugen bewaren";
+"NSPhotoLibraryUsageDescription" = "Foto’s en video’s importeren in het rekenmachinegeheugen";

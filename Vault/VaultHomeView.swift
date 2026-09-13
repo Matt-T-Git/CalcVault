@@ -20,7 +20,7 @@ struct VaultSelectionCapabilities {
     }
 
     var supportsPhotos: Bool {
-        !items.isEmpty && items.allSatisfy { $0.mediaType != .file }
+        !items.isEmpty && items.allSatisfy(\.mediaType.supportsPhotos)
     }
 
     var sharesFolder: Bool {
@@ -38,6 +38,7 @@ struct VaultHomeView: View {
         case all = "All"
         case photos = "Photos"
         case videos = "Videos"
+        case audio = "Audio"
         case files = "Files"
 
         var mediaType: VaultMediaType? {
@@ -45,6 +46,7 @@ struct VaultHomeView: View {
             case .all: nil
             case .photos: .image
             case .videos: .video
+            case .audio: .audio
             case .files: .file
             }
         }
@@ -54,6 +56,7 @@ struct VaultHomeView: View {
             case .all: "square.grid.2x2"
             case .photos: "photo.on.rectangle.angled"
             case .videos: "video"
+            case .audio: "waveform"
             case .files: "doc"
             }
         }
@@ -400,7 +403,7 @@ struct VaultHomeView: View {
         } label: {
             Label("Share…", systemImage: "square.and.arrow.up")
         }
-        if item.mediaType != .file {
+        if item.mediaType.supportsPhotos {
             Button {
                 model.exportWarning = .saveToPhotos(item)
             } label: {
@@ -779,7 +782,7 @@ struct VaultHomeView: View {
             }
         ]
 
-        if affected.allSatisfy({ $0.mediaType != .file }) {
+        if affected.allSatisfy(\.mediaType.supportsPhotos) {
             options.append(
                 .init(
                     title: "Restore to Photos",
@@ -1152,7 +1155,7 @@ struct VaultHomeView: View {
                     }
                     .disabled(slideshowItems.isEmpty || bulkActionRunning || model.isLoading)
                     .accessibilityLabel("Start slideshow")
-                    .accessibilityHint(slideshowItems.isEmpty ? "No photos or videos are available." : "Opens the slideshow.")
+                    .accessibilityHint(slideshowEmptyHint)
                     .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
                 }
             }
@@ -1241,9 +1244,22 @@ struct VaultHomeView: View {
         model.displayedItems(mediaType: selectedSection.mediaType)
     }
 
-    /// Files cannot play in the slideshow, so All still starts from photos and videos only.
+    /// All / Photos / Videos stay photo+video so an audio track cannot stall a photo set.
+    /// The Audio tab (or starting from an audio item) uses the audio-only set.
     private var slideshowItems: [VaultItem] {
-        displayedItems.filter { $0.mediaType != .file }
+        if selectedSection == .audio {
+            return displayedItems.filter { $0.mediaType == .audio }
+        }
+        return displayedItems.filter(\.mediaType.supportsPhotos)
+    }
+
+    private var slideshowEmptyHint: String {
+        if slideshowItems.isEmpty {
+            return selectedSection == .audio
+                ? "No audio is available."
+                : "No photos or videos are available."
+        }
+        return "Opens the slideshow."
     }
 
     private var sharePresentationBinding: Binding<Bool> {
@@ -1446,6 +1462,7 @@ struct VaultHomeView: View {
         switch item.mediaType {
         case .image: type = "Photo"
         case .video: type = "Video"
+        case .audio: type = "Audio"
         case .file: type = "File"
         }
         return "\(type), \(item.displayName)"
@@ -1496,13 +1513,22 @@ struct VaultHomeView: View {
     }
 
     private func startSlideshow(from item: VaultItem?) {
-        let items = slideshowItems
+        let useAudio = item?.mediaType == .audio || selectedSection == .audio
+        let items = useAudio
+            ? displayedItems.filter { $0.mediaType == .audio }
+            : slideshowItems
         guard !items.isEmpty else { return }
         let startIndex = item.flatMap { target in items.firstIndex(where: { $0.id == target.id }) } ?? 0
         let startItem = items[startIndex]
+        let mode: VaultSlideshowView.Mode
+        switch startItem.mediaType {
+        case .audio: mode = .audio
+        case .video: mode = .videos
+        case .image, .file: mode = .photos
+        }
         slideshow = SlideshowPresentation(
             items: items,
-            mode: startItem.mediaType == .video ? .videos : .photos,
+            mode: mode,
             startIndex: startIndex
         )
     }
@@ -1624,6 +1650,7 @@ struct VaultHomeView: View {
         case .all: "items"
         case .photos: "photos"
         case .videos: "videos"
+        case .audio: String(localized: "audio files")
         case .files: "files"
         }
     }
@@ -1685,6 +1712,21 @@ struct VaultCell: View {
                     .padding(8)
                     .foregroundStyle(.white)
                     .background(LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom))
+                } else if item.mediaType == .audio {
+                    HStack {
+                        Image(systemName: "waveform")
+                            .font(.caption2)
+                        Spacer()
+                        if image == nil {
+                            Text(item.displayName)
+                                .font(.footnote.weight(.medium))
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                    }
+                    .padding(8)
+                    .foregroundStyle(.white)
+                    .background(LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom))
                 } else if item.mediaType == .file {
                     Text(item.displayName)
                         .font(.footnote.weight(.medium))
@@ -1720,6 +1762,7 @@ struct VaultCell: View {
         switch item.mediaType {
         case .image: return "photo"
         case .video: return "video"
+        case .audio: return "waveform"
         case .file:
             guard let type = UTType(item.uti) else { return "doc.fill" }
             if type.conforms(to: .pdf) { return "doc.richtext.fill" }

@@ -1,13 +1,15 @@
 import SwiftUI
 import AVKit
+import AVFoundation
 import UniformTypeIdentifiers
 
 /// Full-screen playback for one encrypted media section.
-/// Photos advance every five seconds; videos advance when playback finishes.
+/// Photos advance on a timer; videos and audio advance when playback finishes.
 struct VaultSlideshowView: View {
     enum Mode {
         case photos
         case videos
+        case audio
     }
 
     /// Drives the photo timer only. Loading is keyed separately on the index so pausing no longer
@@ -31,6 +33,7 @@ struct VaultSlideshowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var currentIndex = 0
     @State private var image: UIImage?
+    @State private var artwork: UIImage?
     @State private var player: AVPlayer?
     @State private var videoURL: URL?
     @State private var isLoading = true
@@ -47,7 +50,15 @@ struct VaultSlideshowView: View {
 
     private var currentMode: Mode {
         guard items.indices.contains(currentIndex) else { return mode }
-        return currentItem.mediaType == .video ? .videos : .photos
+        switch currentItem.mediaType {
+        case .audio: return .audio
+        case .video: return .videos
+        case .image, .file: return .photos
+        }
+    }
+
+    private var playsToEnd: Bool {
+        currentMode == .videos || currentMode == .audio
     }
 
     private var photoDuration: Duration {
@@ -80,6 +91,8 @@ struct VaultSlideshowView: View {
                     )
                     .id(currentItem.id)
                     .transition(.opacity)
+                } else if player != nil, currentItem.mediaType == .audio {
+                    audioStage
                 } else if let player {
                     ProtectedVideoLayerView(player: player)
                         .contentShape(Rectangle())
@@ -128,7 +141,7 @@ struct VaultSlideshowView: View {
             advance()
         }
         .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { notification in
-            guard currentMode == .videos,
+            guard playsToEnd,
                   isPlaying,
                   let finished = notification.object as? AVPlayerItem,
                   finished === player?.currentItem else { return }
@@ -137,7 +150,7 @@ struct VaultSlideshowView: View {
         .sheet(isPresented: $showSettings) {
             SlideshowSettingsSheet(mode: currentMode, paths: paths) {
                 settingsToken = UUID()
-                if currentMode == .videos, isPlaying {
+                if playsToEnd, isPlaying {
                     player?.rate = videoRate
                 }
             }
@@ -146,7 +159,49 @@ struct VaultSlideshowView: View {
             OrientationLock.lockPortrait()
             cleanUpVideo()
         }
+        .onChange(of: session.isObscured) { _, obscured in
+            if obscured {
+                player?.pause()
+                isPlaying = false
+                VaultForegroundAudioSession.deactivate()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultDidLock)) { _ in
+            player?.pause()
+            isPlaying = false
+            VaultForegroundAudioSession.deactivate()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
+            handleAudioInterruption(notification)
+        }
         .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
+    }
+
+    private var audioStage: some View {
+        VStack(spacing: 20) {
+            if let artwork {
+                ProtectedImageView(image: artwork, contentMode: .scaleAspectFit)
+                    .frame(maxWidth: 280, maxHeight: 280)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .accessibilityHidden(true)
+            } else {
+                Image(systemName: "waveform")
+                    .font(.system(size: 64, weight: .medium))
+                    .foregroundStyle(.white)
+                    .accessibilityHidden(true)
+            }
+            Text(currentItem.displayName)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: toggleControls)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Audio, \(currentItem.displayName)")
+        .accessibilityAddTraits(.isButton)
     }
 
     private var controls: some View {
@@ -231,6 +286,7 @@ struct VaultSlideshowView: View {
         isLoading = true
         errorText = nil
         image = nil
+        artwork = nil
         cleanUpVideo()
 
         do {
@@ -243,13 +299,21 @@ struct VaultSlideshowView: View {
                 }
                 image = decoded
 
-            case .video:
+            case .video, .audio:
                 let url = try await VaultTempExport.decryptToTempFile(currentItem, store: store)
                 try Task.checkCancellation()
                 videoURL = url
+                if currentItem.mediaType == .audio,
+                   let thumb = try? await store.loadThumbnail(currentItem.id),
+                   let decoded = UIImage(data: thumb) {
+                    artwork = decoded
+                }
                 let newPlayer = AVPlayer(url: url)
                 newPlayer.volume = VaultConfig.load(from: paths).videoVolume
                 player = newPlayer
+                if currentItem.mediaType == .audio {
+                    VaultForegroundAudioSession.activate()
+                }
                 if isPlaying {
                     newPlayer.playImmediately(atRate: videoRate)
                 }
@@ -270,6 +334,7 @@ struct VaultSlideshowView: View {
     private func cleanUpVideo() {
         player?.pause()
         player = nil
+        VaultForegroundAudioSession.deactivate()
         if let videoURL {
             VaultTempExport.removeTempFile(videoURL)
             self.videoURL = nil
@@ -284,8 +349,11 @@ struct VaultSlideshowView: View {
 
     private func togglePlayback() {
         isPlaying.toggle()
-        if currentMode == .videos {
+        if playsToEnd {
             if isPlaying {
+                if currentMode == .audio {
+                    VaultForegroundAudioSession.activate()
+                }
                 player?.playImmediately(atRate: videoRate)
             } else {
                 player?.pause()
@@ -302,6 +370,30 @@ struct VaultSlideshowView: View {
     private func previous() {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             currentIndex = (currentIndex - 1 + items.count) % items.count
+        }
+    }
+
+    private func handleAudioInterruption(_ notification: Notification) {
+        guard currentMode == .audio else { return }
+        guard let typeValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
+
+        switch type {
+        case .began:
+            player?.pause()
+            isPlaying = false
+        case .ended:
+            let optionsValue = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+            let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
+            guard options.contains(.shouldResume),
+                  session.isUnlocked,
+                  session.route == .vault,
+                  !session.isObscured else { return }
+            VaultForegroundAudioSession.activate()
+            player?.playImmediately(atRate: videoRate)
+            isPlaying = true
+        @unknown default:
+            break
         }
     }
 }

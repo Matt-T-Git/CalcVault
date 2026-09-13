@@ -3,19 +3,27 @@ import AVFoundation
 import UniformTypeIdentifiers
 
 enum VideoMetadataReader {
-    static func sections(from url: URL, byteCount: Int64) async -> [ImageMetadataSection] {
+    static func sections(
+        from url: URL,
+        byteCount: Int64,
+        title: String = String(localized: "Video")
+    ) async -> [ImageMetadataSection] {
         do {
-            return try await readSections(from: url, byteCount: byteCount)
+            return try await readSections(from: url, byteCount: byteCount, title: title)
         } catch {
             return []
         }
     }
 
-    private static func readSections(from url: URL, byteCount: Int64) async throws -> [ImageMetadataSection] {
+    private static func readSections(
+        from url: URL,
+        byteCount: Int64,
+        title: String
+    ) async throws -> [ImageMetadataSection] {
         let asset = AVURLAsset(url: url)
         var sections: [ImageMetadataSection] = []
 
-        if let general = try await generalSection(asset: asset, byteCount: byteCount) {
+        if let general = try await generalSection(asset: asset, byteCount: byteCount, title: title) {
             sections.append(general)
         }
 
@@ -76,7 +84,11 @@ enum VideoMetadataReader {
         return sections
     }
 
-    private static func generalSection(asset: AVURLAsset, byteCount: Int64) async throws -> ImageMetadataSection? {
+    private static func generalSection(
+        asset: AVURLAsset,
+        byteCount: Int64,
+        title: String
+    ) async throws -> ImageMetadataSection? {
         var fields: [ImageMetadataField] = []
 
         let duration = try await asset.load(.duration)
@@ -110,7 +122,7 @@ enum VideoMetadataReader {
             value: ByteCountFormatter.string(fromByteCount: byteCount, countStyle: .file)
         ))
 
-        return fields.isEmpty ? nil : ImageMetadataSection(title: String(localized: "Video"), fields: fields)
+        return fields.isEmpty ? nil : ImageMetadataSection(title: title, fields: fields)
     }
 
     private static func stringValue(for item: AVMetadataItem) async throws -> String? {
