@@ -156,7 +156,7 @@ struct MetadataEditView: View {
         defer { isSaving = false }
         draft.takenAt = includeDate ? takenAt : nil
         do {
-            try draft.validatedLocation()
+            _ = try draft.validatedLocation()
             switch item.mediaType {
             case .image:
                 try await saveImage()

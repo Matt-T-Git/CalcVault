@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 
+@MainActor
 enum CalcAccessibility {
     static func announce(_ message: String) {
         guard UIAccessibility.isVoiceOverRunning else { return }
@@ -222,17 +223,15 @@ struct CalcKeyStyle: ButtonStyle {
     @Environment(\.calcTheme) private var theme
 
     func makeBody(configuration: Configuration) -> some View {
-        let scaledSize = CalcDynamicType.scaled(fontSize, relativeTo: .title2)
-        _ = dynamicTypeSize
-        return configuration.label
+        configuration.label
             .font(.system(
-                size: scaledSize,
+                size: CalcDynamicType.scaled(fontSize, relativeTo: .title2),
                 weight: .medium,
                 design: .rounded
             ))
             .foregroundStyle(foreground)
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.5 : 0.6)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 Circle()
