@@ -494,6 +494,7 @@ struct IPhoneCalculatorView: View {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
                 .onTapGesture { dismissMemorySheet() }
+                .accessibilityHidden(true)
 
             VStack(spacing: 16) {
                 Capsule()
@@ -564,6 +565,7 @@ struct IPhoneCalculatorView: View {
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
+        .calcEscapeAction { dismissMemorySheet() }
         .onAppear {
             Task {
                 try? await Task.sleep(for: .milliseconds(100))

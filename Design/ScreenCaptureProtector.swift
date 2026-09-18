@@ -9,17 +9,21 @@ struct ScreenCaptureProtector: ViewModifier {
     func body(content: Content) -> some View {
         ZStack {
             content
+                .accessibilityHidden(enabled && isCaptured)
             if enabled, isCaptured {
                 ZStack {
                     Color.black.ignoresSafeArea()
                     VStack(spacing: 12) {
                         Image(systemName: "eye.slash")
                             .font(.largeTitle)
+                            .accessibilityHidden(true)
                         Text("Display Hidden")
                             .font(.headline)
                     }
                     .foregroundStyle(.white)
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isModal)
                 .transition(.opacity)
             }
         }
@@ -28,6 +32,11 @@ struct ScreenCaptureProtector: ViewModifier {
         }
         .onChange(of: enabled) { _, _ in
             isCaptured = UIScreen.main.isCaptured
+        }
+        .onChange(of: isCaptured) { _, captured in
+            if enabled, captured {
+                CalcAccessibility.announce(String(localized: "Display Hidden"))
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
             withAnimation(.easeInOut(duration: 0.2)) {

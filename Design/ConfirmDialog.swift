@@ -65,6 +65,7 @@ struct ConfirmDialog<Message: View>: View {
             .accessibilityAddTraits(.isModal)
             .accessibilityIdentifier("dialog.confirm")
         }
+        .calcEscapeAction { (onCancel ?? onConfirm)() }
         .onAppear {
             CalcAccessibility.announce(title)
             Task {

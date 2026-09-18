@@ -299,6 +299,15 @@ struct VaultHomeView: View {
                         filterChip(folder.name, selected: isSelected(folder), systemImage: "folder.fill") {
                             model.libraryFilter = .folder(folder.id)
                         }
+                        .accessibilityAction(named: "Rename") {
+                            beginRename(.folder(folder))
+                        }
+                        .accessibilityAction(named: "New Subfolder") {
+                            beginRename(.newFolder(parentID: folder.id))
+                        }
+                        .accessibilityAction(named: "Delete Folder") {
+                            folderPendingDelete = folder
+                        }
                         .contextMenu {
                             Button {
                                 beginRename(.folder(folder))
@@ -329,6 +338,12 @@ struct VaultHomeView: View {
                             ForEach(children) { child in
                                 filterChip(child.name, selected: isSelected(child), systemImage: "folder") {
                                     model.libraryFilter = .folder(child.id)
+                                }
+                                .accessibilityAction(named: "Rename") {
+                                    beginRename(.folder(child))
+                                }
+                                .accessibilityAction(named: "Delete Folder") {
+                                    folderPendingDelete = child
                                 }
                                 .contextMenu {
                                     Button {
@@ -1619,15 +1634,11 @@ struct VaultHomeView: View {
         .accessibilityAction(named: "Share") {
             model.exportWarning = .share(item)
         }
-        .accessibilityAction(named: "Edit") {
-            if item.mediaType == .image {
-                model.editItem = item
-            }
+        .accessibilityAction(named: "Edit", enabled: item.mediaType == .image) {
+            model.editItem = item
         }
-        .accessibilityAction(named: "Start Slideshow") {
-            if item.mediaType != .file {
-                startSlideshow(from: item)
-            }
+        .accessibilityAction(named: "Start Slideshow", enabled: item.mediaType != .file) {
+            startSlideshow(from: item)
         }
         .accessibilityAction(named: "Delete") {
             model.confirmVaultDelete(item)

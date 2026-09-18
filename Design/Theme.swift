@@ -201,6 +201,23 @@ extension View {
     func calcDialogWidth(_ compactMax: CGFloat = 330) -> some View {
         modifier(CalcDialogWidthModifier(compactMax: compactMax))
     }
+
+    func calcEscapeAction(_ action: @escaping () -> Void) -> some View {
+        accessibilityAction(.escape, action)
+    }
+
+    @ViewBuilder
+    func accessibilityAction(
+        named name: LocalizedStringKey,
+        enabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        if enabled {
+            self.accessibilityAction(named: name, action)
+        } else {
+            self
+        }
+    }
 }
 
 private struct CalcDialogWidthModifier: ViewModifier {

@@ -591,6 +591,7 @@ struct IPadCalculatorView: View {
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
+        .calcEscapeAction { dismissMemorySheet() }
         .onAppear {
             Task {
                 try? await Task.sleep(for: .milliseconds(100))

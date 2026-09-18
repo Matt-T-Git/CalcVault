@@ -88,6 +88,7 @@ struct TextInputDialog: View {
             .accessibilityAddTraits(.isModal)
             .accessibilityIdentifier("dialog.textInput")
         }
+        .calcEscapeAction(onCancel)
         .onAppear {
             focused = true
             CalcAccessibility.announce(title)

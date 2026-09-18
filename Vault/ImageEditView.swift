@@ -156,6 +156,8 @@ struct ImageEditView: View {
                         }
                     }
                     .disabled(workingImage == nil || isSaving || isRotating)
+                    .accessibilityLabel("Save")
+                    .accessibilityValue(isSaving ? "Saving" : "")
                 }
             }
         }

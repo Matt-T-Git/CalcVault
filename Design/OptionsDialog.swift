@@ -100,6 +100,7 @@ struct OptionsDialog<Message: View>: View {
             .accessibilityAddTraits(.isModal)
             .accessibilityIdentifier("dialog.options")
         }
+        .calcEscapeAction(onCancel)
         .onAppear {
             CalcAccessibility.announce(title)
             Task {
