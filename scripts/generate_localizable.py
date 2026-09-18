@@ -147,6 +147,7 @@ def build() -> None:
     calculator()
     media()
     metadata()
+    intro()
     plurals()
 
 
@@ -216,6 +217,7 @@ def common() -> None:
     add("Move", "Bulk move action.", es="Mover", fr="Déplacer", de="Bewegen", pt="Mover", nl="Verplaats", ar="نقل")
     add("Name", "Rename placeholder and info row.", es="Nombre", fr="Nom", de="Name", pt="Nome", nl="Naam", ar="الاسم")
     add("Hold", "Face-down illustration caption.", es="Mantener", fr="Maintenir", de="Halten", pt="Segurar", nl="Vasthouden", ar="استمر")
+    add("Help", "Settings section.", es="Ayuda", fr="Aide", de="Hilfe", pt="Ajuda", nl="Hulp", ar="مساعدة")
     add("Erase", "Destructive confirm for wiping a vault.", es="Borrar", fr="Effacer", de="Löschen", pt="Apagar", nl="Wis", ar="محو")
     add("Media", "Segmented media picker label.", es="Contenido", fr="Médias", de="Medien", pt="Mídia", nl="Media", ar="الوسائط")
 
@@ -604,6 +606,225 @@ def viewmodel() -> None:
     add("Operation cancelled.", "Bulk export cancelled.", es="Operación cancelada.", fr="Opération annulée.", de="Vorgang abgebrochen.", pt="Operação cancelada.", nl="Bewerking geannuleerd.", ar="أُلغي الإجراء.")
     add("Copied to clipboard.", "Copy without TTL.", es="Copiado al portapapeles.", fr="Copié dans le presse-papiers.", de="In die Zwischenablage kopiert.", pt="Copiado para a área de transferência.", nl="Gekopieerd naar het klembord.", ar="نُسخ إلى الحافظة.")
     add("Copied. Clipboard clears in %@.", "Copy with TTL. %@ is 30s or 1m.", es="Copiado. El portapapeles se borra en %@.", fr="Copié. Le presse-papiers s’efface dans %@.", de="Kopiert. Die Zwischenablage wird in %@ gelöscht.", pt="Copiado. A área de transferência é limpa em %@.", nl="Gekopieerd. Het klembord wordt over %@ gewist.", ar="تم النسخ. تُمسح الحافظة خلال %@.")
+
+
+def intro() -> None:
+    add("Skip", "Skips the Vault tour.", es="Omitir", fr="Ignorer", de="Überspringen", pt="Pular", nl="Sla over", ar="تخطي")
+    add("Get started", "Finishes the Vault tour.", es="Empezar", fr="Commencer", de="Loslegen", pt="Começar", nl="Aan de slag", ar="ابدأ")
+    add("Your Vault", "First tour page title.", es="Tu bóveda", fr="Votre coffre", de="Dein Tresor", pt="Seu cofre", nl="Je kluis", ar="خزنتك")
+    add(
+        "Items you import stay in encrypted Memory on this device.",
+        "Disguise: Memory is the hidden vault.",
+        es="Los elementos que importes permanecen en Memoria cifrada en este dispositivo.",
+        fr="Les éléments que vous importez restent dans Mémoire chiffrée sur cet appareil.",
+        de="Importierte Elemente bleiben in verschlüsseltem Speicher auf diesem Gerät.",
+        pt="Os itens que você importar ficam na Memória criptografada neste dispositivo.",
+        nl="Items die je importeert blijven in versleuteld Geheugen op dit apparaat.",
+        ar="تبقى العناصر التي تستوردها في الذاكرة المشفّرة على هذا الجهاز.",
+    )
+    add("Add items", "Second tour page and import tip title.", es="Añadir elementos", fr="Ajouter des éléments", de="Elemente hinzufügen", pt="Adicionar itens", nl="Items toevoegen", ar="إضافة عناصر")
+    add(
+        "Photos, videos, audio, and files from the plus menu. They appear in the matching tab.",
+        "Tour page for importing.",
+        es="Fotos, vídeos, audio y archivos desde el menú más. Aparecen en la pestaña correspondiente.",
+        fr="Photos, vidéos, audio et fichiers depuis le menu plus. Ils apparaissent dans l’onglet correspondant.",
+        de="Fotos, Videos, Audio und Dateien über das Plus-Menü. Sie erscheinen im passenden Tab.",
+        pt="Fotos, vídeos, áudio e arquivos pelo menu de mais. Eles aparecem na aba correspondente.",
+        nl="Foto’s, video’s, audio en bestanden via het plusmenu. Ze verschijnen in de bijbehorende tab.",
+        ar="صور وفيديو وصوت وملفات من قائمة الزائد. تظهر في علامة التبويب المناسبة.",
+    )
+    add("Find items", "Tour page for tabs and folders.", es="Encontrar elementos", fr="Trouver des éléments", de="Elemente finden", pt="Encontrar itens", nl="Items vinden", ar="العثور على العناصر")
+    add(
+        "Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid.",
+        "Tour page for browsing.",
+        es="Cambia entre Fotos, Vídeos, Audio y Archivos en las pestañas. Favoritos y carpetas están encima de la cuadrícula.",
+        fr="Passez de Photos, Vidéos, Audio et Fichiers dans les onglets. Les favoris et dossiers sont au-dessus de la grille.",
+        de="Wechsle in den Tabs zwischen Fotos, Videos, Audio und Dateien. Favoriten und Ordner sitzen über dem Raster.",
+        pt="Alterne Fotos, Vídeos, Áudio e Arquivos nas abas. Favoritos e pastas ficam acima da grade.",
+        nl="Wissel Foto’s, Video’s, Audio en Bestanden in de tabs. Favorieten en mappen staan boven het raster.",
+        ar="بدّل الصور والفيديو والصوت والملفات في علامات التبويب. المفضلة والمجلدات فوق الشبكة.",
+    )
+    add("Play and view", "Tour page for playback.", es="Reproducir y ver", fr="Lire et afficher", de="Wiedergeben und ansehen", pt="Reproduzir e ver", nl="Afspelen en bekijken", ar="التشغيل والعرض")
+    add(
+        "Tap an item to open it. Slideshow plays photos, videos, or audio from the current tab.",
+        "Tour page for viewing media.",
+        es="Toca un elemento para abrirlo. El pase de diapositivas reproduce fotos, vídeos o audio de la pestaña actual.",
+        fr="Touchez un élément pour l’ouvrir. Le diaporama lit photos, vidéos ou audio de l’onglet actuel.",
+        de="Tippe auf ein Element, um es zu öffnen. Die Diashow spielt Fotos, Videos oder Audio aus dem aktuellen Tab.",
+        pt="Toque em um item para abri-lo. A apresentação reproduz fotos, vídeos ou áudio da aba atual.",
+        nl="Tik op een item om het te openen. De diavoorstelling speelt foto’s, video’s of audio van de huidige tab.",
+        ar="اضغط عنصرًا لفتحه. عرض الشرائح يشغّل الصور أو الفيديو أو الصوت من علامة التبويب الحالية.",
+    )
+    add("Lock when you are done", "Tour page for locking.", es="Bloquea cuando termines", fr="Verrouillez lorsque vous avez terminé", de="Sperre, wenn du fertig bist", pt="Bloqueie quando terminar", nl="Vergrendel als je klaar bent", ar="اقفل عندما تنتهي")
+    add(
+        "The lock button returns you to the calculator. Hold C and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.",
+        "Tour page for locking and returning.",
+        es="El botón de bloqueo te devuelve a la calculadora. Mantén C e introduce tu código para volver. Mantén la pantalla si Face ID está activado. El bloqueo automático puede bloquear por ti.",
+        fr="Le bouton de verrouillage vous ramène à la calculatrice. Maintenez C et saisissez votre code pour revenir. Maintenez l’affichage si Face ID est activé. Le verrouillage auto peut verrouiller pour vous.",
+        de="Die Sperrtaste bringt dich zurück zum Taschenrechner. Halte C und gib deinen Code ein, um zurückzukommen. Halte die Anzeige, wenn Face ID an ist. Die automatische Sperre kann für dich sperren.",
+        pt="O botão de bloqueio devolve você à calculadora. Segure C e digite seu código para voltar. Segure a tela se o Face ID estiver ativado. O bloqueio automático pode bloquear por você.",
+        nl="De vergrendelknop brengt je terug naar de rekenmachine. Houd C ingedrukt en voer je code in om terug te komen. Houd het display vast als Face ID aan staat. Automatisch vergrendelen kan voor je vergrendelen.",
+        ar="يعيدك زر القفل إلى الآلة الحاسبة. اضغط مطولًا على C وأدخل رمزك للعودة. اضغط مطولًا على الشاشة إذا كان Face ID قيد التشغيل. يمكن للقفل التلقائي أن يقفل نيابة عنك.",
+    )
+    add("Extra security", "Tour page and Settings tip title.", es="Seguridad extra", fr="Sécurité supplémentaire", de="Zusätzlicher Schutz", pt="Segurança extra", nl="Extra beveiliging", ar="أمان إضافي")
+    add(
+        "Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode.",
+        "Tour page for Settings security features.",
+        es="Ajustes incluye bloqueo automático, protección frente a capturas, una bóveda señuelo con un código distinto y modo pánico.",
+        fr="Réglages propose le verrouillage auto, la protection contre la capture, un coffre leurre avec un code distinct et le mode panique.",
+        de="Einstellungen bietet Autom. Sperre, Schutz vor Bildschirmaufnahme, einen Tarn-Tresor mit eigenem Code und den Panikmodus.",
+        pt="Ajustes tem bloqueio automático, proteção contra captura de tela, um cofre isca com código separado e modo pânico.",
+        nl="Instellingen heeft automatisch vergrendelen, bescherming tegen schermopname, een lokkluis met een aparte code en Paniekmodus.",
+        ar="الإعدادات فيها قفل تلقائي وحماية التقاط الشاشة وخزنة تمويهية برمز منفصل ووضع الذعر.",
+    )
+    add("Vault tour", "Settings row that replays the intro.", es="Recorrido de la bóveda", fr="Visite du coffre", de="Tresor-Tour", pt="Tour do cofre", nl="Kluisrondleiding", ar="جولة الخزنة")
+    add("How to open Memory", "Settings row that replays the calculator coach.", es="Cómo abrir Memoria", fr="Comment ouvrir Mémoire", de="So öffnest du Speicher", pt="Como abrir a Memória", nl="Geheugen openen", ar="كيفية فتح الذاكرة")
+    add(
+        "Replay the Vault tour, or how to hold C and the display to open Memory.",
+        "Settings Help footer.",
+        es="Repite el recorrido de Bóveda, o cómo mantener C y la pantalla para abrir Memoria.",
+        fr="Revoir la visite de Coffre, ou comment maintenir C et l’affichage pour ouvrir Mémoire.",
+        de="Die Tresor-Tour erneut ansehen, oder wie du C und die Anzeige hältst, um Speicher zu öffnen.",
+        pt="Repita o tour do Cofre, ou como segurar C e a tela para abrir a Memória.",
+        nl="Bekijk de Kluisrondleiding opnieuw, of hoe je C en het display ingedrukt houdt om Geheugen te openen.",
+        ar="أعد جولة الخزنة، أو كيفية الضغط مطولًا على C والشاشة لفتح الذاكرة.",
+    )
+    add(
+        "Use the plus menu to take a photo or import from Photos or Files.",
+        "Import tip message.",
+        es="Usa el menú más para hacer una foto o importar desde Fotos o Archivos.",
+        fr="Utilisez le menu plus pour prendre une photo ou importer depuis Photos ou Fichiers.",
+        de="Nutze das Plus-Menü, um ein Foto aufzunehmen oder aus Fotos oder Dateien zu importieren.",
+        pt="Use o menu de mais para tirar uma foto ou importar de Fotos ou Arquivos.",
+        nl="Gebruik het plusmenu om een foto te maken of te importeren uit Foto’s of Bestanden.",
+        ar="استخدم قائمة الزائد لالتقاط صورة أو الاستيراد من الصور أو الملفات.",
+    )
+    add("Play a slideshow", "Slideshow tip title.", es="Reproducir un pase de diapositivas", fr="Lancer un diaporama", de="Diashow starten", pt="Reproduzir uma apresentação", nl="Start een diavoorstelling", ar="تشغيل عرض الشرائح")
+    add(
+        "Photos, videos, and audio play from this button.",
+        "Slideshow tip message.",
+        es="Fotos, vídeos y audio se reproducen desde este botón.",
+        fr="Les photos, vidéos et l’audio se lancent depuis ce bouton.",
+        de="Fotos, Videos und Audio starten über diese Taste.",
+        pt="Fotos, vídeos e áudio são reproduzidos neste botão.",
+        nl="Foto’s, video’s en audio starten via deze knop.",
+        ar="تُشغَّل الصور والفيديو والصوت من هذا الزر.",
+    )
+    add(
+        "Returns you to the calculator. Hold C to come back.",
+        "Lock tip message.",
+        es="Te devuelve a la calculadora. Mantén C para volver.",
+        fr="Vous ramène à la calculatrice. Maintenez C pour revenir.",
+        de="Bringt dich zurück zum Taschenrechner. Halte C, um zurückzukommen.",
+        pt="Devolve você à calculadora. Segure C para voltar.",
+        nl="Brengt je terug naar de rekenmachine. Houd C ingedrukt om terug te komen.",
+        ar="يعيدك إلى الآلة الحاسبة. اضغط مطولًا على C للعودة.",
+    )
+    add(
+        "Hold C, then choose a code of at least 8 characters.",
+        "First-install Memory coach and C-key tip.",
+        es="Mantén C y elige un código de al menos 8 caracteres.",
+        fr="Maintenez C, puis choisissez un code d’au moins 8 caractères.",
+        de="Halte C und wähle einen Code mit mindestens 8 Zeichen.",
+        pt="Segure C e escolha um código de pelo menos 8 caracteres.",
+        nl="Houd C ingedrukt en kies een code van minstens 8 tekens.",
+        ar="اضغط مطولًا على C ثم اختر رمزًا من 8 أحرف على الأقل.",
+    )
+    add(
+        "Hold C and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on C.",
+        "Memory coach page for returning.",
+        es="Mantén C e introduce tu código. Cuando Face ID esté activado, mantén la pantalla de la calculadora. VoiceOver usa la acción Abrir Memoria en C.",
+        fr="Maintenez C et saisissez votre code. Une fois Face ID activé, maintenez l’affichage de la calculatrice. VoiceOver utilise l’action Ouvrir Mémoire sur C.",
+        de="Halte C und gib deinen Code ein. Ist Face ID an, halte die Taschenrechneranzeige. VoiceOver nutzt die Aktion Speicher öffnen auf C.",
+        pt="Segure C e digite seu código. Com o Face ID ativado, segure a tela da calculadora. O VoiceOver usa a ação Abrir Memória em C.",
+        nl="Houd C ingedrukt en voer je code in. Als Face ID aan staat, houd je het rekenmachinedisplay vast. VoiceOver gebruikt de actie Open Geheugen op C.",
+        ar="اضغط مطولًا على C وأدخل رمزك. بعد تشغيل Face ID، اضغط مطولًا على شاشة الآلة الحاسبة. يستخدم VoiceOver إجراء فتح الذاكرة على C.",
+    )
+    add(
+        "Closes the Memory guide and shows the calculator.",
+        "Skip and Get started hint on the Memory coach.",
+        es="Cierra la guía de Memoria y muestra la calculadora.",
+        fr="Ferme le guide Mémoire et affiche la calculatrice.",
+        de="Schließt die Speicher-Anleitung und zeigt den Taschenrechner.",
+        pt="Fecha o guia da Memória e mostra a calculadora.",
+        nl="Sluit de Geheugen-gids en toont de rekenmachine.",
+        ar="يغلق دليل الذاكرة ويُظهر الآلة الحاسبة.",
+    )
+    add("Memory guide pages", "Accessibility label for the Memory coach indicator.", es="Páginas de la guía de Memoria", fr="Pages du guide Mémoire", de="Seiten der Speicher-Anleitung", pt="Páginas do guia da Memória", nl="Pagina’s van de Geheugen-gids", ar="صفحات دليل الذاكرة")
+    add(
+        "Shows the next guide page.",
+        "Continue hint on the Memory coach.",
+        es="Muestra la página siguiente de la guía.",
+        fr="Affiche la page suivante du guide.",
+        de="Zeigt die nächste Anleitungsseite.",
+        pt="Mostra a próxima página do guia.",
+        nl="Toont de volgende gids-pagina.",
+        ar="يعرض صفحة الدليل التالية.",
+    )
+    add(
+        "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings.",
+        "Settings tip message.",
+        es="El bloqueo automático, la bóveda señuelo, el modo pánico y la protección frente a capturas están en Ajustes.",
+        fr="Le verrouillage auto, le coffre leurre, le mode panique et la protection contre la capture sont dans Réglages.",
+        de="Autom. Sperre, Tarn-Tresor, Panikmodus und Aufnahmeschutz liegen in Einstellungen.",
+        pt="Bloqueio automático, cofre isca, modo pânico e proteção contra captura ficam em Ajustes.",
+        nl="Automatisch vergrendelen, lokkluis, Paniekmodus en schermopname staan in Instellingen.",
+        ar="القفل التلقائي والخزنة التمويهية ووضع الذعر وحماية الالتقاط في الإعدادات.",
+    )
+    add("Media tabs", "Tabs tip title.", es="Pestañas de contenido", fr="Onglets médias", de="Medien-Tabs", pt="Abas de mídia", nl="Mediatabs", ar="علامات تبويب الوسائط")
+    add(
+        "Filter the library by photos, videos, audio, or files.",
+        "Tabs tip message.",
+        es="Filtra la biblioteca por fotos, vídeos, audio o archivos.",
+        fr="Filtrez la bibliothèque par photos, vidéos, audio ou fichiers.",
+        de="Filtere die Mediathek nach Fotos, Videos, Audio oder Dateien.",
+        pt="Filtre a biblioteca por fotos, vídeos, áudio ou arquivos.",
+        nl="Filter de bibliotheek op foto’s, video’s, audio of bestanden.",
+        ar="صفِّ المكتبة حسب الصور أو الفيديو أو الصوت أو الملفات.",
+    )
+    add("Select items", "Select tip title.", es="Seleccionar elementos", fr="Sélectionner des éléments", de="Elemente auswählen", pt="Selecionar itens", nl="Items selecteren", ar="تحديد العناصر")
+    add(
+        "Select several items to move, share, or delete them together.",
+        "Select tip message.",
+        es="Selecciona varios elementos para moverlos, compartirlos o eliminarlos juntos.",
+        fr="Sélectionnez plusieurs éléments pour les déplacer, les partager ou les supprimer ensemble.",
+        de="Wähle mehrere Elemente, um sie gemeinsam zu bewegen, teilen oder zu löschen.",
+        pt="Selecione vários itens para mover, compartilhar ou apagar juntos.",
+        nl="Selecteer meerdere items om ze samen te verplaatsen, delen of verwijderen.",
+        ar="حدِّد عدة عناصر لنقلها أو مشاركتها أو حذفها معًا.",
+    )
+    add("Tour pages", "Accessibility label for the intro page indicator.", es="Páginas del recorrido", fr="Pages de la visite", de="Tour-Seiten", pt="Páginas do tour", nl="Pagina’s van de rondleiding", ar="صفحات الجولة")
+    add(
+        "Closes the tour and opens Vault.",
+        "Skip and Get started accessibility hint.",
+        es="Cierra el recorrido y abre Bóveda.",
+        fr="Ferme la visite et ouvre Coffre.",
+        de="Schließt die Tour und öffnet Tresor.",
+        pt="Fecha o tour e abre o Cofre.",
+        nl="Sluit de rondleiding en opent Kluis.",
+        ar="يغلق الجولة ويفتح الخزنة.",
+    )
+    add(
+        "Shows the next tour page.",
+        "Continue accessibility hint.",
+        es="Muestra la página siguiente del recorrido.",
+        fr="Affiche la page suivante de la visite.",
+        de="Zeigt die nächste Tour-Seite.",
+        pt="Mostra a próxima página do tour.",
+        nl="Toont de volgende pagina van de rondleiding.",
+        ar="يعرض صفحة الجولة التالية.",
+    )
+    add(
+        "Page %lld of %lld",
+        "Tour page position. Positional specifiers.",
+        en="Page %1$lld of %2$lld",
+        es="Página %1$lld de %2$lld",
+        fr="Page %1$lld sur %2$lld",
+        de="Seite %1$lld von %2$lld",
+        pt="Página %1$lld de %2$lld",
+        nl="Pagina %1$lld van %2$lld",
+        ar="الصفحة %1$lld من %2$lld",
+    )
 
 
 def vault_home() -> None:

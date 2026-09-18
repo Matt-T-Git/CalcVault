@@ -96,6 +96,7 @@ struct VaultHomeView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.calcTheme) private var theme
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let store: VaultStore
     @State private var model: VaultViewModel
     @State private var selectedSection: Section = .all
@@ -164,14 +165,27 @@ struct VaultHomeView: View {
             )
             .ignoresSafeArea()
         }
-        .task { await model.refresh() }
+        .task {
+            session.presentVaultIntroIfNeeded()
+            await model.refresh()
+            promoteVaultTips()
+        }
         .onChange(of: selectedSection) { _, _ in
+            VaultTipCoordinator.invalidateTabs()
             endSelection()
             Task { await model.loadThumbnails(for: displayedItems) }
+            promoteVaultTips()
         }
         .onChange(of: model.libraryFilter) { _, _ in
             endSelection()
             Task { await model.loadThumbnails(for: displayedItems) }
+            promoteVaultTips()
+        }
+        .onChange(of: model.items.count) { _, _ in
+            promoteVaultTips()
+        }
+        .onChange(of: session.hasCompletedVaultIntro) { _, _ in
+            promoteVaultTips()
         }
         .onChange(of: model.errorText) { _, error in
             if let error {
@@ -211,8 +225,13 @@ struct VaultHomeView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
+        .fullScreenCover(isPresented: vaultIntroPresentation) {
+            VaultIntroView {
+                session.completeVaultIntro()
+            }
+        }
         .overlay { dialogOverlay }
-        .animation(CalcTheme.spring, value: activeDialogID)
+        .animation(reduceMotion ? nil : CalcTheme.spring, value: activeDialogID)
         .onReceive(NotificationCenter.default.publisher(for: .vaultDidLock)) { _ in
             bulkActionTask?.cancel()
             bulkActionTask = nil
@@ -223,6 +242,7 @@ struct VaultHomeView: View {
             showCamera = false
             showSettings = false
             slideshow = nil
+            session.dismissVaultIntroWithoutCompleting()
             endSelection()
             bulkConfirmation = nil
             showBulkMove = false
@@ -249,9 +269,16 @@ struct VaultHomeView: View {
                     filterChip("All", selected: model.libraryFilter == .all) {
                         model.libraryFilter = .all
                     }
-                    filterChip("Favourites", selected: model.libraryFilter == .favourites, systemImage: "star.fill") {
+                    filterChip(
+                        "Favourites",
+                        selected: model.libraryFilter == .favourites,
+                        systemImage: "star.fill",
+                        identifier: CalcAccessibilityID.vaultFavourites
+                    ) {
+                        VaultTipCoordinator.invalidateFavourites()
                         model.libraryFilter = .favourites
                     }
+                    .vaultPopoverTip(VaultTipCoordinator.favouritesTip, enabled: vaultTipsEnabled)
                     ForEach(model.rootFolders) { folder in
                         filterChip(folder.name, selected: isSelected(folder), systemImage: "folder.fill") {
                             model.libraryFilter = .folder(folder.id)
@@ -325,6 +352,7 @@ struct VaultHomeView: View {
         _ title: String,
         selected: Bool,
         systemImage: String? = nil,
+        identifier: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -356,6 +384,7 @@ struct VaultHomeView: View {
         .accessibilityLabel(title)
         .accessibilityValue(selected ? "Selected" : "Not selected")
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .modifier(OptionalAccessibilityIdentifier(identifier: identifier))
     }
 
     // MARK: - Context menu
@@ -966,6 +995,7 @@ struct VaultHomeView: View {
     }
 
     private func beginSelection() {
+        VaultTipCoordinator.invalidateSelect()
         selectedIDs.removeAll()
         isSelecting = true
     }
@@ -1086,6 +1116,7 @@ struct VaultHomeView: View {
         if isSelecting {
             ToolbarItemGroup(placement: .topBarLeading) {
                 Button {
+                    VaultTipCoordinator.invalidateLock()
                     Task { await session.lockNow() }
                 } label: {
                     Image(systemName: "lock.fill")
@@ -1093,7 +1124,9 @@ struct VaultHomeView: View {
                 }
                 .accessibilityLabel("Lock vault")
                 .accessibilityHint("Locks the vault and returns to the calculator.")
+                .accessibilityInputLabels(["Lock", "Lock vault"])
                 .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
+                .vaultPopoverTip(VaultTipCoordinator.lockTip, enabled: vaultTipsEnabled)
 
                 Button("Cancel", action: endSelection)
                     .foregroundStyle(theme.vaultAccent)
@@ -1113,6 +1146,7 @@ struct VaultHomeView: View {
         } else {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
+                    VaultTipCoordinator.invalidateLock()
                     Task { await session.lockNow() }
                 } label: {
                     Image(systemName: "lock.fill")
@@ -1120,13 +1154,16 @@ struct VaultHomeView: View {
                 }
                     .accessibilityLabel("Lock vault")
                     .accessibilityHint("Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers.")
+                    .accessibilityInputLabels(["Lock", "Lock vault"])
                     .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
+                    .vaultPopoverTip(VaultTipCoordinator.lockTip, enabled: vaultTipsEnabled)
             }
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.fixed, placement: .topBarLeading)
             }
             ToolbarItem(placement: .topBarLeading) {
                 Button {
+                    VaultTipCoordinator.invalidateSettings()
                     showSettings = true
                 } label: {
                     Image(systemName: "gearshape")
@@ -1135,12 +1172,18 @@ struct VaultHomeView: View {
                     .accessibilityLabel("Settings")
                     .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
                     .disabled(bulkActionRunning || model.isLoading)
+                    .vaultPopoverTip(VaultTipCoordinator.settingsTip, enabled: vaultTipsEnabled)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Select", action: beginSelection)
                     .foregroundStyle(theme.vaultAccent)
                     .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
                     .accessibilityHint("Selects multiple items for group actions.")
+                    .accessibilityIdentifier(CalcAccessibilityID.vaultSelect)
+                    .vaultPopoverTip(
+                        VaultTipCoordinator.selectTip,
+                        enabled: vaultTipsEnabled && !displayedItems.isEmpty
+                    )
             }
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
@@ -1156,7 +1199,12 @@ struct VaultHomeView: View {
                     .disabled(slideshowItems.isEmpty || bulkActionRunning || model.isLoading)
                     .accessibilityLabel("Start slideshow")
                     .accessibilityHint(slideshowEmptyHint)
+                    .accessibilityInputLabels(["Slideshow", "Play"])
                     .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
+                    .vaultPopoverTip(
+                        VaultTipCoordinator.slideshowTip,
+                        enabled: vaultTipsEnabled && !slideshowItems.isEmpty
+                    )
                 }
             }
             if #available(iOS 26.0, *) {
@@ -1173,6 +1221,7 @@ struct VaultHomeView: View {
         Menu {
             Button {
                 Task {
+                    VaultTipCoordinator.invalidateImport()
                     beginPickerFlow()
                     guard await model.ensureCameraAccess() else {
                         endPickerFlow()
@@ -1185,6 +1234,7 @@ struct VaultHomeView: View {
             }
             Button {
                 Task {
+                    VaultTipCoordinator.invalidateImport()
                     beginPickerFlow()
                     await model.ensureLibraryAccess()
                     showPicker = true
@@ -1193,12 +1243,14 @@ struct VaultHomeView: View {
                 Label("Import from Photos", systemImage: "photo.on.rectangle")
             }
             Button {
+                VaultTipCoordinator.invalidateImport()
                 beginPickerFlow()
                 showFileImporter = true
             } label: {
                 Label("Import from Files", systemImage: "folder")
             }
             Button {
+                VaultTipCoordinator.invalidateImport()
                 presentNewFolder()
             } label: {
                 Label("New Folder", systemImage: "folder.badge.plus")
@@ -1219,7 +1271,9 @@ struct VaultHomeView: View {
         }
         .accessibilityLabel("Add to vault")
         .accessibilityHint("Takes a photo or video, imports from Photos or Files, or creates a folder.")
+        .accessibilityInputLabels(["Add", "Import", "Plus"])
         .accessibilityIdentifier(CalcAccessibilityID.vaultImport)
+        .vaultPopoverTip(VaultTipCoordinator.importTip, enabled: vaultTipsEnabled)
     }
 
     private var vaultContent: AnyView {
@@ -1262,6 +1316,29 @@ struct VaultHomeView: View {
         return "Opens the slideshow."
     }
 
+    private var vaultIntroPresentation: Binding<Bool> {
+        Binding(
+            get: { session.isShowingVaultIntro },
+            set: { presented in
+                if presented {
+                    session.isShowingVaultIntro = true
+                } else {
+                    session.completeVaultIntro()
+                }
+            }
+        )
+    }
+
+    private var vaultTipsEnabled: Bool {
+        session.hasCompletedVaultIntro && !session.isShowingVaultIntro && !isSelecting
+    }
+
+    private func promoteVaultTips() {
+        guard session.hasCompletedVaultIntro else { return }
+        VaultTipCoordinator.updateLibraryAvailability(!displayedItems.isEmpty)
+        VaultTipCoordinator.updateSlideshowAvailability(!slideshowItems.isEmpty)
+    }
+
     private var sharePresentationBinding: Binding<Bool> {
         Binding(
             get: { !model.shareURLs.isEmpty },
@@ -1287,6 +1364,8 @@ struct VaultHomeView: View {
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 16)
+        .accessibilityIdentifier(CalcAccessibilityID.vaultMediaTabs)
+        .vaultPopoverTip(VaultTipCoordinator.tabsTip, enabled: vaultTipsEnabled)
     }
 
     @ViewBuilder
@@ -1526,6 +1605,7 @@ struct VaultHomeView: View {
         case .video: mode = .videos
         case .image, .file: mode = .photos
         }
+        VaultTipCoordinator.invalidateSlideshow()
         slideshow = SlideshowPresentation(
             items: items,
             mode: mode,
@@ -1771,6 +1851,18 @@ struct VaultCell: View {
             }
             if type.conforms(to: .archive) { return "doc.zipper" }
             return "doc.fill"
+        }
+    }
+}
+
+private struct OptionalAccessibilityIdentifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier {
+            content.accessibilityIdentifier(identifier)
+        } else {
+            content
         }
     }
 }

@@ -18,6 +18,10 @@ struct VaultConfig: Codable, Sendable {
     var scientificModeEnabled: Bool
     /// Stored in the primary configuration and controls whether the decoy credential is accepted.
     var decoyModeEnabled: Bool
+    /// Set after the first post-unlock Vault tour (or Skip). Not a secret.
+    var hasCompletedVaultIntro: Bool
+    /// Set after the first-install Memory coach on the calculator (or Skip). Not a secret.
+    var hasCompletedCalculatorCoach: Bool
     var isSetup: Bool
     var failedAttempts: Int
     var lockoutUntil: Date?
@@ -35,6 +39,8 @@ struct VaultConfig: Codable, Sendable {
         panicDestination: PanicDestination = .calculator,
         scientificModeEnabled: Bool = false,
         decoyModeEnabled: Bool = false,
+        hasCompletedVaultIntro: Bool = false,
+        hasCompletedCalculatorCoach: Bool = false,
         isSetup: Bool,
         failedAttempts: Int,
         lockoutUntil: Date?
@@ -51,6 +57,8 @@ struct VaultConfig: Codable, Sendable {
         self.panicDestination = panicDestination
         self.scientificModeEnabled = scientificModeEnabled
         self.decoyModeEnabled = decoyModeEnabled
+        self.hasCompletedVaultIntro = hasCompletedVaultIntro
+        self.hasCompletedCalculatorCoach = hasCompletedCalculatorCoach
         self.isSetup = isSetup
         self.failedAttempts = failedAttempts
         self.lockoutUntil = lockoutUntil
@@ -69,6 +77,8 @@ struct VaultConfig: Codable, Sendable {
         panicDestination: .calculator,
         scientificModeEnabled: false,
         decoyModeEnabled: false,
+        hasCompletedVaultIntro: false,
+        hasCompletedCalculatorCoach: false,
         isSetup: false,
         failedAttempts: 0,
         lockoutUntil: nil
@@ -98,6 +108,8 @@ struct VaultConfig: Codable, Sendable {
         case panicDestination
         case scientificModeEnabled
         case decoyModeEnabled
+        case hasCompletedVaultIntro
+        case hasCompletedCalculatorCoach
         case isSetup
         case failedAttempts
         case lockoutUntil
@@ -127,6 +139,8 @@ struct VaultConfig: Codable, Sendable {
             ?? .calculator
         scientificModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .scientificModeEnabled) ?? false
         decoyModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .decoyModeEnabled) ?? false
+        hasCompletedVaultIntro = try values.decodeIfPresent(Bool.self, forKey: .hasCompletedVaultIntro) ?? false
+        hasCompletedCalculatorCoach = try values.decodeIfPresent(Bool.self, forKey: .hasCompletedCalculatorCoach) ?? false
         isSetup = try values.decode(Bool.self, forKey: .isSetup)
         failedAttempts = try values.decodeIfPresent(Int.self, forKey: .failedAttempts) ?? 0
         lockoutUntil = try values.decodeIfPresent(Date.self, forKey: .lockoutUntil)

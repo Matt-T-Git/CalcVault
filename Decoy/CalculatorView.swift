@@ -412,6 +412,10 @@ struct IPhoneCalculatorView: View {
             .accessibilityAction(named: "Open Memory") {
                 openMemoryEntry()
             }
+            .vaultPopoverTip(
+                CalculatorMemoryTip(),
+                enabled: calculatorMemoryTipEnabled
+            )
     }
 
     private func backspaceKey(keySize: CGFloat) -> some View {
@@ -576,7 +580,16 @@ struct IPhoneCalculatorView: View {
         }
     }
 
+    private var calculatorMemoryTipEnabled: Bool {
+        !session.isSetup
+            && session.hasCompletedCalculatorCoach
+            && !session.hasOpenedMemoryEntry
+            && !session.isShowingCalculatorCoach
+            && !showMemoryEntry
+    }
+
     private func openMemoryEntry() {
+        session.markMemoryEntryOpened()
         Haptics.warning()
         withAnimation(reduceMotion ? nil : CalcTheme.spring) {
             showMemoryEntry = true

@@ -58,8 +58,8 @@ struct MediaPageView: View {
                     .simultaneousGesture(swipeToDismiss)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: image != nil)
-        .animation(.easeInOut(duration: 0.25), value: player != nil)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: image != nil)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: player != nil)
         .contentShape(Rectangle())
         .task(id: LoadKey(reloadToken: reloadToken, attempt: loadAttempt)) { await load() }
         .onChange(of: isActive) { _, active in

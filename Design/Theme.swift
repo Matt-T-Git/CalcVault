@@ -16,6 +16,19 @@ enum CalcAccessibilityID {
     static let vaultSettings = "vault.settings"
     static let vaultImport = "vault.import"
     static let vaultSlideshow = "vault.slideshow"
+    static let vaultIntro = "vault.intro"
+    static let vaultIntroSkip = "vault.intro.skip"
+    static let vaultIntroContinue = "vault.intro.continue"
+    static let vaultIntroGetStarted = "vault.intro.getStarted"
+    static let vaultTour = "settings.vaultTour"
+    static let calculatorShortcuts = "settings.calculatorShortcuts"
+    static let vaultFavourites = "vault.favourites"
+    static let vaultSelect = "vault.select"
+    static let vaultMediaTabs = "vault.mediaTabs"
+    static let calculatorCoach = "calculator.coach"
+    static let calculatorCoachSkip = "calculator.coach.skip"
+    static let calculatorCoachContinue = "calculator.coach.continue"
+    static let calculatorCoachGetStarted = "calculator.coach.getStarted"
 }
 
 struct CalcTheme: Equatable {

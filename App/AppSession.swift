@@ -23,6 +23,11 @@ final class AppSession {
     var scientificModeEnabled = false
     var decoyModeEnabled = false
     var decoyConfigured = false
+    var hasCompletedVaultIntro = false
+    var isShowingVaultIntro = false
+    var hasCompletedCalculatorCoach = false
+    var isShowingCalculatorCoach = false
+    var hasOpenedMemoryEntry = false
     var statusMessage: String?
     var isBusy = false
     /// True while the app is not foreground-active, used to obscure content in snapshots.
@@ -79,6 +84,82 @@ final class AppSession {
         scientificModeEnabled = config.scientificModeEnabled
         decoyModeEnabled = primaryConfig.decoyModeEnabled
         decoyConfigured = VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup
+        hasCompletedVaultIntro = primaryConfig.hasCompletedVaultIntro
+        hasCompletedCalculatorCoach = primaryConfig.hasCompletedCalculatorCoach
+    }
+
+    private var shouldSkipGuidance: Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("--skip-vault-intro")
+            || arguments.contains("--accessibility-smoke")
+    }
+
+    func presentCalculatorCoachIfNeeded() {
+        guard !isShowingCalculatorCoach else { return }
+        if shouldSkipGuidance {
+            completeCalculatorCoach()
+            return
+        }
+        guard !isSetup, !hasCompletedCalculatorCoach else { return }
+        isShowingCalculatorCoach = true
+    }
+
+    func replayCalculatorCoach() {
+        isShowingCalculatorCoach = true
+    }
+
+    func completeCalculatorCoach() {
+        isShowingCalculatorCoach = false
+        guard !hasCompletedCalculatorCoach else { return }
+        hasCompletedCalculatorCoach = true
+        persistCalculatorCoachCompletion()
+    }
+
+    func markMemoryEntryOpened() {
+        hasOpenedMemoryEntry = true
+        completeCalculatorCoach()
+        CalculatorMemoryTip().invalidate(reason: .actionPerformed)
+    }
+
+    private func persistCalculatorCoachCompletion() {
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        config.hasCompletedCalculatorCoach = true
+        do {
+            try config.save(to: VaultPaths(kind: .primary))
+        } catch {
+            statusMessage = error.localizedDescription
+        }
+    }
+
+    func presentVaultIntroIfNeeded() {
+        guard !isShowingVaultIntro else { return }
+        if shouldSkipGuidance {
+            completeVaultIntro()
+            return
+        }
+        guard activeVaultKind == .primary, !hasCompletedVaultIntro else { return }
+        isShowingVaultIntro = true
+    }
+
+    func replayVaultIntro() {
+        isShowingVaultIntro = true
+    }
+
+    func dismissVaultIntroWithoutCompleting() {
+        isShowingVaultIntro = false
+    }
+
+    func completeVaultIntro() {
+        isShowingVaultIntro = false
+        guard !hasCompletedVaultIntro else { return }
+        hasCompletedVaultIntro = true
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        config.hasCompletedVaultIntro = true
+        do {
+            try config.save(to: VaultPaths(kind: .primary))
+        } catch {
+            statusMessage = error.localizedDescription
+        }
     }
 
     func beginSetup(with password: String) {
@@ -250,6 +331,7 @@ final class AppSession {
         withTransaction(transaction) {
             isUnlocked = false
             activeVaultKind = .primary
+            isShowingVaultIntro = false
             refreshConfig()
             route = .calculator
             statusMessage = nil

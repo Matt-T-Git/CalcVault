@@ -77,4 +77,14 @@ final class AccessibilitySmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["calculator.operator.+"].exists)
         XCTAssertTrue(app.buttons["calculator.backspace"].exists)
     }
+
+    func testCalculatorDoesNotShowVaultIntroOrTips() {
+        XCTAssertTrue(app.buttons["calculator.memory"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.otherElements["vault.intro"].exists)
+        XCTAssertFalse(app.otherElements["calculator.coach"].exists)
+        XCTAssertFalse(app.buttons["vault.intro.skip"].exists)
+        XCTAssertFalse(app.buttons["vault.intro.continue"].exists)
+        XCTAssertFalse(app.buttons["vault.import"].exists)
+        XCTAssertFalse(app.buttons["vault.lock"].exists)
+    }
 }

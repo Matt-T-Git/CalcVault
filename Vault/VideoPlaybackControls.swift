@@ -93,8 +93,8 @@ struct VideoPlaybackControls: View {
     private var timelineRow: some View {
         HStack(spacing: 8) {
             Text(timeLabel(displayTime))
-                .contentTransition(.interpolate)
-                .animation(.easeOut(duration: 0.15), value: displayTime)
+                .contentTransition(reduceMotion ? .identity : .interpolate)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: displayTime)
                 .monospacedDigit()
                 .accessibilityHidden(true)
 

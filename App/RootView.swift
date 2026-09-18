@@ -48,6 +48,11 @@ struct RootView: View {
                     .onTapGesture(perform: dismissSplash)
             }
         }
+        .fullScreenCover(isPresented: calculatorCoachPresentation) {
+            CalculatorCoachView {
+                session.completeCalculatorCoach()
+            }
+        }
         .onChange(of: scenePhase) { _, newPhase in
             session.handleScenePhase(newPhase)
         }
@@ -65,6 +70,9 @@ struct RootView: View {
             switch newRoute {
             case .calculator:
                 CalcAccessibility.announce(String(localized: "Calculator"))
+                if !showSplash {
+                    session.presentCalculatorCoachIfNeeded()
+                }
             case .setup:
                 CalcAccessibility.announce(String(localized: "Vault setup"))
             case .vault:
@@ -95,6 +103,20 @@ struct RootView: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) {
             showSplash = false
         }
+        session.presentCalculatorCoachIfNeeded()
+    }
+
+    private var calculatorCoachPresentation: Binding<Bool> {
+        Binding(
+            get: { session.isShowingCalculatorCoach },
+            set: { presented in
+                if presented {
+                    session.isShowingCalculatorCoach = true
+                } else {
+                    session.completeCalculatorCoach()
+                }
+            }
+        )
     }
 
     private func updatePanicMonitor() {

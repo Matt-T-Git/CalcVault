@@ -9,6 +9,8 @@ final class PanicModeTests: XCTestCase {
         XCTAssertEqual(VaultConfig.default.panicDestination, .calculator)
         XCTAssertFalse(VaultConfig.default.scientificModeEnabled)
         XCTAssertFalse(VaultConfig.default.decoyModeEnabled)
+        XCTAssertFalse(VaultConfig.default.hasCompletedVaultIntro)
+        XCTAssertFalse(VaultConfig.default.hasCompletedCalculatorCoach)
     }
 
     @MainActor

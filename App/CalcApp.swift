@@ -6,6 +6,10 @@ struct CalcApp: App {
     @State private var session = AppSession()
     @State private var appearancePreferences = AppearancePreferences()
 
+    init() {
+        VaultTipCoordinator.configure()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

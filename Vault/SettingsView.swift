@@ -33,6 +33,8 @@ struct SettingsView: View {
     @State private var decoyModeEnabled = false
     @State private var showDecoySetup = false
     @State private var showDecoyWipeConfirm = false
+    @State private var showVaultTour = false
+    @State private var showCalculatorCoach = false
 
     private var biometricLabel: String {
         switch biometricType {
@@ -316,6 +318,27 @@ struct SettingsView: View {
                 }
                 .listRowBackground(theme.vaultCard)
 
+                Section {
+                    Button {
+                        showVaultTour = true
+                    } label: {
+                        Label("Vault tour", systemImage: "lightbulb")
+                    }
+                    .accessibilityIdentifier(CalcAccessibilityID.vaultTour)
+
+                    Button {
+                        showCalculatorCoach = true
+                    } label: {
+                        Label("How to open Memory", systemImage: "c.circle")
+                    }
+                    .accessibilityIdentifier(CalcAccessibilityID.calculatorShortcuts)
+                } header: {
+                    Text("Help")
+                } footer: {
+                    Text("Replay the Vault tour, or how to hold C and the display to open Memory.")
+                }
+                .listRowBackground(theme.vaultCard)
+
                 Section("Danger Zone") {
                     Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault. \n\nThis action cannot be undone.")
                         .font(.footnote)
@@ -348,6 +371,16 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showChangePassword) {
                 changePasswordSheet
+            }
+            .fullScreenCover(isPresented: $showVaultTour) {
+                VaultIntroView {
+                    showVaultTour = false
+                }
+            }
+            .fullScreenCover(isPresented: $showCalculatorCoach) {
+                CalculatorCoachView {
+                    showCalculatorCoach = false
+                }
             }
             .sheet(isPresented: $showDecoySetup) {
                 DecoyCodeSheet(isChange: session.decoyConfigured) { current, password in
