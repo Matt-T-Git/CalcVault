@@ -705,39 +705,46 @@ extension UIImage {
         }
     }
 
-    /// `@concurrent` keeps this bitmap work off the main actor. The renderer must use
-    /// this image's scale — `UIGraphicsImageRendererFormat.default()` would upscale a
-    /// scale-1 camera photo to the screen scale, and a second rotate would allocate
-    /// another oversized bitmap and crash.
+    /// `@concurrent` keeps this bitmap work off the main actor. Pixels are rotated with
+    /// Core Graphics so we never call `UIImage.draw` off the main actor (that deadlocks
+    /// when the caller is waiting on MainActor) and never adopt the screen scale.
+    /// Quarter turns swap pixel width and height exactly — transforming the rect and
+    /// rounding with `integral` grew the bitmap by a pixel on every tap.
     @concurrent
     func rotated(by degrees: CGFloat) async -> UIImage {
-        guard size.width > 0, size.height > 0, degrees != 0 else { return self }
+        let quarterTurns = Int((degrees / 90).rounded())
+        let turns = ((quarterTurns % 4) + 4) % 4
+        guard turns != 0, let source = cgImage else { return self }
 
-        let radians = degrees * .pi / 180
-        var newSize = CGRect(origin: .zero, size: size)
-            .applying(CGAffineTransform(rotationAngle: radians))
-            .integral
-            .size
-        newSize.width = abs(newSize.width)
-        newSize.height = abs(newSize.height)
-        guard newSize.width >= 1, newSize.height >= 1 else { return self }
+        let imageScale = scale
+        let width = source.width
+        let height = source.height
+        guard width > 0, height > 0 else { return self }
+
+        let swapAxes = turns % 2 == 1
+        let newWidth = swapAxes ? height : width
+        let newHeight = swapAxes ? width : height
 
         if Task.isCancelled { return self }
 
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = scale
-        format.opaque = false
-        let renderer = UIGraphicsImageRenderer(size: newSize, format: format)
-        return renderer.image { context in
-            let ctx = context.cgContext
-            ctx.translateBy(x: newSize.width / 2, y: newSize.height / 2)
-            ctx.rotate(by: radians)
-            draw(in: CGRect(
-                x: -size.width / 2,
-                y: -size.height / 2,
-                width: size.width,
-                height: size.height
-            ))
-        }
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard let context = CGContext(
+            data: nil,
+            width: newWidth,
+            height: newHeight,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return self }
+
+        let radians = CGFloat(turns) * .pi / 2
+        context.translateBy(x: CGFloat(newWidth) / 2, y: CGFloat(newHeight) / 2)
+        context.rotate(by: radians)
+        context.translateBy(x: -CGFloat(width) / 2, y: -CGFloat(height) / 2)
+        context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        guard let rotated = context.makeImage() else { return self }
+        return UIImage(cgImage: rotated, scale: imageScale, orientation: .up)
     }
 }
