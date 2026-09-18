@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Знімати фото й відео безпосередньо в пам’ять калькулятора";
+"NSFaceIDUsageDescription" = "Розблоковувати пам’ять калькулятора";
+"NSMicrophoneUsageDescription" = "Записувати звук до відео, збережених у пам’яті калькулятора";
+"NSPhotoLibraryAddUsageDescription" = "Зберігати елементи з пам’яті калькулятора";
+"NSPhotoLibraryUsageDescription" = "Імпортувати фото й відео в пам’ять калькулятора";

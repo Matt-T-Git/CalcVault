@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Zdjęcia i wideo bezpośrednio do pamięci kalkulatora";
+"NSFaceIDUsageDescription" = "Odblokowywanie pamięci kalkulatora";
+"NSMicrophoneUsageDescription" = "Nagrywanie dźwięku do wideo zapisywanych w pamięci kalkulatora";
+"NSPhotoLibraryAddUsageDescription" = "Zapisywanie elementów z pamięci kalkulatora";
+"NSPhotoLibraryUsageDescription" = "Import zdjęć i wideo do pamięci kalkulatora";

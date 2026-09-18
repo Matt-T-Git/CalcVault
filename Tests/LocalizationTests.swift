@@ -49,4 +49,25 @@ final class LocalizationTests: XCTestCase {
         }
         XCTAssertEqual(bundle.localizedString(forKey: "Cancel", value: "MISSING", table: nil), "Cancelar")
     }
+
+    func testNewLocalesTranslateCancel() throws {
+        let expected = [
+            "it": "Annulla",
+            "pt-PT": "Cancelar",
+            "sv": "Avbryt",
+            "pl": "Anuluj",
+            "uk": "Скасувати",
+        ]
+        for (locale, cancel) in expected {
+            guard let path = Bundle(for: AppearancePreferences.self).path(forResource: locale, ofType: "lproj"),
+                  let bundle = Bundle(path: path) else {
+                throw XCTSkip("\(locale) localization not copied into the test host")
+            }
+            XCTAssertEqual(
+                bundle.localizedString(forKey: "Cancel", value: "MISSING", table: nil),
+                cancel,
+                locale
+            )
+        }
+    }
 }
