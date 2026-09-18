@@ -98,6 +98,8 @@ struct VaultHomeView: View {
     @Environment(\.calcTheme) private var theme
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .callout) private var vaultTabHeight = 36
+    @ScaledMetric(relativeTo: .title3) private var chromeButtonSize = 52
     private let store: VaultStore
     @State private var model: VaultViewModel
     @State private var selectedSection: Section = .all
@@ -264,10 +266,7 @@ struct VaultHomeView: View {
     private var navigationRoot: some View {
         NavigationStack {
             vaultContent
-            .navigationTitle("Vault")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(content: vaultToolbar)
-            .toolbarBackground(theme.vaultBackground, for: .navigationBar)
+                .toolbar(.hidden, for: .navigationBar)
         }
     }
 
@@ -385,8 +384,8 @@ struct VaultHomeView: View {
                     .font(.callout.weight(.semibold))
             }
             .foregroundStyle(selected ? theme.accentForeground : theme.primaryText)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
+            .padding(.horizontal, 14)
+            .frame(minHeight: vaultTabHeight)
             .background(
                 Capsule().fill(selected ? theme.vaultAccent : theme.vaultCard)
             )
@@ -1014,6 +1013,7 @@ struct VaultHomeView: View {
         tipGuide.completeHomeStep(.select)
         selectedIDs.removeAll()
         isSelecting = true
+        CalcAccessibility.announce(selectionTitle)
     }
 
     private func endSelection() {
@@ -1037,6 +1037,7 @@ struct VaultHomeView: View {
             selectedIDs = Set(displayedItems.map(\.id))
         }
         Haptics.keyTap()
+        CalcAccessibility.announce(selectionTitle)
     }
 
     private func confirmBulkAction(_ confirmation: BulkConfirmation) {
@@ -1127,126 +1128,129 @@ struct VaultHomeView: View {
         session.endSystemInteraction()
     }
 
-    @ToolbarContentBuilder
-    private func vaultToolbar() -> some ToolbarContent {
-        if isSelecting {
-            ToolbarItemGroup(placement: .topBarLeading) {
-                Button {
-                    tipGuide.completeHomeStep(.lock)
-                    Task { await session.lockNow() }
-                } label: {
-                    Image(systemName: "lock.fill")
-                        .foregroundStyle(theme.vaultSecondary)
-                }
-                .accessibilityLabel("Lock vault")
-                .accessibilityHint("Locks the vault and returns to the calculator.")
-                .accessibilityInputLabels(["Lock", "Lock vault"])
-                .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
-                .vaultPopoverTip(
-                    VaultTipCoordinator.lockTip,
-                    enabled: showsHomeTip(.lock)
-                ) {
-                    tipGuide.completeHomeStep(.lock)
-                }
-
+    private var vaultChromeBar: some View {
+        HStack(spacing: 10) {
+            if isSelecting {
+                vaultLockButton(
+                    hint: "Locks the vault and returns to the calculator."
+                )
                 Button("Cancel", action: endSelection)
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(theme.vaultAccent)
-            }
-            ToolbarItem(placement: .principal) {
-                Text(selectionTitle)
-                    .font(.headline)
-                    .foregroundStyle(theme.primaryText)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: chromeButtonSize)
+                    .background(Capsule().fill(theme.vaultCard))
+                Spacer(minLength: 8)
                 Button(allDisplayedSelected ? "Deselect All" : "Select All") {
                     toggleSelectAll()
                 }
+                .font(.body.weight(.semibold))
                 .foregroundStyle(theme.vaultAccent)
+                .padding(.horizontal, 14)
+                .frame(minHeight: chromeButtonSize)
+                .background(Capsule().fill(theme.vaultCard))
                 .disabled(displayedItems.isEmpty)
-            }
-        } else {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    tipGuide.completeHomeStep(.lock)
-                    Task { await session.lockNow() }
-                } label: {
-                    Image(systemName: "lock.fill")
-                        .foregroundStyle(theme.vaultSecondary)
-                }
-                    .accessibilityLabel("Lock vault")
-                    .accessibilityHint("Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers.")
-                    .accessibilityInputLabels(["Lock", "Lock vault"])
-                    .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
-                    .vaultPopoverTip(
-                        VaultTipCoordinator.lockTip,
-                        enabled: showsHomeTip(.lock)
-                    ) {
-                        tipGuide.completeHomeStep(.lock)
-                    }
-            }
-            if #available(iOS 26.0, *) {
-                ToolbarSpacer(.fixed, placement: .topBarLeading)
-            }
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
-                        .foregroundStyle(theme.vaultSecondary)
-                }
-                    .accessibilityLabel("Settings")
-                    .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
-                    .disabled(bulkActionRunning || model.isLoading)
-                    .vaultPopoverTip(
-                        VaultTipCoordinator.settingsTip,
-                        enabled: showsHomeTip(.settings)
-                    ) {
-                        tipGuide.completeHomeStep(.settings)
-                    }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Select", action: beginSelection)
-                    .foregroundStyle(theme.vaultAccent)
-                    .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
-                    .accessibilityHint("Selects multiple items for group actions.")
-                    .accessibilityIdentifier(CalcAccessibilityID.vaultSelect)
-                    .vaultPopoverTip(
-                        VaultTipCoordinator.selectTip,
-                        enabled: showsHomeTip(.select) && !displayedItems.isEmpty
-                    ) {
-                        tipGuide.completeHomeStep(.select)
-                    }
-            }
-            if #available(iOS 26.0, *) {
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                if selectedSection != .files {
-                    Button {
-                        startSlideshow(from: nil)
-                    } label: {
-                        Image(systemName: "play.rectangle.fill")
-                            .foregroundStyle(slideshowItems.isEmpty ? theme.vaultSecondary.opacity(0.45) : theme.vaultAccent)
-                    }
-                    .disabled(slideshowItems.isEmpty || bulkActionRunning || model.isLoading)
-                    .accessibilityLabel("Start slideshow")
-                    .accessibilityHint(slideshowEmptyHint)
-                    .accessibilityInputLabels(["Slideshow", "Play"])
-                    .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
-                    .vaultPopoverTip(
-                        VaultTipCoordinator.slideshowTip,
-                        enabled: showsHomeTip(.slideshow) && !slideshowItems.isEmpty
-                    ) {
-                        tipGuide.completeHomeStep(.slideshow)
-                    }
-                }
-            }
-            if #available(iOS 26.0, *) {
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
+            } else {
+                vaultLockButton(
+                    hint: "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers."
+                )
+                vaultSettingsButton
+                Spacer(minLength: 8)
+                vaultSelectButton
+                vaultSlideshowButton
                 importMenu
                     .disabled(bulkActionRunning || model.isLoading)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 4)
+        .background(theme.vaultBackground)
+    }
+
+    private func vaultChromeIcon(_ systemName: String, tint: Color) -> some View {
+        Image(systemName: systemName)
+            .font(.title3)
+            .foregroundStyle(tint)
+            .frame(width: chromeButtonSize, height: chromeButtonSize)
+            .background(Circle().fill(theme.vaultCard))
+    }
+
+    private func vaultLockButton(hint: String) -> some View {
+        Button {
+            tipGuide.completeHomeStep(.lock)
+            Task { await session.lockNow() }
+        } label: {
+            vaultChromeIcon("lock.fill", tint: theme.vaultSecondary)
+        }
+        .accessibilityLabel("Lock vault")
+        .accessibilityHint(hint)
+        .accessibilityInputLabels(["Lock", "Lock vault"])
+        .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
+        .vaultPopoverTip(
+            VaultTipCoordinator.lockTip,
+            enabled: showsHomeTip(.lock)
+        ) {
+            tipGuide.completeHomeStep(.lock)
+        }
+    }
+
+    private var vaultSettingsButton: some View {
+        Button {
+            showSettings = true
+        } label: {
+            vaultChromeIcon("gearshape", tint: theme.vaultSecondary)
+        }
+        .accessibilityLabel("Settings")
+        .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
+        .disabled(bulkActionRunning || model.isLoading)
+        .vaultPopoverTip(
+            VaultTipCoordinator.settingsTip,
+            enabled: showsHomeTip(.settings)
+        ) {
+            tipGuide.completeHomeStep(.settings)
+        }
+    }
+
+    private var vaultSelectButton: some View {
+        Button(action: beginSelection) {
+            vaultChromeIcon("checkmark.circle", tint: theme.vaultAccent)
+        }
+        .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
+        .accessibilityLabel("Select")
+        .accessibilityHint("Selects multiple items for group actions.")
+        .accessibilityIdentifier(CalcAccessibilityID.vaultSelect)
+        .vaultPopoverTip(
+            VaultTipCoordinator.selectTip,
+            enabled: showsHomeTip(.select) && !displayedItems.isEmpty
+        ) {
+            tipGuide.completeHomeStep(.select)
+        }
+    }
+
+    @ViewBuilder
+    private var vaultSlideshowButton: some View {
+        if selectedSection != .files {
+            Button {
+                startSlideshow(from: nil)
+            } label: {
+                vaultChromeIcon(
+                    "play.rectangle.fill",
+                    tint: slideshowItems.isEmpty
+                        ? theme.vaultSecondary.opacity(0.45)
+                        : theme.vaultAccent
+                )
+            }
+            .disabled(slideshowItems.isEmpty || bulkActionRunning || model.isLoading)
+            .accessibilityLabel("Start slideshow")
+            .accessibilityHint(slideshowEmptyHint)
+            .accessibilityInputLabels(["Slideshow", "Play"])
+            .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
+            .vaultPopoverTip(
+                VaultTipCoordinator.slideshowTip,
+                enabled: showsHomeTip(.slideshow) && !slideshowItems.isEmpty
+            ) {
+                tipGuide.completeHomeStep(.slideshow)
             }
         }
     }
@@ -1299,9 +1303,7 @@ struct VaultHomeView: View {
                 }
             }
         } label: {
-            Image(systemName: "plus")
-                .fontWeight(.semibold)
-                .foregroundStyle(theme.vaultAccent)
+            vaultChromeIcon("plus", tint: theme.vaultAccent)
         }
         .accessibilityLabel("Add to vault")
         .accessibilityHint("Takes a photo or video, imports from Photos or Files, or creates a folder.")
@@ -1320,12 +1322,15 @@ struct VaultHomeView: View {
             theme.vaultBackground.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                mediaPicker
-                folderChipBar
-                noticeView
-                itemsContent
+                vaultChromeBar
+                VStack(spacing: 0) {
+                    mediaPicker
+                    folderChipBar
+                    noticeView
+                    itemsContent
+                }
+                .allowsHitTesting(!model.isLoading && !bulkActionRunning)
             }
-            .allowsHitTesting(!model.isLoading && !bulkActionRunning)
 
             if model.isLoading {
                 loadingOverlay
@@ -1434,6 +1439,7 @@ struct VaultHomeView: View {
             }
         }
         .pickerStyle(.segmented)
+        .frame(minHeight: vaultTabHeight)
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 16)
