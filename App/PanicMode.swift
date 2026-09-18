@@ -95,7 +95,7 @@ final class PanicModeController: NSObject {
 
     private var enabled = false
     private var triggers: Set<PanicTrigger> = []
-    private let motionManager = CMMotionManager()
+    private lazy var motionManager = CMMotionManager()
     private var isMotionMonitoring = false
     private var faceDownStartedAt: Date?
     private var cooldownUntil = Date.distantPast
