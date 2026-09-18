@@ -217,7 +217,7 @@ def common() -> None:
     add("Move", "Bulk move action.", es="Mover", fr="Déplacer", de="Bewegen", pt="Mover", nl="Verplaats", ar="نقل")
     add("Name", "Rename placeholder and info row.", es="Nombre", fr="Nom", de="Name", pt="Nome", nl="Naam", ar="الاسم")
     add("Hold", "Face-down illustration caption.", es="Mantener", fr="Maintenir", de="Halten", pt="Segurar", nl="Vasthouden", ar="استمر")
-    add("Help", "Settings section.", es="Ayuda", fr="Aide", de="Hilfe", pt="Ajuda", nl="Hulp", ar="مساعدة")
+    add("Guides", "Settings section for replaying tours.", es="Guías", fr="Guides", de="Anleitungen", pt="Guias", nl="Gidsen", ar="الأدلة")
     add("Erase", "Destructive confirm for wiping a vault.", es="Borrar", fr="Effacer", de="Löschen", pt="Apagar", nl="Wis", ar="محو")
     add("Media", "Segmented media picker label.", es="Contenido", fr="Médias", de="Medien", pt="Mídia", nl="Media", ar="الوسائط")
 

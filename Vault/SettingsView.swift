@@ -387,7 +387,7 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier(CalcAccessibilityID.calculatorShortcuts)
                 } header: {
-                    Text("Help")
+                    Text("Guides")
                 } footer: {
                     Text("Replay the Vault tour, or how to hold AC and the display to open Memory.")
                 }
