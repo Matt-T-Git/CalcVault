@@ -32,6 +32,7 @@ struct OptionsDialog<Message: View>: View {
     var cancelTitle: String = "Cancel"
     let onCancel: () -> Void
     @Environment(\.calcTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AccessibilityFocusState private var focused: DialogElement?
 
     private enum DialogElement: Hashable {
@@ -60,21 +61,17 @@ struct OptionsDialog<Message: View>: View {
                 VStack(spacing: 8) {
                     ForEach(options) { option in
                         Button(role: option.isDestructive ? .destructive : nil, action: option.action) {
-                            HStack(spacing: 12) {
-                                Image(systemName: option.systemImage)
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .frame(width: 24)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(option.title)
-                                        .font(.body.weight(.semibold))
-                                    if let subtitle = option.subtitle {
-                                        Text(subtitle)
-                                            .font(.callout)
-                                            .opacity(0.75)
-                                            .multilineTextAlignment(.leading)
+                            Group {
+                                if dynamicTypeSize.isAccessibilitySize {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        optionRowContent(option)
+                                    }
+                                } else {
+                                    HStack(spacing: 12) {
+                                        optionRowContent(option)
+                                        Spacer(minLength: 0)
                                     }
                                 }
-                                Spacer(minLength: 0)
                             }
                         }
                         .buttonStyle(OptionRowStyle(isDestructive: option.isDestructive))
@@ -88,7 +85,7 @@ struct OptionsDialog<Message: View>: View {
                     .padding(.top, 2)
             }
             .padding(22)
-            .frame(maxWidth: 340)
+            .calcDialogWidth(340)
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(theme.vaultCard)
@@ -108,6 +105,24 @@ struct OptionsDialog<Message: View>: View {
             Task {
                 try? await Task.sleep(for: .milliseconds(100))
                 focused = .title
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func optionRowContent(_ option: OptionsDialogOption) -> some View {
+        Image(systemName: option.systemImage)
+            .font(.body.weight(.semibold))
+            .frame(width: 24, alignment: .center)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(option.title)
+                .font(.body.weight(.semibold))
+            if let subtitle = option.subtitle {
+                Text(subtitle)
+                    .font(.callout)
+                    .opacity(0.75)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

@@ -98,6 +98,7 @@ struct VaultHomeView: View {
     @Environment(\.calcTheme) private var theme
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .callout) private var vaultTabHeight = 36
     @ScaledMetric(relativeTo: .title3) private var chromeButtonSize = 52
     private let store: VaultStore
@@ -955,7 +956,10 @@ struct VaultHomeView: View {
                     Image(systemName: "ellipsis.circle")
                         .font(.title3)
                     Text("More")
-                        .font(.caption2)
+                        .font(dynamicTypeSize.isAccessibilitySize ? .caption : .caption2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
@@ -983,9 +987,10 @@ struct VaultHomeView: View {
                 Image(systemName: systemImage)
                     .font(.title3)
                 Text(title)
-                    .font(.caption2)
-                    .lineLimit(1)
+                    .font(dynamicTypeSize.isAccessibilitySize ? .caption : .caption2)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
@@ -1166,6 +1171,7 @@ struct VaultHomeView: View {
         .padding(.top, 4)
         .padding(.bottom, 4)
         .background(theme.vaultBackground)
+        .dynamicTypeSize(.xSmall ... .xxxLarge)
     }
 
     private func vaultChromeIcon(_ systemName: String, tint: Color) -> some View {
@@ -1186,6 +1192,9 @@ struct VaultHomeView: View {
         .accessibilityLabel("Lock vault")
         .accessibilityHint(hint)
         .accessibilityInputLabels(["Lock", "Lock vault"])
+        .accessibilityShowsLargeContentViewer {
+            Label("Lock vault", systemImage: "lock.fill")
+        }
         .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
         .vaultPopoverTip(
             VaultTipCoordinator.lockTip,
@@ -1202,6 +1211,9 @@ struct VaultHomeView: View {
             vaultChromeIcon("gearshape", tint: theme.vaultSecondary)
         }
         .accessibilityLabel("Settings")
+        .accessibilityShowsLargeContentViewer {
+            Label("Settings", systemImage: "gearshape")
+        }
         .accessibilityIdentifier(CalcAccessibilityID.vaultSettings)
         .disabled(bulkActionRunning || model.isLoading)
         .vaultPopoverTip(
@@ -1219,6 +1231,9 @@ struct VaultHomeView: View {
         .disabled(displayedItems.isEmpty || bulkActionRunning || model.isLoading)
         .accessibilityLabel("Select")
         .accessibilityHint("Selects multiple items for group actions.")
+        .accessibilityShowsLargeContentViewer {
+            Label("Select", systemImage: "checkmark.circle")
+        }
         .accessibilityIdentifier(CalcAccessibilityID.vaultSelect)
         .vaultPopoverTip(
             VaultTipCoordinator.selectTip,
@@ -1245,6 +1260,9 @@ struct VaultHomeView: View {
             .accessibilityLabel("Start slideshow")
             .accessibilityHint(slideshowEmptyHint)
             .accessibilityInputLabels(["Slideshow", "Play"])
+            .accessibilityShowsLargeContentViewer {
+                Label("Start slideshow", systemImage: "play.rectangle.fill")
+            }
             .accessibilityIdentifier(CalcAccessibilityID.vaultSlideshow)
             .vaultPopoverTip(
                 VaultTipCoordinator.slideshowTip,
@@ -1308,6 +1326,9 @@ struct VaultHomeView: View {
         .accessibilityLabel("Add to vault")
         .accessibilityHint("Takes a photo or video, imports from Photos or Files, or creates a folder.")
         .accessibilityInputLabels(["Add", "Import", "Plus"])
+        .accessibilityShowsLargeContentViewer {
+            Label("Add to vault", systemImage: "plus")
+        }
         .accessibilityIdentifier(CalcAccessibilityID.vaultImport)
         .vaultPopoverTip(
             VaultTipCoordinator.importTip,
@@ -1756,7 +1777,7 @@ struct VaultHomeView: View {
         VStack(spacing: 14) {
             Spacer()
             Image(systemName: emptyIcon)
-                .font(.system(size: 44, weight: .light))
+                .font(.largeTitle.weight(.light))
                 .foregroundStyle(theme.vaultAccent)
                 .accessibilityHidden(true)
             Text(emptyTitle)

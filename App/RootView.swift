@@ -32,7 +32,7 @@ struct RootView: View {
                     .ignoresSafeArea()
                     .overlay {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 68, weight: .light))
+                            .font(.system(.largeTitle, design: .rounded).weight(.light))
                             .foregroundStyle(theme.vaultSecondary)
                             .accessibilityHidden(true)
                     }

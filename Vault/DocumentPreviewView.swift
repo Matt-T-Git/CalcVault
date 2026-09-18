@@ -63,7 +63,7 @@ struct DocumentPreviewView: View {
             } else if kind == .quickLook {
                 VStack(spacing: 16) {
                     Image(systemName: "doc.fill")
-                        .font(.system(size: 48, weight: .light))
+                        .font(.largeTitle.weight(.light))
                         .foregroundStyle(theme.vaultAccent)
                     Text(item.displayName)
                         .font(.headline)

@@ -182,6 +182,35 @@ enum CalcOperatorSymbol {
     }
 }
 
+enum CalcDynamicType {
+    static func scaled(_ size: CGFloat, relativeTo textStyle: UIFont.TextStyle = .body) -> CGFloat {
+        UIFontMetrics(forTextStyle: textStyle).scaledValue(for: size)
+    }
+
+    static func roundedFont(
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        relativeTo textStyle: UIFont.TextStyle = .body
+    ) -> Font {
+        .system(size: scaled(size, relativeTo: textStyle), weight: weight, design: .rounded)
+    }
+}
+
+extension View {
+    func calcDialogWidth(_ compactMax: CGFloat = 330) -> some View {
+        modifier(CalcDialogWidthModifier(compactMax: compactMax))
+    }
+}
+
+private struct CalcDialogWidthModifier: ViewModifier {
+    var compactMax: CGFloat
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content.frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : compactMax)
+    }
+}
+
 struct CalcKeyStyle: ButtonStyle {
     let fill: Color
     let pressedFill: Color
@@ -193,9 +222,11 @@ struct CalcKeyStyle: ButtonStyle {
     @Environment(\.calcTheme) private var theme
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let scaledSize = CalcDynamicType.scaled(fontSize, relativeTo: .title2)
+        _ = dynamicTypeSize
+        return configuration.label
             .font(.system(
-                size: dynamicTypeSize.isAccessibilitySize ? fontSize * 1.12 : fontSize,
+                size: scaledSize,
                 weight: .medium,
                 design: .rounded
             ))

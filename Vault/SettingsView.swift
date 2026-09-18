@@ -893,15 +893,15 @@ private struct PanicTriggerInfoView: View {
         NavigationStack {
             VStack(spacing: 24) {
                 Text(trigger.title)
-                    .font(.system(size: 25, weight: .semibold, design: .rounded))
+                    .font(.system(.title2, design: .rounded).weight(.semibold))
                     .foregroundStyle(theme.primaryText)
 
                 PanicMotionIllustration(trigger: trigger)
-                    .frame(height: 160)
+                    .frame(minHeight: 160)
                     .accessibilityHidden(true)
 
                 Text(instructions)
-                    .font(.system(size: 16, design: .rounded))
+                    .font(.system(.body, design: .rounded))
                     .foregroundStyle(theme.vaultSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
@@ -929,16 +929,16 @@ private struct PanicMotionIllustration: View {
             HStack(spacing: 22) {
                 Image(systemName: "arrow.left")
                 Image(systemName: "iphone.gen3")
-                    .font(.system(size: 62, weight: .light))
+                    .font(.largeTitle.weight(.light))
                 Image(systemName: "arrow.right")
             }
-            .font(.system(size: 30, weight: .semibold))
+            .font(.title.weight(.semibold))
             .foregroundStyle(theme.vaultAccent)
 
         case .faceDown:
             VStack(spacing: 10) {
                 Image(systemName: "iphone.gen3")
-                    .font(.system(size: 62, weight: .light))
+                    .font(.largeTitle.weight(.light))
                 Image(systemName: "arrow.down")
                     .font(.title2.weight(.semibold))
                 Text("Hold")
@@ -949,9 +949,9 @@ private struct PanicMotionIllustration: View {
         case .flick:
             HStack(spacing: 20) {
                 Image(systemName: "iphone.gen3")
-                    .font(.system(size: 62, weight: .light))
+                    .font(.largeTitle.weight(.light))
                 Image(systemName: "arrow.right")
-                    .font(.system(size: 34, weight: .semibold))
+                    .font(.title.weight(.semibold))
             }
             .foregroundStyle(theme.vaultAccent)
 
@@ -959,7 +959,7 @@ private struct PanicMotionIllustration: View {
             HStack(spacing: 14) {
                 VStack(spacing: 8) {
                     Image(systemName: "iphone.gen3")
-                        .font(.system(size: 52, weight: .light))
+                        .font(.largeTitle.weight(.light))
                     Image(systemName: "arrow.down")
                         .font(.title3.weight(.semibold))
                 }
@@ -967,7 +967,7 @@ private struct PanicMotionIllustration: View {
                     .font(.title2.weight(.semibold))
                 VStack(spacing: 8) {
                     Image(systemName: "iphone.gen3")
-                        .font(.system(size: 52, weight: .light))
+                        .font(.largeTitle.weight(.light))
                     Image(systemName: "arrow.up")
                         .font(.title3.weight(.semibold))
                 }

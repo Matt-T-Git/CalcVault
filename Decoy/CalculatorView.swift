@@ -80,9 +80,12 @@ struct IPhoneCalculatorView: View {
         .onAppear { checkBiometrics() }
     }
 
+    @ScaledMetric(relativeTo: .largeTitle) private var displayFontRegular = 100.0
+    @ScaledMetric(relativeTo: .largeTitle) private var displayFontCompact = 76.0
+    @ScaledMetric(relativeTo: .title2) private var expressionFontSize = 22.0
+
     private var displayFontSize: CGFloat {
-        let base: CGFloat = engine.display.count > 9 ? 76 : 100
-        return dynamicTypeSize.isAccessibilitySize ? base * 1.12 : base
+        engine.display.count > 9 ? displayFontCompact : displayFontRegular
     }
 
     private static let keypadPadding: CGFloat = 12
@@ -130,7 +133,7 @@ struct IPhoneCalculatorView: View {
         VStack(alignment: .trailing, spacing: 2) {
             if !engine.expressionHint.isEmpty {
                 Text(engine.expressionHint)
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .font(.system(size: expressionFontSize, weight: .semibold, design: .rounded))
                     .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -280,7 +283,7 @@ struct IPhoneCalculatorView: View {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: max(14, keySize * 0.27), weight: .semibold, design: .rounded))
+                .font(CalcDynamicType.roundedFont(size: max(14, keySize * 0.27), weight: .semibold, relativeTo: .callout))
                 .minimumScaleFactor(0.6)
         }
         .buttonStyle(keyStyle(
@@ -309,7 +312,7 @@ struct IPhoneCalculatorView: View {
             engine.applyUnary(operation, inverse: scientificInverse, angleUnit: angleUnit)
         } label: {
             Text(scientificTitle(title, operation: operation))
-                .font(.system(size: max(14, keySize * 0.27), weight: .semibold, design: .rounded))
+                .font(CalcDynamicType.roundedFont(size: max(14, keySize * 0.27), weight: .semibold, relativeTo: .callout))
                 .minimumScaleFactor(0.55)
         }
         .buttonStyle(keyStyle(
@@ -392,7 +395,7 @@ struct IPhoneCalculatorView: View {
             powerOperationActive = false
         } label: {
             Text(engine.clearButtonTitle)
-                .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
+                .font(CalcDynamicType.roundedFont(size: keyFontSize(keySize), weight: .medium, relativeTo: .title2))
                 .foregroundStyle(theme.utilityKeyForeground)
                 .contentTransition(.opacity)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: engine.clearButtonTitle)
@@ -499,7 +502,7 @@ struct IPhoneCalculatorView: View {
                     .padding(.top, 10)
 
                 Text("Memory")
-                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
                     .foregroundStyle(theme.primaryText)
                     .accessibilityFocused($memoryAccessibilityFocus, equals: .title)
 
@@ -508,7 +511,7 @@ struct IPhoneCalculatorView: View {
                     .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .font(.system(size: 18, design: .rounded))
+                    .font(.system(.body, design: .rounded))
                     .padding()
                     .background(RoundedRectangle(cornerRadius: 14).fill(theme.digitKey))
                     .foregroundStyle(theme.onDigitKey)
@@ -521,22 +524,16 @@ struct IPhoneCalculatorView: View {
                         .foregroundStyle(.red.opacity(0.9))
                 }
 
-                HStack(spacing: 12) {
-                    Button("Cancel") { dismissMemorySheet() }
-                        .foregroundStyle(theme.secondaryText)
-
-                    Button {
-                        Task { await submitMemory() }
-                    } label: {
-                        Text(session.isSetup ? "Recall" : "Store")
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Capsule().fill(theme.operatorKey))
-                            .foregroundStyle(theme.accentForeground)
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        VStack(spacing: 12) {
+                            memorySheetButtons
+                        }
+                    } else {
+                        HStack(spacing: 12) {
+                            memorySheetButtons
+                        }
                     }
-                    .disabled(memoryPassword.count < 8 || session.isBusy)
-                    .opacity(memoryPassword.count < 8 ? 0.5 : 1)
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 20)
@@ -573,6 +570,26 @@ struct IPhoneCalculatorView: View {
                 memoryAccessibilityFocus = .code
             }
         }
+    }
+
+    @ViewBuilder
+    private var memorySheetButtons: some View {
+        Button("Cancel") { dismissMemorySheet() }
+            .foregroundStyle(theme.secondaryText)
+            .frame(maxWidth: .infinity, minHeight: 44)
+
+        Button {
+            Task { await submitMemory() }
+        } label: {
+            Text(session.isSetup ? "Recall" : "Store")
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Capsule().fill(theme.operatorKey))
+                .foregroundStyle(theme.accentForeground)
+        }
+        .disabled(memoryPassword.count < 8 || session.isBusy)
+        .opacity(memoryPassword.count < 8 ? 0.5 : 1)
     }
 
     private func dismissMemorySheet() {

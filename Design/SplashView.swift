@@ -29,7 +29,7 @@ struct SplashView: View {
                     .opacity(markIn ? 1 : 0)
 
                 Text("Calc")
-                    .font(.system(size: 21, weight: .semibold, design: .rounded))
+                    .font(.system(.title3, design: .rounded).weight(.semibold))
                     .foregroundStyle(.white.opacity(0.92))
                     .opacity(titleIn ? 1 : 0)
                     .offset(y: titleIn ? 0 : 6)
@@ -54,7 +54,7 @@ struct SplashView: View {
                         .frame(height: 28)
                         .overlay(alignment: .trailing) {
                             Text("\(readout)")
-                                .font(.system(size: 15, weight: .medium, design: .rounded))
+                                .font(.system(.subheadline, design: .rounded).weight(.medium))
                                 .foregroundStyle(.white)
                                 .monospacedDigit()
                                 .contentTransition(.numericText())
@@ -87,7 +87,7 @@ struct SplashView: View {
             .fill(isAccent ? splashTheme.vaultAccent : keyGray)
             .overlay {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.caption.weight(.bold))
                     .foregroundStyle(isAccent ? bodyDark : .white)
             }
             .scaleEffect(keysIn ? 1 : 0.55)

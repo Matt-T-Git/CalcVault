@@ -28,7 +28,7 @@ struct VerticalLevelSlider: View {
                 .frame(height: max(trackHeight * CGFloat(clamped), 0))
 
             Image(systemName: displayIcon)
-                .font(.system(size: 13, weight: .bold))
+                .font(.caption.weight(.bold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.5), radius: 2)
                 .padding(.bottom, 12)

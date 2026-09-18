@@ -48,7 +48,8 @@ struct SetupView: View {
                     confirm = ""
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                         .foregroundStyle(theme.vaultSecondary)
                 }
                 .padding(.top, 8)
