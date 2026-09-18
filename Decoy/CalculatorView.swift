@@ -504,6 +504,8 @@ struct IPhoneCalculatorView: View {
                     .accessibilityFocused($memoryAccessibilityFocus, equals: .title)
 
                 SecureField("Enter code", text: $memoryPassword)
+                    .keyboardType(.numberPad)
+                    .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .font(.system(size: 18, design: .rounded))

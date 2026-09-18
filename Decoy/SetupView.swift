@@ -69,6 +69,8 @@ struct SetupView: View {
                 VStack(spacing: 14) {
                     SecureField("Code", text: $password)
                         .focused($focused, equals: .password)
+                        .keyboardType(.numberPad)
+                        .textContentType(.newPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .padding()
@@ -80,6 +82,8 @@ struct SetupView: View {
 
                     SecureField("Confirm code", text: $confirm)
                         .focused($focused, equals: .confirm)
+                        .keyboardType(.numberPad)
+                        .textContentType(.newPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .padding()

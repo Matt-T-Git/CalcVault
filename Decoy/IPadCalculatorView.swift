@@ -548,6 +548,8 @@ struct IPadCalculatorView: View {
                     .foregroundStyle(theme.primaryText)
 
                 SecureField("Enter code", text: $memoryPassword)
+                    .keyboardType(.numberPad)
+                    .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .font(.title3)
