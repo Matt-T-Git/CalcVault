@@ -761,6 +761,7 @@ def intro() -> None:
         nl="Toont de volgende gids-pagina.",
         ar="يعرض صفحة الدليل التالية.",
     )
+    add("Open Settings", "Home tip that points at Settings.", es="Abrir Ajustes", fr="Ouvrir Réglages", de="Einstellungen öffnen", pt="Abrir Ajustes", nl="Open Instellingen", ar="فتح الإعدادات")
     add(
         "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings.",
         "Settings tip message.",
@@ -770,6 +771,88 @@ def intro() -> None:
         pt="Bloqueio automático, cofre isca, modo pânico e proteção contra captura ficam em Ajustes.",
         nl="Automatisch vergrendelen, lokkluis, Paniekmodus en schermopname staan in Instellingen.",
         ar="القفل التلقائي والخزنة التمويهية ووضع الذعر وحماية الالتقاط في الإعدادات.",
+    )
+    add(
+        "Long-press an item and choose Favourite to find it here.",
+        "Favourites tip message.",
+        es="Mantén pulsado un elemento y elige Favorito para encontrarlo aquí.",
+        fr="Appuyez longuement sur un élément et choisissez Favori pour le retrouver ici.",
+        de="Halte ein Element gedrückt und wähle Favorit, um es hier zu finden.",
+        pt="Toque e segure um item e escolha Favorito para encontrá-lo aqui.",
+        nl="Houd een item ingedrukt en kies Favoriet om het hier terug te vinden.",
+        ar="اضغط مطولًا على عنصر واختر المفضلة للعثور عليه هنا.",
+    )
+    add("Calculator and look", "Settings look tip title.", es="Calculadora y aspecto", fr="Calculatrice et apparence", de="Taschenrechner und Erscheinungsbild", pt="Calculadora e aparência", nl="Rekenmachine en weergave", ar="الآلة الحاسبة والمظهر")
+    add(
+        "Auto-lock, screen capture protection, and Face ID stay in this section. You can also change your code.",
+        "Settings security tip message.",
+        es="El bloqueo automático, la protección frente a capturas y Face ID están en esta sección. También puedes cambiar tu código.",
+        fr="Le verrouillage auto, la protection contre la capture et Face ID restent dans cette section. Vous pouvez aussi changer votre code.",
+        de="Autom. Sperre, Aufnahmeschutz und Face ID bleiben in diesem Abschnitt. Du kannst hier auch deinen Code ändern.",
+        pt="Bloqueio automático, proteção contra captura e Face ID ficam nesta seção. Você também pode alterar seu código.",
+        nl="Automatisch vergrendelen, bescherming tegen schermopname en Face ID staan in dit gedeelte. Je kunt hier ook je code wijzigen.",
+        ar="القفل التلقائي وحماية الالتقاط وFace ID في هذا القسم. يمكنك أيضًا تغيير رمزك.",
+    )
+    add(
+        "Scientific Mode adds extra keys on the calculator. Appearance and App Color change buttons and tints.",
+        "Settings look tip message.",
+        es="El modo científico añade teclas extra en la calculadora. Apariencia y Color de la app cambian botones y matices.",
+        fr="Le mode scientifique ajoute des touches sur la calculatrice. Apparence et Couleur de l’app changent les boutons et les teintes.",
+        de="Der Wissenschaftsmodus ergänzt Tasten auf dem Taschenrechner. Erscheinungsbild und App-Farbe ändern Tasten und Tönungen.",
+        pt="O modo científico adiciona teclas extras na calculadora. Aparência e Cor do app mudam botões e tons.",
+        nl="Wetenschappelijke modus voegt extra toetsen toe op de rekenmachine. Weergave en App-kleur veranderen knoppen en tinten.",
+        ar="يضيف الوضع العلمي مفاتيح إضافية على الآلة الحاسبة. المظهر ولون التطبيق يغيّران الأزرار والألوان.",
+    )
+    add(
+        "A separate code opens a harmless vault. Set this up only from the real vault.",
+        "Settings decoy tip message.",
+        es="Un código distinto abre una bóveda inofensiva. Configúralo solo desde la bóveda real.",
+        fr="Un code distinct ouvre un coffre inoffensif. Configurez-le uniquement depuis le vrai coffre.",
+        de="Ein eigener Code öffnet einen harmlosen Tresor. Richte das nur im echten Tresor ein.",
+        pt="Um código separado abre um cofre inofensivo. Configure isso só no cofre real.",
+        nl="Een aparte code opent een onschuldige kluis. Stel dit alleen in vanuit de echte kluis.",
+        ar="رمز منفصل يفتح خزنة غير ضارة. اضبط هذا من الخزنة الحقيقية فقط.",
+    )
+    add(
+        "Locks Memory and shows the calculator. Choose the triggers and where it goes.",
+        "Settings Panic Mode tip message.",
+        es="Bloquea Memoria y muestra la calculadora. Elige los activadores y a dónde va.",
+        fr="Verrouille Mémoire et affiche la calculatrice. Choisissez les déclencheurs et la destination.",
+        de="Sperrt Speicher und zeigt den Taschenrechner. Wähle die Auslöser und das Ziel.",
+        pt="Bloqueia a Memória e mostra a calculadora. Escolha os gatilhos e o destino.",
+        nl="Vergrendelt Geheugen en toont de rekenmachine. Kies de triggers en de bestemming.",
+        ar="يقفل الذاكرة ويُظهر الآلة الحاسبة. اختر المحفزات والوجهة.",
+    )
+    add(
+        "Set how long photos stay on screen and how fast videos play.",
+        "Settings slideshows tip message.",
+        es="Elige cuánto dura cada foto y a qué velocidad se reproducen los vídeos.",
+        fr="Réglez la durée des photos et la vitesse des vidéos.",
+        de="Lege fest, wie lange Fotos bleiben und wie schnell Videos laufen.",
+        pt="Defina quanto tempo as fotos ficam na tela e a velocidade dos vídeos.",
+        nl="Stel in hoe lang foto’s in beeld blijven en hoe snel video’s afspelen.",
+        ar="حدِّد مدة بقاء الصور على الشاشة وسرعة تشغيل الفيديو.",
+    )
+    add(
+        "Copied images leave the pasteboard after this delay, and always when Memory locks.",
+        "Settings clipboard tip message.",
+        es="Las imágenes copiadas salen del portapapeles tras este retraso, y siempre al bloquear Memoria.",
+        fr="Les images copiées quittent le presse-papiers après ce délai, et toujours lorsque Mémoire se verrouille.",
+        de="Kopierte Bilder verlassen die Zwischenablage nach dieser Zeit und immer, wenn Speicher sperrt.",
+        pt="As imagens copiadas saem da área de transferência após este atraso, e sempre quando a Memória bloqueia.",
+        nl="Gekopieerde afbeeldingen verdwijnen na deze vertraging van het klembord, en altijd wanneer Geheugen vergrendelt.",
+        ar="تغادر الصور المنسوخة الحافظة بعد هذا التأخير، ودائمًا عند قفل الذاكرة.",
+    )
+    add("Replay the tour", "Settings help tip title.", es="Repetir el recorrido", fr="Revoir la visite", de="Tour erneut ansehen", pt="Repetir o tour", nl="Rondleiding opnieuw bekijken", ar="إعادة الجولة")
+    add(
+        "Open the Vault tour again, or how to hold C and the display to open Memory.",
+        "Settings help tip message.",
+        es="Abre de nuevo el recorrido de Bóveda, o cómo mantener C y la pantalla para abrir Memoria.",
+        fr="Rouvrez la visite de Coffre, ou comment maintenir C et l’affichage pour ouvrir Mémoire.",
+        de="Öffne die Tresor-Tour erneut, oder wie du C und die Anzeige hältst, um Speicher zu öffnen.",
+        pt="Abra de novo o tour do Cofre, ou como segurar C e a tela para abrir a Memória.",
+        nl="Open de Kluisrondleiding opnieuw, of hoe je C en het display ingedrukt houdt om Geheugen te openen.",
+        ar="افتح جولة الخزنة مرة أخرى، أو كيفية الضغط مطولًا على C والشاشة لفتح الذاكرة.",
     )
     add("Media tabs", "Tabs tip title.", es="Pestañas de contenido", fr="Onglets médias", de="Medien-Tabs", pt="Abas de mídia", nl="Mediatabs", ar="علامات تبويب الوسائط")
     add(

@@ -29,6 +29,7 @@
 		2E6C20081D13F8412DC89784 /* OrientationLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60410FA7E82486251E46EDA3 /* OrientationLock.swift */; };
 		30D375424F935D87A4C3F165 /* AccessibilitySmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD5540FFD1F65EFC90AA9BE4 /* AccessibilitySmokeTests.swift */; };
 		322791341B82AF486EE684C3 /* VaultTips.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA1A8E00DA8CD0E5924D7C2 /* VaultTips.swift */; };
+		33C19E6E36AF310BE6A3A9F2 /* VaultTipGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */; };
 		3A9511017CF4178B50FD0143 /* SecurityError.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1067DD29875C74E5B314521 /* SecurityError.swift */; };
 		3D68505487E67611074C3079 /* CalculatorCoachView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7401614F72B70F6F352A3B64 /* CalculatorCoachView.swift */; };
 		40FAECBAD6A673C5D238EE3A /* AppSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5343914BA42912ECABED3A81 /* AppSession.swift */; };
@@ -77,6 +78,7 @@
 		CEC7E09120C39C8EFCA738ED /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7B82EDBCF5651EF8A5A53D /* Theme.swift */; };
 		D1DAD926270F9B510E6B2CC9 /* IPadCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694C136BF9A0DEA7C507B381 /* IPadCalculatorView.swift */; };
 		D5145CC57EFF5C6E98D6C871 /* VaultIntroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC6A99EDF916FCF95285E07 /* VaultIntroTests.swift */; };
+		D5E14F803955B4596A37CED7 /* VaultTipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30CCDFD3D702B8DB86ABC678 /* VaultTipTests.swift */; };
 		DDE54BB3BCEEB63F42F9A301 /* SlideshowSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDE16734EF4A2BF2914998B9 /* SlideshowSettingsSheet.swift */; };
 		E0DA91B3ED6114FEFBA67254 /* ZoomableImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7DB1D1DAF9303DE5F47399 /* ZoomableImageView.swift */; };
 		E473536CE9E1BEEB8B386E85 /* VaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94FF93A98B1DDE7102568B73 /* VaultConfig.swift */; };
@@ -126,6 +128,7 @@
 		1F0625B8977D3737FA098BF8 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		23471D70DEA26E06CDE75D3B /* CalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorView.swift; sourceTree = "<group>"; };
 		2E2542CD999081C48E8FF004 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = nl; path = nl.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
+		30CCDFD3D702B8DB86ABC678 /* VaultTipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTipTests.swift; sourceTree = "<group>"; };
 		31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmDialog.swift; sourceTree = "<group>"; };
 		3593427168819A04F852C06D /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		359C36010783EF68FDB23841 /* VaultIntroBrowseScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroBrowseScene.swift; sourceTree = "<group>"; };
@@ -179,6 +182,7 @@
 		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7ACC3FF6FF3FB5105FA80EF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = en; path = en.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		A81CF64D513AC2178A858CBF /* PanicMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicMode.swift; sourceTree = "<group>"; };
+		A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTipGuide.swift; sourceTree = "<group>"; };
 		ABCDB58CC4E6832876291B59 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = de; path = de.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureProtector.swift; sourceTree = "<group>"; };
 		B68E7B136515B6850DE6A8B3 /* VaultForegroundAudioSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultForegroundAudioSession.swift; sourceTree = "<group>"; };
@@ -237,6 +241,7 @@
 				98484F3394DAD15DC4210756 /* PanicModeTests.swift */,
 				1BC6A99EDF916FCF95285E07 /* VaultIntroTests.swift */,
 				65827D403ABBCEC9C30E5DA4 /* VaultMediaTypeTests.swift */,
+				30CCDFD3D702B8DB86ABC678 /* VaultTipTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -374,6 +379,7 @@
 				419D074204D921DEA8C821AA /* VaultStore.swift */,
 				9A1E24ABEE88E9984AC85227 /* VaultTempExport.swift */,
 				C049DF71DEF89D11EB571136 /* VaultTemporaryFiles.swift */,
+				A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */,
 				CEA1A8E00DA8CD0E5924D7C2 /* VaultTips.swift */,
 				F2A6AC7603908ABB65481044 /* VaultViewModel.swift */,
 				015C631CC6396DB0948459C8 /* VerticalLevelSlider.swift */,
@@ -518,6 +524,7 @@
 				A0221D087316A40914E9B8D8 /* PanicModeTests.swift in Sources */,
 				D5145CC57EFF5C6E98D6C871 /* VaultIntroTests.swift in Sources */,
 				2C696BC4998A78F2430BDD6A /* VaultMediaTypeTests.swift in Sources */,
+				D5E14F803955B4596A37CED7 /* VaultTipTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -595,6 +602,7 @@
 				B50ED09BD0B3EC321F4563C4 /* VaultStore.swift in Sources */,
 				E776236EB9DA549CE6637375 /* VaultTempExport.swift in Sources */,
 				93DD259DAF812057FD24C997 /* VaultTemporaryFiles.swift in Sources */,
+				33C19E6E36AF310BE6A3A9F2 /* VaultTipGuide.swift in Sources */,
 				322791341B82AF486EE684C3 /* VaultTips.swift in Sources */,
 				FD12D3AE2F6E106D8BEF5987 /* VaultViewModel.swift in Sources */,
 				5809C6A78AC4E33402BC77D3 /* VerticalLevelSlider.swift in Sources */,

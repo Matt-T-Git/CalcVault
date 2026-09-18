@@ -14,6 +14,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(String(localized: "Get started"), "Get started")
         XCTAssertEqual(String(localized: "Your Vault"), "Your Vault")
         XCTAssertEqual(String(localized: "Vault tour"), "Vault tour")
+        XCTAssertEqual(String(localized: "Open Settings"), "Open Settings")
+        XCTAssertEqual(String(localized: "Replay the tour"), "Replay the tour")
     }
 
     func testSecurityErrorsUseLocalizedCopy() {

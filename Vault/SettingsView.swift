@@ -4,6 +4,7 @@ import LocalAuthentication
 
 struct SettingsView: View {
     @Environment(AppSession.self) private var session
+    @Environment(VaultTipGuide.self) private var tipGuide
     @Environment(AppearancePreferences.self) private var appearancePreferences
     @Environment(\.calcTheme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -56,6 +57,7 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var appearancePreferences = appearancePreferences
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 Section {
                     if biometricType != .none, session.activeVaultKind == .primary {
@@ -102,6 +104,12 @@ struct SettingsView: View {
                     .onChange(of: autoLockSeconds) { _, seconds in
                         saveAutoLock(seconds)
                     }
+                    .vaultPopoverTip(
+                        VaultTipCoordinator.settingsSecurityTip,
+                        enabled: showsSettingsTip(.security)
+                    ) {
+                        tipGuide.completeSettingsStep(.security)
+                    }
                 } header: {
                     Text("Security")
                 } footer: {
@@ -114,6 +122,7 @@ struct SettingsView: View {
                     Text("This reduces casual capture. It can’t stop someone filming your screen, and protection may change with iOS updates. Lock Memory when you’re done.")
                 }
                 .listRowBackground(theme.vaultCard)
+                .id(VaultSettingsTipStep.security)
 
                 Section {
                     Toggle("Scientific Mode", isOn: $scientificModeEnabled)
@@ -122,12 +131,19 @@ struct SettingsView: View {
                             saveScientificMode()
                         }
                         .accessibilityIdentifier("settings.scientificMode")
+                        .vaultPopoverTip(
+                            VaultTipCoordinator.settingsLookTip,
+                            enabled: showsSettingsTip(.look)
+                        ) {
+                            tipGuide.completeSettingsStep(.look)
+                        }
                 } header: {
                     Text("Calculator")
                 } footer: {
                     Text("Adds advanced scientific functions to the calculator. It is off by default.")
                 }
                 .listRowBackground(theme.vaultCard)
+                .id(VaultSettingsTipStep.look)
 
                 Section {
                     Picker("Appearance", selection: $appearancePreferences.appearance) {
@@ -199,6 +215,13 @@ struct SettingsView: View {
                             Label("Enable Decoy Vault", systemImage: "rectangle.on.rectangle")
                         }
                         .tint(theme.vaultAccent)
+                        .accessibilityIdentifier(CalcAccessibilityID.settingsDecoy)
+                        .vaultPopoverTip(
+                            VaultTipCoordinator.settingsDecoyTip,
+                            enabled: showsSettingsTip(.decoy)
+                        ) {
+                            tipGuide.completeSettingsStep(.decoy)
+                        }
 
                         if session.decoyConfigured {
                             Button {
@@ -221,6 +244,7 @@ struct SettingsView: View {
                         Text("Optional duress mode. Set up and manage it only from the real vault. The decoy is disabled until you enable it.")
                     }
                     .listRowBackground(theme.vaultCard)
+                    .id(VaultSettingsTipStep.decoy)
                 }
 
                 Section {
@@ -228,6 +252,13 @@ struct SettingsView: View {
                         .tint(theme.vaultAccent)
                         .onChange(of: panicModeEnabled) { _, _ in
                             savePanicSettings()
+                        }
+                        .accessibilityIdentifier(CalcAccessibilityID.settingsPanic)
+                        .vaultPopoverTip(
+                            VaultTipCoordinator.settingsPanicTip,
+                            enabled: showsSettingsTip(.panic)
+                        ) {
+                            tipGuide.completeSettingsStep(.panic)
                         }
 
                     NavigationLink {
@@ -271,6 +302,7 @@ struct SettingsView: View {
                     Text("Panic Mode works while Memory is open. It locks the vault and shows the calculator decoy. Testing locks the vault without opening another app.")
                 }
                 .listRowBackground(theme.vaultCard)
+                .id(VaultSettingsTipStep.panic)
 
                 Section {
                     Picker("Photo duration", selection: $photoSlideshowSeconds) {
@@ -282,6 +314,13 @@ struct SettingsView: View {
                     .settingsPickerChrome(theme)
                     .onChange(of: photoSlideshowSeconds) { _, _ in
                         saveSlideshowSettings()
+                    }
+                    .accessibilityIdentifier(CalcAccessibilityID.settingsSlideshows)
+                    .vaultPopoverTip(
+                        VaultTipCoordinator.settingsSlideshowsTip,
+                        enabled: showsSettingsTip(.slideshows)
+                    ) {
+                        tipGuide.completeSettingsStep(.slideshows)
                     }
 
                     Picker("Video speed", selection: $videoPlaybackRate) {
@@ -300,6 +339,7 @@ struct SettingsView: View {
                     Text("Photo duration controls how long each image remains visible. Video speed changes playback rate.")
                 }
                 .listRowBackground(theme.vaultCard)
+                .id(VaultSettingsTipStep.slideshows)
 
                 Section {
                     Picker("Clear after", selection: $clipboardClearSeconds) {
@@ -311,12 +351,20 @@ struct SettingsView: View {
                     .onChange(of: clipboardClearSeconds) { _, _ in
                         saveClipboardSettings()
                     }
+                    .accessibilityIdentifier(CalcAccessibilityID.settingsClipboard)
+                    .vaultPopoverTip(
+                        VaultTipCoordinator.settingsClipboardTip,
+                        enabled: showsSettingsTip(.clipboard)
+                    ) {
+                        tipGuide.completeSettingsStep(.clipboard)
+                    }
                 } header: {
                     Text("Clipboard")
                 } footer: {
                     Text("Copied vault images are cleared from the pasteboard after this delay, and always when Memory locks.")
                 }
                 .listRowBackground(theme.vaultCard)
+                .id(VaultSettingsTipStep.clipboard)
 
                 Section {
                     Button {
@@ -325,6 +373,12 @@ struct SettingsView: View {
                         Label("Vault tour", systemImage: "lightbulb")
                     }
                     .accessibilityIdentifier(CalcAccessibilityID.vaultTour)
+                    .vaultPopoverTip(
+                        VaultTipCoordinator.settingsHelpTip,
+                        enabled: showsSettingsTip(.help)
+                    ) {
+                        tipGuide.completeSettingsStep(.help)
+                    }
 
                     Button {
                         showCalculatorCoach = true
@@ -338,6 +392,7 @@ struct SettingsView: View {
                     Text("Replay the Vault tour, or how to hold C and the display to open Memory.")
                 }
                 .listRowBackground(theme.vaultCard)
+                .id(VaultSettingsTipStep.help)
 
                 Section("Danger Zone") {
                     Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault. \n\nThis action cannot be undone.")
@@ -448,11 +503,20 @@ struct SettingsView: View {
                 scientificModeEnabled = config.scientificModeEnabled
                 decoyModeEnabled = session.decoyModeEnabled
                 refreshBiometricAvailability()
+                tipGuide.noteSettingsOpened(includeDecoy: session.activeVaultKind == .primary)
+                scrollToSettingsTip(proxy, step: tipGuide.settingsStep)
             }
             .onChange(of: message) { _, newMessage in
                 if let newMessage {
                     CalcAccessibility.announce(newMessage)
                 }
+            }
+            .onChange(of: tipGuide.settingsStep) { _, step in
+                scrollToSettingsTip(proxy, step: step)
+            }
+            .task(id: settingsTipAdvanceID) {
+                await runSettingsTipAutoAdvance()
+            }
             }
         }
         .preferredColorScheme(appearancePreferences.appearance.preferredColorScheme)
@@ -465,6 +529,41 @@ struct SettingsView: View {
             )
         }
         .id(appearancePreferences.appearance)
+    }
+
+    private var settingsTipsEnabled: Bool {
+        tipGuide.hidesHomeTips
+            && tipGuide.settingsStep != .done
+            && !showChangePassword
+            && !showDecoySetup
+            && !showVaultTour
+            && !showCalculatorCoach
+            && !showWipeConfirm
+            && !showDecoyWipeConfirm
+    }
+
+    private var settingsTipAdvanceID: String {
+        "\(tipGuide.settingsStep.rawValue)-\(settingsTipsEnabled)"
+    }
+
+    private func showsSettingsTip(_ step: VaultSettingsTipStep) -> Bool {
+        settingsTipsEnabled && tipGuide.showsSettingsTip(step)
+    }
+
+    private func scrollToSettingsTip(_ proxy: ScrollViewProxy, step: VaultSettingsTipStep) {
+        guard settingsTipsEnabled, step != .done else { return }
+        let animation = reduceMotion ? nil : CalcTheme.softSpring
+        withAnimation(animation) {
+            proxy.scrollTo(step, anchor: .center)
+        }
+    }
+
+    private func runSettingsTipAutoAdvance() async {
+        guard settingsTipsEnabled, tipGuide.settingsStep != .done else { return }
+        let step = tipGuide.settingsStep
+        try? await Task.sleep(for: VaultTipGuide.autoAdvanceDuration)
+        guard !Task.isCancelled else { return }
+        tipGuide.completeSettingsStep(step)
     }
 
     private func refreshBiometricAvailability() {
