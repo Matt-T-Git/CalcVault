@@ -11,6 +11,7 @@ struct ImageInfoView: View {
     @State private var sections: [ImageMetadataSection] = []
     @State private var isLoading = true
     @State private var errorText: String?
+    @State private var showEditor = false
 
     var body: some View {
         NavigationStack {
@@ -57,12 +58,29 @@ struct ImageInfoView: View {
             .navigationTitle("Info")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
+                }
+                if canEditDetails {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Edit Details") { showEditor = true }
+                    }
                 }
             }
         }
         .task { await load() }
+        .sheet(isPresented: $showEditor) {
+            MetadataEditView(item: item, store: store) {
+                await load()
+            }
+        }
+    }
+
+    private var canEditDetails: Bool {
+        switch item.mediaType {
+        case .image, .video, .audio: true
+        case .file: false
+        }
     }
 
     private func load() async {

@@ -353,6 +353,28 @@ actor VaultStore {
         }
     }
 
+    /// Replaces an existing blob while keeping the vault id, type, and file format.
+    @discardableResult
+    func replaceItemFile(from url: URL, for item: VaultItem) async throws -> VaultItem {
+        let values = try url.resourceValues(forKeys: [.fileSizeKey])
+        let size = Int64(values.fileSize ?? 0)
+        let isLarge = size >= largeThreshold || item.mediaType == .video
+        try await session.encryptFile(from: url, fileID: item.id, large: isLarge)
+
+        var updated = item
+        updated.byteSize = size
+        updated.isLarge = isLarge
+
+        try await mutateManifest { manifest in
+            if let index = manifest.items.firstIndex(where: { $0.id == item.id }) {
+                manifest.items[index] = updated
+            } else {
+                throw SecurityError.fileNotFound
+            }
+        }
+        return updated
+    }
+
     func decryptItemData(_ item: VaultItem) async throws -> Data {
         try await session.decryptFile(fileID: item.id, large: item.isLarge)
     }
