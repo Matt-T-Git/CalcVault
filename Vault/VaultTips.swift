@@ -7,11 +7,11 @@ struct CalculatorMemoryTip: Tip {
     }
 
     var message: Text? {
-        Text("Hold C, then choose a code of at least 8 characters.")
+        Text("Hold AC, then choose a code of at least 8 characters.")
     }
 
     var image: Image? {
-        Image(systemName: "c.circle")
+        nil
     }
 
     var options: [any TipOption] {
@@ -133,7 +133,7 @@ struct VaultLockTip: Tip {
     }
 
     var message: Text? {
-        Text("Returns you to the calculator. Hold C to come back.")
+        Text("Returns you to the calculator. Hold AC to come back.")
     }
 
     var image: Image? {
@@ -259,7 +259,7 @@ struct VaultSettingsHelpTip: Tip {
     }
 
     var message: Text? {
-        Text("Open the Vault tour again, or how to hold C and the display to open Memory.")
+        Text("Open the Vault tour again, or how to hold AC and the display to open Memory.")
     }
 
     var image: Image? {

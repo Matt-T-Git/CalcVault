@@ -17,9 +17,11 @@ struct CalculatorCoachHoldKeyScene: View {
                 .scaleEffect(0.85 + ring * 0.2)
                 .opacity(0.35 + ring * 0.5)
 
-            Text("C")
-                .font(.largeTitle.weight(.medium))
+            Text("AC")
+                .font(.system(size: heroSize * 0.145, weight: .medium, design: .rounded))
                 .foregroundStyle(theme.utilityKeyForeground)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
                 .frame(width: heroSize * 0.38, height: heroSize * 0.38)
                 .background(Circle().fill(theme.utilityKey))
                 .scaleEffect(pressed ? 0.92 : 1)
@@ -36,17 +38,17 @@ struct CalculatorCoachHoldKeyScene: View {
         showFinishedFrame()
         guard isActive, !reduceMotion else { return }
         while !Task.isCancelled {
-            withAnimation(.easeInOut(duration: 0.7)) {
+            withAnimation(CalcTheme.tourSoftSpring) {
                 pressed = true
                 ring = 1
             }
-            try? await Task.sleep(for: .milliseconds(750))
+            try? await Task.sleep(for: .milliseconds(1100))
             if Task.isCancelled { return }
-            withAnimation(.easeInOut(duration: 0.45)) {
+            withAnimation(CalcTheme.tourSpring) {
                 pressed = false
                 ring = 0.12
             }
-            try? await Task.sleep(for: .milliseconds(500))
+            try? await Task.sleep(for: .milliseconds(700))
         }
     }
 
@@ -103,15 +105,15 @@ struct CalculatorCoachHoldDisplayScene: View {
         showFinishedFrame()
         guard isActive, !reduceMotion else { return }
         while !Task.isCancelled {
-            withAnimation(.easeInOut(duration: 0.7)) {
+            withAnimation(CalcTheme.tourSoftSpring) {
                 held = true
             }
-            try? await Task.sleep(for: .milliseconds(800))
+            try? await Task.sleep(for: .milliseconds(1100))
             if Task.isCancelled { return }
-            withAnimation(.easeInOut(duration: 0.4)) {
+            withAnimation(CalcTheme.tourSpring) {
                 held = false
             }
-            try? await Task.sleep(for: .milliseconds(450))
+            try? await Task.sleep(for: .milliseconds(650))
         }
     }
 

@@ -30,7 +30,7 @@ struct VaultIntroPageIndicator: View {
         if reduceMotion {
             page = item
         } else {
-            withAnimation(CalcTheme.softSpring) {
+            withAnimation(CalcTheme.tourSoftSpring) {
                 page = item
             }
         }

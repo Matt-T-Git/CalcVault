@@ -48,10 +48,10 @@ struct VaultIntroBrowseScene: View {
         guard isActive, !reduceMotion else { return }
         while !Task.isCancelled {
             for index in tabs.indices {
-                withAnimation(CalcTheme.spring) {
+                withAnimation(CalcTheme.tourSpring) {
                     highlight = index
                 }
-                try? await Task.sleep(for: .milliseconds(380))
+                try? await Task.sleep(for: .milliseconds(560))
                 if Task.isCancelled { return }
             }
         }

@@ -41,6 +41,8 @@ struct CalcTheme: Equatable {
 
     static let spring = Animation.spring(response: 0.32, dampingFraction: 0.78)
     static let softSpring = Animation.spring(response: 0.45, dampingFraction: 0.86)
+    static let tourSpring = Animation.spring(response: 0.58, dampingFraction: 0.62)
+    static let tourSoftSpring = Animation.spring(response: 0.74, dampingFraction: 0.70)
     static let darkDefault = CalcTheme(colorScheme: .dark, accent: .orange)
 
     private var isDark: Bool { colorScheme == .dark }

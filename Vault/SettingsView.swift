@@ -389,7 +389,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Help")
                 } footer: {
-                    Text("Replay the Vault tour, or how to hold C and the display to open Memory.")
+                    Text("Replay the Vault tour, or how to hold AC and the display to open Memory.")
                 }
                 .listRowBackground(theme.vaultCard)
                 .id(VaultSettingsTipStep.help)

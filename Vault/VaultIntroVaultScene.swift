@@ -75,22 +75,22 @@ struct VaultIntroVaultScene: View {
 
         while !Task.isCancelled {
             reset()
-            try? await Task.sleep(for: .milliseconds(80))
+            try? await Task.sleep(for: .milliseconds(160))
             if Task.isCancelled { return }
 
             for count in 1...3 {
-                withAnimation(CalcTheme.spring) {
+                withAnimation(CalcTheme.tourSpring) {
                     cardsVisible = count
                     if count == 2 { glowOn = true }
                 }
-                try? await Task.sleep(for: .milliseconds(170))
+                try? await Task.sleep(for: .milliseconds(260))
                 if Task.isCancelled { return }
             }
 
-            withAnimation(CalcTheme.spring) {
+            withAnimation(CalcTheme.tourSpring) {
                 lockClosed = true
             }
-            try? await Task.sleep(for: .milliseconds(1400))
+            try? await Task.sleep(for: .milliseconds(1900))
             if Task.isCancelled { return }
         }
     }
@@ -112,7 +112,7 @@ struct VaultIntroVaultScene: View {
             glowOn = true
         }
         if animated {
-            withAnimation(CalcTheme.softSpring, apply)
+            withAnimation(CalcTheme.tourSoftSpring, apply)
         } else {
             var transaction = Transaction()
             transaction.disablesAnimations = true

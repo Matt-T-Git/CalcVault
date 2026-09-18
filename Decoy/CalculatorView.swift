@@ -162,7 +162,7 @@ struct IPhoneCalculatorView: View {
             guard session.isSetup, session.biometricsEnabled, biometricAvailable else { return }
             Task { await unlockBiometric() }
         }
-        // Hidden biometric trigger. Mirrors "hold C to type your code", with nothing on
+        // Hidden biometric trigger. Mirrors "hold AC to type your code", with nothing on
         // screen to hint that the readout is interactive.
         .gesture(
             LongPressGesture(minimumDuration: 0.9)

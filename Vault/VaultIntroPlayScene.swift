@@ -37,10 +37,10 @@ struct VaultIntroPlayScene: View {
         playing = true
         guard isActive, !reduceMotion else { return }
         while !Task.isCancelled {
-            withAnimation(CalcTheme.spring) {
+            withAnimation(CalcTheme.tourSpring) {
                 playing.toggle()
             }
-            try? await Task.sleep(for: .milliseconds(700))
+            try? await Task.sleep(for: .milliseconds(1000))
         }
     }
 }

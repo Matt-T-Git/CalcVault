@@ -74,28 +74,28 @@ struct VaultIntroAddScene: View {
 
         while !Task.isCancelled {
             reset()
-            try? await Task.sleep(for: .milliseconds(120))
+            try? await Task.sleep(for: .milliseconds(200))
             if Task.isCancelled { return }
 
-            withAnimation(CalcTheme.spring) {
-                plusScale = 1.08
+            withAnimation(CalcTheme.tourSpring) {
+                plusScale = 1.12
             }
-            try? await Task.sleep(for: .milliseconds(90))
+            try? await Task.sleep(for: .milliseconds(160))
             if Task.isCancelled { return }
 
             for count in 1...chips.count {
-                withAnimation(CalcTheme.spring) {
+                withAnimation(CalcTheme.tourSpring) {
                     landedCount = count
-                    plusScale = count == chips.count ? 1.16 : 1
+                    plusScale = count == chips.count ? 1.18 : 1
                 }
-                try? await Task.sleep(for: .milliseconds(150))
+                try? await Task.sleep(for: .milliseconds(240))
                 if Task.isCancelled { return }
             }
 
-            withAnimation(CalcTheme.softSpring) {
+            withAnimation(CalcTheme.tourSoftSpring) {
                 plusScale = 1
             }
-            try? await Task.sleep(for: .milliseconds(1300))
+            try? await Task.sleep(for: .milliseconds(1800))
             if Task.isCancelled { return }
         }
     }

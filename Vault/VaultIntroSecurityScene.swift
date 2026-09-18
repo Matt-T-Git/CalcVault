@@ -40,16 +40,16 @@ struct VaultIntroSecurityScene: View {
         guard isActive, !reduceMotion else { return }
         while !Task.isCancelled {
             reset()
-            try? await Task.sleep(for: .milliseconds(80))
+            try? await Task.sleep(for: .milliseconds(160))
             if Task.isCancelled { return }
             for count in 1...tiles.count {
-                withAnimation(CalcTheme.spring) {
+                withAnimation(CalcTheme.tourSpring) {
                     visibleCount = count
                 }
-                try? await Task.sleep(for: .milliseconds(160))
+                try? await Task.sleep(for: .milliseconds(260))
                 if Task.isCancelled { return }
             }
-            try? await Task.sleep(for: .milliseconds(1200))
+            try? await Task.sleep(for: .milliseconds(1700))
         }
     }
 

@@ -45,14 +45,14 @@ final class VaultIntroTests: XCTestCase {
         XCTAssertEqual(VaultIntroPage.play.title, "Play and view")
         XCTAssertEqual(VaultIntroPage.lock.title, "Lock when you are done")
         XCTAssertEqual(VaultIntroPage.security.title, "Extra security")
-        XCTAssertTrue(VaultIntroPage.lock.message.contains("Hold C"))
+        XCTAssertTrue(VaultIntroPage.lock.message.contains("Hold AC"))
         XCTAssertTrue(VaultIntroPage.security.message.contains("Panic Mode"))
     }
 
     func testCalculatorCoachPagesStayInUniverse() {
         XCTAssertEqual(CalculatorCoachPage.store.title, "Store Memory")
         XCTAssertEqual(CalculatorCoachPage.open.title, "Open Memory")
-        XCTAssertTrue(CalculatorCoachPage.store.message.contains("Hold C"))
+        XCTAssertTrue(CalculatorCoachPage.store.message.contains("Hold AC"))
         XCTAssertFalse(CalculatorCoachPage.store.message.localizedCaseInsensitiveContains("vault"))
         XCTAssertFalse(CalculatorCoachPage.open.message.localizedCaseInsensitiveContains("vault"))
     }

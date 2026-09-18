@@ -657,14 +657,14 @@ def intro() -> None:
     )
     add("Lock when you are done", "Tour page for locking.", es="Bloquea cuando termines", fr="Verrouillez lorsque vous avez terminé", de="Sperre, wenn du fertig bist", pt="Bloqueie quando terminar", nl="Vergrendel als je klaar bent", ar="اقفل عندما تنتهي")
     add(
-        "The lock button returns you to the calculator. Hold C and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.",
+        "The lock button returns you to the calculator. Hold AC and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.",
         "Tour page for locking and returning.",
-        es="El botón de bloqueo te devuelve a la calculadora. Mantén C e introduce tu código para volver. Mantén la pantalla si Face ID está activado. El bloqueo automático puede bloquear por ti.",
-        fr="Le bouton de verrouillage vous ramène à la calculatrice. Maintenez C et saisissez votre code pour revenir. Maintenez l’affichage si Face ID est activé. Le verrouillage auto peut verrouiller pour vous.",
-        de="Die Sperrtaste bringt dich zurück zum Taschenrechner. Halte C und gib deinen Code ein, um zurückzukommen. Halte die Anzeige, wenn Face ID an ist. Die automatische Sperre kann für dich sperren.",
-        pt="O botão de bloqueio devolve você à calculadora. Segure C e digite seu código para voltar. Segure a tela se o Face ID estiver ativado. O bloqueio automático pode bloquear por você.",
-        nl="De vergrendelknop brengt je terug naar de rekenmachine. Houd C ingedrukt en voer je code in om terug te komen. Houd het display vast als Face ID aan staat. Automatisch vergrendelen kan voor je vergrendelen.",
-        ar="يعيدك زر القفل إلى الآلة الحاسبة. اضغط مطولًا على C وأدخل رمزك للعودة. اضغط مطولًا على الشاشة إذا كان Face ID قيد التشغيل. يمكن للقفل التلقائي أن يقفل نيابة عنك.",
+        es="El botón de bloqueo te devuelve a la calculadora. Mantén AC e introduce tu código para volver. Mantén la pantalla si Face ID está activado. El bloqueo automático puede bloquear por ti.",
+        fr="Le bouton de verrouillage vous ramène à la calculatrice. Maintenez AC et saisissez votre code pour revenir. Maintenez l’affichage si Face ID est activé. Le verrouillage auto peut verrouiller pour vous.",
+        de="Die Sperrtaste bringt dich zurück zum Taschenrechner. Halte AC und gib deinen Code ein, um zurückzukommen. Halte die Anzeige, wenn Face ID an ist. Die automatische Sperre kann für dich sperren.",
+        pt="O botão de bloqueio devolve você à calculadora. Segure AC e digite seu código para voltar. Segure a tela se o Face ID estiver ativado. O bloqueio automático pode bloquear por você.",
+        nl="De vergrendelknop brengt je terug naar de rekenmachine. Houd AC ingedrukt en voer je code in om terug te komen. Houd het display vast als Face ID aan staat. Automatisch vergrendelen kan voor je vergrendelen.",
+        ar="يعيدك زر القفل إلى الآلة الحاسبة. اضغط مطولًا على AC وأدخل رمزك للعودة. اضغط مطولًا على الشاشة إذا كان Face ID قيد التشغيل. يمكن للقفل التلقائي أن يقفل نيابة عنك.",
     )
     add("Extra security", "Tour page and Settings tip title.", es="Seguridad extra", fr="Sécurité supplémentaire", de="Zusätzlicher Schutz", pt="Segurança extra", nl="Extra beveiliging", ar="أمان إضافي")
     add(
@@ -680,14 +680,14 @@ def intro() -> None:
     add("Vault tour", "Settings row that replays the intro.", es="Recorrido de la bóveda", fr="Visite du coffre", de="Tresor-Tour", pt="Tour do cofre", nl="Kluisrondleiding", ar="جولة الخزنة")
     add("How to open Memory", "Settings row that replays the calculator coach.", es="Cómo abrir Memoria", fr="Comment ouvrir Mémoire", de="So öffnest du Speicher", pt="Como abrir a Memória", nl="Geheugen openen", ar="كيفية فتح الذاكرة")
     add(
-        "Replay the Vault tour, or how to hold C and the display to open Memory.",
+        "Replay the Vault tour, or how to hold AC and the display to open Memory.",
         "Settings Help footer.",
-        es="Repite el recorrido de Bóveda, o cómo mantener C y la pantalla para abrir Memoria.",
-        fr="Revoir la visite de Coffre, ou comment maintenir C et l’affichage pour ouvrir Mémoire.",
-        de="Die Tresor-Tour erneut ansehen, oder wie du C und die Anzeige hältst, um Speicher zu öffnen.",
-        pt="Repita o tour do Cofre, ou como segurar C e a tela para abrir a Memória.",
-        nl="Bekijk de Kluisrondleiding opnieuw, of hoe je C en het display ingedrukt houdt om Geheugen te openen.",
-        ar="أعد جولة الخزنة، أو كيفية الضغط مطولًا على C والشاشة لفتح الذاكرة.",
+        es="Repite el recorrido de Bóveda, o cómo mantener AC y la pantalla para abrir Memoria.",
+        fr="Revoir la visite de Coffre, ou comment maintenir AC et l’affichage pour ouvrir Mémoire.",
+        de="Die Tresor-Tour erneut ansehen, oder wie du AC und die Anzeige hältst, um Speicher zu öffnen.",
+        pt="Repita o tour do Cofre, ou como segurar AC e a tela para abrir a Memória.",
+        nl="Bekijk de Kluisrondleiding opnieuw, of hoe je AC en het display ingedrukt houdt om Geheugen te openen.",
+        ar="أعد جولة الخزنة، أو كيفية الضغط مطولًا على AC والشاشة لفتح الذاكرة.",
     )
     add(
         "Use the plus menu to take a photo or import from Photos or Files.",
@@ -711,34 +711,34 @@ def intro() -> None:
         ar="تُشغَّل الصور والفيديو والصوت من هذا الزر.",
     )
     add(
-        "Returns you to the calculator. Hold C to come back.",
+        "Returns you to the calculator. Hold AC to come back.",
         "Lock tip message.",
-        es="Te devuelve a la calculadora. Mantén C para volver.",
-        fr="Vous ramène à la calculatrice. Maintenez C pour revenir.",
-        de="Bringt dich zurück zum Taschenrechner. Halte C, um zurückzukommen.",
-        pt="Devolve você à calculadora. Segure C para voltar.",
-        nl="Brengt je terug naar de rekenmachine. Houd C ingedrukt om terug te komen.",
-        ar="يعيدك إلى الآلة الحاسبة. اضغط مطولًا على C للعودة.",
+        es="Te devuelve a la calculadora. Mantén AC para volver.",
+        fr="Vous ramène à la calculatrice. Maintenez AC pour revenir.",
+        de="Bringt dich zurück zum Taschenrechner. Halte AC, um zurückzukommen.",
+        pt="Devolve você à calculadora. Segure AC para voltar.",
+        nl="Brengt je terug naar de rekenmachine. Houd AC ingedrukt om terug te komen.",
+        ar="يعيدك إلى الآلة الحاسبة. اضغط مطولًا على AC للعودة.",
     )
     add(
-        "Hold C, then choose a code of at least 8 characters.",
-        "First-install Memory coach and C-key tip.",
-        es="Mantén C y elige un código de al menos 8 caracteres.",
-        fr="Maintenez C, puis choisissez un code d’au moins 8 caractères.",
-        de="Halte C und wähle einen Code mit mindestens 8 Zeichen.",
-        pt="Segure C e escolha um código de pelo menos 8 caracteres.",
-        nl="Houd C ingedrukt en kies een code van minstens 8 tekens.",
-        ar="اضغط مطولًا على C ثم اختر رمزًا من 8 أحرف على الأقل.",
+        "Hold AC, then choose a code of at least 8 characters.",
+        "First-install Memory coach and AC-key tip.",
+        es="Mantén AC y elige un código de al menos 8 caracteres.",
+        fr="Maintenez AC, puis choisissez un code d’au moins 8 caractères.",
+        de="Halte AC und wähle einen Code mit mindestens 8 Zeichen.",
+        pt="Segure AC e escolha um código de pelo menos 8 caracteres.",
+        nl="Houd AC ingedrukt en kies een code van minstens 8 tekens.",
+        ar="اضغط مطولًا على AC ثم اختر رمزًا من 8 أحرف على الأقل.",
     )
     add(
-        "Hold C and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on C.",
+        "Hold AC and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on AC.",
         "Memory coach page for returning.",
-        es="Mantén C e introduce tu código. Cuando Face ID esté activado, mantén la pantalla de la calculadora. VoiceOver usa la acción Abrir Memoria en C.",
-        fr="Maintenez C et saisissez votre code. Une fois Face ID activé, maintenez l’affichage de la calculatrice. VoiceOver utilise l’action Ouvrir Mémoire sur C.",
-        de="Halte C und gib deinen Code ein. Ist Face ID an, halte die Taschenrechneranzeige. VoiceOver nutzt die Aktion Speicher öffnen auf C.",
-        pt="Segure C e digite seu código. Com o Face ID ativado, segure a tela da calculadora. O VoiceOver usa a ação Abrir Memória em C.",
-        nl="Houd C ingedrukt en voer je code in. Als Face ID aan staat, houd je het rekenmachinedisplay vast. VoiceOver gebruikt de actie Open Geheugen op C.",
-        ar="اضغط مطولًا على C وأدخل رمزك. بعد تشغيل Face ID، اضغط مطولًا على شاشة الآلة الحاسبة. يستخدم VoiceOver إجراء فتح الذاكرة على C.",
+        es="Mantén AC e introduce tu código. Cuando Face ID esté activado, mantén la pantalla de la calculadora. VoiceOver usa la acción Abrir Memoria en AC.",
+        fr="Maintenez AC et saisissez votre code. Une fois Face ID activé, maintenez l’affichage de la calculatrice. VoiceOver utilise l’action Ouvrir Mémoire sur AC.",
+        de="Halte AC und gib deinen Code ein. Ist Face ID an, halte die Taschenrechneranzeige. VoiceOver nutzt die Aktion Speicher öffnen auf AC.",
+        pt="Segure AC e digite seu código. Com o Face ID ativado, segure a tela da calculadora. O VoiceOver usa a ação Abrir Memória em AC.",
+        nl="Houd AC ingedrukt en voer je code in. Als Face ID aan staat, houd je het rekenmachinedisplay vast. VoiceOver gebruikt de actie Open Geheugen op AC.",
+        ar="اضغط مطولًا على AC وأدخل رمزك. بعد تشغيل Face ID، اضغط مطولًا على شاشة الآلة الحاسبة. يستخدم VoiceOver إجراء فتح الذاكرة على AC.",
     )
     add(
         "Closes the Memory guide and shows the calculator.",
@@ -845,14 +845,14 @@ def intro() -> None:
     )
     add("Replay the tour", "Settings help tip title.", es="Repetir el recorrido", fr="Revoir la visite", de="Tour erneut ansehen", pt="Repetir o tour", nl="Rondleiding opnieuw bekijken", ar="إعادة الجولة")
     add(
-        "Open the Vault tour again, or how to hold C and the display to open Memory.",
+        "Open the Vault tour again, or how to hold AC and the display to open Memory.",
         "Settings help tip message.",
-        es="Abre de nuevo el recorrido de Bóveda, o cómo mantener C y la pantalla para abrir Memoria.",
-        fr="Rouvrez la visite de Coffre, ou comment maintenir C et l’affichage pour ouvrir Mémoire.",
-        de="Öffne die Tresor-Tour erneut, oder wie du C und die Anzeige hältst, um Speicher zu öffnen.",
-        pt="Abra de novo o tour do Cofre, ou como segurar C e a tela para abrir a Memória.",
-        nl="Open de Kluisrondleiding opnieuw, of hoe je C en het display ingedrukt houdt om Geheugen te openen.",
-        ar="افتح جولة الخزنة مرة أخرى، أو كيفية الضغط مطولًا على C والشاشة لفتح الذاكرة.",
+        es="Abre de nuevo el recorrido de Bóveda, o cómo mantener AC y la pantalla para abrir Memoria.",
+        fr="Rouvrez la visite de Coffre, ou comment maintenir AC et l’affichage pour ouvrir Mémoire.",
+        de="Öffne die Tresor-Tour erneut, oder wie du AC und die Anzeige hältst, um Speicher zu öffnen.",
+        pt="Abra de novo o tour do Cofre, ou como segurar AC e a tela para abrir a Memória.",
+        nl="Open de Kluisrondleiding opnieuw, of hoe je AC en het display ingedrukt houdt om Geheugen te openen.",
+        ar="افتح جولة الخزنة مرة أخرى، أو كيفية الضغط مطولًا على AC والشاشة لفتح الذاكرة.",
     )
     add("Media tabs", "Tabs tip title.", es="Pestañas de contenido", fr="Onglets médias", de="Medien-Tabs", pt="Abas de mídia", nl="Mediatabs", ar="علامات تبويب الوسائط")
     add(
