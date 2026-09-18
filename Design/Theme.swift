@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 
+@MainActor
 enum CalcAccessibility {
     static func announce(_ message: String) {
         guard UIAccessibility.isVoiceOverRunning else { return }
@@ -22,6 +23,10 @@ enum CalcAccessibilityID {
     static let vaultIntroGetStarted = "vault.intro.getStarted"
     static let vaultTour = "settings.vaultTour"
     static let calculatorShortcuts = "settings.calculatorShortcuts"
+    static let settingsDecoy = "settings.decoy"
+    static let settingsPanic = "settings.panic"
+    static let settingsSlideshows = "settings.slideshows"
+    static let settingsClipboard = "settings.clipboard"
     static let vaultFavourites = "vault.favourites"
     static let vaultSelect = "vault.select"
     static let vaultMediaTabs = "vault.mediaTabs"
@@ -37,6 +42,8 @@ struct CalcTheme: Equatable {
 
     static let spring = Animation.spring(response: 0.32, dampingFraction: 0.78)
     static let softSpring = Animation.spring(response: 0.45, dampingFraction: 0.86)
+    static let tourSpring = Animation.spring(response: 0.58, dampingFraction: 0.62)
+    static let tourSoftSpring = Animation.spring(response: 0.74, dampingFraction: 0.70)
     static let darkDefault = CalcTheme(colorScheme: .dark, accent: .orange)
 
     private var isDark: Bool { colorScheme == .dark }
@@ -176,6 +183,52 @@ enum CalcOperatorSymbol {
     }
 }
 
+enum CalcDynamicType {
+    static func scaled(_ size: CGFloat, relativeTo textStyle: UIFont.TextStyle = .body) -> CGFloat {
+        UIFontMetrics(forTextStyle: textStyle).scaledValue(for: size)
+    }
+
+    static func roundedFont(
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        relativeTo textStyle: UIFont.TextStyle = .body
+    ) -> Font {
+        .system(size: scaled(size, relativeTo: textStyle), weight: weight, design: .rounded)
+    }
+}
+
+extension View {
+    func calcDialogWidth(_ compactMax: CGFloat = 330) -> some View {
+        modifier(CalcDialogWidthModifier(compactMax: compactMax))
+    }
+
+    func calcEscapeAction(_ action: @escaping () -> Void) -> some View {
+        accessibilityAction(.escape, action)
+    }
+
+    @ViewBuilder
+    func accessibilityAction(
+        named name: LocalizedStringKey,
+        enabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        if enabled {
+            self.accessibilityAction(named: name, action)
+        } else {
+            self
+        }
+    }
+}
+
+private struct CalcDialogWidthModifier: ViewModifier {
+    var compactMax: CGFloat
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content.frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : compactMax)
+    }
+}
+
 struct CalcKeyStyle: ButtonStyle {
     let fill: Color
     let pressedFill: Color
@@ -189,13 +242,13 @@ struct CalcKeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(
-                size: dynamicTypeSize.isAccessibilitySize ? fontSize * 1.12 : fontSize,
+                size: CalcDynamicType.scaled(fontSize, relativeTo: .title2),
                 weight: .medium,
                 design: .rounded
             ))
             .foregroundStyle(foreground)
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.5 : 0.6)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 Circle()

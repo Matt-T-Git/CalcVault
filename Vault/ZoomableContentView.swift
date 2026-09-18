@@ -24,7 +24,7 @@ struct ZoomableContentView<Content: View>: View {
     @State private var committedOffset: CGSize = .zero
     @State private var containerSize: CGSize = .zero
 
-    private let maxScale: CGFloat = 5
+    private let maxScale: CGFloat = 9
     private let zoomEpsilon: CGFloat = 1.01
     private let fallbackZoomScale: CGFloat = 2
 

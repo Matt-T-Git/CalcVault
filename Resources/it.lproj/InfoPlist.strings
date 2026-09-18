@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Scatta foto e video direttamente nella memoria della calcolatrice";
+"NSFaceIDUsageDescription" = "Sblocca la memoria della calcolatrice";
+"NSMicrophoneUsageDescription" = "Registra l’audio dei video salvati nella memoria della calcolatrice";
+"NSPhotoLibraryAddUsageDescription" = "Salva elementi dalla memoria della calcolatrice";
+"NSPhotoLibraryUsageDescription" = "Importa foto e video nella memoria della calcolatrice";

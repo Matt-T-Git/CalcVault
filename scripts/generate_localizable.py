@@ -217,7 +217,7 @@ def common() -> None:
     add("Move", "Bulk move action.", es="Mover", fr="Déplacer", de="Bewegen", pt="Mover", nl="Verplaats", ar="نقل")
     add("Name", "Rename placeholder and info row.", es="Nombre", fr="Nom", de="Name", pt="Nome", nl="Naam", ar="الاسم")
     add("Hold", "Face-down illustration caption.", es="Mantener", fr="Maintenir", de="Halten", pt="Segurar", nl="Vasthouden", ar="استمر")
-    add("Help", "Settings section.", es="Ayuda", fr="Aide", de="Hilfe", pt="Ajuda", nl="Hulp", ar="مساعدة")
+    add("Guides", "Settings section for replaying tours.", es="Guías", fr="Guides", de="Anleitungen", pt="Guias", nl="Gidsen", ar="الأدلة")
     add("Erase", "Destructive confirm for wiping a vault.", es="Borrar", fr="Effacer", de="Löschen", pt="Apagar", nl="Wis", ar="محو")
     add("Media", "Segmented media picker label.", es="Contenido", fr="Médias", de="Medien", pt="Mídia", nl="Media", ar="الوسائط")
 
@@ -657,14 +657,14 @@ def intro() -> None:
     )
     add("Lock when you are done", "Tour page for locking.", es="Bloquea cuando termines", fr="Verrouillez lorsque vous avez terminé", de="Sperre, wenn du fertig bist", pt="Bloqueie quando terminar", nl="Vergrendel als je klaar bent", ar="اقفل عندما تنتهي")
     add(
-        "The lock button returns you to the calculator. Hold C and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.",
+        "The lock button returns you to the calculator. Hold AC and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.",
         "Tour page for locking and returning.",
-        es="El botón de bloqueo te devuelve a la calculadora. Mantén C e introduce tu código para volver. Mantén la pantalla si Face ID está activado. El bloqueo automático puede bloquear por ti.",
-        fr="Le bouton de verrouillage vous ramène à la calculatrice. Maintenez C et saisissez votre code pour revenir. Maintenez l’affichage si Face ID est activé. Le verrouillage auto peut verrouiller pour vous.",
-        de="Die Sperrtaste bringt dich zurück zum Taschenrechner. Halte C und gib deinen Code ein, um zurückzukommen. Halte die Anzeige, wenn Face ID an ist. Die automatische Sperre kann für dich sperren.",
-        pt="O botão de bloqueio devolve você à calculadora. Segure C e digite seu código para voltar. Segure a tela se o Face ID estiver ativado. O bloqueio automático pode bloquear por você.",
-        nl="De vergrendelknop brengt je terug naar de rekenmachine. Houd C ingedrukt en voer je code in om terug te komen. Houd het display vast als Face ID aan staat. Automatisch vergrendelen kan voor je vergrendelen.",
-        ar="يعيدك زر القفل إلى الآلة الحاسبة. اضغط مطولًا على C وأدخل رمزك للعودة. اضغط مطولًا على الشاشة إذا كان Face ID قيد التشغيل. يمكن للقفل التلقائي أن يقفل نيابة عنك.",
+        es="El botón de bloqueo te devuelve a la calculadora. Mantén AC e introduce tu código para volver. Mantén la pantalla si Face ID está activado. El bloqueo automático puede bloquear por ti.",
+        fr="Le bouton de verrouillage vous ramène à la calculatrice. Maintenez AC et saisissez votre code pour revenir. Maintenez l’affichage si Face ID est activé. Le verrouillage auto peut verrouiller pour vous.",
+        de="Die Sperrtaste bringt dich zurück zum Taschenrechner. Halte AC und gib deinen Code ein, um zurückzukommen. Halte die Anzeige, wenn Face ID an ist. Die automatische Sperre kann für dich sperren.",
+        pt="O botão de bloqueio devolve você à calculadora. Segure AC e digite seu código para voltar. Segure a tela se o Face ID estiver ativado. O bloqueio automático pode bloquear por você.",
+        nl="De vergrendelknop brengt je terug naar de rekenmachine. Houd AC ingedrukt en voer je code in om terug te komen. Houd het display vast als Face ID aan staat. Automatisch vergrendelen kan voor je vergrendelen.",
+        ar="يعيدك زر القفل إلى الآلة الحاسبة. اضغط مطولًا على AC وأدخل رمزك للعودة. اضغط مطولًا على الشاشة إذا كان Face ID قيد التشغيل. يمكن للقفل التلقائي أن يقفل نيابة عنك.",
     )
     add("Extra security", "Tour page and Settings tip title.", es="Seguridad extra", fr="Sécurité supplémentaire", de="Zusätzlicher Schutz", pt="Segurança extra", nl="Extra beveiliging", ar="أمان إضافي")
     add(
@@ -680,14 +680,14 @@ def intro() -> None:
     add("Vault tour", "Settings row that replays the intro.", es="Recorrido de la bóveda", fr="Visite du coffre", de="Tresor-Tour", pt="Tour do cofre", nl="Kluisrondleiding", ar="جولة الخزنة")
     add("How to open Memory", "Settings row that replays the calculator coach.", es="Cómo abrir Memoria", fr="Comment ouvrir Mémoire", de="So öffnest du Speicher", pt="Como abrir a Memória", nl="Geheugen openen", ar="كيفية فتح الذاكرة")
     add(
-        "Replay the Vault tour, or how to hold C and the display to open Memory.",
+        "Replay the Vault tour, or how to hold AC and the display to open Memory.",
         "Settings Help footer.",
-        es="Repite el recorrido de Bóveda, o cómo mantener C y la pantalla para abrir Memoria.",
-        fr="Revoir la visite de Coffre, ou comment maintenir C et l’affichage pour ouvrir Mémoire.",
-        de="Die Tresor-Tour erneut ansehen, oder wie du C und die Anzeige hältst, um Speicher zu öffnen.",
-        pt="Repita o tour do Cofre, ou como segurar C e a tela para abrir a Memória.",
-        nl="Bekijk de Kluisrondleiding opnieuw, of hoe je C en het display ingedrukt houdt om Geheugen te openen.",
-        ar="أعد جولة الخزنة، أو كيفية الضغط مطولًا على C والشاشة لفتح الذاكرة.",
+        es="Repite el recorrido de Bóveda, o cómo mantener AC y la pantalla para abrir Memoria.",
+        fr="Revoir la visite de Coffre, ou comment maintenir AC et l’affichage pour ouvrir Mémoire.",
+        de="Die Tresor-Tour erneut ansehen, oder wie du AC und die Anzeige hältst, um Speicher zu öffnen.",
+        pt="Repita o tour do Cofre, ou como segurar AC e a tela para abrir a Memória.",
+        nl="Bekijk de Kluisrondleiding opnieuw, of hoe je AC en het display ingedrukt houdt om Geheugen te openen.",
+        ar="أعد جولة الخزنة، أو كيفية الضغط مطولًا على AC والشاشة لفتح الذاكرة.",
     )
     add(
         "Use the plus menu to take a photo or import from Photos or Files.",
@@ -711,34 +711,34 @@ def intro() -> None:
         ar="تُشغَّل الصور والفيديو والصوت من هذا الزر.",
     )
     add(
-        "Returns you to the calculator. Hold C to come back.",
+        "Returns you to the calculator. Hold AC to come back.",
         "Lock tip message.",
-        es="Te devuelve a la calculadora. Mantén C para volver.",
-        fr="Vous ramène à la calculatrice. Maintenez C pour revenir.",
-        de="Bringt dich zurück zum Taschenrechner. Halte C, um zurückzukommen.",
-        pt="Devolve você à calculadora. Segure C para voltar.",
-        nl="Brengt je terug naar de rekenmachine. Houd C ingedrukt om terug te komen.",
-        ar="يعيدك إلى الآلة الحاسبة. اضغط مطولًا على C للعودة.",
+        es="Te devuelve a la calculadora. Mantén AC para volver.",
+        fr="Vous ramène à la calculatrice. Maintenez AC pour revenir.",
+        de="Bringt dich zurück zum Taschenrechner. Halte AC, um zurückzukommen.",
+        pt="Devolve você à calculadora. Segure AC para voltar.",
+        nl="Brengt je terug naar de rekenmachine. Houd AC ingedrukt om terug te komen.",
+        ar="يعيدك إلى الآلة الحاسبة. اضغط مطولًا على AC للعودة.",
     )
     add(
-        "Hold C, then choose a code of at least 8 characters.",
-        "First-install Memory coach and C-key tip.",
-        es="Mantén C y elige un código de al menos 8 caracteres.",
-        fr="Maintenez C, puis choisissez un code d’au moins 8 caractères.",
-        de="Halte C und wähle einen Code mit mindestens 8 Zeichen.",
-        pt="Segure C e escolha um código de pelo menos 8 caracteres.",
-        nl="Houd C ingedrukt en kies een code van minstens 8 tekens.",
-        ar="اضغط مطولًا على C ثم اختر رمزًا من 8 أحرف على الأقل.",
+        "Hold AC, then choose a code of at least 8 characters.",
+        "First-install Memory coach and AC-key tip.",
+        es="Mantén AC y elige un código de al menos 8 caracteres.",
+        fr="Maintenez AC, puis choisissez un code d’au moins 8 caractères.",
+        de="Halte AC und wähle einen Code mit mindestens 8 Zeichen.",
+        pt="Segure AC e escolha um código de pelo menos 8 caracteres.",
+        nl="Houd AC ingedrukt en kies een code van minstens 8 tekens.",
+        ar="اضغط مطولًا على AC ثم اختر رمزًا من 8 أحرف على الأقل.",
     )
     add(
-        "Hold C and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on C.",
+        "Hold AC and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on AC.",
         "Memory coach page for returning.",
-        es="Mantén C e introduce tu código. Cuando Face ID esté activado, mantén la pantalla de la calculadora. VoiceOver usa la acción Abrir Memoria en C.",
-        fr="Maintenez C et saisissez votre code. Une fois Face ID activé, maintenez l’affichage de la calculatrice. VoiceOver utilise l’action Ouvrir Mémoire sur C.",
-        de="Halte C und gib deinen Code ein. Ist Face ID an, halte die Taschenrechneranzeige. VoiceOver nutzt die Aktion Speicher öffnen auf C.",
-        pt="Segure C e digite seu código. Com o Face ID ativado, segure a tela da calculadora. O VoiceOver usa a ação Abrir Memória em C.",
-        nl="Houd C ingedrukt en voer je code in. Als Face ID aan staat, houd je het rekenmachinedisplay vast. VoiceOver gebruikt de actie Open Geheugen op C.",
-        ar="اضغط مطولًا على C وأدخل رمزك. بعد تشغيل Face ID، اضغط مطولًا على شاشة الآلة الحاسبة. يستخدم VoiceOver إجراء فتح الذاكرة على C.",
+        es="Mantén AC e introduce tu código. Cuando Face ID esté activado, mantén la pantalla de la calculadora. VoiceOver usa la acción Abrir Memoria en AC.",
+        fr="Maintenez AC et saisissez votre code. Une fois Face ID activé, maintenez l’affichage de la calculatrice. VoiceOver utilise l’action Ouvrir Mémoire sur AC.",
+        de="Halte AC und gib deinen Code ein. Ist Face ID an, halte die Taschenrechneranzeige. VoiceOver nutzt die Aktion Speicher öffnen auf AC.",
+        pt="Segure AC e digite seu código. Com o Face ID ativado, segure a tela da calculadora. O VoiceOver usa a ação Abrir Memória em AC.",
+        nl="Houd AC ingedrukt en voer je code in. Als Face ID aan staat, houd je het rekenmachinedisplay vast. VoiceOver gebruikt de actie Open Geheugen op AC.",
+        ar="اضغط مطولًا على AC وأدخل رمزك. بعد تشغيل Face ID، اضغط مطولًا على شاشة الآلة الحاسبة. يستخدم VoiceOver إجراء فتح الذاكرة على AC.",
     )
     add(
         "Closes the Memory guide and shows the calculator.",
@@ -761,6 +761,7 @@ def intro() -> None:
         nl="Toont de volgende gids-pagina.",
         ar="يعرض صفحة الدليل التالية.",
     )
+    add("Open Settings", "Home tip that points at Settings.", es="Abrir Ajustes", fr="Ouvrir Réglages", de="Einstellungen öffnen", pt="Abrir Ajustes", nl="Open Instellingen", ar="فتح الإعدادات")
     add(
         "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings.",
         "Settings tip message.",
@@ -770,6 +771,88 @@ def intro() -> None:
         pt="Bloqueio automático, cofre isca, modo pânico e proteção contra captura ficam em Ajustes.",
         nl="Automatisch vergrendelen, lokkluis, Paniekmodus en schermopname staan in Instellingen.",
         ar="القفل التلقائي والخزنة التمويهية ووضع الذعر وحماية الالتقاط في الإعدادات.",
+    )
+    add(
+        "Long-press an item and choose Favourite to find it here.",
+        "Favourites tip message.",
+        es="Mantén pulsado un elemento y elige Favorito para encontrarlo aquí.",
+        fr="Appuyez longuement sur un élément et choisissez Favori pour le retrouver ici.",
+        de="Halte ein Element gedrückt und wähle Favorit, um es hier zu finden.",
+        pt="Toque e segure um item e escolha Favorito para encontrá-lo aqui.",
+        nl="Houd een item ingedrukt en kies Favoriet om het hier terug te vinden.",
+        ar="اضغط مطولًا على عنصر واختر المفضلة للعثور عليه هنا.",
+    )
+    add("Calculator and look", "Settings look tip title.", es="Calculadora y aspecto", fr="Calculatrice et apparence", de="Taschenrechner und Erscheinungsbild", pt="Calculadora e aparência", nl="Rekenmachine en weergave", ar="الآلة الحاسبة والمظهر")
+    add(
+        "Auto-lock, screen capture protection, and Face ID stay in this section. You can also change your code.",
+        "Settings security tip message.",
+        es="El bloqueo automático, la protección frente a capturas y Face ID están en esta sección. También puedes cambiar tu código.",
+        fr="Le verrouillage auto, la protection contre la capture et Face ID restent dans cette section. Vous pouvez aussi changer votre code.",
+        de="Autom. Sperre, Aufnahmeschutz und Face ID bleiben in diesem Abschnitt. Du kannst hier auch deinen Code ändern.",
+        pt="Bloqueio automático, proteção contra captura e Face ID ficam nesta seção. Você também pode alterar seu código.",
+        nl="Automatisch vergrendelen, bescherming tegen schermopname en Face ID staan in dit gedeelte. Je kunt hier ook je code wijzigen.",
+        ar="القفل التلقائي وحماية الالتقاط وFace ID في هذا القسم. يمكنك أيضًا تغيير رمزك.",
+    )
+    add(
+        "Scientific Mode adds extra keys on the calculator. Appearance and App Color change buttons and tints.",
+        "Settings look tip message.",
+        es="El modo científico añade teclas extra en la calculadora. Apariencia y Color de la app cambian botones y matices.",
+        fr="Le mode scientifique ajoute des touches sur la calculatrice. Apparence et Couleur de l’app changent les boutons et les teintes.",
+        de="Der Wissenschaftsmodus ergänzt Tasten auf dem Taschenrechner. Erscheinungsbild und App-Farbe ändern Tasten und Tönungen.",
+        pt="O modo científico adiciona teclas extras na calculadora. Aparência e Cor do app mudam botões e tons.",
+        nl="Wetenschappelijke modus voegt extra toetsen toe op de rekenmachine. Weergave en App-kleur veranderen knoppen en tinten.",
+        ar="يضيف الوضع العلمي مفاتيح إضافية على الآلة الحاسبة. المظهر ولون التطبيق يغيّران الأزرار والألوان.",
+    )
+    add(
+        "A separate code opens a harmless vault. Set this up only from the real vault.",
+        "Settings decoy tip message.",
+        es="Un código distinto abre una bóveda inofensiva. Configúralo solo desde la bóveda real.",
+        fr="Un code distinct ouvre un coffre inoffensif. Configurez-le uniquement depuis le vrai coffre.",
+        de="Ein eigener Code öffnet einen harmlosen Tresor. Richte das nur im echten Tresor ein.",
+        pt="Um código separado abre um cofre inofensivo. Configure isso só no cofre real.",
+        nl="Een aparte code opent een onschuldige kluis. Stel dit alleen in vanuit de echte kluis.",
+        ar="رمز منفصل يفتح خزنة غير ضارة. اضبط هذا من الخزنة الحقيقية فقط.",
+    )
+    add(
+        "Locks Memory and shows the calculator. Choose the triggers and where it goes.",
+        "Settings Panic Mode tip message.",
+        es="Bloquea Memoria y muestra la calculadora. Elige los activadores y a dónde va.",
+        fr="Verrouille Mémoire et affiche la calculatrice. Choisissez les déclencheurs et la destination.",
+        de="Sperrt Speicher und zeigt den Taschenrechner. Wähle die Auslöser und das Ziel.",
+        pt="Bloqueia a Memória e mostra a calculadora. Escolha os gatilhos e o destino.",
+        nl="Vergrendelt Geheugen en toont de rekenmachine. Kies de triggers en de bestemming.",
+        ar="يقفل الذاكرة ويُظهر الآلة الحاسبة. اختر المحفزات والوجهة.",
+    )
+    add(
+        "Set how long photos stay on screen and how fast videos play.",
+        "Settings slideshows tip message.",
+        es="Elige cuánto dura cada foto y a qué velocidad se reproducen los vídeos.",
+        fr="Réglez la durée des photos et la vitesse des vidéos.",
+        de="Lege fest, wie lange Fotos bleiben und wie schnell Videos laufen.",
+        pt="Defina quanto tempo as fotos ficam na tela e a velocidade dos vídeos.",
+        nl="Stel in hoe lang foto’s in beeld blijven en hoe snel video’s afspelen.",
+        ar="حدِّد مدة بقاء الصور على الشاشة وسرعة تشغيل الفيديو.",
+    )
+    add(
+        "Copied images leave the pasteboard after this delay, and always when Memory locks.",
+        "Settings clipboard tip message.",
+        es="Las imágenes copiadas salen del portapapeles tras este retraso, y siempre al bloquear Memoria.",
+        fr="Les images copiées quittent le presse-papiers après ce délai, et toujours lorsque Mémoire se verrouille.",
+        de="Kopierte Bilder verlassen die Zwischenablage nach dieser Zeit und immer, wenn Speicher sperrt.",
+        pt="As imagens copiadas saem da área de transferência após este atraso, e sempre quando a Memória bloqueia.",
+        nl="Gekopieerde afbeeldingen verdwijnen na deze vertraging van het klembord, en altijd wanneer Geheugen vergrendelt.",
+        ar="تغادر الصور المنسوخة الحافظة بعد هذا التأخير، ودائمًا عند قفل الذاكرة.",
+    )
+    add("Replay the tour", "Settings help tip title.", es="Repetir el recorrido", fr="Revoir la visite", de="Tour erneut ansehen", pt="Repetir o tour", nl="Rondleiding opnieuw bekijken", ar="إعادة الجولة")
+    add(
+        "Open the Vault tour again, or how to hold AC and the display to open Memory.",
+        "Settings help tip message.",
+        es="Abre de nuevo el recorrido de Bóveda, o cómo mantener AC y la pantalla para abrir Memoria.",
+        fr="Rouvrez la visite de Coffre, ou comment maintenir AC et l’affichage pour ouvrir Mémoire.",
+        de="Öffne die Tresor-Tour erneut, oder wie du AC und die Anzeige hältst, um Speicher zu öffnen.",
+        pt="Abra de novo o tour do Cofre, ou como segurar AC e a tela para abrir a Memória.",
+        nl="Open de Kluisrondleiding opnieuw, of hoe je AC en het display ingedrukt houdt om Geheugen te openen.",
+        ar="افتح جولة الخزنة مرة أخرى، أو كيفية الضغط مطولًا على AC والشاشة لفتح الذاكرة.",
     )
     add("Media tabs", "Tabs tip title.", es="Pestañas de contenido", fr="Onglets médias", de="Medien-Tabs", pt="Abas de mídia", nl="Mediatabs", ar="علامات تبويب الوسائط")
     add(

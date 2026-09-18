@@ -48,7 +48,8 @@ struct SetupView: View {
                     confirm = ""
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                         .foregroundStyle(theme.vaultSecondary)
                 }
                 .padding(.top, 8)
@@ -69,6 +70,8 @@ struct SetupView: View {
                 VStack(spacing: 14) {
                     SecureField("Code", text: $password)
                         .focused($focused, equals: .password)
+                        .keyboardType(.numberPad)
+                        .textContentType(.newPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .padding()
@@ -80,6 +83,8 @@ struct SetupView: View {
 
                     SecureField("Confirm code", text: $confirm)
                         .focused($focused, equals: .confirm)
+                        .keyboardType(.numberPad)
+                        .textContentType(.newPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .padding()

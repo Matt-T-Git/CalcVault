@@ -144,7 +144,7 @@ struct MediaPageView: View {
                     .accessibilityHidden(true)
             } else {
                 Image(systemName: "waveform")
-                    .font(.system(size: 64, weight: .medium))
+                    .font(.largeTitle.weight(.medium))
                     .foregroundStyle(.white)
                     .accessibilityHidden(true)
             }

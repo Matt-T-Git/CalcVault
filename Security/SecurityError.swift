@@ -26,6 +26,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case unsupportedFile
     case previewUnavailable
     case textPreviewTooLarge
+    case invalidMetadata(String)
 
     var errorDescription: String? {
         switch self {
@@ -79,6 +80,8 @@ enum SecurityError: Error, LocalizedError, Sendable {
             String(localized: "A preview is not available for this file.")
         case .textPreviewTooLarge:
             String(localized: "This text file is too large to preview safely. You can still share or export it.")
+        case .invalidMetadata(let reason):
+            reason
         }
     }
 }

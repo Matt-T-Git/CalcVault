@@ -16,9 +16,9 @@ enum CalculatorCoachPage: Int, CaseIterable, Identifiable {
     var message: String {
         switch self {
         case .store:
-            String(localized: "Hold C, then choose a code of at least 8 characters.")
+            String(localized: "Hold AC, then choose a code of at least 8 characters.")
         case .open:
-            String(localized: "Hold C and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on C.")
+            String(localized: "Hold AC and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on AC.")
         }
     }
 }
@@ -58,7 +58,7 @@ struct CalculatorCoachView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .animation(reduceMotion ? nil : CalcTheme.softSpring, value: page)
+            .animation(reduceMotion ? nil : CalcTheme.tourSoftSpring, value: page)
 
             HStack(spacing: 8) {
                 ForEach(CalculatorCoachPage.allCases) { item in
@@ -116,7 +116,7 @@ struct CalculatorCoachView: View {
         if reduceMotion {
             page = item
         } else {
-            withAnimation(CalcTheme.softSpring) {
+            withAnimation(CalcTheme.tourSoftSpring) {
                 page = item
             }
         }

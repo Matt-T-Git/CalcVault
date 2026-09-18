@@ -7,10 +7,6 @@ import AVFoundation
 /// suspended for the duration of the drag so it cannot fight the scrub position, and resumes
 /// afterwards only if it was already running.
 struct VideoPlaybackControls: View {
-    /// Three tiers of prominence: play/pause, then the skip pair, then the display toggles.
-    private static let playPauseDiameter: CGFloat = 60
-    private static let skipDiameter: CGFloat = 44
-    private static let toggleDiameter: CGFloat = 34
     /// The skip glyphs below spell out this interval, so the two must change together.
     private static let skipInterval: Double = 10
     private static let transportSpacing: CGFloat = 12
@@ -39,8 +35,12 @@ struct VideoPlaybackControls: View {
     var includesVideoChrome = true
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.calcTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var scaledPlayPauseDiameter = 60.0
+    @ScaledMetric(relativeTo: .body) private var scaledSkipDiameter = 44.0
+    @ScaledMetric(relativeTo: .caption) private var scaledToggleDiameter = 34.0
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
@@ -64,7 +64,7 @@ struct VideoPlaybackControls: View {
             transportRow
                 .padding(.bottom, 8)
         }
-        .font(.system(size: 12, weight: .semibold, design: .rounded))
+        .font(.caption.weight(.semibold))
         .foregroundStyle(.white)
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
@@ -91,38 +91,60 @@ struct VideoPlaybackControls: View {
     }
 
     private var timelineRow: some View {
-        HStack(spacing: 8) {
-            Text(timeLabel(displayTime))
-                .contentTransition(reduceMotion ? .identity : .interpolate)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: displayTime)
-                .monospacedDigit()
-                .accessibilityHidden(true)
-
-            Slider(
-                value: $displayTime,
-                in: 0...max(duration, 0.1),
-                onEditingChanged: { editing in
-                    if editing {
-                        beginScrub()
-                    } else {
-                        endScrub()
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(timeLabel(displayTime))
+                            .monospacedDigit()
+                            .accessibilityHidden(true)
+                        Spacer()
+                        Text(timeLabel(duration))
+                            .monospacedDigit()
+                            .accessibilityHidden(true)
                     }
+                    playbackSlider
+                    volumeButton
                 }
-            )
-            .frame(minHeight: 44)
-            .tint(theme.vaultAccent)
-            .accessibilityLabel("Playback position")
-            .accessibilityValue("\(timeLabel(displayTime)) of \(timeLabel(duration))")
-            .accessibilityHint("Adjusts the current playback position.")
-            .accessibilityIdentifier("media.playbackPosition")
+            } else {
+                HStack(spacing: 8) {
+                    Text(timeLabel(displayTime))
+                        .contentTransition(reduceMotion ? .identity : .interpolate)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: displayTime)
+                        .monospacedDigit()
+                        .accessibilityHidden(true)
 
-            Text(timeLabel(duration))
-                .monospacedDigit()
-                .accessibilityHidden(true)
+                    playbackSlider
 
-            /// Volume rides with the scrubber so the transport row keeps one toggle per side, which lets the transport sit dead centre with even gaps either side of it.
-            volumeButton
+                    Text(timeLabel(duration))
+                        .monospacedDigit()
+                        .accessibilityHidden(true)
+
+                    /// Volume rides with the scrubber so the transport row keeps one toggle per side, which lets the transport sit dead centre with even gaps either side of it.
+                    volumeButton
+                }
+            }
         }
+    }
+
+    private var playbackSlider: some View {
+        Slider(
+            value: $displayTime,
+            in: 0...max(duration, 0.1),
+            onEditingChanged: { editing in
+                if editing {
+                    beginScrub()
+                } else {
+                    endScrub()
+                }
+            }
+        )
+        .frame(minHeight: 44)
+        .tint(theme.vaultAccent)
+        .accessibilityLabel("Playback position")
+        .accessibilityValue("\(timeLabel(displayTime)) of \(timeLabel(duration))")
+        .accessibilityHint("Adjusts the current playback position.")
+        .accessibilityIdentifier("media.playbackPosition")
     }
 
     private var transportRow: some View {
@@ -165,10 +187,10 @@ struct VideoPlaybackControls: View {
                 isPlaying ? "pause.fill" : "play.fill",
                 isActive: false,
                 size: 28,
-                diameter: Self.playPauseDiameter
+                diameter: scaledPlayPauseDiameter
             )
         }
-        .frame(width: Self.playPauseDiameter, height: Self.playPauseDiameter)
+        .frame(width: scaledPlayPauseDiameter, height: scaledPlayPauseDiameter)
         .accessibilityLabel(isPlaying ? "Pause" : "Play")
         .accessibilityIdentifier("media.playPause")
     }
@@ -180,7 +202,7 @@ struct VideoPlaybackControls: View {
         if skipFeedbackIsActive {
             let forward = skipFeedbackForward
             let spacing = isLandscape ? Self.transportSpacingLandscape : Self.transportSpacing
-            let buttonCentre = Self.playPauseDiameter / 2 + spacing + Self.skipDiameter / 2
+            let buttonCentre = scaledPlayPauseDiameter / 2 + spacing + scaledSkipDiameter / 2
             let travel: CGFloat = reduceMotion || skipFeedbackIsVisible ? 0 : 18
 
             Text(skipFeedbackText)
@@ -219,10 +241,10 @@ struct VideoPlaybackControls: View {
                 forward ? "10.arrow.trianglehead.clockwise" : "10.arrow.trianglehead.counterclockwise",
                 isActive: false,
                 size: 19,
-                diameter: Self.skipDiameter
+                diameter: scaledSkipDiameter
             )
         }
-        .frame(width: Self.skipDiameter, height: Self.skipDiameter)
+        .frame(width: scaledSkipDiameter, height: scaledSkipDiameter)
         .accessibilityLabel(
             forward
                 ? String(localized: "Skip forward \(seconds) seconds")
@@ -282,13 +304,15 @@ struct VideoPlaybackControls: View {
     private func circularIcon(
         _ systemName: String,
         isActive: Bool,
-        size: CGFloat,
-        diameter: CGFloat = VideoPlaybackControls.toggleDiameter
+        size _: CGFloat = 13,
+        diameter: CGFloat? = nil
     ) -> some View {
-        Image(systemName: systemName)
-            .font(.system(size: size, weight: .bold))
+        let resolvedDiameter = diameter ?? scaledToggleDiameter
+        return Image(systemName: systemName)
+            .font(.body.weight(.bold))
+            .minimumScaleFactor(0.5)
             .foregroundStyle(isActive ? .black : .white)
-            .frame(width: diameter, height: diameter)
+            .frame(width: resolvedDiameter, height: resolvedDiameter)
             .background(
                 Circle().fill(isActive ? theme.vaultAccent : Color.white.opacity(0.18))
             )

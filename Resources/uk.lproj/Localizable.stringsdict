@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld items restored to Photos and removed from Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Відновлено %lld елемент у Фото й видалено із Пам’яті.</string>
+			<key>few</key>
+			<string>Відновлено %lld елементи у Фото й видалено з Пам’яті.</string>
+			<key>many</key>
+			<string>Відновлено %lld елементів у Фото й видалено із Пам’яті.</string>
+			<key>other</key>
+			<string>Відновлено %lld елемента у Фото й видалено з Пам’яті.</string>
+		</dict>
+	</dict>
+	<key>%lld items saved to Photos.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Збережено %lld елемент у Фото.</string>
+			<key>few</key>
+			<string>Збережено %lld елементи у Фото.</string>
+			<key>many</key>
+			<string>Збережено %lld елементів у Фото.</string>
+			<key>other</key>
+			<string>Збережено %lld елемента у Фото.</string>
+		</dict>
+	</dict>
+	<key>Added %lld items to Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Додано %lld елемент до обраного.</string>
+			<key>few</key>
+			<string>Додано %lld елементи до обраного.</string>
+			<key>many</key>
+			<string>Додано %lld елементів до обраного.</string>
+			<key>other</key>
+			<string>Додано %lld елемента до обраного.</string>
+		</dict>
+	</dict>
+	<key>Deleted %lld items from Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Видалено %lld елемент із Пам’яті.</string>
+			<key>few</key>
+			<string>Видалено %lld елементи з Пам’яті.</string>
+			<key>many</key>
+			<string>Видалено %lld елементів із Пам’яті.</string>
+			<key>other</key>
+			<string>Видалено %lld елемента з Пам’яті.</string>
+		</dict>
+	</dict>
+	<key>Deleted %lld originals from Files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Видалено %lld оригінал із Файлів.</string>
+			<key>few</key>
+			<string>Видалено %lld оригінали з Файлів.</string>
+			<key>many</key>
+			<string>Видалено %lld оригіналів із Файлів.</string>
+			<key>other</key>
+			<string>Видалено %lld оригінала з Файлів.</string>
+		</dict>
+	</dict>
+	<key>Folder and %lld items deleted.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Папку й %lld елемент видалено.</string>
+			<key>few</key>
+			<string>Папку й %lld елементи видалено.</string>
+			<key>many</key>
+			<string>Папку й %lld елементів видалено.</string>
+			<key>other</key>
+			<string>Папку й %lld елемента видалено.</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items kept in Memory.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Папку видалено. %lld елемент залишено в Пам’яті.</string>
+			<key>few</key>
+			<string>Папку видалено. %lld елементи залишено в Пам’яті.</string>
+			<key>many</key>
+			<string>Папку видалено. %lld елементів залишено в Пам’яті.</string>
+			<key>other</key>
+			<string>Папку видалено. %lld елемента залишено в Пам’яті.</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items moved to %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Папку видалено. %#@count@ переміщено до %#@name@.</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld елемент</string>
+			<key>few</key>
+			<string>%lld елементи</string>
+			<key>many</key>
+			<string>%lld елементів</string>
+			<key>other</key>
+			<string>%lld елемента</string>
+		</dict>
+		<key>name</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>other</key>
+			<string>%@</string>
+		</dict>
+	</dict>
+	<key>Folder deleted. %lld items restored to Photos.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Папку видалено. Відновлено %lld елемент у Фото.</string>
+			<key>few</key>
+			<string>Папку видалено. Відновлено %lld елементи у Фото.</string>
+			<key>many</key>
+			<string>Папку видалено. Відновлено %lld елементів у Фото.</string>
+			<key>other</key>
+			<string>Папку видалено. Відновлено %lld елемента у Фото.</string>
+		</dict>
+	</dict>
+	<key>Hidden %lld items from All and Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Приховано %lld елемент із «Усі» та «Обране».</string>
+			<key>few</key>
+			<string>Приховано %lld елементи з «Усі» та «Обране».</string>
+			<key>many</key>
+			<string>Приховано %lld елементів із «Усі» та «Обране».</string>
+			<key>other</key>
+			<string>Приховано %lld елемента з «Усі» та «Обране».</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld аудіофайл до скасування імпорту.</string>
+			<key>few</key>
+			<string>Імпортовано %lld аудіофайли до скасування імпорту.</string>
+			<key>many</key>
+			<string>Імпортовано %lld аудіофайлів до скасування імпорту.</string>
+			<key>other</key>
+			<string>Імпортовано %lld аудіофайла до скасування імпорту.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld аудіофайл.</string>
+			<key>few</key>
+			<string>Імпортовано %lld аудіофайли.</string>
+			<key>many</key>
+			<string>Імпортовано %lld аудіофайлів.</string>
+			<key>other</key>
+			<string>Імпортовано %lld аудіофайла.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld audio files. Some selected files could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld аудіофайл. Деякі вибрані файли не вдалося імпортувати.</string>
+			<key>few</key>
+			<string>Імпортовано %lld аудіофайли. Деякі вибрані файли не вдалося імпортувати.</string>
+			<key>many</key>
+			<string>Імпортовано %lld аудіофайлів. Деякі вибрані файли не вдалося імпортувати.</string>
+			<key>other</key>
+			<string>Імпортовано %lld аудіофайла. Деякі вибрані файли не вдалося імпортувати.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld файл до скасування імпорту.</string>
+			<key>few</key>
+			<string>Імпортовано %lld файли до скасування імпорту.</string>
+			<key>many</key>
+			<string>Імпортовано %lld файлів до скасування імпорту.</string>
+			<key>other</key>
+			<string>Імпортовано %lld файла до скасування імпорту.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld файл.</string>
+			<key>few</key>
+			<string>Імпортовано %lld файли.</string>
+			<key>many</key>
+			<string>Імпортовано %lld файлів.</string>
+			<key>other</key>
+			<string>Імпортовано %lld файла.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld files. Some selected files could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld файл. Деякі вибрані файли не вдалося імпортувати.</string>
+			<key>few</key>
+			<string>Імпортовано %lld файли. Деякі вибрані файли не вдалося імпортувати.</string>
+			<key>many</key>
+			<string>Імпортовано %lld файлів. Деякі вибрані файли не вдалося імпортувати.</string>
+			<key>other</key>
+			<string>Імпортовано %lld файла. Деякі вибрані файли не вдалося імпортувати.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld items before the import was cancelled.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld елемент до скасування імпорту.</string>
+			<key>few</key>
+			<string>Імпортовано %lld елементи до скасування імпорту.</string>
+			<key>many</key>
+			<string>Імпортовано %lld елементів до скасування імпорту.</string>
+			<key>other</key>
+			<string>Імпортовано %lld елемента до скасування імпорту.</string>
+		</dict>
+	</dict>
+	<key>Imported %lld items. Some selected items could not be imported.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Імпортовано %lld елемент. Деякі вибрані елементи не вдалося імпортувати.</string>
+			<key>few</key>
+			<string>Імпортовано %lld елементи. Деякі вибрані елементи не вдалося імпортувати.</string>
+			<key>many</key>
+			<string>Імпортовано %lld елементів. Деякі вибрані елементи не вдалося імпортувати.</string>
+			<key>other</key>
+			<string>Імпортовано %lld елемента. Деякі вибрані елементи не вдалося імпортувати.</string>
+		</dict>
+	</dict>
+	<key>Moved %lld items to %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Переміщено %#@count@ до %#@name@.</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld елемент</string>
+			<key>few</key>
+			<string>%lld елементи</string>
+			<key>many</key>
+			<string>%lld елементів</string>
+			<key>other</key>
+			<string>%lld елемента</string>
+		</dict>
+		<key>name</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>other</key>
+			<string>%@</string>
+		</dict>
+	</dict>
+	<key>Removed %lld items from Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Вилучено %lld елемент з обраного.</string>
+			<key>few</key>
+			<string>Вилучено %lld елементи з обраного.</string>
+			<key>many</key>
+			<string>Вилучено %lld елементів з обраного.</string>
+			<key>other</key>
+			<string>Вилучено %lld елемента з обраного.</string>
+		</dict>
+	</dict>
+	<key>Removed %lld items from their folders.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Вилучено %lld елемент із папки.</string>
+			<key>few</key>
+			<string>Вилучено %lld елементи з папок.</string>
+			<key>many</key>
+			<string>Вилучено %lld елементів із папок.</string>
+			<key>other</key>
+			<string>Вилучено %lld елемента з папок.</string>
+		</dict>
+	</dict>
+	<key>Shown %lld items in All and Favourites.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Показано %lld елемент у «Усі» та «Обране».</string>
+			<key>few</key>
+			<string>Показано %lld елементи в «Усі» та «Обране».</string>
+			<key>many</key>
+			<string>Показано %lld елементів у «Усі» та «Обране».</string>
+			<key>other</key>
+			<string>Показано %lld елемента в «Усі» та «Обране».</string>
+		</dict>
+	</dict>
+	<key>Skip back %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Назад на %lld секунду</string>
+			<key>few</key>
+			<string>Назад на %lld секунди</string>
+			<key>many</key>
+			<string>Назад на %lld секунд</string>
+			<key>other</key>
+			<string>Назад на %lld секунди</string>
+		</dict>
+	</dict>
+	<key>Skip forward %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Уперед на %lld секунду</string>
+			<key>few</key>
+			<string>Уперед на %lld секунди</string>
+			<key>many</key>
+			<string>Уперед на %lld секунд</string>
+			<key>other</key>
+			<string>Уперед на %lld секунди</string>
+		</dict>
+	</dict>
+	<key>Too many attempts. Try again in %lld seconds.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Забагато спроб. Спробуйте знову через %lld секунду.</string>
+			<key>few</key>
+			<string>Забагато спроб. Спробуйте знову через %lld секунди.</string>
+			<key>many</key>
+			<string>Забагато спроб. Спробуйте знову через %lld секунд.</string>
+			<key>other</key>
+			<string>Забагато спроб. Спробуйте знову через %lld секунди.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

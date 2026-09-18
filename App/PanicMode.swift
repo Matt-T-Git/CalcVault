@@ -95,7 +95,7 @@ final class PanicModeController: NSObject {
 
     private var enabled = false
     private var triggers: Set<PanicTrigger> = []
-    private let motionManager = CMMotionManager()
+    private lazy var motionManager = CMMotionManager()
     private var isMotionMonitoring = false
     private var faceDownStartedAt: Date?
     private var cooldownUntil = Date.distantPast
@@ -143,9 +143,9 @@ final class PanicModeController: NSObject {
             forName: UIDevice.orientationDidChangeNotification,
             object: nil,
             queue: .main
-        ) { [weak self] notification in
+        ) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.orientationDidChange(notification)
+                self?.orientationDidChange()
             }
         }
     }
@@ -165,7 +165,7 @@ final class PanicModeController: NSObject {
     private var lastFaceDown = false
     private var faceDownTask: Task<Void, Never>?
 
-    private func orientationDidChange(_ notification: Notification) {
+    private func orientationDidChange() {
         let orientation = UIDevice.current.orientation
 
         let isFaceDown = orientation == .faceDown
@@ -226,11 +226,8 @@ final class PanicModeController: NSObject {
         isMotionMonitoring = false
     }
 
-    deinit {
-        if let orientationObserver {
-            NotificationCenter.default.removeObserver(orientationObserver)
-        }
-        motionManager.stopDeviceMotionUpdates()
+    isolated deinit {
+        stop()
     }
 }
 

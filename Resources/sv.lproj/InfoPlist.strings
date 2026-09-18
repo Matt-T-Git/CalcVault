@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Ta foton och videor direkt till miniräknarens minne";
+"NSFaceIDUsageDescription" = "Lås upp miniräknarens minne";
+"NSMicrophoneUsageDescription" = "Spela in ljud till videor som sparas i miniräknarens minne";
+"NSPhotoLibraryAddUsageDescription" = "Spara objekt från miniräknarens minne";
+"NSPhotoLibraryUsageDescription" = "Importera foton och videor till miniräknarens minne";

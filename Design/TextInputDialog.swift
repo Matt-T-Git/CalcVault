@@ -52,18 +52,29 @@ struct TextInputDialog: View {
                     .accessibilityLabel(title)
                     .accessibilityFocused($accessibilityFocused, equals: .input)
 
-                HStack(spacing: 10) {
-                    Button(cancelTitle, action: onCancel)
-                        .buttonStyle(PromptButtonStyle(tint: theme.digitKey, label: theme.onDigitKey))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        Button(cancelTitle, action: onCancel)
+                            .buttonStyle(PromptButtonStyle(tint: theme.digitKey, label: theme.onDigitKey))
 
-                    Button(confirmTitle, action: onConfirm)
-                        .buttonStyle(PromptButtonStyle(tint: theme.vaultAccent, label: theme.accentForeground))
-                        .disabled(!canConfirm)
-                        .opacity(canConfirm ? 1 : 0.45)
+                        Button(confirmTitle, action: onConfirm)
+                            .buttonStyle(PromptButtonStyle(tint: theme.vaultAccent, label: theme.accentForeground))
+                            .disabled(!canConfirm)
+                            .opacity(canConfirm ? 1 : 0.45)
+                    }
+                    VStack(spacing: 10) {
+                        Button(cancelTitle, action: onCancel)
+                            .buttonStyle(PromptButtonStyle(tint: theme.digitKey, label: theme.onDigitKey))
+
+                        Button(confirmTitle, action: onConfirm)
+                            .buttonStyle(PromptButtonStyle(tint: theme.vaultAccent, label: theme.accentForeground))
+                            .disabled(!canConfirm)
+                            .opacity(canConfirm ? 1 : 0.45)
+                    }
                 }
             }
             .padding(22)
-            .frame(maxWidth: 330)
+            .calcDialogWidth()
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(theme.vaultCard)
@@ -77,6 +88,7 @@ struct TextInputDialog: View {
             .accessibilityAddTraits(.isModal)
             .accessibilityIdentifier("dialog.textInput")
         }
+        .calcEscapeAction(onCancel)
         .onAppear {
             focused = true
             CalcAccessibility.announce(title)

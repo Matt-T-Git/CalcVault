@@ -39,23 +39,18 @@ struct ConfirmDialog<Message: View>: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: 10) {
-                    if let cancelTitle {
-                        Button(cancelTitle) { (onCancel ?? {})() }
-                            .buttonStyle(DialogButtonStyle(tint: theme.digitKey, label: theme.onDigitKey))
-                            .accessibilityHint("Closes this dialog without making changes.")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        dialogButtons
                     }
-
-                    Button(confirmTitle, role: isDestructive ? .destructive : nil, action: onConfirm)
-                        .buttonStyle(DialogButtonStyle(
-                            tint: isDestructive ? Color(red: 0.85, green: 0.22, blue: 0.19) : theme.vaultAccent,
-                            label: isDestructive ? .white : theme.accentForeground
-                        ))
+                    VStack(spacing: 10) {
+                        dialogButtons
+                    }
                 }
                 .padding(.top, 6)
             }
             .padding(22)
-            .frame(maxWidth: 330)
+            .calcDialogWidth()
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(theme.vaultCard)
@@ -70,6 +65,7 @@ struct ConfirmDialog<Message: View>: View {
             .accessibilityAddTraits(.isModal)
             .accessibilityIdentifier("dialog.confirm")
         }
+        .calcEscapeAction { (onCancel ?? onConfirm)() }
         .onAppear {
             CalcAccessibility.announce(title)
             Task {
@@ -77,6 +73,21 @@ struct ConfirmDialog<Message: View>: View {
                 focused = .title
             }
         }
+    }
+
+    @ViewBuilder
+    private var dialogButtons: some View {
+        if let cancelTitle {
+            Button(cancelTitle) { (onCancel ?? {})() }
+                .buttonStyle(DialogButtonStyle(tint: theme.digitKey, label: theme.onDigitKey))
+                .accessibilityHint("Closes this dialog without making changes.")
+        }
+
+        Button(confirmTitle, role: isDestructive ? .destructive : nil, action: onConfirm)
+            .buttonStyle(DialogButtonStyle(
+                tint: isDestructive ? Color(red: 0.85, green: 0.22, blue: 0.19) : theme.vaultAccent,
+                label: isDestructive ? .white : theme.accentForeground
+            ))
     }
 }
 

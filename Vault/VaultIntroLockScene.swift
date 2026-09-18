@@ -100,7 +100,7 @@ struct VaultIntroLockScene: View {
             .scaleEffect(keysIn ? 1 : 0.55)
             .opacity(keysIn ? 1 : 0)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.64).delay(Double(index) * 0.05),
+                reduceMotion ? nil : CalcTheme.tourSpring.delay(Double(index) * 0.08),
                 value: keysIn
             )
     }
@@ -112,14 +112,14 @@ struct VaultIntroLockScene: View {
 
         while !Task.isCancelled {
             reset()
-            try? await Task.sleep(for: .milliseconds(280))
+            try? await Task.sleep(for: .milliseconds(400))
             if Task.isCancelled { return }
 
-            withAnimation(CalcTheme.softSpring) {
+            withAnimation(CalcTheme.tourSoftSpring) {
                 showingCalculator = true
             }
             keysIn = true
-            try? await Task.sleep(for: .milliseconds(1500))
+            try? await Task.sleep(for: .milliseconds(2000))
             if Task.isCancelled { return }
         }
     }

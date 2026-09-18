@@ -373,9 +373,9 @@ struct MediaViewer: View {
                 }
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.body.weight(.bold))
                     .foregroundStyle(.white)
-                    .frame(width: 38, height: 38)
+                    .frame(minWidth: 44, minHeight: 44)
                     .background(.ultraThinMaterial, in: Circle())
             }
             .accessibilityLabel("Item options")
@@ -386,7 +386,8 @@ struct MediaViewer: View {
                 Text(currentItem.displayName)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                     .truncationMode(.middle)
                 if items.count > 1 {
                     Text("\(currentIndex + 1) of \(items.count)")
@@ -407,7 +408,7 @@ struct MediaViewer: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
-                    .frame(height: 38)
+                    .frame(minHeight: 44)
                     .background(.ultraThinMaterial, in: Capsule())
             }
         }

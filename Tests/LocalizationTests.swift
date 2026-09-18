@@ -14,6 +14,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(String(localized: "Get started"), "Get started")
         XCTAssertEqual(String(localized: "Your Vault"), "Your Vault")
         XCTAssertEqual(String(localized: "Vault tour"), "Vault tour")
+        XCTAssertEqual(String(localized: "Open Settings"), "Open Settings")
+        XCTAssertEqual(String(localized: "Replay the tour"), "Replay the tour")
     }
 
     func testSecurityErrorsUseLocalizedCopy() {
@@ -46,5 +48,26 @@ final class LocalizationTests: XCTestCase {
             throw XCTSkip("Spanish localization not copied into the test host")
         }
         XCTAssertEqual(bundle.localizedString(forKey: "Cancel", value: "MISSING", table: nil), "Cancelar")
+    }
+
+    func testNewLocalesTranslateCancel() throws {
+        let expected = [
+            "it": "Annulla",
+            "pt-PT": "Cancelar",
+            "sv": "Avbryt",
+            "pl": "Anuluj",
+            "uk": "Скасувати",
+        ]
+        for (locale, cancel) in expected {
+            guard let path = Bundle(for: AppearancePreferences.self).path(forResource: locale, ofType: "lproj"),
+                  let bundle = Bundle(path: path) else {
+                throw XCTSkip("\(locale) localization not copied into the test host")
+            }
+            XCTAssertEqual(
+                bundle.localizedString(forKey: "Cancel", value: "MISSING", table: nil),
+                cancel,
+                locale
+            )
+        }
     }
 }

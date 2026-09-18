@@ -49,6 +49,9 @@ struct ImageEditView: View {
     @State private var aspect: AspectPreset = .free
     @State private var isLoading = true
     @State private var isSaving = false
+    @State private var isRotating = false
+    @State private var pendingRotationDegrees: CGFloat = 0
+    @State private var rotationGeneration = 0
     @State private var errorText: String?
     @State private var dragStartCrop: CGRect?
     @State private var activeHandle: CropDragHandle?
@@ -152,12 +155,18 @@ struct ImageEditView: View {
                                 .fontWeight(.semibold)
                         }
                     }
-                    .disabled(workingImage == nil || isSaving)
+                    .disabled(workingImage == nil || isSaving || isRotating)
+                    .accessibilityLabel("Save")
+                    .accessibilityValue(isSaving ? "Saving" : "")
                 }
             }
         }
         .task {
             await load()
+        }
+        .task(id: rotationGeneration) {
+            guard rotationGeneration > 0 else { return }
+            await drainPendingRotations()
         }
         .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
     }
@@ -188,6 +197,8 @@ struct ImageEditView: View {
                 workingImage = sourceImage
                 drawing = PKDrawing()
             }
+            .disabled(isRotating || isSaving)
+            .opacity(isRotating || isSaving ? 0.45 : 1)
         }
         .padding(.horizontal, 16)
     }
@@ -516,13 +527,40 @@ struct ImageEditView: View {
     }
 
     private func rotate(_ degrees: CGFloat) {
+        pendingRotationDegrees += degrees
+        if !isRotating {
+            rotationGeneration += 1
+        }
+    }
+
+    /// Applies queued 90° taps as they arrive so a double-tap becomes 180° instead of
+    /// overlapping two bitmap renders of the same photo.
+    private func drainPendingRotations() async {
+        guard !isRotating else { return }
+        isRotating = true
+        defer { isRotating = false }
+
         if mode == .draw {
             commitDrawingIntoWorkingImage()
         }
-        guard let image = workingImage else { return }
-        workingImage = image.rotated(by: degrees)
-        resetCrop()
-        Haptics.keyTap()
+
+        var didRotate = false
+        while pendingRotationDegrees != 0 {
+            guard let image = workingImage else {
+                pendingRotationDegrees = 0
+                return
+            }
+            let degrees = pendingRotationDegrees
+            pendingRotationDegrees = 0
+            let rotated = await image.rotated(by: degrees)
+            if Task.isCancelled { return }
+            workingImage = rotated
+            resetCrop()
+            didRotate = true
+        }
+        if didRotate {
+            Haptics.keyTap()
+        }
     }
 
     private func load() async {
@@ -656,35 +694,59 @@ private struct CropRectangle: Shape {
     }
 }
 
-private extension UIImage {
+extension UIImage {
     func normalizedUpOrientation() -> UIImage {
         guard imageOrientation != .up else { return self }
-        let renderer = UIGraphicsImageRenderer(size: size)
+        guard size.width > 0, size.height > 0 else { return self }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
         return renderer.image { _ in
             draw(in: CGRect(origin: .zero, size: size))
         }
     }
 
-    func rotated(by degrees: CGFloat) -> UIImage {
-        let radians = degrees * .pi / 180
-        var newSize = CGRect(origin: .zero, size: size)
-            .applying(CGAffineTransform(rotationAngle: radians))
-            .integral
-            .size
-        newSize.width = abs(newSize.width)
-        newSize.height = abs(newSize.height)
+    /// `@concurrent` keeps this bitmap work off the main actor. Pixels are rotated with
+    /// Core Graphics so we never call `UIImage.draw` off the main actor (that deadlocks
+    /// when the caller is waiting on MainActor) and never adopt the screen scale.
+    /// Quarter turns swap pixel width and height exactly — transforming the rect and
+    /// rounding with `integral` grew the bitmap by a pixel on every tap.
+    @concurrent
+    func rotated(by degrees: CGFloat) async -> UIImage {
+        let quarterTurns = Int((degrees / 90).rounded())
+        let turns = ((quarterTurns % 4) + 4) % 4
+        guard turns != 0, let source = cgImage else { return self }
 
-        let renderer = UIGraphicsImageRenderer(size: newSize)
-        return renderer.image { context in
-            let ctx = context.cgContext
-            ctx.translateBy(x: newSize.width / 2, y: newSize.height / 2)
-            ctx.rotate(by: radians)
-            draw(in: CGRect(
-                x: -size.width / 2,
-                y: -size.height / 2,
-                width: size.width,
-                height: size.height
-            ))
-        }
+        let imageScale = scale
+        let width = source.width
+        let height = source.height
+        guard width > 0, height > 0 else { return self }
+
+        let swapAxes = turns % 2 == 1
+        let newWidth = swapAxes ? height : width
+        let newHeight = swapAxes ? width : height
+
+        if Task.isCancelled { return self }
+
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard let context = CGContext(
+            data: nil,
+            width: newWidth,
+            height: newHeight,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return self }
+
+        let radians = CGFloat(turns) * .pi / 2
+        context.translateBy(x: CGFloat(newWidth) / 2, y: CGFloat(newHeight) / 2)
+        context.rotate(by: radians)
+        context.translateBy(x: -CGFloat(width) / 2, y: -CGFloat(height) / 2)
+        context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        guard let rotated = context.makeImage() else { return self }
+        return UIImage(cgImage: rotated, scale: imageScale, orientation: .up)
     }
 }

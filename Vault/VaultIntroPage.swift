@@ -32,7 +32,7 @@ enum VaultIntroPage: Int, CaseIterable, Identifiable {
         case .play:
             String(localized: "Tap an item to open it. Slideshow plays photos, videos, or audio from the current tab.")
         case .lock:
-            String(localized: "The lock button returns you to the calculator. Hold C and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.")
+            String(localized: "The lock button returns you to the calculator. Hold AC and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.")
         case .security:
             String(localized: "Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode.")
         }

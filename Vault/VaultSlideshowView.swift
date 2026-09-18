@@ -186,7 +186,7 @@ struct VaultSlideshowView: View {
                     .accessibilityHidden(true)
             } else {
                 Image(systemName: "waveform")
-                    .font(.system(size: 64, weight: .medium))
+                    .font(.largeTitle.weight(.medium))
                     .foregroundStyle(.white)
                     .accessibilityHidden(true)
             }
@@ -211,8 +211,8 @@ struct VaultSlideshowView: View {
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(width: 42, height: 42)
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44)
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel("Close slideshow")
@@ -223,7 +223,7 @@ struct VaultSlideshowView: View {
                 Text("\(currentIndex + 1) of \(items.count)")
                     .font(.body.weight(.semibold))
                     .padding(.horizontal, 14)
-                    .frame(height: 42)
+                    .frame(minHeight: 44)
                     .background(.ultraThinMaterial, in: Capsule())
                     .accessibilityLabel("Slideshow position")
                     .accessibilityValue("\(currentIndex + 1) of \(items.count)")
@@ -232,8 +232,8 @@ struct VaultSlideshowView: View {
                     showSettings = true
                 } label: {
                     Image(systemName: "gearshape")
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(width: 42, height: 42)
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44)
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel("Slideshow settings")
@@ -257,8 +257,8 @@ struct VaultSlideshowView: View {
                     togglePlayback()
                 } label: {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 24, weight: .semibold))
-                        .frame(width: 58, height: 58)
+                        .font(.title2.weight(.semibold))
+                        .frame(minWidth: 58, minHeight: 58)
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(isPlaying ? "Pause slideshow" : "Play slideshow")

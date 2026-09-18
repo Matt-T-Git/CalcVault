@@ -141,16 +141,19 @@ struct IPadCalculatorView: View {
         return min(150, max(64, min(horizontal, vertical)))
     }
 
+    @ScaledMetric(relativeTo: .largeTitle) private var displayFontRegular = 132.0
+    @ScaledMetric(relativeTo: .largeTitle) private var displayFontCompact = 90.0
+    @ScaledMetric(relativeTo: .title2) private var expressionFontSize = 24.0
+
     private var displayFontSize: CGFloat {
-        let base: CGFloat = engine.display.count > 12 ? 90 : 132
-        return dynamicTypeSize.isAccessibilitySize ? base * 1.12 : base
+        engine.display.count > 12 ? displayFontCompact : displayFontRegular
     }
 
     private var display: some View {
         VStack(alignment: .trailing, spacing: 2) {
             if !engine.expressionHint.isEmpty {
                 Text(engine.expressionHint)
-                    .font(.system(size: 24, weight: .semibold, design: .rounded))
+                    .font(.system(size: expressionFontSize, weight: .semibold, design: .rounded))
                     .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -548,6 +551,8 @@ struct IPadCalculatorView: View {
                     .foregroundStyle(theme.primaryText)
 
                 SecureField("Enter code", text: $memoryPassword)
+                    .keyboardType(.numberPad)
+                    .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .font(.title3)
@@ -586,6 +591,7 @@ struct IPadCalculatorView: View {
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
+        .calcEscapeAction { dismissMemorySheet() }
         .onAppear {
             Task {
                 try? await Task.sleep(for: .milliseconds(100))

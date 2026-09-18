@@ -35,7 +35,7 @@ struct VaultIntroView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .animation(reduceMotion ? nil : CalcTheme.softSpring, value: page)
+            .animation(reduceMotion ? nil : CalcTheme.tourSoftSpring, value: page)
 
             VaultIntroPageIndicator(page: $page)
                 .padding(.top, 4)
@@ -52,7 +52,7 @@ struct VaultIntroView: View {
             .frame(minHeight: 44)
             .padding(.horizontal, 24)
             .padding(.bottom, 28)
-            .animation(reduceMotion ? nil : CalcTheme.softSpring, value: isLastPage)
+            .animation(reduceMotion ? nil : CalcTheme.tourSoftSpring, value: isLastPage)
             .accessibilityIdentifier(
                 isLastPage
                     ? CalcAccessibilityID.vaultIntroGetStarted
@@ -90,7 +90,7 @@ struct VaultIntroView: View {
         if reduceMotion {
             page = next
         } else {
-            withAnimation(CalcTheme.softSpring) {
+            withAnimation(CalcTheme.tourSoftSpring) {
                 page = next
             }
         }
