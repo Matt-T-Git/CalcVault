@@ -452,6 +452,7 @@ Cette action est irréversible.";
 "Yes" = "Oui";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Vous pouvez supprimer les originaux dans l’app Fichiers. Tout ce que Calc n’est pas autorisé à modifier doit y être supprimé par vos soins.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Vous pouvez retirer les originaux de la photothèque. iOS vous demandera confirmation.";
+"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "Vous pouvez quitter cet écran. Cet appareil reste éveillé jusqu’à la fin de la sauvegarde. Changer d’app ou le verrouiller interrompt l’envoi, et vous devrez recommencer depuis le début.";
 "Your Vault" = "Votre coffre";
 "Zoom in" = "Zoomer";
 "Zoom out" = "Dézoomer";

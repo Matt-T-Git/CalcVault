@@ -452,6 +452,7 @@ This action cannot be undone." = "محو %@ يحذف نهائيًا كل صور�
 "Yes" = "نعم";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "يمكنك حذف الأصول من تطبيق الملفات. ما لا يُسمح لـ Calc بتعديله عليك حذفه بنفسك هناك.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "يمكنك إزالة الأصول من مكتبة الصور. سيطلب iOS التأكيد.";
+"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "يمكنك مغادرة هذه الشاشة. يبقى هذا الجهاز مستيقظًا حتى ينتهي النسخ الاحتياطي. مغادرة التطبيق أو قفله يوقف الرفع، وستحتاج إلى البدء من جديد من البداية.";
 "Your Vault" = "خزنتك";
 "Zoom in" = "تكبير";
 "Zoom out" = "تصغير";

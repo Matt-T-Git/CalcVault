@@ -452,6 +452,7 @@ Dit kan niet ongedaan worden gemaakt.";
 "Yes" = "Ja";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Je kunt de originelen in de Bestanden-app verwijderen. Wat Calc niet mag wijzigen, moet je daar zelf verwijderen.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Je kunt de originelen uit de Fotobibliotheek verwijderen. iOS vraagt om bevestiging.";
+"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "Je kunt dit scherm verlaten. Dit apparaat blijft wakker tot de back-up klaar is. Als je van app wisselt of het vergrendelt, stopt de upload en moet je helemaal opnieuw beginnen.";
 "Your Vault" = "Je kluis";
 "Zoom in" = "Zoom in";
 "Zoom out" = "Zoom uit";

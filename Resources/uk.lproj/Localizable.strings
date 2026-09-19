@@ -452,6 +452,7 @@ This action cannot be undone." = "Стирання «%@» остаточно в�
 "Yes" = "Так";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Оригінали можна видалити в програмі «Файли». Усе, що Calc не може змінювати, потрібно видалити там самостійно.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Оригінали можна вилучити з медіатеки Фото. iOS попросить підтвердження.";
+"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "Можна вийти з цього екрана. Цей пристрій не засинатиме, доки резервне копіювання не завершиться. Якщо вийти з програми або заблокувати його, вивантаження зупиниться, і доведеться почати знову з початку.";
 "Your Vault" = "Ваше сховище";
 "Zoom in" = "Збільшити";
 "Zoom out" = "Зменшити";

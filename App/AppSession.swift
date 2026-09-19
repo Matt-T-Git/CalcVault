@@ -1,6 +1,7 @@
 import SwiftUI
 import Observation
 import CryptoKit
+import UIKit
 
 @MainActor
 @Observable
@@ -105,7 +106,11 @@ final class AppSession {
         }
         backupStatus.phase = .preparing
         isBusy = true
-        defer { isBusy = false }
+        keepScreenAwakeForBackup()
+        defer {
+            isBusy = false
+            allowScreenSleepAfterBackup()
+        }
 
         var keys: [VaultKind: SymmetricKey] = [:]
         var paths: [VaultKind: VaultPaths] = [:]
@@ -137,7 +142,11 @@ final class AppSession {
         }
         backupStatus.phase = .preparing
         isBusy = true
-        defer { isBusy = false }
+        keepScreenAwakeForBackup()
+        defer {
+            isBusy = false
+            allowScreenSleepAfterBackup()
+        }
 
         var paths: [VaultKind: VaultPaths] = [.primary: VaultPaths(kind: .primary)]
         if decoyConfigured { paths[.decoy] = VaultPaths(kind: .decoy) }
@@ -163,7 +172,11 @@ final class AppSession {
     ) async throws {
         guard !isSetup else { throw SecurityError.destinationVaultNotEmpty }
         isBusy = true
-        defer { isBusy = false }
+        keepScreenAwakeForBackup()
+        defer {
+            isBusy = false
+            allowScreenSleepAfterBackup()
+        }
 
         await CloudRestoreService.shared.attach(status: backupStatus)
         let backup = try await CloudRestoreService.shared.unlock(recoveryKey: recoveryKey)
@@ -466,6 +479,7 @@ final class AppSession {
         systemInteractionDepth = 0
         backgroundedAt = nil
         SecurePasteboard.clear()
+        allowScreenSleepAfterBackup()
 
         // No animation: a cross-fade from the vault to the calculator leaves frames with
         // real content on screen, and those frames can end up in the app-switcher snapshot.
@@ -501,6 +515,16 @@ final class AppSession {
     func testPanicMode() {
         guard isUnlocked, route == .vault else { return }
         Task { await lockNow() }
+    }
+
+    /// Backup and restore read `FileProtectionType.complete` files. If the
+    /// iPhone sleeps, those files become unreadable and the upload stops.
+    private func keepScreenAwakeForBackup() {
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    private func allowScreenSleepAfterBackup() {
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 
     /// Call around system UI we present ourselves (Photos picker, biometric prompt).

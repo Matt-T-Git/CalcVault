@@ -204,6 +204,27 @@ final class VaultArchiveTests: XCTestCase {
         XCTAssertTrue(status.isWaitingToShowProgress)
         XCTAssertEqual(status.fractionComplete, 0)
     }
+
+    @MainActor
+    func testRemainingDescriptionStaysCoarse() {
+        let status = CloudBackupStatus()
+        status.reset(filesTotal: 1, bytesTotal: 1_000)
+        status.phase = .transferring
+        XCTAssertNil(status.remainingDescription(throughputBytesPerSecond: 0))
+        XCTAssertEqual(
+            status.remainingDescription(throughputBytesPerSecond: 20),
+            "About a minute remaining"
+        )
+        status.recordProgress(files: 0, bytes: 100)
+        XCTAssertEqual(
+            status.remainingDescription(throughputBytesPerSecond: 10),
+            "About 2 minutes remaining"
+        )
+        XCTAssertEqual(
+            status.remainingDescription(throughputBytesPerSecond: 0.25),
+            "About an hour remaining"
+        )
+    }
 }
 
 final class BlobPartSplitterTests: XCTestCase {

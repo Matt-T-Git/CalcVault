@@ -520,6 +520,8 @@ This action cannot be undone.";
 "Yes" = "Yes";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "You can remove the originals from the Photos library. iOS will ask you to confirm.";
+"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning.";
+"This iPhone stays awake until restore finishes. Switching away or locking it stops the download." = "This iPhone stays awake until restore finishes. Switching away or locking it stops the download.";
 "Your Vault" = "Your Vault";
 "Your iCloud storage is full. Free up space, then try again." = "Your iCloud storage is full. Free up space, then try again.";
 "Zoom in" = "Zoom in";

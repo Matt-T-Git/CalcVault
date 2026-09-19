@@ -39,14 +39,6 @@ final class VaultTransferCoordinator {
 
     private var transferTask: Task<Void, Never>?
     private var confirmation: CheckedContinuation<Void, Error>?
-    private var startedAt: Date?
-
-    var throughputBytesPerSecond: Double {
-        guard let startedAt, status.bytesDone > 0 else { return 0 }
-        let elapsed = Date().timeIntervalSince(startedAt)
-        guard elapsed > 1 else { return 0 }
-        return Double(status.bytesDone) / elapsed
-    }
 
     var isBusy: Bool {
         switch phase {
@@ -119,7 +111,6 @@ final class VaultTransferCoordinator {
         let pending = confirmation
         confirmation = nil
         phase = .transferring
-        startedAt = Date()
         pending?.resume()
     }
 
@@ -148,7 +139,6 @@ final class VaultTransferCoordinator {
         confirmation = nil
         pairingPayload = nil
         role = nil
-        startedAt = nil
         phase = .idle
     }
 
@@ -163,7 +153,6 @@ final class VaultTransferCoordinator {
         case .handledBySystem:
             // Wi-Fi Aware already showed a system PIN and had it entered.
             phase = .transferring
-            startedAt = Date()
         case .sixDigitCode(let code):
             phase = .awaitingConfirmation(code)
             try await withCheckedThrowingContinuation { continuation in

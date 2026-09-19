@@ -33,12 +33,21 @@ final class CloudBackupStatus {
         }
     }
 
-    var phase: Phase = .idle
+    var phase: Phase = .idle {
+        didSet {
+            if phase == .transferring {
+                markTransferStarted()
+            }
+        }
+    }
     var filesDone = 0
     var filesTotal = 0
     var bytesDone: Int64 = 0
     var bytesTotal: Int64 = 0
     var lastCompletedAt: Date?
+    /// Set when the transfer phase starts so remaining time can use a
+    /// measured bytes-per-second instead of a guess.
+    private var transferStartedAt: Date?
 
     var fractionComplete: Double {
         switch phase {
@@ -54,8 +63,19 @@ final class CloudBackupStatus {
         fractionComplete.formatted(.percent.precision(.fractionLength(0)))
     }
 
+    var throughputBytesPerSecond: Double {
+        guard let transferStartedAt, bytesDone > 0 else { return 0 }
+        let elapsed = Date().timeIntervalSince(transferStartedAt)
+        guard elapsed > 1 else { return 0 }
+        return Double(bytesDone) / elapsed
+    }
+
     /// Deliberately coarse. A precise-looking countdown that keeps changing
     /// reads as broken, so this rounds hard and says "about".
+    var remainingDescription: String? {
+        remainingDescription(throughputBytesPerSecond: throughputBytesPerSecond)
+    }
+
     func remainingDescription(throughputBytesPerSecond: Double) -> String? {
         guard phase == .transferring, throughputBytesPerSecond > 0 else { return nil }
         let remaining = Double(bytesTotal - bytesDone)
@@ -83,9 +103,19 @@ final class CloudBackupStatus {
         self.bytesTotal = bytesTotal
         filesDone = 0
         bytesDone = 0
+        transferStartedAt = nil
+    }
+
+    func markTransferStarted(at date: Date = Date()) {
+        if transferStartedAt == nil {
+            transferStartedAt = date
+        }
     }
 
     func recordProgress(files: Int, bytes: Int64) {
+        if phase == .transferring {
+            markTransferStarted()
+        }
         filesDone += files
         bytesDone += bytes
     }

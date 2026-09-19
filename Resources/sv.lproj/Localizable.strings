@@ -452,6 +452,7 @@ Det går inte att ångra.";
 "Yes" = "Ja";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Du kan radera originalen i appen Filer. Allt som Calc inte får ändra måste du radera där själv.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Du kan ta bort originalen från bildbiblioteket. iOS ber dig att bekräfta.";
+"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "Du kan lämna den här skärmen. Den här enheten hålls vaken tills säkerhetskopieringen är klar. Om du byter app eller låser den avbryts uppladdningen, och du måste börja om från början.";
 "Your Vault" = "Ditt valv";
 "Zoom in" = "Zooma in";
 "Zoom out" = "Zooma ut";

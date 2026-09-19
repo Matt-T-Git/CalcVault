@@ -112,7 +112,7 @@ struct CloudRestoreView: View {
 
     private var downloadingStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            heading("Restoring", "Keep Calc open until this finishes.")
+            heading("Restoring", "This iPhone stays awake until restore finishes. Switching away or locking it stops the download.")
             BackupProgressRow(status: session.backupStatus)
         }
     }

@@ -3,7 +3,6 @@ import SwiftUI
 /// Live progress for a backup, restore, or device transfer.
 struct BackupProgressRow: View {
     let status: CloudBackupStatus
-    var throughputBytesPerSecond: Double = 0
 
     @Environment(\.calcTheme) private var theme
 
@@ -31,9 +30,7 @@ struct BackupProgressRow: View {
                 .font(.callout)
                 .foregroundStyle(theme.primaryText)
 
-            if let remaining = status.remainingDescription(
-                throughputBytesPerSecond: throughputBytesPerSecond
-            ) {
+            if let remaining = status.remainingDescription {
                 Text(remaining)
                     .font(.footnote)
                     .foregroundStyle(theme.vaultSecondary)
@@ -57,6 +54,9 @@ struct BackupProgressRow: View {
     private var accessibilityValue: String {
         if status.isWaitingToShowProgress, !showsDeterminateBar {
             return headline
+        }
+        if let remaining = status.remainingDescription {
+            return "\(status.percentComplete), \(headline), \(remaining)"
         }
         return "\(status.percentComplete), \(headline)"
     }

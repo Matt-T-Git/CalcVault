@@ -46,17 +46,15 @@ struct BackupSettingsView: View {
             } header: {
                 Text("iCloud Backup")
             } footer: {
-                Text(
-                    session.iCloudBackupEnabled
-                        ? "Your files are uploaded already encrypted. Only your recovery key can open them."
-                        : "Your files are encrypted on this device before they are uploaded. Apple can’t read them, and neither can we."
-                )
+                Text(backupExplanation)
             }
             .listRowBackground(theme.vaultCard)
 
-            if session.isBusy || session.backupStatus.phase.isActive {
+            if isBackupRunning {
                 Section {
                     BackupProgressRow(status: session.backupStatus)
+                } footer: {
+                    Text(keepOpenExplanation)
                 }
                 .listRowBackground(theme.vaultCard)
             }
@@ -147,6 +145,24 @@ struct BackupSettingsView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    // MARK: - Copy
+
+    private var isBackupRunning: Bool {
+        session.isBusy || session.backupStatus.phase.isActive
+    }
+
+    private var keepOpenExplanation: String {
+        String(localized: "You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning.")
+    }
+
+    private var backupExplanation: String {
+        let encryption = session.iCloudBackupEnabled
+            ? String(localized: "Your files are uploaded already encrypted. Only your recovery key can open them.")
+            : String(localized: "Your files are fully encrypted on this device before they are uploaded. Apple can’t read them, and neither can we.")
+        guard !isBackupRunning else { return encryption }
+        return "\(encryption)\n\n\(keepOpenExplanation)"
     }
 
     // MARK: - Actions

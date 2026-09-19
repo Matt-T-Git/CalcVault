@@ -452,6 +452,7 @@ Esta ação não pode ser desfeita.";
 "Yes" = "Sim";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Você pode apagar os originais no app Arquivos. O que o Calc não puder alterar precisa ser apagado por você lá.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Você pode remover os originais da biblioteca de Fotos. O iOS pedirá confirmação.";
+"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "Você pode sair desta tela. Este dispositivo permanece ligado até o backup terminar. Sair do app ou bloqueá-lo interrompe o envio, e você precisará começar de novo desde o início.";
 "Your Vault" = "Seu cofre";
 "Zoom in" = "Ampliar";
 "Zoom out" = "Reduzir";

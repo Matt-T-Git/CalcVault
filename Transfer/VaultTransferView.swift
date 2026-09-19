@@ -205,10 +205,7 @@ struct VaultTransferView: View {
                 "Moving your vault",
                 "Keep both iPhones nearby and Calc open."
             )
-            BackupProgressRow(
-                status: coordinator.status,
-                throughputBytesPerSecond: coordinator.throughputBytesPerSecond
-            )
+            BackupProgressRow(status: coordinator.status)
         }
     }
 
