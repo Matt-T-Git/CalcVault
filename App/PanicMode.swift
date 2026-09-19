@@ -44,8 +44,8 @@ enum PanicDestination: String, Codable, CaseIterable, Hashable, Identifiable, Se
 
     var title: String {
         switch self {
-        case .calculator: String(localized: "Calculator decoy")
-        case .safari: String(localized: "Safari / browser")
+        case .calculator: String(localized: "Calculator Decoy")
+        case .safari: String(localized: "Safari / Browser")
         case .maps: String(localized: "Maps")
         case .music: String(localized: "Music")
         case .weather: String(localized: "Weather")

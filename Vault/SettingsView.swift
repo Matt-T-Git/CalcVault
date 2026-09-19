@@ -306,16 +306,32 @@ struct SettingsView: View {
                     }
                     .disabled(!panicModeEnabled)
 
-                    Picker("After panic", selection: $panicDestination) {
-                        ForEach(PanicDestination.allCases) { destination in
-                            HStack(spacing: 8) {
-                                Image(systemName: destination.systemImage)
-                                Text(destination.title)
+                    Menu {
+                        Picker("After panic", selection: $panicDestination) {
+                            ForEach(PanicDestination.allCases) { destination in
+                                HStack(spacing: 4) {
+                                    Image(systemName: destination.systemImage)
+                                    Text(destination.title)
+                                }
+                                .tag(destination)
                             }
-                            .tag(destination)
                         }
+                        .labelsHidden()
+                    } label: {
+                        HStack {
+                            Text("After panic")
+                                .foregroundStyle(theme.primaryText)
+                            Spacer(minLength: 12)
+                            HStack(spacing: 4) {
+                                Image(systemName: panicDestination.systemImage)
+                                    .accessibilityHidden(true)
+                                Text(panicDestination.title)
+                            }
+                            .foregroundStyle(theme.vaultAccent)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    .settingsPickerChrome(theme)
                     .disabled(!panicModeEnabled)
                     .onChange(of: panicDestination) { _, _ in
                         savePanicSettings()
