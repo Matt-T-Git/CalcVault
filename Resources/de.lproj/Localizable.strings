@@ -101,7 +101,7 @@
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Lege eine eigene PIN fest und lege harmlose Inhalte in den Tarn-Tresor. Er teilt niemals Dateien mit dem echten Tresor.";
 "Created" = "Erstellt";
 "Creates the encrypted vault." = "Erstellt den verschlüsselten Tresor.";
-"Crop, rotate, or draw on a photo in Memory.\nInfo lets you change or remove details such as location before you share." = "Zuschneiden, drehen oder zeichnen auf einem Foto in Speicher.\nInfo lässt dich Details wie den Ort ändern oder entfernen, bevor du teilst.";
+"Crop, rotate, or draw on a photo in Memory.\n\nInfo lets you change or remove details such as location before you share." = "Zuschneiden, drehen oder zeichnen auf einem Foto in Speicher.\n\nInfo lässt dich Details wie den Ort ändern oder entfernen, bevor du teilst.";
 "Current code" = "Aktueller Code";
 "Current decoy code" = "Aktueller Tarn-Code";
 "Current item" = "Aktuelles Element";
@@ -192,7 +192,7 @@
 "Hide controls" = "Steuerung ausblenden";
 "Hide from All" = "Aus Alle ausblenden";
 "Hold" = "Halten";
-"Hold AC and enter your code.\nAfter Face ID is on, hold the calculator display.\nVoiceOver uses the Open Memory action on AC." = "Halte AC und gib deinen Code ein.\nIst Face ID an, halte die Taschenrechneranzeige.\nVoiceOver nutzt die Aktion Speicher öffnen auf AC.";
+"Hold AC and enter your code.\n\nAfter Face ID is on, hold the calculator display.\n\nVoiceOver uses the Open Memory action on AC." = "Halte AC und gib deinen Code ein.\n\nIst Face ID an, halte die Taschenrechneranzeige.\n\nVoiceOver nutzt die Aktion Speicher öffnen auf AC.";
 "Hold AC, then choose a code of at least 8 characters." = "Halte AC und wähle einen Code mit mindestens 8 Zeichen.";
 "How long each photo stays on screen. Applies to the current photo too." = "Wie lange jedes Foto sichtbar bleibt. Gilt auch für das aktuelle Foto.";
 "How to open Memory" = "So öffnest du Speicher";
@@ -297,7 +297,7 @@
 "Photos access is off. Open Settings to allow Photos access so you can save items back to your library." = "Der Zugriff auf Fotos ist aus. Öffne Einstellungen, um den Fotos-Zugriff zu erlauben, damit du Elemente zurück in die Mediathek sichern kannst.";
 "Photos moved the originals to Recently Deleted." = "Fotos hat die Originale nach Zuletzt Gelöschtes verschoben.";
 "Photos, videos, and audio play from this button." = "Fotos, Videos und Audio starten über diese Taste.";
-"Photos, videos, audio, and files from the plus menu.\nThey appear in the matching tab." = "Fotos, Videos, Audio und Dateien über das Plus-Menü.\nSie erscheinen im passenden Tab.";
+"Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "Fotos, Videos, Audio und Dateien über das Plus-Menü.\n\nSie erscheinen im passenden Tab.";
 "Pick a destination" = "Ziel wählen";
 "Pink" = "Pink";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Lege das Display nach unten und halte es etwa 1,5 Sekunden so.";
@@ -353,8 +353,8 @@
 "Set Up Decoy Vault" = "Tarn-Tresor einrichten";
 "Set how long photos stay on screen and how fast videos play." = "Lege fest, wie lange Fotos bleiben und wie schnell Videos laufen.";
 "Settings" = "Einstellungen";
-"Settings has Light, Dark, and System.\nApp Color changes buttons and highlights.\nApp Icon is the Home Screen icon, including dark and tinted versions.\nBackgrounds stay the same." = "Einstellungen hat Hell, Dunkel und System.\nApp-Farbe ändert Tasten und Hervorhebungen.\nDas App-Symbol ist das auf dem Home-Bildschirm, inklusive dunkler und getönter Varianten.\nHintergründe bleiben gleich.";
-"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\nTest Panic Mode locks Memory without opening another app." = "Einstellungen bietet Autom. Sperre, Schutz vor Bildschirmaufnahme und einen Tarn-Tresor mit eigenem Code.\nDer Panikmodus kann Schütteln, Schnippen, Face-down oder Umdrehen nutzen und dann Taschenrechner, Safari, Karten, Musik oder Wetter öffnen.\nPanikmodus testen sperrt Speicher, ohne eine andere App zu öffnen.";
+"Settings has Light, Dark, and System.\n\nApp Color changes buttons and highlights.\n\nApp Icon is the Home Screen icon, including dark and tinted versions.\n\nBackgrounds stay the same." = "Einstellungen hat Hell, Dunkel und System.\n\nApp-Farbe ändert Tasten und Hervorhebungen.\n\nDas App-Symbol ist das auf dem Home-Bildschirm, inklusive dunkler und getönter Varianten.\n\nHintergründe bleiben gleich.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\n\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\n\nTest Panic Mode locks Memory without opening another app." = "Einstellungen bietet Autom. Sperre, Schutz vor Bildschirmaufnahme und einen Tarn-Tresor mit eigenem Code.\n\nDer Panikmodus kann Schütteln, Schnippen, Face-down oder Umdrehen nutzen und dann Taschenrechner, Safari, Karten, Musik oder Wetter öffnen.\n\nPanikmodus testen sperrt Speicher, ohne eine andere App zu öffnen.";
 "Shake" = "Schütteln";
 "Share" = "Teilen";
 "Share outside Memory?" = "Außerhalb von Speicher teilen?";
@@ -382,12 +382,12 @@
 "Store Memory" = "Speicher sichern";
 "Stored" = "Gespeichert";
 "Strong" = "Stark";
-"Switch Photos, Videos, Audio, and Files in the tabs.\nFavourites and folders sit above the grid.\nHide from All keeps an item in its folder and out of All." = "Wechsle in den Tabs zwischen Fotos, Videos, Audio und Dateien.\nFavoriten und Ordner sitzen über dem Raster.\nAus „Alle“ ausblenden behält das Element im Ordner, nicht in Alle.";
+"Switch Photos, Videos, Audio, and Files in the tabs.\n\nFavourites and folders sit above the grid.\n\nHide from All keeps an item in its folder and out of All." = "Wechsle in den Tabs zwischen Fotos, Videos, Audio und Dateien.\n\nFavoriten und Ordner sitzen über dem Raster.\n\nAus „Alle“ ausblenden behält das Element im Ordner, nicht in Alle.";
 "System" = "System";
 "Take Photo or Video" = "Foto oder Video aufnehmen";
 "Taken" = "Aufgenommen";
 "Takes a photo or video, imports from Photos or Files, or creates a folder." = "Nimmt ein Foto oder Video auf, importiert aus Fotos oder Dateien oder erstellt einen Ordner.";
-"Tap an item to open it.\nSlideshow plays photos, videos, or audio from the current tab." = "Tippe auf ein Element, um es zu öffnen.\nDie Diashow spielt Fotos, Videos oder Audio aus dem aktuellen Tab.";
+"Tap an item to open it.\n\nSlideshow plays photos, videos, or audio from the current tab." = "Tippe auf ein Element, um es zu öffnen.\n\nDie Diashow spielt Fotos, Videos oder Audio aus dem aktuellen Tab.";
 "Teal" = "Petrol";
 "Test Panic Mode" = "Panikmodus testen";
 "Text" = "Text";
@@ -396,7 +396,7 @@
 "The encrypted copies stay in Memory." = "Die verschlüsselten Kopien bleiben in Speicher.";
 "The encrypted copies will be deleted from Memory." = "Die verschlüsselten Kopien werden aus Speicher gelöscht.";
 "The encrypted copy is deleted from Memory." = "Die verschlüsselte Kopie wird aus Speicher gelöscht.";
-"The lock button returns you to the calculator.\nHold AC and enter your code to come back.\nHold the display if Face ID is on.\nAuto-lock can lock for you." = "Die Sperrtaste bringt dich zurück zum Taschenrechner.\nHalte AC und gib deinen Code ein, um zurückzukommen.\nHalte die Anzeige, wenn Face ID an ist.\nDie automatische Sperre kann für dich sperren.";
+"The lock button returns you to the calculator.\n\nHold AC and enter your code to come back.\n\nHold the display if Face ID is on.\n\nAuto-lock can lock for you." = "Die Sperrtaste bringt dich zurück zum Taschenrechner.\n\nHalte AC und gib deinen Code ein, um zurückzukommen.\n\nHalte die Anzeige, wenn Face ID an ist.\n\nDie automatische Sperre kann für dich sperren.";
 "The real vault is not affected." = "Der echte Tresor bleibt unberührt.";
 "They will no longer be protected by Calc’s encryption." = "Sie sind dann nicht mehr durch die Verschlüsselung von Calc geschützt.";
 "This cannot be undone." = "Das kann nicht rückgängig gemacht werden.";
@@ -413,9 +413,9 @@
 "Title" = "Titel";
 "Touch ID" = "Touch ID";
 "Tour pages" = "Tour-Seiten";
-"Transfer copies Memory straight to a nearby device.\nNothing is uploaded.\nScan, check the 6-digit match, then unlock with the same code." = "Übertragung kopiert Speicher direkt auf ein Gerät in der Nähe.\nNichts wird hochgeladen.\nScannen, die 6-stellige Übereinstimmung prüfen, dann mit demselben Code entsperren.";
+"Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Übertragung kopiert Speicher direkt auf ein Gerät in der Nähe.\n\nNichts wird hochgeladen.\n\nScannen, die 6-stellige Übereinstimmung prüfen, dann mit demselben Code entsperren.";
 "Triggers" = "Auslöser";
-"Turn on backup in Settings.\nFiles upload already encrypted.\nOnly your recovery key can restore them.\nIf a backup is already in iCloud, setup offers restore on this device." = "Schalte Backup in Einstellungen ein.\nDateien werden bereits verschlüsselt hochgeladen.\nNur dein Wiederherstellungsschlüssel kann sie wiederherstellen.\nLiegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Schalte Backup in Einstellungen ein.\n\nDateien werden bereits verschlüsselt hochgeladen.\n\nNur dein Wiederherstellungsschlüssel kann sie wiederherstellen.\n\nLiegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Drehe das Display nach unten und innerhalb von etwa 1,25 Sekunden wieder nach oben.";
 "Type" = "Typ";
 "Unfavourite" = "Favorit entfernen";

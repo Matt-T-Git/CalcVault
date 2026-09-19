@@ -196,7 +196,7 @@
 "Hide controls" = "Сховати елементи керування";
 "Hide from All" = "Приховати з «Усі»";
 "Hold" = "Утримання";
-"Hold AC and enter your code.\nAfter Face ID is on, hold the calculator display.\nVoiceOver uses the Open Memory action on AC." = "Утримуйте AC і введіть код.\nКоли Face ID увімкнено, утримуйте дисплей калькулятора.\nVoiceOver використовує дію «Відкрити Пам’ять» на AC.";
+"Hold AC and enter your code.\n\nAfter Face ID is on, hold the calculator display.\n\nVoiceOver uses the Open Memory action on AC." = "Утримуйте AC і введіть код.\n\nКоли Face ID увімкнено, утримуйте дисплей калькулятора.\n\nVoiceOver використовує дію «Відкрити Пам’ять» на AC.";
 "Hold AC, then choose a code of at least 8 characters." = "Утримуйте AC, потім виберіть код щонайменше з 8 символів.";
 "How long each photo stays on screen. Applies to the current photo too." = "Як довго кожне фото залишається на екрані. Стосується також поточного фото.";
 "How to open Memory" = "Як відкрити Пам’ять";
@@ -301,7 +301,7 @@
 "Photos access is off. Open Settings to allow Photos access so you can save items back to your library." = "Доступ до Фото вимкнено. Відкрийте Параметри, щоб дозволити доступ до Фото й зберігати елементи в медіатеці.";
 "Photos moved the originals to Recently Deleted." = "Фото перемістили оригінали до «Недавно видалені».";
 "Photos, videos, and audio play from this button." = "Фото, відео й аудіо відтворюються з цієї кнопки.";
-"Photos, videos, audio, and files from the plus menu.\nThey appear in the matching tab." = "Фото, відео, аудіо та файли з меню «+».\nВони з’являються у відповідній вкладці.";
+"Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "Фото, відео, аудіо та файли з меню «+».\n\nВони з’являються у відповідній вкладці.";
 "Pick a destination" = "Виберіть місце";
 "Pink" = "Рожевий";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Покладіть пристрій екраном униз і тримайте близько 1,5 секунди.";
@@ -357,9 +357,9 @@
 "Set Up Decoy Vault" = "Налаштувати фіктивне сховище";
 "Set how long photos stay on screen and how fast videos play." = "Налаштуйте, як довго фото залишаються на екрані та з якою швидкістю відтворюється відео.";
 "Settings" = "Параметри";
-"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\nTest Panic Mode locks Memory without opening another app." = "У Параметрах є автоблокування, захист від знімків екрана й фіктивне сховище з окремим кодом.\nРежим паніки може використати струшування, ривок, екраном униз або переворот, а тоді відкрити калькулятор, Safari, Карти, Музику чи Погоду.\nТест режиму паніки блокує Пам’ять без відкриття іншої програми.";
-"Settings has Light, Dark, and System.\nApp Color changes buttons and highlights.\nApp Icon is the Home Screen icon, including dark and tinted versions.\nBackgrounds stay the same." = "У Параметрах є світлий, темний і системний.\nКолір програми змінює кнопки й підсвічування.\nІконка програми — іконка Початкового екрана, зокрема темна й тонована версії.\nТло не змінюється.";
-"Turn on backup in Settings.\nFiles upload already encrypted.\nOnly your recovery key can restore them.\nIf a backup is already in iCloud, setup offers restore on this device." = "Увімкніть резервне копіювання в Параметрах.\nФайли вже зашифровані перед вивантаженням.\nЛише ключ відновлення може їх відновити.\nЯкщо копія вже в iCloud, налаштування пропонує відновлення на цьому пристрої.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\n\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\n\nTest Panic Mode locks Memory without opening another app." = "У Параметрах є автоблокування, захист від знімків екрана й фіктивне сховище з окремим кодом.\n\nРежим паніки може використати струшування, ривок, екраном униз або переворот, а тоді відкрити калькулятор, Safari, Карти, Музику чи Погоду.\n\nТест режиму паніки блокує Пам’ять без відкриття іншої програми.";
+"Settings has Light, Dark, and System.\n\nApp Color changes buttons and highlights.\n\nApp Icon is the Home Screen icon, including dark and tinted versions.\n\nBackgrounds stay the same." = "У Параметрах є світлий, темний і системний.\n\nКолір програми змінює кнопки й підсвічування.\n\nІконка програми — іконка Початкового екрана, зокрема темна й тонована версії.\n\nТло не змінюється.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Увімкніть резервне копіювання в Параметрах.\n\nФайли вже зашифровані перед вивантаженням.\n\nЛише ключ відновлення може їх відновити.\n\nЯкщо копія вже в iCloud, налаштування пропонує відновлення на цьому пристрої.";
 "Shake" = "Струшування";
 "Share" = "Поділитися";
 "Share outside Memory?" = "Надіслати за межі Пам’яті?";
@@ -390,12 +390,12 @@
 "Store Memory" = "Зберегти в Пам’ять";
 "Stored" = "Збережено";
 "Strong" = "Надійний";
-"Switch Photos, Videos, Audio, and Files in the tabs.\nFavourites and folders sit above the grid.\nHide from All keeps an item in its folder and out of All." = "Перемикайте Фото, Відео, Аудіо та Файли у вкладках.\nОбране й папки — над сіткою.\nПриховати з Усіх залишає елемент у папці поза Усіма.";
+"Switch Photos, Videos, Audio, and Files in the tabs.\n\nFavourites and folders sit above the grid.\n\nHide from All keeps an item in its folder and out of All." = "Перемикайте Фото, Відео, Аудіо та Файли у вкладках.\n\nОбране й папки — над сіткою.\n\nПриховати з Усіх залишає елемент у папці поза Усіма.";
 "System" = "Система";
 "Take Photo or Video" = "Зняти фото або відео";
 "Taken" = "Знято";
 "Takes a photo or video, imports from Photos or Files, or creates a folder." = "Знімає фото чи відео, імпортує з Фото або Файлів або створює папку.";
-"Tap an item to open it.\nSlideshow plays photos, videos, or audio from the current tab." = "Торкніться елемента, щоб відкрити.\nСлайд-шоу відтворює фото, відео або аудіо з поточної вкладки.";
+"Tap an item to open it.\n\nSlideshow plays photos, videos, or audio from the current tab." = "Торкніться елемента, щоб відкрити.\n\nСлайд-шоу відтворює фото, відео або аудіо з поточної вкладки.";
 "Teal" = "Бірюзовий";
 "Test Panic Mode" = "Перевірити Режим паніки";
 "Text" = "Текст";
@@ -404,7 +404,7 @@
 "The encrypted copies stay in Memory." = "Зашифровані копії залишаються в Пам’яті.";
 "The encrypted copies will be deleted from Memory." = "Зашифровані копії буде видалено з Пам’яті.";
 "The encrypted copy is deleted from Memory." = "Зашифровану копію видалено з Пам’яті.";
-"The lock button returns you to the calculator.\nHold AC and enter your code to come back.\nHold the display if Face ID is on.\nAuto-lock can lock for you." = "Кнопка блокування повертає до калькулятора.\nУтримуйте AC і введіть код, щоб повернутися.\nУтримуйте дисплей, якщо Face ID увімкнено.\nАвтоблокування може заблокувати за вас.";
+"The lock button returns you to the calculator.\n\nHold AC and enter your code to come back.\n\nHold the display if Face ID is on.\n\nAuto-lock can lock for you." = "Кнопка блокування повертає до калькулятора.\n\nУтримуйте AC і введіть код, щоб повернутися.\n\nУтримуйте дисплей, якщо Face ID увімкнено.\n\nАвтоблокування може заблокувати за вас.";
 "The real vault is not affected." = "Справжнє сховище не змінюється.";
 "They will no longer be protected by Calc’s encryption." = "Їх більше не захищатиме шифрування Calc.";
 "This cannot be undone." = "Цю дію не можна скасувати.";
@@ -482,5 +482,5 @@
 "Edit photos and details" = "Редагування фото й деталей";
 "Encrypted iCloud backup" = "Зашифрована резервна копія iCloud";
 "Move to another device" = "Перенести на інший пристрій";
-"Crop, rotate, or draw on a photo in Memory.\nInfo lets you change or remove details such as location before you share." = "Обрізайте, обертайте або малюйте на фото в Пам’яті.\nІнфо дає змінити або прибрати деталі, як-от розташування, перед поширенням.";
-"Transfer copies Memory straight to a nearby device.\nNothing is uploaded.\nScan, check the 6-digit match, then unlock with the same code." = "Перенесення копіює Пам’ять просто на пристрій поряд.\nНічого не вивантажується.\nПроскануйте, перевірте збіг 6 цифр, потім розблокуйте тим самим кодом.";
+"Crop, rotate, or draw on a photo in Memory.\n\nInfo lets you change or remove details such as location before you share." = "Обрізайте, обертайте або малюйте на фото в Пам’яті.\n\nІнфо дає змінити або прибрати деталі, як-от розташування, перед поширенням.";
+"Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Перенесення копіює Пам’ять просто на пристрій поряд.\n\nНічого не вивантажується.\n\nПроскануйте, перевірте збіг 6 цифр, потім розблокуйте тим самим кодом.";

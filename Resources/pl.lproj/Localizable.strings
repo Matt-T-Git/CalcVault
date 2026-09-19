@@ -196,7 +196,7 @@
 "Hide controls" = "Ukryj sterowanie";
 "Hide from All" = "Ukryj we Wszystkich";
 "Hold" = "Przytrzymaj";
-"Hold AC and enter your code.\nAfter Face ID is on, hold the calculator display.\nVoiceOver uses the Open Memory action on AC." = "Przytrzymaj AC i wprowadź kod.\nGdy Face ID jest włączone, przytrzymaj wyświetlacz kalkulatora.\nVoiceOver używa czynności Otwórz Pamięć na AC.";
+"Hold AC and enter your code.\n\nAfter Face ID is on, hold the calculator display.\n\nVoiceOver uses the Open Memory action on AC." = "Przytrzymaj AC i wprowadź kod.\n\nGdy Face ID jest włączone, przytrzymaj wyświetlacz kalkulatora.\n\nVoiceOver używa czynności Otwórz Pamięć na AC.";
 "Hold AC, then choose a code of at least 8 characters." = "Przytrzymaj AC, potem wybierz kod o długości co najmniej 8 znaków.";
 "How long each photo stays on screen. Applies to the current photo too." = "Jak długo każde zdjęcie pozostaje na ekranie. Dotyczy też bieżącego zdjęcia.";
 "How to open Memory" = "Jak otworzyć Pamięć";
@@ -301,7 +301,7 @@
 "Photos access is off. Open Settings to allow Photos access so you can save items back to your library." = "Dostęp do Zdjęć jest wyłączony. Otwórz Ustawienia i zezwól na dostęp do Zdjęć, aby zapisywać elementy z powrotem w bibliotece.";
 "Photos moved the originals to Recently Deleted." = "Zdjęcia przeniosły oryginały do Ostatnio usuniętych.";
 "Photos, videos, and audio play from this button." = "Zdjęcia, wideo i audio odtwarzają się z tego przycisku.";
-"Photos, videos, audio, and files from the plus menu.\nThey appear in the matching tab." = "Zdjęcia, wideo, audio i pliki z menu plus.\nPojawiają się na odpowiedniej karcie.";
+"Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "Zdjęcia, wideo, audio i pliki z menu plus.\n\nPojawiają się na odpowiedniej karcie.";
 "Pick a destination" = "Wybierz miejsce docelowe";
 "Pink" = "Różowy";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Połóż ekran w dół i przytrzymaj tak przez około 1,5 sekundy.";
@@ -357,9 +357,9 @@
 "Set Up Decoy Vault" = "Skonfiguruj sejf-wabik";
 "Set how long photos stay on screen and how fast videos play." = "Ustaw, jak długo zdjęcia pozostają na ekranie i jak szybko odtwarzają się wideo.";
 "Settings" = "Ustawienia";
-"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\nTest Panic Mode locks Memory without opening another app." = "W Ustawieniach są autoblokada, ochrona przed przechwytywaniem ekranu i sejf-wabik z osobnym kodem.\nTryb paniki może użyć potrząśnięcia, gestu, ekranu w dół lub obrotu, a potem otworzyć kalkulator, Safari, Mapę, Muzykę lub Pogodę.\nTest trybu paniki blokuje Pamięć bez otwierania innej aplikacji.";
-"Settings has Light, Dark, and System.\nApp Color changes buttons and highlights.\nApp Icon is the Home Screen icon, including dark and tinted versions.\nBackgrounds stay the same." = "Ustawienia mają Jasny, Ciemny i System.\nKolor aplikacji zmienia przyciski i podświetlenia.\nIkona aplikacji to ikona na ekranie początkowym, w tym wersje ciemna i przyciemniona.\nTła pozostają bez zmian.";
-"Turn on backup in Settings.\nFiles upload already encrypted.\nOnly your recovery key can restore them.\nIf a backup is already in iCloud, setup offers restore on this device." = "Włącz kopię zapasową w Ustawieniach.\nPliki są wysyłane już zaszyfrowane.\nTylko klucz odzyskiwania może je przywrócić.\nJeśli kopia jest już w iCloud, konfiguracja oferuje przywrócenie na tym urządzeniu.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\n\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\n\nTest Panic Mode locks Memory without opening another app." = "W Ustawieniach są autoblokada, ochrona przed przechwytywaniem ekranu i sejf-wabik z osobnym kodem.\n\nTryb paniki może użyć potrząśnięcia, gestu, ekranu w dół lub obrotu, a potem otworzyć kalkulator, Safari, Mapę, Muzykę lub Pogodę.\n\nTest trybu paniki blokuje Pamięć bez otwierania innej aplikacji.";
+"Settings has Light, Dark, and System.\n\nApp Color changes buttons and highlights.\n\nApp Icon is the Home Screen icon, including dark and tinted versions.\n\nBackgrounds stay the same." = "Ustawienia mają Jasny, Ciemny i System.\n\nKolor aplikacji zmienia przyciski i podświetlenia.\n\nIkona aplikacji to ikona na ekranie początkowym, w tym wersje ciemna i przyciemniona.\n\nTła pozostają bez zmian.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Włącz kopię zapasową w Ustawieniach.\n\nPliki są wysyłane już zaszyfrowane.\n\nTylko klucz odzyskiwania może je przywrócić.\n\nJeśli kopia jest już w iCloud, konfiguracja oferuje przywrócenie na tym urządzeniu.";
 "Shake" = "Potrząśnięcie";
 "Share" = "Udostępnij";
 "Share outside Memory?" = "Udostępnić poza Pamięcią?";
@@ -390,12 +390,12 @@
 "Store Memory" = "Zapisz w pamięci";
 "Stored" = "Zapisano";
 "Strong" = "Silne";
-"Switch Photos, Videos, Audio, and Files in the tabs.\nFavourites and folders sit above the grid.\nHide from All keeps an item in its folder and out of All." = "Przełączaj Zdjęcia, Wideo, Audio i Pliki na kartach.\nUlubione i foldery są nad siatką.\nUkryj ze Wszystkich zostawia element w folderze, poza Wszystkimi.";
+"Switch Photos, Videos, Audio, and Files in the tabs.\n\nFavourites and folders sit above the grid.\n\nHide from All keeps an item in its folder and out of All." = "Przełączaj Zdjęcia, Wideo, Audio i Pliki na kartach.\n\nUlubione i foldery są nad siatką.\n\nUkryj ze Wszystkich zostawia element w folderze, poza Wszystkimi.";
 "System" = "System";
 "Take Photo or Video" = "Zrób zdjęcie lub wideo";
 "Taken" = "Zrobiono";
 "Takes a photo or video, imports from Photos or Files, or creates a folder." = "Robi zdjęcie lub wideo, importuje ze Zdjęć lub Plików albo tworzy folder.";
-"Tap an item to open it.\nSlideshow plays photos, videos, or audio from the current tab." = "Dotknij elementu, aby go otworzyć.\nPokaz slajdów odtwarza zdjęcia, wideo lub audio z bieżącej karty.";
+"Tap an item to open it.\n\nSlideshow plays photos, videos, or audio from the current tab." = "Dotknij elementu, aby go otworzyć.\n\nPokaz slajdów odtwarza zdjęcia, wideo lub audio z bieżącej karty.";
 "Teal" = "Morski";
 "Test Panic Mode" = "Przetestuj Tryb paniki";
 "Text" = "Tekst";
@@ -404,7 +404,7 @@
 "The encrypted copies stay in Memory." = "Zaszyfrowane kopie pozostają w Pamięci.";
 "The encrypted copies will be deleted from Memory." = "Zaszyfrowane kopie zostaną usunięte z Pamięci.";
 "The encrypted copy is deleted from Memory." = "Zaszyfrowana kopia jest usuwana z Pamięci.";
-"The lock button returns you to the calculator.\nHold AC and enter your code to come back.\nHold the display if Face ID is on.\nAuto-lock can lock for you." = "Przycisk blokady wraca do kalkulatora.\nPrzytrzymaj AC i wprowadź kod, aby wrócić.\nPrzytrzymaj wyświetlacz, jeśli Face ID jest włączone.\nAutoblokada może zablokować za Ciebie.";
+"The lock button returns you to the calculator.\n\nHold AC and enter your code to come back.\n\nHold the display if Face ID is on.\n\nAuto-lock can lock for you." = "Przycisk blokady wraca do kalkulatora.\n\nPrzytrzymaj AC i wprowadź kod, aby wrócić.\n\nPrzytrzymaj wyświetlacz, jeśli Face ID jest włączone.\n\nAutoblokada może zablokować za Ciebie.";
 "The real vault is not affected." = "Prawdziwy sejf pozostaje bez zmian.";
 "They will no longer be protected by Calc’s encryption." = "Nie będą już chronione szyfrowaniem Calc.";
 "This cannot be undone." = "Tej czynności nie można cofnąć.";
@@ -482,5 +482,5 @@
 "Edit photos and details" = "Edytuj zdjęcia i szczegóły";
 "Encrypted iCloud backup" = "Szyfrowana kopia iCloud";
 "Move to another device" = "Przenieś na inne urządzenie";
-"Crop, rotate, or draw on a photo in Memory.\nInfo lets you change or remove details such as location before you share." = "Przytnij, obróć lub rysuj na zdjęciu w Pamięci.\nInfo pozwala zmienić lub usunąć szczegóły, takie jak lokalizacja, przed udostępnieniem.";
-"Transfer copies Memory straight to a nearby device.\nNothing is uploaded.\nScan, check the 6-digit match, then unlock with the same code." = "Transfer kopiuje Pamięć bezpośrednio na pobliskie urządzenie.\nNic nie jest wysyłane.\nZeskanuj, sprawdź zgodność 6 cyfr, a następnie odblokuj tym samym kodem.";
+"Crop, rotate, or draw on a photo in Memory.\n\nInfo lets you change or remove details such as location before you share." = "Przytnij, obróć lub rysuj na zdjęciu w Pamięci.\n\nInfo pozwala zmienić lub usunąć szczegóły, takie jak lokalizacja, przed udostępnieniem.";
+"Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Transfer kopiuje Pamięć bezpośrednio na pobliskie urządzenie.\n\nNic nie jest wysyłane.\n\nZeskanuj, sprawdź zgodność 6 cyfr, a następnie odblokuj tym samym kodem.";

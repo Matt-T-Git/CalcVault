@@ -101,7 +101,7 @@
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Créez un code distinct et ajoutez du contenu anodin au coffre leurre. Il ne partage jamais de fichiers avec le vrai coffre.";
 "Created" = "Créé";
 "Creates the encrypted vault." = "Crée le coffre chiffré.";
-"Crop, rotate, or draw on a photo in Memory.\nInfo lets you change or remove details such as location before you share." = "Recadrez, faites pivoter ou dessinez sur une photo dans Mémoire.\nInfo vous permet de modifier ou retirer des détails tels que le lieu avant de partager.";
+"Crop, rotate, or draw on a photo in Memory.\n\nInfo lets you change or remove details such as location before you share." = "Recadrez, faites pivoter ou dessinez sur une photo dans Mémoire.\n\nInfo vous permet de modifier ou retirer des détails tels que le lieu avant de partager.";
 "Current code" = "Code actuel";
 "Current decoy code" = "Code leurre actuel";
 "Current item" = "Élément actuel";
@@ -192,7 +192,7 @@
 "Hide controls" = "Masquer les commandes";
 "Hide from All" = "Masquer dans Tout";
 "Hold" = "Maintenir";
-"Hold AC and enter your code.\nAfter Face ID is on, hold the calculator display.\nVoiceOver uses the Open Memory action on AC." = "Maintenez AC et saisissez votre code.\nUne fois Face ID activé, maintenez l’affichage de la calculatrice.\nVoiceOver utilise l’action Ouvrir Mémoire sur AC.";
+"Hold AC and enter your code.\n\nAfter Face ID is on, hold the calculator display.\n\nVoiceOver uses the Open Memory action on AC." = "Maintenez AC et saisissez votre code.\n\nUne fois Face ID activé, maintenez l’affichage de la calculatrice.\n\nVoiceOver utilise l’action Ouvrir Mémoire sur AC.";
 "Hold AC, then choose a code of at least 8 characters." = "Maintenez AC, puis choisissez un code d’au moins 8 caractères.";
 "How long each photo stays on screen. Applies to the current photo too." = "Durée d’affichage de chaque photo. S’applique aussi à la photo en cours.";
 "How to open Memory" = "Comment ouvrir Mémoire";
@@ -297,7 +297,7 @@
 "Photos access is off. Open Settings to allow Photos access so you can save items back to your library." = "L’accès à Photos est désactivé. Ouvrez Réglages pour autoriser l’accès à Photos afin de renvoyer des éléments dans votre photothèque.";
 "Photos moved the originals to Recently Deleted." = "Photos a déplacé les originaux vers Récemment supprimés.";
 "Photos, videos, and audio play from this button." = "Les photos, vidéos et l’audio se lancent depuis ce bouton.";
-"Photos, videos, audio, and files from the plus menu.\nThey appear in the matching tab." = "Photos, vidéos, audio et fichiers depuis le menu plus.\nIls apparaissent dans l’onglet correspondant.";
+"Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "Photos, vidéos, audio et fichiers depuis le menu plus.\n\nIls apparaissent dans l’onglet correspondant.";
 "Pick a destination" = "Choisir une destination";
 "Pink" = "Rose";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Placez l’écran face contre le support et gardez-le ainsi environ 1,5 seconde.";
@@ -353,8 +353,8 @@
 "Set Up Decoy Vault" = "Configurer le coffre leurre";
 "Set how long photos stay on screen and how fast videos play." = "Réglez la durée des photos et la vitesse des vidéos.";
 "Settings" = "Réglages";
-"Settings has Light, Dark, and System.\nApp Color changes buttons and highlights.\nApp Icon is the Home Screen icon, including dark and tinted versions.\nBackgrounds stay the same." = "Réglages propose Clair, Sombre et Système.\nCouleur de l’app change les boutons et les surbrillances.\nL’icône de l’app est celle de l’écran d’accueil, y compris les versions sombre et teintée.\nLes fonds restent identiques.";
-"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\nTest Panic Mode locks Memory without opening another app." = "Réglages propose le verrouillage auto, la protection contre la capture et un coffre leurre avec un code distinct.\nLe mode panique peut utiliser une secousse, un geste vif, face vers le bas ou un retournement, puis ouvrir la calculatrice, Safari, Plans, Musique ou Météo.\nTester le mode panique verrouille Mémoire sans ouvrir une autre app.";
+"Settings has Light, Dark, and System.\n\nApp Color changes buttons and highlights.\n\nApp Icon is the Home Screen icon, including dark and tinted versions.\n\nBackgrounds stay the same." = "Réglages propose Clair, Sombre et Système.\n\nCouleur de l’app change les boutons et les surbrillances.\n\nL’icône de l’app est celle de l’écran d’accueil, y compris les versions sombre et teintée.\n\nLes fonds restent identiques.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\n\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\n\nTest Panic Mode locks Memory without opening another app." = "Réglages propose le verrouillage auto, la protection contre la capture et un coffre leurre avec un code distinct.\n\nLe mode panique peut utiliser une secousse, un geste vif, face vers le bas ou un retournement, puis ouvrir la calculatrice, Safari, Plans, Musique ou Météo.\n\nTester le mode panique verrouille Mémoire sans ouvrir une autre app.";
 "Shake" = "Secouer";
 "Share" = "Partager";
 "Share outside Memory?" = "Partager hors de Mémoire ?";
@@ -382,12 +382,12 @@
 "Store Memory" = "Stocker Mémoire";
 "Stored" = "Stocké";
 "Strong" = "Robuste";
-"Switch Photos, Videos, Audio, and Files in the tabs.\nFavourites and folders sit above the grid.\nHide from All keeps an item in its folder and out of All." = "Passez de Photos, Vidéos, Audio et Fichiers dans les onglets.\nLes favoris et dossiers sont au-dessus de la grille.\nMasquer de Tous garde l’élément dans son dossier, hors de Tous.";
+"Switch Photos, Videos, Audio, and Files in the tabs.\n\nFavourites and folders sit above the grid.\n\nHide from All keeps an item in its folder and out of All." = "Passez de Photos, Vidéos, Audio et Fichiers dans les onglets.\n\nLes favoris et dossiers sont au-dessus de la grille.\n\nMasquer de Tous garde l’élément dans son dossier, hors de Tous.";
 "System" = "Système";
 "Take Photo or Video" = "Prendre une photo ou une vidéo";
 "Taken" = "Prise le";
 "Takes a photo or video, imports from Photos or Files, or creates a folder." = "Prend une photo ou une vidéo, importe depuis Photos ou Fichiers, ou crée un dossier.";
-"Tap an item to open it.\nSlideshow plays photos, videos, or audio from the current tab." = "Touchez un élément pour l’ouvrir.\nLe diaporama lit photos, vidéos ou audio de l’onglet actuel.";
+"Tap an item to open it.\n\nSlideshow plays photos, videos, or audio from the current tab." = "Touchez un élément pour l’ouvrir.\n\nLe diaporama lit photos, vidéos ou audio de l’onglet actuel.";
 "Teal" = "Sarcelle";
 "Test Panic Mode" = "Tester le mode panique";
 "Text" = "Texte";
@@ -396,7 +396,7 @@
 "The encrypted copies stay in Memory." = "Les copies chiffrées restent dans Mémoire.";
 "The encrypted copies will be deleted from Memory." = "Les copies chiffrées seront supprimées de Mémoire.";
 "The encrypted copy is deleted from Memory." = "La copie chiffrée est supprimée de Mémoire.";
-"The lock button returns you to the calculator.\nHold AC and enter your code to come back.\nHold the display if Face ID is on.\nAuto-lock can lock for you." = "Le bouton de verrouillage vous ramène à la calculatrice.\nMaintenez AC et saisissez votre code pour revenir.\nMaintenez l’affichage si Face ID est activé.\nLe verrouillage auto peut verrouiller pour vous.";
+"The lock button returns you to the calculator.\n\nHold AC and enter your code to come back.\n\nHold the display if Face ID is on.\n\nAuto-lock can lock for you." = "Le bouton de verrouillage vous ramène à la calculatrice.\n\nMaintenez AC et saisissez votre code pour revenir.\n\nMaintenez l’affichage si Face ID est activé.\n\nLe verrouillage auto peut verrouiller pour vous.";
 "The real vault is not affected." = "Le vrai coffre n’est pas concerné.";
 "They will no longer be protected by Calc’s encryption." = "Ils ne seront plus protégés par le chiffrement de Calc.";
 "This cannot be undone." = "Cette action est irréversible.";
@@ -413,9 +413,9 @@
 "Title" = "Titre";
 "Touch ID" = "Touch ID";
 "Tour pages" = "Pages de la visite";
-"Transfer copies Memory straight to a nearby device.\nNothing is uploaded.\nScan, check the 6-digit match, then unlock with the same code." = "Transfert copie Mémoire directement vers un appareil à proximité.\nRien n’est envoyé.\nScannez, vérifiez la correspondance à 6 chiffres, puis déverrouillez avec le même code.";
+"Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Transfert copie Mémoire directement vers un appareil à proximité.\n\nRien n’est envoyé.\n\nScannez, vérifiez la correspondance à 6 chiffres, puis déverrouillez avec le même code.";
 "Triggers" = "Déclencheurs";
-"Turn on backup in Settings.\nFiles upload already encrypted.\nOnly your recovery key can restore them.\nIf a backup is already in iCloud, setup offers restore on this device." = "Activez la sauvegarde dans Réglages.\nLes fichiers sont envoyés déjà chiffrés.\nSeule votre clé de récupération peut les restaurer.\nSi une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Activez la sauvegarde dans Réglages.\n\nLes fichiers sont envoyés déjà chiffrés.\n\nSeule votre clé de récupération peut les restaurer.\n\nSi une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Tournez l’écran face vers le bas, puis face vers le haut en environ 1,25 seconde.";
 "Type" = "Type";
 "Unfavourite" = "Retirer des favoris";
