@@ -30,6 +30,9 @@ final class LocalizationTests: XCTestCase {
         XCTAssertTrue(SecurityError.iCloudRestricted.localizedDescription.contains("restricted"))
         XCTAssertTrue(SecurityError.iCloudTemporarilyUnavailable.localizedDescription.contains("temporarily"))
         XCTAssertTrue(SecurityError.iCloudUnreachable.localizedDescription.contains("connection"))
+        let storage = SecurityError.insufficientStorage(neededBytes: 12_400_000_000).localizedDescription
+        XCTAssertTrue(storage.contains("Free at least"), storage)
+        XCTAssertTrue(storage.contains("iPhone") || storage.contains("iPad"), storage)
     }
 
     func testEnumTitlesAreLocalized() {

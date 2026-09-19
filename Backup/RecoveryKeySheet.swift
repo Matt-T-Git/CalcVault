@@ -73,7 +73,7 @@ struct RecoveryKeySheet: View {
 
             bulletPoint(
                 "lock.icloud",
-                "Your recovery key never leaves this iPhone and is never sent to iCloud."
+                "Your recovery key never leaves this \(CurrentDevice.name) and is never sent to iCloud."
             )
             bulletPoint(
                 "eye",

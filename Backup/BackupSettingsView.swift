@@ -46,7 +46,7 @@ struct BackupSettingsView: View {
             } header: {
                 Text("iCloud Backup")
             } footer: {
-                Text(backupExplanation)
+                backupExplanation
             }
             .listRowBackground(theme.vaultCard)
 
@@ -84,7 +84,7 @@ struct BackupSettingsView: View {
                     }
                     .disabled(session.isBusy)
                 } footer: {
-                    Text("This deletes the backup from iCloud. The files on this iPhone are not touched.")
+                    Text("This deletes the backup from iCloud. The files on this \(CurrentDevice.name) are not touched.")
                 }
                 .listRowBackground(theme.vaultCard)
             }
@@ -108,7 +108,7 @@ struct BackupSettingsView: View {
                     title: String(localized: "Turn off backup?"),
                     confirmTitle: String(localized: "Turn Off"),
                     message: {
-                        Text("The encrypted copy in iCloud will be deleted. Your files stay on this iPhone.")
+                        Text("The encrypted copy in iCloud will be deleted. Your files stay on this \(CurrentDevice.name).")
                     },
                     onCancel: { showTurnOffConfirm = false },
                     onConfirm: {
@@ -157,12 +157,21 @@ struct BackupSettingsView: View {
         String(localized: "You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning.")
     }
 
-    private var backupExplanation: String {
-        let encryption = session.iCloudBackupEnabled
-            ? String(localized: "Your files are uploaded already encrypted. Only your recovery key can open them.")
-            : String(localized: "Your files are fully encrypted on this device before they are uploaded. Apple can’t read them, and neither can we.")
-        guard !isBackupRunning else { return encryption }
-        return "\(encryption)\n\n\(keepOpenExplanation)"
+    private var encryptionExplanation: String.LocalizationValue {
+        if session.iCloudBackupEnabled {
+            "Your files are already backed up and fully encrypted. Apple can’t read them, and neither can we. **Only your recovery key can open them.**"
+        } else {
+            "Your files are fully encrypted on this device before they are uploaded. Apple can’t read them, and neither can we."
+        }
+    }
+
+    private var backupExplanation: Text {
+        var text = AttributedString(localized: encryptionExplanation)
+        if !isBackupRunning {
+            text.append(AttributedString("\n\n"))
+            text.append(AttributedString(keepOpenExplanation))
+        }
+        return Text(text)
     }
 
     // MARK: - Actions

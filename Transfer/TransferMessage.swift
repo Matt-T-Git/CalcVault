@@ -18,7 +18,9 @@ enum TransferMessage: Sendable {
     case acknowledge(Acknowledge)
     case cancel(Cancel)
 
-    static let protocolVersion = 1
+    /// v2 adds mid-file window acknowledgements so the sender cannot fill
+    /// the receiver's Network.framework buffer up to the jetsam limit.
+    static let protocolVersion = 2
 
     // MARK: - Payloads
 
@@ -61,6 +63,8 @@ enum TransferMessage: Sendable {
     struct Acknowledge: Codable, Sendable {
         enum Stage: String, Codable, Sendable {
             case ready
+            /// Receiver has written the current flow-control window to disk.
+            case window
             case fileStored
             case verified
         }
@@ -85,6 +89,10 @@ enum TransferMessage: Sendable {
         case cancel = 8
     }
 
+    static func isFileChunk(tag: UInt8) -> Bool {
+        tag == Tag.fileChunk.rawValue
+    }
+
     func encoded() throws -> Data {
         let encoder = JSONEncoder()
         switch self {
@@ -101,7 +109,7 @@ enum TransferMessage: Sendable {
 
     static func decoded(from frame: Data) throws -> TransferMessage {
         guard let first = frame.first, let tag = Tag(rawValue: first) else {
-            throw SecurityError.transferFailed("Unrecognised message from the other iPhone.")
+            throw SecurityError.transferFailed(String(localized: "Unrecognised message from the other device."))
         }
         let body = frame.dropFirst()
         let decoder = JSONDecoder()
@@ -126,7 +134,7 @@ enum TransferMessage: Sendable {
                 return .cancel(try decoder.decode(Cancel.self, from: body))
             }
         } catch is DecodingError {
-            throw SecurityError.transferFailed("Damaged message from the other iPhone.")
+            throw SecurityError.transferFailed(String(localized: "Damaged message from the other device."))
         }
     }
 

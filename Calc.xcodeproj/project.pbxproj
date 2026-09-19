@@ -74,6 +74,9 @@
 		7200A40D84C5BACE5A90FA1E /* Localizable.stringsdict in Resources */ = {isa = PBXBuildFile; fileRef = EA13071C5AE4852AF529364F /* Localizable.stringsdict */; };
 		75766F7FB243F848A2CE960D /* ImageEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB740F6A0D3E909582B70BD /* ImageEditView.swift */; };
 		7673AC5B5FE7A73B40296C79 /* CalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23471D70DEA26E06CDE75D3B /* CalculatorView.swift */; };
+		7BC61A2F305EA43F009C8B62 /* CurrentDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */; };
+		7BC61A31305EA441009C8B62 /* TransferStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A30305EA441009C8B62 /* TransferStorage.swift */; };
+		7BC61A33305EA442009C8B62 /* TransferStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A32305EA442009C8B62 /* TransferStorageTests.swift */; };
 		7E8F0EA1A31C838A5AA56677 /* CryptoEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */; };
 		814AB8F8E4E6A939A23C0DAD /* PanicMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81CF64D513AC2178A858CBF /* PanicMode.swift */; };
 		83114CA9730BEE33BE1143ED /* BlobPartSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0CC2ED1046A81E05E0EC7BD /* BlobPartSplitter.swift */; };
@@ -237,6 +240,9 @@
 		76726999ADFD7BCABDA5E1DF /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		77745BE61E40212717BD86CF /* VaultIntroSecurityScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroSecurityScene.swift; sourceTree = "<group>"; };
 		7958882ADDFD12A13D18E0B8 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentDevice.swift; sourceTree = "<group>"; };
+		7BC61A30305EA441009C8B62 /* TransferStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferStorage.swift; sourceTree = "<group>"; };
+		7BC61A32305EA442009C8B62 /* TransferStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferStorageTests.swift; sourceTree = "<group>"; };
 		7BE106D144BEC1DAD3249BAC /* VaultIntroVaultScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroVaultScene.swift; sourceTree = "<group>"; };
 		7EE2041DFC06A24DE6F5CF62 /* VaultArchiveEnumerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultArchiveEnumerator.swift; sourceTree = "<group>"; };
 		82233E0EAABF06F1280386F8 /* VaultTransferCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTransferCoordinator.swift; sourceTree = "<group>"; };
@@ -360,6 +366,7 @@
 				1BC6A99EDF916FCF95285E07 /* VaultIntroTests.swift */,
 				65827D403ABBCEC9C30E5DA4 /* VaultMediaTypeTests.swift */,
 				30CCDFD3D702B8DB86ABC678 /* VaultTipTests.swift */,
+				7BC61A32305EA442009C8B62 /* TransferStorageTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -447,6 +454,7 @@
 				82233E0EAABF06F1280386F8 /* VaultTransferCoordinator.swift */,
 				CB7B182F00E36ECE11E941F6 /* VaultTransferView.swift */,
 				FDD2FBA786432A8259DAD683 /* WiFiAwareTransport.swift */,
+				7BC61A30305EA441009C8B62 /* TransferStorage.swift */,
 			);
 			path = Transfer;
 			sourceTree = "<group>";
@@ -486,6 +494,7 @@
 				A81CF64D513AC2178A858CBF /* PanicMode.swift */,
 				93E9981483A75C26C30B1FD5 /* RootView.swift */,
 				6BEF060962902FC734854857 /* SnapshotShield.swift */,
+				7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -711,6 +720,7 @@
 				889AA53912F8DC0CA8BEE837 /* VaultCodeTests.swift in Sources */,
 				D5145CC57EFF5C6E98D6C871 /* VaultIntroTests.swift in Sources */,
 				2C696BC4998A78F2430BDD6A /* VaultMediaTypeTests.swift in Sources */,
+				7BC61A33305EA442009C8B62 /* TransferStorageTests.swift in Sources */,
 				D5E14F803955B4596A37CED7 /* VaultTipTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -742,6 +752,7 @@
 				7673AC5B5FE7A73B40296C79 /* CalculatorView.swift in Sources */,
 				2207F01000DF55A5BDBDCD67 /* CameraCaptureView.swift in Sources */,
 				FB450BC498E664F7EC9E398C /* CiphertextDigest.swift in Sources */,
+				7BC61A2F305EA43F009C8B62 /* CurrentDevice.swift in Sources */,
 				458FCB26724DF0E56F295DC4 /* CloudBackupSchema.swift in Sources */,
 				534A26B22603EF826F5AC124 /* CloudBackupService.swift in Sources */,
 				5A4E504D1A1E662D05519C45 /* CloudBackupStaging.swift in Sources */,
@@ -762,6 +773,7 @@
 				57E861CCF4ACF75E25EA9C76 /* ImageMetadata.swift in Sources */,
 				0977D62C77BF8A423833A34E /* ImageMetadataWriter.swift in Sources */,
 				6443E5489F42E5D4B0605B71 /* ImportedFileDeleter.swift in Sources */,
+				7BC61A31305EA441009C8B62 /* TransferStorage.swift in Sources */,
 				9D73C920F3889D893BBF8FF7 /* InterfaceStyleBridge.swift in Sources */,
 				F488CC16517C75282DBB6F9F /* KeychainStore.swift in Sources */,
 				5EB56D426EC1FDC3F33650CE /* L10n.swift in Sources */,
@@ -979,7 +991,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos and videos directly into calculator memory";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your calculator memory";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Find your other iPhone to move calculator memory across";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Find your other device to move calculator memory across";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record audio with videos saved to calculator memory";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save items from calculator memory";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Import photos and videos into calculator memory";
@@ -1098,7 +1110,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos and videos directly into calculator memory";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your calculator memory";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Find your other iPhone to move calculator memory across";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Find your other device to move calculator memory across";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record audio with videos saved to calculator memory";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save items from calculator memory";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Import photos and videos into calculator memory";

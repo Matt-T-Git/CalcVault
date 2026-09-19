@@ -54,6 +54,9 @@ final class NetworkConnectionTransport<Stack: StreamProtocol>: PeerTransport, @u
     }
 
     func receive(exactly count: Int) async throws -> Data {
+        guard count >= 0, count <= TransferFraming.maximumFrameByteSize else {
+            throw TransferFraming.oversizedFrameError
+        }
         let message = try await connection.receive(exactly: count)
         return message.content
     }
@@ -71,7 +74,7 @@ struct WiFiAwarePublisherProvider: PeerTransportProvider {
     ) async throws -> T {
         guard let service = WiFiAwareService.publishable else {
             throw SecurityError.pairingFailed(
-                String(localized: "This iPhone doesn’t support Wi-Fi Aware transfers.")
+                String(localized: "This \(CurrentDevice.name) doesn’t support Wi-Fi Aware transfers.")
             )
         }
 

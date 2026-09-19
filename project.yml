@@ -33,7 +33,7 @@ settings:
     INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Save items from calculator memory"
     INFOPLIST_KEY_NSCameraUsageDescription: "Take photos and videos directly into calculator memory"
     INFOPLIST_KEY_NSMicrophoneUsageDescription: "Record audio with videos saved to calculator memory"
-    INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Find your other iPhone to move calculator memory across"
+    INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Find your other device to move calculator memory across"
     CODE_SIGN_STYLE: Automatic
     ENABLE_PREVIEWS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: NO

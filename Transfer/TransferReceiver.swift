@@ -1,10 +1,11 @@
 import Foundation
+import System
 
-/// Receives both vaults from the sending iPhone.
+/// Receives both vaults from the sending device.
 ///
 /// Everything lands in a staging directory first. The real vault locations
 /// are only written once the full manifest has been verified, so an
-/// interrupted transfer leaves this iPhone exactly as it was rather than
+/// interrupted transfer leaves this device exactly as it was rather than
 /// half-populated and appearing usable.
 actor TransferReceiver {
     private let transport: any PeerTransport
@@ -34,18 +35,83 @@ actor TransferReceiver {
         defer { try? FileManager.default.removeItem(at: staging) }
 
         var currentEntry: VaultArchiveEntry?
-        var currentHandle: FileHandle?
+        var currentFile: FileDescriptor?
+        var bytesWritten: Int64 = 0
+        var unsyncedBytes: Int64 = 0
+        var unpublishedProgress: Int64 = 0
+        var unackedBytes: Int64 = 0
 
         func closeCurrent() {
-            try? currentHandle?.close()
-            currentHandle = nil
+            if let file = currentFile {
+                try? FileChunkReader.synchronize(file)
+                try? file.close()
+            }
+            currentFile = nil
             currentEntry = nil
+            bytesWritten = 0
+            unsyncedBytes = 0
+            unackedBytes = 0
         }
         defer { closeCurrent() }
 
         while true {
             try Task.checkCancellation()
-            let message = try TransferMessage.decoded(from: try await transport.receiveFrame())
+            let header = try await transport.receive(exactly: TransferFraming.headerByteCount)
+            let length = try TransferFraming.length(fromHeader: header)
+            guard length > 0 else { continue }
+            let tagData = try await transport.receive(exactly: 1)
+            let bodyLength = length - 1
+            guard bodyLength >= 0, let tag = tagData.first else {
+                throw TransferFraming.oversizedFrameError
+            }
+
+            // File bytes never become one `Data`. A 1.48 GB video sent as a
+            // single frame is what crashed the receiving iPad.
+            if TransferMessage.isFileChunk(tag: tag) {
+                guard let file = currentFile, let entry = currentEntry else {
+                    throw SecurityError.transferFailed(
+                        String(localized: "Received file data out of order.")
+                    )
+                }
+                let remaining = entry.byteSize - bytesWritten
+                guard remaining >= 0, Int64(bodyLength) <= remaining else {
+                    throw TransferFraming.oversizedFrameError
+                }
+                var left = bodyLength
+                while left > 0 {
+                    try Task.checkCancellation()
+                    let count = min(left, TransferFraming.streamReadByteSize)
+                    let piece = try await transport.receive(exactly: count)
+                    try FileChunkReader.write(piece, to: file)
+                    left -= count
+                    bytesWritten += Int64(count)
+                    unpublishedProgress += Int64(count)
+                    unsyncedBytes += Int64(count)
+                    if unsyncedBytes >= Int64(TransferFraming.syncEveryByteSize) {
+                        try FileChunkReader.synchronize(file)
+                        unsyncedBytes = 0
+                    }
+                    if unpublishedProgress >= Int64(TransferFraming.progressPublishByteSize) {
+                        let delta = unpublishedProgress
+                        unpublishedProgress = 0
+                        await status?.recordProgress(files: 0, bytes: delta)
+                    }
+                    unackedBytes += Int64(count)
+                    if unackedBytes >= Int64(TransferFraming.flowControlWindowByteSize) {
+                        try await write(.acknowledge(.init(stage: .window, entryID: entry.id)))
+                        unackedBytes = 0
+                    }
+                }
+                continue
+            }
+
+            guard length <= TransferFraming.maximumFrameByteSize else {
+                throw TransferFraming.oversizedFrameError
+            }
+            let body = bodyLength == 0
+                ? Data()
+                : try await transport.receive(exactly: bodyLength)
+            let message = try TransferMessage.decoded(from: tagData + body)
 
             switch message {
             case .start(let start):
@@ -58,19 +124,15 @@ actor TransferReceiver {
             case .fileStart(let fileStart):
                 closeCurrent()
                 currentEntry = fileStart.entry
-                currentHandle = try makeFile(
+                currentFile = try makeFile(
                     for: fileStart.entry,
                     in: staging
                 )
 
-            case .fileChunk(let data):
-                guard let handle = currentHandle else {
-                    throw SecurityError.transferFailed(
-                        String(localized: "Received file data out of order.")
-                    )
-                }
-                try handle.write(contentsOf: data)
-                await status?.recordProgress(files: 0, bytes: Int64(data.count))
+            case .fileChunk:
+                throw SecurityError.transferFailed(
+                    String(localized: "Received file data out of order.")
+                )
 
             case .fileComplete(let complete):
                 guard let entry = currentEntry, entry.id == complete.entryID else {
@@ -78,14 +140,24 @@ actor TransferReceiver {
                         String(localized: "Received file data out of order.")
                     )
                 }
-                try currentHandle?.synchronize()
-                closeCurrent()
+                let fileDelta = unpublishedProgress
+                unpublishedProgress = 0
                 await status?.recordProgress(
                     files: entry.role == .blob ? 1 : 0,
-                    bytes: 0
+                    bytes: fileDelta
                 )
+                if let file = currentFile {
+                    try FileChunkReader.synchronize(file)
+                }
+                try await write(.acknowledge(.init(stage: .fileStored, entryID: complete.entryID)))
+                closeCurrent()
 
             case .transferComplete(let complete):
+                let leftover = unpublishedProgress
+                unpublishedProgress = 0
+                if leftover > 0 {
+                    await status?.recordProgress(files: 0, bytes: leftover)
+                }
                 closeCurrent()
                 try await finish(complete, staging: staging)
                 return keyMaterial[.primary]?.biometricsWereEnabled ?? false
@@ -112,8 +184,8 @@ actor TransferReceiver {
                 throw SecurityError.destinationVaultNotEmpty
             }
         }
-        guard hasRoomFor(start.manifest.totalByteSize) else {
-            throw SecurityError.insufficientStorage
+        if let needed = spaceShortfall(for: start.manifest.totalByteSize) {
+            throw SecurityError.insufficientStorage(neededBytes: needed)
         }
 
         expected = start.manifest
@@ -217,7 +289,7 @@ actor TransferReceiver {
         )
     }
 
-    private func makeFile(for entry: VaultArchiveEntry, in staging: URL) throws -> FileHandle {
+    private func makeFile(for entry: VaultArchiveEntry, in staging: URL) throws -> FileDescriptor {
         let url = stagedURL(for: entry, in: staging)
         let fm = FileManager.default
         if fm.fileExists(atPath: url.path) { try fm.removeItem(at: url) }
@@ -230,7 +302,7 @@ actor TransferReceiver {
                 String(localized: "Couldn’t save the incoming file.")
             )
         }
-        return try FileHandle(forWritingTo: url)
+        return try FileChunkReader.openForWriting(url)
     }
 
     private func move(from source: URL, to destination: URL) throws {
@@ -249,14 +321,14 @@ actor TransferReceiver {
         )
     }
 
-    private func hasRoomFor(_ byteSize: Int64) -> Bool {
+    /// `nil` when there is room, or when free space cannot be read.
+    private func spaceShortfall(for byteSize: Int64) -> Int64? {
         guard let values = try? CloudBackupStaging.root.resourceValues(
             forKeys: [.volumeAvailableCapacityForImportantUsageKey]
         ), let available = values.volumeAvailableCapacityForImportantUsage else {
-            return true
+            return nil
         }
-        // Staging plus the installed copy briefly coexist, so require headroom.
-        return available > byteSize + (byteSize / 10)
+        return TransferStorage.bytesToFree(payload: byteSize, available: available)
     }
 
     // MARK: - Plumbing

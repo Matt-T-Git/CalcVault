@@ -134,11 +134,11 @@ struct SetupView: View {
                     .accessibilityIdentifier("setup.restore")
                     .accessibilityHint("Rebuilds Memory from an encrypted backup using your recovery key.")
 
-                    Button("Transfer from your old iPhone") {
+                    Button("Transfer from your old device") {
                         showTransfer = true
                     }
                     .accessibilityIdentifier("setup.transfer")
-                    .accessibilityHint("Copies Memory directly from another iPhone nearby.")
+                    .accessibilityHint("Copies Memory directly from another device nearby.")
                 }
                 .font(.callout)
                 .foregroundStyle(theme.vaultSecondary)

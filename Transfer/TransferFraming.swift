@@ -9,26 +9,51 @@ import Foundation
 enum TransferFraming {
     static let headerByteCount = 4
 
-    /// A peer claiming a frame larger than this is malfunctioning or hostile;
-    /// either way the allocation must not be attempted.
+    /// Control messages (JSON) must fit in memory. File bytes are streamed
+    /// and may use a larger on-wire length without assembling the frame.
     static let maximumFrameByteSize = 8 * 1024 * 1024
+
+    /// How many file bytes to pull from the socket at once.
+    static let streamReadByteSize = 16 * 1024
+
+    /// Flush dirty pages this often so jetsam does not charge the process
+    /// for a whole video sitting in the write cache.
+    static let syncEveryByteSize = 8 * 1024 * 1024
+
+    static let progressPublishByteSize = 512 * 1024
+
+    /// Bytes the sender may have in flight before it must wait. Without this
+    /// the iPad's Network.framework receive buffer grows until jetsam
+    /// (1850 MB on the device that died).
+    static let flowControlWindowByteSize = 1024 * 1024
+
+    static var oversizedFrameError: SecurityError {
+        .transferFailed(
+            String(localized: "The transfer was interrupted. Start again from the beginning.")
+        )
+    }
 
     static func header(forPayloadCount count: Int) throws -> Data {
         guard count >= 0, count <= maximumFrameByteSize else {
-            throw SecurityError.transferFailed("Frame too large to send.")
+            throw oversizedFrameError
         }
         var bigEndian = UInt32(count).bigEndian
         return withUnsafeBytes(of: &bigEndian) { Data($0) }
     }
 
-    static func payloadCount(fromHeader header: Data) throws -> Int {
+    /// Parsed length with no cap. File chunks use this so a whole-file frame
+    /// can be streamed instead of allocated.
+    static func length(fromHeader header: Data) throws -> Int {
         guard header.count == headerByteCount else {
             throw SecurityError.transferFailed("Truncated frame header.")
         }
-        let value = header.reduce(UInt32.zero) { ($0 << 8) | UInt32($1) }
-        let count = Int(value)
+        return Int(header.reduce(UInt32.zero) { ($0 << 8) | UInt32($1) })
+    }
+
+    static func payloadCount(fromHeader header: Data) throws -> Int {
+        let count = try length(fromHeader: header)
         guard count <= maximumFrameByteSize else {
-            throw SecurityError.transferFailed("Frame exceeds the size limit.")
+            throw oversizedFrameError
         }
         return count
     }

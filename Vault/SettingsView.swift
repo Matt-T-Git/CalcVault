@@ -144,7 +144,7 @@ struct SettingsView: View {
                         Button {
                             showTransfer = true
                         } label: {
-                            Label("Transfer to New iPhone", systemImage: "iphone.and.arrow.forward")
+                            Label("Transfer to a New Device", systemImage: CurrentDevice.transferSymbolName)
                         }
                         .accessibilityIdentifier("settings.transfer")
                     } header: {

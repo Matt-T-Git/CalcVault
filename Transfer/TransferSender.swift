@@ -15,9 +15,9 @@ actor TransferSender {
     private let pathsByKind: [VaultKind: VaultPaths]
     private let status: CloudBackupStatus?
 
-    /// Comfortably under `TransferFraming.maximumFrameByteSize`, and matches
-    /// the chunk size `CryptoEngine` uses for large files.
-    private let chunkByteSize = 1024 * 1024
+    /// Small enough that a framed chunk is a couple of TLS records, not a
+    /// megabyte-sized `Data` sitting on both devices.
+    private let chunkByteSize = 64 * 1024
 
     init(
         transport: any PeerTransport,
@@ -107,21 +107,26 @@ actor TransferSender {
         let fd = try FileChunkReader.open(url)
         defer { try? fd.close() }
         var buffer = [UInt8](repeating: 0, count: chunkByteSize)
+        var inFlight = 0
 
         while true {
             try Task.checkCancellation()
             let count = try FileChunkReader.readChunk(from: fd, into: &buffer)
             if count == 0 { break }
-            // `write` only returns once the peer has taken the bytes, which
-            // is what stops a 50 GB vault queueing up in memory.
             try await write(.fileChunk(Data(buffer[0..<count])))
+            inFlight += count
             await status?.recordProgress(files: 0, bytes: Int64(count))
+            if inFlight >= TransferFraming.flowControlWindowByteSize {
+                try await expectAcknowledgement(.window)
+                inFlight = 0
+            }
         }
 
         try await write(.fileComplete(.init(
             entryID: entry.id,
             sha256: entry.sha256 ?? ""
         )))
+        try await expectAcknowledgement(.fileStored)
 
         await status?.recordProgress(
             files: entry.role == .blob ? 1 : 0,
@@ -144,7 +149,7 @@ actor TransferSender {
             throw SecurityError.transferFailed(cancel.reason)
         default:
             throw SecurityError.transferFailed(
-                String(localized: "The other iPhone replied unexpectedly.")
+                String(localized: "The other device replied unexpectedly.")
             )
         }
     }

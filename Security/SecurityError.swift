@@ -40,7 +40,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case iCloudQuotaExceeded
     case archiveIncomplete
     case destinationVaultNotEmpty
-    case insufficientStorage
+    case insufficientStorage(neededBytes: Int64)
     case incompatibleTransferVersion
     case transferCancelled
     case peerDisconnected
@@ -80,7 +80,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .fileNotFound:
             String(localized: "File not found.")
         case .fileUnreadable:
-            String(localized: "Couldn’t read a file. Unlock this iPhone and try again.")
+            String(localized: "Couldn’t read a file. Unlock this \(CurrentDevice.name) and try again.")
         case .invalidBlob:
             String(localized: "Invalid encrypted data.")
         case .rateLimited(let seconds):
@@ -112,7 +112,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .iCloudAccountUnavailable:
             String(localized: "Sign in to iCloud and turn on iCloud Drive in Settings to use backup.")
         case .iCloudRestricted:
-            String(localized: "iCloud is restricted on this iPhone, so backup can’t run.")
+            String(localized: "iCloud is restricted on this \(CurrentDevice.name), so backup can’t run.")
         case .iCloudTemporarilyUnavailable:
             String(localized: "iCloud is temporarily unavailable. Try again in a moment.")
         case .iCloudUnreachable:
@@ -122,15 +122,15 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .archiveIncomplete:
             String(localized: "Some files didn’t arrive correctly, so nothing was changed.")
         case .destinationVaultNotEmpty:
-            String(localized: "This iPhone already has calculator memory. Erase it before transferring.")
-        case .insufficientStorage:
-            String(localized: "There isn’t enough space on this iPhone for the transfer.")
+            String(localized: "This \(CurrentDevice.name) already has calculator memory. Erase it before transferring.")
+        case .insufficientStorage(let neededBytes):
+            String(localized: "There isn’t enough space on this \(CurrentDevice.name) for the transfer. Free at least \(neededBytes.formatted(.byteCount(style: .file))), then try again.")
         case .incompatibleTransferVersion:
-            String(localized: "These iPhones are running different versions. Update both, then try again.")
+            String(localized: "These devices are running different versions. Update both, then try again.")
         case .transferCancelled:
             String(localized: "Transfer cancelled.")
         case .peerDisconnected:
-            String(localized: "Lost the connection to your other iPhone.")
+            String(localized: "Lost the connection to your other device.")
         case .pairingFailed(let reason):
             reason
         case .transferFailed(let reason):

@@ -66,7 +66,7 @@ struct VaultTransferView: View {
         case .cancelled:
             outcome(
                 title: "Transfer stopped",
-                body: "Nothing was changed on either iPhone."
+                body: "Nothing was changed on either device."
             )
         case .failed(let message):
             outcome(title: "Transfer didn’t finish", body: LocalizedStringKey(message))
@@ -79,11 +79,11 @@ struct VaultTransferView: View {
         VStack(alignment: .leading, spacing: 16) {
             heading(
                 "Move your vault",
-                "Everything stays encrypted and goes straight to your other iPhone. Nothing is uploaded."
+                "Everything stays encrypted and goes straight to your other device. Nothing is uploaded."
             )
-            bullet("wifi", "Both iPhones need to be nearby. No Wi-Fi network or internet needed.")
-            bullet("lock.shield", "Your code is never sent. You’ll use the same one on the new iPhone.")
-            bullet("iphone", "This iPhone keeps everything. Nothing here is deleted.")
+            bullet("wifi", "Both devices need to be nearby. No Wi-Fi network or internet needed.")
+            bullet("lock.shield", "Your code is never sent. You’ll use the same one on the new device.")
+            bullet(CurrentDevice.symbolName, "This \(CurrentDevice.name) keeps everything. Nothing here is deleted.")
 
             if let scanError {
                 Text(scanError)
@@ -92,7 +92,7 @@ struct VaultTransferView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            primaryButton("Scan the New iPhone") {
+            primaryButton("Scan the New Device") {
                 coordinator.reset()
                 scanError = nil
                 startScanning = true
@@ -138,8 +138,8 @@ struct VaultTransferView: View {
     private var receiverPairing: some View {
         VStack(alignment: .leading, spacing: 20) {
             heading(
-                "Scan this on your old iPhone",
-                "Open Calc on your old iPhone, unlock Memory, then choose Transfer to New iPhone."
+                "Scan this on your old device",
+                "Open Calc on your old device, unlock Memory, then choose Transfer to a New Device."
             )
 
             if let payload = coordinator.pairingPayload,
@@ -150,7 +150,7 @@ struct VaultTransferView: View {
 
             HStack(spacing: 10) {
                 ProgressView()
-                Text("Waiting for your old iPhone…")
+                Text("Waiting for your old device…")
                     .font(.callout)
                     .foregroundStyle(theme.vaultSecondary)
             }
@@ -171,7 +171,7 @@ struct VaultTransferView: View {
         VStack(alignment: .leading, spacing: 20) {
             heading(
                 "Check the code",
-                "Make sure this matches the code on your other iPhone."
+                "Make sure this matches the code on your other device."
             )
 
             Text(spaced(code))
@@ -203,7 +203,7 @@ struct VaultTransferView: View {
         VStack(alignment: .leading, spacing: 16) {
             heading(
                 "Moving your vault",
-                "Keep both iPhones nearby and Calc open."
+                "Keep both devices nearby and Calc open."
             )
             BackupProgressRow(status: coordinator.status)
         }
@@ -214,11 +214,11 @@ struct VaultTransferView: View {
             heading(
                 "Vault transferred",
                 role == .sender
-                    ? "Everything arrived and was checked. This iPhone still has your vault — delete it yourself when you’re ready."
+                    ? LocalizedStringKey("Everything arrived and was checked. This \(CurrentDevice.name) still has your vault — delete it yourself when you’re ready.")
                     : "Everything arrived and was checked. Unlock Memory with the same code you used before."
             )
             if role == .receiver, biometricsWereEnabled {
-                bullet("faceid", "Face ID doesn’t transfer between iPhones. You can turn it back on in Settings.")
+                bullet("faceid", "Face ID doesn’t transfer between devices. You can turn it back on in Settings.")
             }
             primaryButton("Done", action: onClose)
         }

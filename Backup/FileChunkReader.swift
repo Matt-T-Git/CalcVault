@@ -1,5 +1,6 @@
 import Foundation
 import System
+import Darwin
 
 /// Sequential reads of regular files that do not go through `FileHandle`.
 ///
@@ -32,13 +33,28 @@ enum FileChunkReader {
         do {
             return try url.withUnsafeFileSystemRepresentation { pointer in
                 guard let pointer else { throw SecurityError.fileUnreadable }
-                return try FileDescriptor.open(
+                let fd = try FileDescriptor.open(
                     FilePath(String(cString: pointer)),
                     .readOnly
                 )
+                disableCaching(on: fd)
+                return fd
             }
         } catch let error as Errno {
             throw mapped(error)
+        }
+    }
+
+    /// Stops Darwin attributing dirty file pages to this process. Writing a
+    /// multi-gigabyte vault without this is how iOS jetsams the receiver
+    /// around 1–2 GB with no Xcode backtrace.
+    static func disableCaching(on fd: FileDescriptor) {
+        _ = fcntl(fd.rawValue, F_NOCACHE, 1)
+    }
+
+    static func synchronize(_ fd: FileDescriptor) throws {
+        guard fsync(fd.rawValue) == 0 else {
+            throw mapped(Errno(rawValue: errno))
         }
     }
 
@@ -46,11 +62,13 @@ enum FileChunkReader {
         do {
             return try url.withUnsafeFileSystemRepresentation { pointer in
                 guard let pointer else { throw SecurityError.fileUnreadable }
-                return try FileDescriptor.open(
+                let fd = try FileDescriptor.open(
                     FilePath(String(cString: pointer)),
                     .writeOnly,
                     options: [.truncate]
                 )
+                disableCaching(on: fd)
+                return fd
             }
         } catch let error as Errno {
             throw mapped(error)
@@ -59,20 +77,22 @@ enum FileChunkReader {
 
     static func write(_ data: Data, to fd: FileDescriptor) throws {
         guard !data.isEmpty else { return }
-        do {
-            try data.withUnsafeBytes { raw in
-                var offset = 0
-                while offset < raw.count {
-                    let slice = UnsafeRawBufferPointer(
-                        rebasing: raw[offset..<raw.count]
-                    )
-                    let count = try fd.write(slice)
-                    if count == 0 { throw SecurityError.fileUnreadable }
-                    offset += count
+        try autoreleasepool {
+            do {
+                try data.withUnsafeBytes { raw in
+                    var offset = 0
+                    while offset < raw.count {
+                        let slice = UnsafeRawBufferPointer(
+                            rebasing: raw[offset..<raw.count]
+                        )
+                        let count = try fd.write(slice)
+                        if count == 0 { throw SecurityError.fileUnreadable }
+                        offset += count
+                    }
                 }
+            } catch let error as Errno {
+                throw mapped(error)
             }
-        } catch let error as Errno {
-            throw mapped(error)
         }
     }
 

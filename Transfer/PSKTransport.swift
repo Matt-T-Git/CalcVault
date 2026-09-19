@@ -196,25 +196,47 @@ actor PSKTransport: PeerTransport {
         }
     }
 
+    /// Network framework allocates a buffer of `maximumLength` before the
+    /// read. Passing a multi-gigabyte count (a desynced frame header, or a
+    /// whole-file length) will crash the receiving device.
+    private static let socketReadByteSize = 16 * 1024
+
     func receive(exactly count: Int) async throws -> Data {
+        guard count >= 0, count <= TransferFraming.maximumFrameByteSize else {
+            throw TransferFraming.oversizedFrameError
+        }
         while buffer.count < count {
             guard !isClosed else { throw SecurityError.peerDisconnected }
-            let chunk = try await receiveSome(upTo: max(count - buffer.count, 1))
+            let want = min(count - buffer.count, Self.socketReadByteSize)
+            let chunk = try await receiveSome(upTo: max(want, 1))
             guard !chunk.isEmpty else { throw SecurityError.peerDisconnected }
+            // If Network.framework ignores `maximumLength` and hands back a
+            // huge TLS buffer, drop it immediately — do not append.
+            guard chunk.count <= Self.socketReadByteSize * 4 else {
+                throw TransferFraming.oversizedFrameError
+            }
             buffer.append(chunk)
+            guard buffer.count <= TransferFraming.maximumFrameByteSize else {
+                throw TransferFraming.oversizedFrameError
+            }
         }
-        let result = buffer.prefix(count)
-        buffer.removeFirst(count)
-        return Data(result)
+        let result = Data(buffer.prefix(count))
+        if count >= buffer.count {
+            buffer = Data()
+        } else {
+            buffer = Data(buffer.dropFirst(count))
+        }
+        return result
     }
 
     private func receiveSome(upTo count: Int) async throws -> Data {
         try Task.checkCancellation()
+        let maximumLength = min(count, Self.socketReadByteSize)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation {
                 (continuation: CheckedContinuation<Data, Error>) in
                 let box = ContinuationBox(continuation)
-                connection.receive(minimumIncompleteLength: 1, maximumLength: count) {
+                connection.receive(minimumIncompleteLength: 1, maximumLength: maximumLength) {
                     content, _, isComplete, error in
                     if let error {
                         box.resume(throwing: SecurityError.transferFailed(error.localizedDescription))
