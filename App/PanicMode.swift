@@ -242,37 +242,63 @@ struct ShakeCaptureView: UIViewRepresentable {
 
     func updateUIView(_ uiView: ShakeResponderView, context: Context) {
         uiView.onShake = onShake
-        uiView.claimShakeResponderIfNeeded()
     }
 }
 
 final class ShakeResponderView: UIView {
     var onShake: (() -> Void)?
+    private var keyboardHideObserver: (any NSObjectProtocol)?
 
-    override var canBecomeFirstResponder: Bool { true }
+    override var canBecomeFirstResponder: Bool { !Self.textInputIsFirstResponder() }
+    override var canResignFirstResponder: Bool { true }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        claimShakeResponderIfNeeded()
+        if window != nil {
+            watchKeyboard()
+            claimShakeResponderIfNeeded()
+        } else {
+            stopWatchingKeyboard()
+        }
     }
 
-    /// Shake needs first responder, but Settings code fields also do. Reclaiming
-    /// on every SwiftUI refresh steals the keyboard as soon as someone types.
+    /// Claim shake only when nothing is editing. SwiftUI calls `updateUIView`
+    /// on every keystroke, so reclaiming there steals the code field.
     func claimShakeResponderIfNeeded() {
-        guard window != nil else { return }
-        if isFirstResponder { return }
-        if Self.hasOtherFirstResponder(besides: self) { return }
+        guard window != nil, canBecomeFirstResponder, !isFirstResponder else { return }
         becomeFirstResponder()
     }
 
-    private static func hasOtherFirstResponder(besides excluded: UIView) -> Bool {
-        let windows = excluded.window?.windowScene?.windows ?? []
-        return windows.contains { hasFirstResponder(in: $0, besides: excluded) }
+    private func watchKeyboard() {
+        guard keyboardHideObserver == nil else { return }
+        keyboardHideObserver = NotificationCenter.default.addObserver(
+            forName: UIResponder.keyboardDidHideNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.claimShakeResponderIfNeeded()
+            }
+        }
     }
 
-    private static func hasFirstResponder(in view: UIView, besides excluded: UIView) -> Bool {
-        if view !== excluded, view.isFirstResponder { return true }
-        return view.subviews.contains { hasFirstResponder(in: $0, besides: excluded) }
+    private func stopWatchingKeyboard() {
+        if let keyboardHideObserver {
+            NotificationCenter.default.removeObserver(keyboardHideObserver)
+            self.keyboardHideObserver = nil
+        }
+    }
+
+    private static func textInputIsFirstResponder() -> Bool {
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+        return windows.contains { containsTextInputFirstResponder($0) }
+    }
+
+    private static func containsTextInputFirstResponder(_ view: UIView) -> Bool {
+        if view.isFirstResponder, view is any UITextInput { return true }
+        return view.subviews.contains { containsTextInputFirstResponder($0) }
     }
 
     override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {

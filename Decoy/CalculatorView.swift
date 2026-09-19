@@ -511,6 +511,10 @@ struct IPhoneCalculatorView: View {
                     .fill(theme.secondaryText.opacity(0.45))
                     .frame(width: 40, height: 4)
                     .padding(.top, 10)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .frame(minHeight: 44)
+                    .gesture(memorySheetDrag)
 
                 Text("Memory")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
@@ -555,21 +559,6 @@ struct IPhoneCalculatorView: View {
             .padding(.bottom, 24)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .offset(y: sheetDragOffset)
-            // Default minimumDistance keeps taps on the field and buttons working.
-            .gesture(
-                DragGesture()
-                    .onChanged { value in
-                        sheetDragOffset = max(0, value.translation.height)
-                    }
-                    .onEnded { value in
-                        let flicked = value.predictedEndTranslation.height > 160
-                        if value.translation.height > 90 || flicked {
-                            dismissMemorySheet()
-                        } else {
-                            withAnimation(CalcTheme.spring) { sheetDragOffset = 0 }
-                        }
-                    }
-            )
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
@@ -600,6 +589,21 @@ struct IPhoneCalculatorView: View {
         }
         .disabled(memoryPassword.count < 8 || session.isBusy)
         .opacity(memoryPassword.count < 8 ? 0.5 : 1)
+    }
+
+    private var memorySheetDrag: some Gesture {
+        DragGesture()
+            .onChanged { value in
+                sheetDragOffset = max(0, value.translation.height)
+            }
+            .onEnded { value in
+                let flicked = value.predictedEndTranslation.height > 160
+                if value.translation.height > 90 || flicked {
+                    dismissMemorySheet()
+                } else {
+                    withAnimation(CalcTheme.spring) { sheetDragOffset = 0 }
+                }
+            }
     }
 
     private func dismissMemorySheet() {

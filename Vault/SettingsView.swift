@@ -9,7 +9,6 @@ struct SettingsView: View {
     @Environment(\.calcTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.layoutDirection) private var layoutDirection
 
     @State private var biometricsEnabled = false
     @State private var biometricType: LABiometryType = .none
@@ -188,7 +187,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         LabeledContent("App Color", value: appearancePreferences.accent.title)
 
-                        AccentChipFlow(spacing: 12, layoutDirection: layoutDirection) {
+                        HStack(spacing: 8) {
                             ForEach(AppAccent.allCases) { accent in
                                 let isSelected = appearancePreferences.accent == accent
                                 Button {
@@ -205,14 +204,14 @@ struct SettingsView: View {
                                                 .accessibilityHidden(true)
                                         }
                                     }
-                                    .frame(width: 44, height: 44)
                                     .overlay {
                                         if isSelected {
                                             Circle()
                                                 .stroke(theme.primaryText, lineWidth: 2)
-                                                .padding(1)
+                                                .padding(-4)
                                         }
                                     }
+                                    .frame(maxWidth: .infinity, minHeight: 44)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(accent.title)
@@ -664,7 +663,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 
     private func toggleBiometrics(_ enabled: Bool) async {
@@ -834,49 +833,6 @@ private extension View {
         self
             .tint(theme.vaultAccent)
             .id(theme.accent)
-    }
-}
-
-private struct AccentChipFlow: Layout {
-    var spacing: CGFloat = 12
-    var layoutDirection: LayoutDirection = .leftToRight
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        layout(in: proposal.width ?? 0, subviews: subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let frames = layout(in: bounds.width, subviews: subviews).frames
-        for (index, subview) in subviews.enumerated() {
-            var frame = frames[index]
-            if layoutDirection == .rightToLeft, bounds.width > 0 {
-                frame.origin.x = bounds.width - frame.maxX
-            }
-            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func layout(in width: CGFloat, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
-        var frames: [CGRect] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        var maxX: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if width > 0, x > 0, x + size.width > width {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
-            rowHeight = max(rowHeight, size.height)
-            x += size.width + spacing
-            maxX = max(maxX, x - spacing)
-        }
-
-        return (CGSize(width: width > 0 ? width : maxX, height: y + rowHeight), frames)
     }
 }
 
@@ -1093,7 +1049,7 @@ private struct DecoyCodeSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 
     private func save() async {
