@@ -22,9 +22,17 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(SecurityError.invalidPassword.localizedDescription, "Incorrect password.")
         XCTAssertTrue(SecurityError.photoLibraryAccessDenied.localizedDescription.contains("Open Settings"))
         XCTAssertTrue(SecurityError.cameraAccessDenied.localizedDescription.contains("Open Settings"))
+        XCTAssertTrue(SecurityError.fileUnreadable.localizedDescription.contains("Unlock"))
         XCTAssertTrue(
             SecurityError.rateLimited(secondsRemaining: 1).localizedDescription.contains("1")
         )
+        XCTAssertTrue(SecurityError.iCloudAccountUnavailable.localizedDescription.contains("iCloud Drive"))
+        XCTAssertTrue(SecurityError.iCloudRestricted.localizedDescription.contains("restricted"))
+        XCTAssertTrue(SecurityError.iCloudTemporarilyUnavailable.localizedDescription.contains("temporarily"))
+        XCTAssertTrue(SecurityError.iCloudUnreachable.localizedDescription.contains("connection"))
+        let storage = SecurityError.insufficientStorage(neededBytes: 12_400_000_000).localizedDescription
+        XCTAssertTrue(storage.contains("Free at least"), storage)
+        XCTAssertTrue(storage.contains("iPhone") || storage.contains("iPad"), storage)
     }
 
     func testEnumTitlesAreLocalized() {

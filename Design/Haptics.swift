@@ -1,5 +1,9 @@
 import UIKit
 
+/// Feedback generators are main-actor isolated, and every caller is already
+/// a SwiftUI view or a `@MainActor` type, so declaring the isolation here
+/// costs nothing at the call sites.
+@MainActor
 enum Haptics {
     static func keyTap() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.7)

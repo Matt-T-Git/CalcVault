@@ -6,18 +6,21 @@ final class AppearancePreferencesTests: XCTestCase {
     private var defaults: UserDefaults!
     private var suiteName: String!
 
-    override func setUp() {
-        super.setUp()
+    // The async overloads inherit the class's @MainActor isolation. The
+    // synchronous ones stay nonisolated because the superclass declares them
+    // that way, which is what made these stored properties unreachable.
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "appearance.tests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
         defaults.removePersistentDomain(forName: suiteName)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
         defaults = nil
         suiteName = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testDefaultsToDarkAndOrange() {

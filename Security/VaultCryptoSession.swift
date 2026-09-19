@@ -133,6 +133,50 @@ actor VaultCryptoSession {
         try await recordFailedAttempt()
     }
 
+    /// Derives the vault master key from a code without unlocking the session.
+    ///
+    /// Used when enabling iCloud backup for the decoy vault: its key has to be
+    /// re-sealed under the recovery key, but the decoy must not be left
+    /// unlocked as a side effect.
+    func vaultMasterKey(forPassword password: String) async throws -> SymmetricKey {
+        guard FileManager.default.fileExists(atPath: paths.wrapFile.path) else {
+            throw SecurityError.notSetup
+        }
+        let salt = try Data(contentsOf: paths.saltFile)
+        let wrapped = try Data(contentsOf: paths.wrapFile)
+        let kek = try await PasswordKDF.deriveKEK(password: password, salt: salt)
+        return try await crypto.unwrapKey(wrapped, using: kek)
+    }
+
+    /// Installs a master key recovered from a cloud backup and seals it under
+    /// a freshly chosen code.
+    ///
+    /// The old `wrap.dat` is never uploaded, so restore always writes new key
+    /// material rather than reusing the previous device's.
+    func adoptRestoredVaultMasterKey(
+        _ vmk: SymmetricKey,
+        newPassword: String
+    ) async throws {
+        try validatePassword(newPassword)
+        try paths.ensureDirectories()
+
+        let salt = PasswordKDF.randomSalt()
+        let kek = try await PasswordKDF.deriveKEK(password: newPassword, salt: salt)
+        let wrapped = try await crypto.wrapKey(vmk, using: kek)
+
+        try VaultPaths.writeProtected(salt, to: paths.saltFile)
+        try VaultPaths.writeProtected(wrapped, to: paths.wrapFile)
+
+        var config = VaultConfig.load(from: paths)
+        config.isSetup = true
+        config.biometricsEnabled = false
+        config.failedAttempts = 0
+        config.lockoutUntil = nil
+        try config.save(to: paths)
+
+        vaultMasterKey = vmk
+    }
+
     func passwordMatches(_ password: String) async throws -> Bool {
         guard FileManager.default.fileExists(atPath: paths.wrapFile.path) else {
             throw SecurityError.notSetup

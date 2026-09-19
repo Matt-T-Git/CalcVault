@@ -1,10 +1,16 @@
 import XCTest
 
+// XCUIApplication and the element queries it vends are main-actor isolated,
+// and UI tests already run on the main thread. Declaring that here is what
+// lets the test bodies touch them without crossing an isolation boundary.
+@MainActor
 final class AccessibilitySmokeTests: XCTestCase {
     private var app: XCUIApplication!
 
-    override func setUp() {
-        super.setUp()
+    // The async overload inherits the class's isolation; a synchronous
+    // override would stay nonisolated because the superclass declares it so.
+    override func setUp() async throws {
+        try await super.setUp()
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = launchArguments

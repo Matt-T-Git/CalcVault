@@ -8,6 +8,7 @@ struct CalcApp: App {
     @State private var vaultTipGuide = VaultTipGuide()
 
     init() {
+        CurrentDevice.record()
         VaultTipCoordinator.configure()
     }
 

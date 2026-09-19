@@ -58,35 +58,7 @@ enum VideoMetadataWriter {
             try FileManager.default.removeItem(at: outputURL)
         }
 
-        if #available(iOS 18, *) {
-            try await session.export(to: outputURL, as: fileType)
-        } else {
-            try await exportLegacy(session, to: outputURL, as: fileType)
-        }
-    }
-
-    private static func exportLegacy(
-        _ session: AVAssetExportSession,
-        to outputURL: URL,
-        as fileType: AVFileType
-    ) async throws {
-        session.outputURL = outputURL
-        session.outputFileType = fileType
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            session.exportAsynchronously {
-                switch session.status {
-                case .completed:
-                    continuation.resume()
-                case .cancelled:
-                    continuation.resume(throwing: CancellationError())
-                default:
-                    continuation.resume(
-                        throwing: session.error
-                            ?? SecurityError.invalidMetadata(String(localized: "Could not save details for this file."))
-                    )
-                }
-            }
-        }
+        try await session.export(to: outputURL, as: fileType)
     }
 
     private static func mergedMetadata(

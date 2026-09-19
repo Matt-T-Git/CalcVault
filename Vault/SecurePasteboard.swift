@@ -1,7 +1,8 @@
 import UIKit
+import UniformTypeIdentifiers
 
-/// Puts vault images on the system pasteboard and clears them after a configurable TTL,
-/// on lock, and when the app backgrounds.
+/// Puts vault images and secrets on the system pasteboard and clears them after
+/// a configurable TTL, on lock, and when the app backgrounds.
 @MainActor
 enum SecurePasteboard {
     private static var clearTask: Task<Void, Never>?
@@ -9,9 +10,28 @@ enum SecurePasteboard {
 
     static func copyImage(_ image: UIImage, clearAfter seconds: Int? = nil) {
         clear()
+        UIPasteboard.general.image = image
+        armClear(after: seconds)
+    }
+
+    /// Copies a secret such as a recovery key.
+    ///
+    /// Marked local-only and expiring so the value does not reach Universal
+    /// Clipboard on the user's other devices, and so the system drops it even
+    /// if the app is killed before the clear task runs.
+    static func copySecret(_ text: String, clearAfter seconds: Int? = nil) {
+        clear()
         let pasteboard = UIPasteboard.general
-        pasteboard.image = image
-        changeCountAtCopy = pasteboard.changeCount
+        var options: [UIPasteboard.OptionsKey: Any] = [.localOnly: true]
+        if let seconds, seconds > 0 {
+            options[.expirationDate] = Date().addingTimeInterval(TimeInterval(seconds))
+        }
+        pasteboard.setItems([[UTType.utf8PlainText.identifier: text]], options: options)
+        armClear(after: seconds)
+    }
+
+    private static func armClear(after seconds: Int?) {
+        changeCountAtCopy = UIPasteboard.general.changeCount
 
         guard let seconds, seconds > 0 else { return }
 
@@ -37,6 +57,9 @@ enum SecurePasteboard {
         }
         if pasteboard.hasImages {
             pasteboard.image = nil
+        }
+        if pasteboard.hasStrings {
+            pasteboard.items = []
         }
     }
 }

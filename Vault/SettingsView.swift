@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var confirmPassword = ""
     @State private var showChangePassword = false
     @State private var showWipeConfirm = false
+    @State private var showTransfer = false
     @State private var message: String?
     @State private var isBusy = false
     @State private var autoLockSeconds = 30
@@ -123,6 +124,36 @@ struct SettingsView: View {
                 }
                 .listRowBackground(theme.vaultCard)
                 .id(VaultSettingsTipStep.security)
+
+                // Backup and transfer only ever act on the real vault's
+                // settings, so they stay hidden while the decoy is open.
+                if session.activeVaultKind == .primary {
+                    Section {
+                        NavigationLink {
+                            BackupSettingsView()
+                        } label: {
+                            HStack {
+                                Label("iCloud Backup", systemImage: "icloud")
+                                Spacer()
+                                Text(session.iCloudBackupEnabled ? "On" : "Off")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityIdentifier("settings.iCloudBackup")
+
+                        Button {
+                            showTransfer = true
+                        } label: {
+                            Label("Transfer to a New Device", systemImage: CurrentDevice.transferSymbolName)
+                        }
+                        .accessibilityIdentifier("settings.transfer")
+                    } header: {
+                        Text("Backup & Transfer")
+                    } footer: {
+                        Text("Both keep your files encrypted the whole way. Your code is never uploaded or sent.")
+                    }
+                    .listRowBackground(theme.vaultCard)
+                }
 
                 Section {
                     Toggle("Scientific Mode", isOn: $scientificModeEnabled)
@@ -427,6 +458,9 @@ struct SettingsView: View {
             .sheet(isPresented: $showChangePassword) {
                 changePasswordSheet
             }
+            .fullScreenCover(isPresented: $showTransfer) {
+                VaultTransferView(role: .sender) { showTransfer = false }
+            }
             .fullScreenCover(isPresented: $showVaultTour) {
                 VaultIntroView {
                     showVaultTour = false
@@ -587,8 +621,12 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 SecureField("Current code", text: $currentPassword)
+                    .vaultCodeField()
                 SecureField("New code", text: $newPassword)
+                    .vaultCodeField()
                 SecureField("Confirm new code", text: $confirmPassword)
+                    .vaultCodeField()
+                VaultCodeStrengthMeter(code: newPassword)
             }
             .navigationTitle("Change Code")
             .navigationBarTitleDisplayMode(.inline)
@@ -1000,9 +1038,13 @@ private struct DecoyCodeSheet: View {
                 Section {
                     if isChange {
                         SecureField("Current decoy code", text: $currentCode)
+                            .vaultCodeField()
                     }
                     SecureField("New decoy code", text: $newCode)
+                        .vaultCodeField()
                     SecureField("Confirm new code", text: $confirmCode)
+                        .vaultCodeField()
+                    VaultCodeStrengthMeter(code: newCode)
                 } footer: {
                     Text("Use a code that is different from the real vault code. At least 8 characters.")
                 }

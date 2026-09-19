@@ -10,9 +10,10 @@ struct SetupView: View {
     @State private var biometricAvailable = false
     @State private var biometricType: LABiometryType = .none
     @State private var errorText: String?
+    @State private var showRestore = false
+    @State private var showTransfer = false
     @FocusState private var focused: Field?
     @AccessibilityFocusState private var accessibilityFocus: AccessibilityElement?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Field { case password, confirm }
     private enum AccessibilityElement: Hashable {
@@ -70,10 +71,7 @@ struct SetupView: View {
                 VStack(spacing: 14) {
                     SecureField("Code", text: $password)
                         .focused($focused, equals: .password)
-                        .keyboardType(.numberPad)
-                        .textContentType(.newPassword)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                        .vaultCodeField()
                         .padding()
                         .background(RoundedRectangle(cornerRadius: 14).fill(theme.vaultCard))
                         .foregroundStyle(theme.primaryText)
@@ -83,16 +81,13 @@ struct SetupView: View {
 
                     SecureField("Confirm code", text: $confirm)
                         .focused($focused, equals: .confirm)
-                        .keyboardType(.numberPad)
-                        .textContentType(.newPassword)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                        .vaultCodeField()
                         .padding()
                         .background(RoundedRectangle(cornerRadius: 14).fill(theme.vaultCard))
                         .foregroundStyle(theme.primaryText)
                         .accessibilityLabel("Confirm vault code")
 
-                    strengthMeter
+                    VaultCodeStrengthMeter(code: password)
                 }
 
                 if biometricAvailable {
@@ -131,8 +126,37 @@ struct SetupView: View {
                 .disabled(!canSubmit || session.isBusy)
                 .accessibilityIdentifier("setup.continue")
                 .accessibilityHint(canSubmit ? "Creates the encrypted vault." : "Enter matching codes of at least 8 characters.")
+
+                VStack(spacing: 4) {
+                    Button("Restore from iCloud backup") {
+                        showRestore = true
+                    }
+                    .accessibilityIdentifier("setup.restore")
+                    .accessibilityHint("Rebuilds Memory from an encrypted backup using your recovery key.")
+
+                    Button("Transfer from your old device") {
+                        showTransfer = true
+                    }
+                    .accessibilityIdentifier("setup.transfer")
+                    .accessibilityHint("Copies Memory directly from another device nearby.")
+                }
+                .font(.callout)
+                .foregroundStyle(theme.vaultSecondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
             }
             .padding(24)
+        }
+        .fullScreenCover(isPresented: $showRestore) {
+            CloudRestoreView(
+                onFinished: { showRestore = false },
+                onCancel: { showRestore = false }
+            )
+        }
+        .fullScreenCover(isPresented: $showTransfer) {
+            VaultTransferView(role: .receiver) {
+                showTransfer = false
+                session.refreshConfig()
+            }
         }
         .onAppear {
             if password.isEmpty {
@@ -153,28 +177,6 @@ struct SetupView: View {
 
     private var canSubmit: Bool {
         password.count >= 8 && password == confirm
-    }
-
-    private var strengthMeter: some View {
-        let score = passwordStrength(password)
-        return VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(theme.vaultCard)
-                    Capsule()
-                        .fill(score.color)
-                        .frame(width: geo.size.width * score.fraction)
-                        .animation(reduceMotion ? nil : CalcTheme.spring, value: score.fraction)
-                }
-            }
-            .frame(height: 6)
-            Text(score.label)
-                .font(.callout)
-                .foregroundStyle(theme.vaultSecondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Password strength")
-        .accessibilityValue(score.label)
     }
 
     private func create() async {
@@ -198,21 +200,5 @@ struct SetupView: View {
         var error: NSError?
         biometricAvailable = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
         biometricType = context.biometryType
-    }
-
-    private func passwordStrength(_ password: String) -> (fraction: CGFloat, label: String, color: Color) {
-        var score = 0
-        if password.count >= 8 { score += 1 }
-        if password.count >= 12 { score += 1 }
-        if password.rangeOfCharacter(from: .decimalDigits) != nil { score += 1 }
-        if password.rangeOfCharacter(from: .letters) != nil { score += 1 }
-        if password.rangeOfCharacter(from: CharacterSet.letters.inverted.intersection(CharacterSet.decimalDigits.inverted)) != nil {
-            score += 1
-        }
-        switch score {
-        case 0...1: return (0.25, "Weak", .red)
-        case 2...3: return (0.55, "Okay", .orange)
-        default: return (1.0, "Strong", .green)
-        }
     }
 }
