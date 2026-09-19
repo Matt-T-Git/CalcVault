@@ -9,27 +9,52 @@ struct VaultIntroPlayScene: View {
     @State private var playing = false
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(theme.vaultCard)
-                .frame(width: heroSize * 0.72, height: heroSize * 0.5)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .stroke(theme.hairline, lineWidth: 1)
-                }
+        VStack(spacing: 16) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(theme.vaultCard)
+                    .frame(width: heroSize * 0.72, height: heroSize * 0.42)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 28, style: .continuous)
+                            .stroke(theme.hairline, lineWidth: 1)
+                    }
 
-            Image(systemName: playing ? "pause.fill" : "play.fill")
-                .font(.largeTitle.weight(.semibold))
-                .foregroundStyle(theme.accentForeground)
-                .padding(22)
-                .background(Circle().fill(theme.vaultAccent))
-                .scaleEffect(playing ? 1 : 0.92)
+                Image(systemName: playing ? "pause.fill" : "play.fill")
+                    .font(.largeTitle.weight(.semibold))
+                    .foregroundStyle(theme.accentForeground)
+                    .padding(22)
+                    .background(Circle().fill(theme.vaultAccent))
+                    .scaleEffect(playing ? 1 : 0.92)
+            }
+
+            HStack(spacing: 12) {
+                mediaChip(symbol: "photo")
+                mediaChip(symbol: "video")
+                mediaChip(symbol: "waveform")
+            }
+            .scaleEffect(playing ? 1 : 0.92)
+            .opacity(playing ? 1 : 0.72)
         }
         .frame(height: heroSize)
         .accessibilityHidden(true)
         .task(id: "\(isActive)-\(reduceMotion)") {
             await play()
         }
+    }
+
+    private func mediaChip(symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(theme.primaryText)
+            .frame(width: heroSize * 0.2, height: heroSize * 0.2)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(theme.vaultCard)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(theme.hairline, lineWidth: 1)
+            }
     }
 
     @MainActor

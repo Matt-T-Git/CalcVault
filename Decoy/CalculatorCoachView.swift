@@ -24,6 +24,7 @@ enum CalculatorCoachPage: Int, CaseIterable, Identifiable {
 }
 
 struct CalculatorCoachView: View {
+    var mode: CalculatorCoachMode = .onboarding
     var onFinished: () -> Void
 
     @Environment(\.calcTheme) private var theme
@@ -35,17 +36,19 @@ struct CalculatorCoachView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button("Skip", action: finish)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(theme.operatorKey)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityIdentifier(CalcAccessibilityID.calculatorCoachSkip)
-                    .accessibilityHint("Closes the Memory guide and shows the calculator.")
+            if mode.showsSkip {
+                HStack {
+                    Spacer()
+                    Button("Skip", action: finish)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(theme.operatorKey)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .accessibilityIdentifier(CalcAccessibilityID.calculatorCoachSkip)
+                        .accessibilityHint("Closes the Memory guide and shows the calculator.")
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
 
             TabView(selection: $page) {
                 ForEach(CalculatorCoachPage.allCases) { item in
@@ -78,7 +81,7 @@ struct CalculatorCoachView: View {
             .accessibilityLabel("Memory guide pages")
 
             Button(action: advanceOrFinish) {
-                Text(isLastPage ? "Get started" : "Continue")
+                Text(isLastPage ? mode.finishTitle : String(localized: "Continue"))
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
@@ -95,9 +98,11 @@ struct CalculatorCoachView: View {
                     : CalcAccessibilityID.calculatorCoachContinue
             )
             .accessibilityHint(
-                isLastPage
-                    ? "Closes the Memory guide and shows the calculator."
-                    : "Shows the next guide page."
+                Text(
+                    isLastPage
+                        ? mode.finishHint
+                        : String(localized: "Shows the next guide page.")
+                )
             )
         }
         .background(theme.keypadBackground.ignoresSafeArea())

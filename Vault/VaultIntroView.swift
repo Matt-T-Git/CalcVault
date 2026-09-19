@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct VaultIntroView: View {
+    var mode: VaultIntroMode = .onboarding
     var onFinished: () -> Void
 
     @Environment(\.calcTheme) private var theme
@@ -12,17 +13,19 @@ struct VaultIntroView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button("Skip", action: finish)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(theme.vaultAccent)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityIdentifier(CalcAccessibilityID.vaultIntroSkip)
-                    .accessibilityHint("Closes the tour and opens Vault.")
+            if mode.showsSkip {
+                HStack {
+                    Spacer()
+                    Button("Skip", action: finish)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(theme.vaultAccent)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .accessibilityIdentifier(CalcAccessibilityID.vaultIntroSkip)
+                        .accessibilityHint("Closes the tour and opens Vault.")
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
 
             TabView(selection: $page) {
                 ForEach(VaultIntroPage.allCases) { item in
@@ -41,7 +44,7 @@ struct VaultIntroView: View {
                 .padding(.top, 4)
 
             Button(action: advanceOrFinish) {
-                Text(isLastPage ? "Get started" : "Continue")
+                Text(isLastPage ? mode.finishTitle : String(localized: "Continue"))
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
@@ -59,9 +62,11 @@ struct VaultIntroView: View {
                     : CalcAccessibilityID.vaultIntroContinue
             )
             .accessibilityHint(
-                isLastPage
-                    ? "Closes the tour and opens Vault."
-                    : "Shows the next tour page."
+                Text(
+                    isLastPage
+                        ? mode.finishHint
+                        : String(localized: "Shows the next tour page.")
+                )
             )
         }
         .background(theme.vaultBackground.ignoresSafeArea())
@@ -144,10 +149,16 @@ private struct VaultIntroPageContent: View {
             VaultIntroBrowseScene(isActive: isActive)
         case .play:
             VaultIntroPlayScene(isActive: isActive)
+        case .edit:
+            VaultIntroEditScene(isActive: isActive)
         case .lock:
             VaultIntroLockScene(isActive: isActive)
         case .security:
             VaultIntroSecurityScene(isActive: isActive)
+        case .backup:
+            VaultIntroBackupScene(isActive: isActive)
+        case .transfer:
+            VaultIntroTransferScene(isActive: isActive)
         }
     }
 

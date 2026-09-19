@@ -37,16 +37,42 @@ final class VaultIntroTests: XCTestCase {
     func testIntroPagesCoverVaultAddAndLock() {
         XCTAssertEqual(
             VaultIntroPage.allCases.map(\.self),
-            [.vault, .add, .browse, .play, .lock, .security]
+            [.vault, .add, .browse, .play, .edit, .lock, .security, .backup, .transfer]
         )
         XCTAssertEqual(VaultIntroPage.vault.title, "Your Vault")
         XCTAssertEqual(VaultIntroPage.add.title, "Add items")
         XCTAssertEqual(VaultIntroPage.browse.title, "Find items")
         XCTAssertEqual(VaultIntroPage.play.title, "Play and view")
+        XCTAssertEqual(VaultIntroPage.edit.title, "Edit photos and details")
         XCTAssertEqual(VaultIntroPage.lock.title, "Lock when you are done")
         XCTAssertEqual(VaultIntroPage.security.title, "Extra security")
+        XCTAssertEqual(VaultIntroPage.backup.title, "Encrypted iCloud backup")
+        XCTAssertEqual(VaultIntroPage.transfer.title, "Move to another device")
         XCTAssertTrue(VaultIntroPage.lock.message.contains("Hold AC"))
         XCTAssertTrue(VaultIntroPage.security.message.contains("Panic Mode"))
+        XCTAssertTrue(VaultIntroPage.edit.message.contains("location"))
+        XCTAssertTrue(VaultIntroPage.backup.message.contains("recovery key"))
+        XCTAssertTrue(VaultIntroPage.transfer.message.contains("6-digit"))
+    }
+
+    func testOnboardingChromeShowsSkipAndGetStarted() {
+        XCTAssertTrue(VaultIntroMode.onboarding.showsSkip)
+        XCTAssertEqual(VaultIntroMode.onboarding.finishTitle, "Get started")
+        XCTAssertTrue(VaultIntroMode.onboarding.finishHint.contains("Vault"))
+
+        XCTAssertTrue(CalculatorCoachMode.onboarding.showsSkip)
+        XCTAssertEqual(CalculatorCoachMode.onboarding.finishTitle, "Get started")
+        XCTAssertTrue(CalculatorCoachMode.onboarding.finishHint.contains("calculator"))
+    }
+
+    func testGuideChromeHidesSkipAndUsesDone() {
+        XCTAssertFalse(VaultIntroMode.guide.showsSkip)
+        XCTAssertEqual(VaultIntroMode.guide.finishTitle, "Done")
+        XCTAssertEqual(VaultIntroMode.guide.finishHint, "Closes the guide.")
+
+        XCTAssertFalse(CalculatorCoachMode.guide.showsSkip)
+        XCTAssertEqual(CalculatorCoachMode.guide.finishTitle, "Done")
+        XCTAssertEqual(CalculatorCoachMode.guide.finishHint, "Closes the guide.")
     }
 
     func testCalculatorCoachPagesStayInUniverse() {

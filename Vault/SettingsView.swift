@@ -462,12 +462,12 @@ struct SettingsView: View {
                 VaultTransferView(role: .sender) { showTransfer = false }
             }
             .fullScreenCover(isPresented: $showVaultTour) {
-                VaultIntroView {
+                VaultIntroView(mode: .guide) {
                     showVaultTour = false
                 }
             }
             .fullScreenCover(isPresented: $showCalculatorCoach) {
-                CalculatorCoachView {
+                CalculatorCoachView(mode: .guide) {
                     showCalculatorCoach = false
                 }
             }
