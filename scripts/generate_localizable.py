@@ -183,6 +183,7 @@ def common() -> None:
     add("Teal", "App Color swatch.", es="Verde azulado", fr="Sarcelle", de="Petrol", pt="Azul-petróleo", nl="Blauwgroen", ar="أزرق مخضر")
     add("Green", "App Color swatch.", es="Verde", fr="Vert", de="Grün", pt="Verde", nl="Groen", ar="أخضر")
     add("Purple", "App Color swatch.", es="Morado", fr="Violet", de="Violett", pt="Roxo", nl="Paars", ar="بنفسجي")
+    add("Pink", "App Color swatch.", es="Rosa", fr="Rose", de="Pink", pt="Rosa", nl="Roze", ar="وردي")
     add("Selected", "Accessibility value for a selected control.", es="Seleccionado", fr="Sélectionné", de="Ausgewählt", pt="Selecionado", nl="Geselecteerd", ar="محدَّد")
     add("Not selected", "Accessibility value for an unselected control.", es="No seleccionado", fr="Non sélectionné", de="Nicht ausgewählt", pt="Não selecionado", nl="Niet geselecteerd", ar="غير محدَّد")
     add("Appearance", "Settings section.", es="Apariencia", fr="Apparence", de="Erscheinungsbild", pt="Aparência", nl="Weergave", ar="المظهر")

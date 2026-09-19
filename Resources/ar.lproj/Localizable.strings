@@ -66,7 +66,6 @@
 "Close slideshow" = "إغلاق العرض";
 "Closes the Memory guide and shows the calculator." = "يغلق دليل الذاكرة ويُظهر الآلة الحاسبة.";
 "Closes the tour and opens Vault." = "يغلق الجولة ويفتح الخزنة.";
-"Code strength" = "قوة الرمز";
 "Code" = "الرمز";
 "Code updated." = "تم تحديث الرمز.";
 "Color model" = "نموذج اللون";
@@ -94,11 +93,6 @@
 "Could not save slideshow settings: %@" = "تعذّر حفظ إعدادات العرض: %@";
 "Couldn't import the selected files. Try again." = "تعذّر استيراد الملفات المحددة. أعد المحاولة.";
 "Couldn't import the selected items. Try again." = "تعذّر استيراد العناصر المحددة. أعد المحاولة.";
-"Couldn’t read a file. Unlock this %@ and try again." = "تعذّرت قراءة ملف. افتح قفل هذا الـ %@ ثم أعد المحاولة.";
-"Couldn’t reach iCloud. Check your connection and try again." = "تعذّر الوصول إلى iCloud. تحقق من الاتصال ثم أعد المحاولة.";
-"Sign in to iCloud and turn on iCloud Drive in Settings to use backup." = "سجّل الدخول إلى iCloud وشغّل iCloud Drive في الإعدادات لاستخدام النسخ الاحتياطي.";
-"iCloud is restricted on this %@, so backup can’t run." = "iCloud مقيّد على هذا الـ %@، لذا لا يمكن تشغيل النسخ الاحتياطي.";
-"iCloud is temporarily unavailable. Try again in a moment." = "iCloud غير متاح مؤقتًا. أعد المحاولة بعد لحظات.";
 "Create" = "إنشاء";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "أنشئ رمزًا منفصلًا وأضف محتوى غير حساس إلى الخزنة التمويهية. لا تشارك الملفات أبدًا مع الخزنة الحقيقية.";
 "Created" = "أُنشئ";
@@ -150,8 +144,11 @@
 "Erase All Decoy Vault Content" = "محو كل محتوى الخزنة التمويهية";
 "Erase Decoy" = "محو التمويه";
 "Erase decoy vault?" = "محو الخزنة التمويهية؟";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "محو %@ يحذف نهائيًا كل صورة وفيديو وملف مشفّر في خزنة %@.";
-"This action cannot be undone." = "لا يمكن التراجع عن هذا الإجراء.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
+
+This action cannot be undone." = "محو %@ يحذف نهائيًا كل صورة وفيديو وملف مشفّر في خزنة %@. 
+
+لا يمكن التراجع عن هذا الإجراء.";
 "Error" = "خطأ";
 "Exposure" = "التعريض";
 "Extra security" = "أمان إضافي";
@@ -184,8 +181,8 @@
 "Give the device a firm shake while Memory is open." = "هزّ الجهاز بقوة بينما الذاكرة مفتوحة.";
 "Got It" = "حسنًا";
 "Green" = "أخضر";
+"Guides" = "الأدلة";
 "Height" = "الارتفاع";
-"Help" = "مساعدة";
 "Hidden" = "مخفي";
 "Hidden from All" = "مخفي من الكل";
 "Hidden from All and Favourites." = "مخفي من الكل والمفضلة.";
@@ -230,7 +227,6 @@
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "يقفل الخزنة ويعود إلى الآلة الحاسبة. استخدم هذا بديلًا ميسَّرًا لمحفّزات الذعر بالحساسات.";
 "Long-press an item and choose Favourite to find it here." = "اضغط مطولًا على عنصر واختر المفضلة للعثور عليه هنا.";
 "Long-press an item and choose Favourite." = "اضغط مطولًا على عنصر واختر المفضلة.";
-"Longer codes that mix letters, numbers, and symbols are harder to guess." = "يصعب تخمين الرموز الأطول التي تجمع بين حروف وأرقام ورموز.";
 "Make" = "الشركة";
 "Make one sharp, forceful flick of the device." = "انفض الجهاز نفضة واحدة حادة وقوية.";
 "Manual" = "يدوي";
@@ -299,6 +295,7 @@
 "Photos, videos, and audio play from this button." = "تُشغَّل الصور والفيديو والصوت من هذا الزر.";
 "Photos, videos, audio, and files from the plus menu. They appear in the matching tab." = "صور وفيديو وصوت وملفات من قائمة الزائد. تظهر في علامة التبويب المناسبة.";
 "Pick a destination" = "اختر وجهة";
+"Pink" = "وردي";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "ضع الشاشة للأسفل وأبقها كذلك نحو ١٫٥ ثانية.";
 "Play" = "تشغيل";
 "Play a slideshow" = "تشغيل عرض الشرائح";
@@ -373,9 +370,6 @@
 "Slideshows" = "العروض";
 "Software" = "البرنامج";
 "Speed" = "السرعة";
-"Preparing…" = "جارٍ التحضير…";
-"Preparing backup" = "جارٍ تحضير النسخ الاحتياطي";
-"Starting…" = "جارٍ البدء…";
 "Start Slideshow" = "بدء العرض";
 "Start slideshow" = "بدء العرض";
 "Stay encrypted, shown under All" = "تبقى مشفّرة وتظهر تحت الكل";
@@ -449,10 +443,6 @@
 "Yes" = "نعم";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "يمكنك حذف الأصول من تطبيق الملفات. ما لا يُسمح لـ Calc بتعديله عليك حذفه بنفسك هناك.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "يمكنك إزالة الأصول من مكتبة الصور. سيطلب iOS التأكيد.";
-"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "يمكنك مغادرة هذه الشاشة. يبقى هذا الجهاز مستيقظًا حتى ينتهي النسخ الاحتياطي. مغادرة التطبيق أو قفله يوقف الرفع، وستحتاج إلى البدء من جديد من البداية.";
-"There isn’t enough space on this %@ for the transfer. Free at least %@, then try again." = "لا توجد مساحة كافية على هذا الـ %1$@ للنقل. حرّر %2$@ على الأقل، ثم أعد المحاولة.";
-"The transfer was interrupted. Start again from the beginning." = "توقفت عملية النقل. ابدأ من جديد من البداية.";
-"Your files are already backed up and fully encrypted. Apple can’t read them, and neither can we. **Only your recovery key can open them.**" = "ملفاتك منسوخة احتياطيًا بالفعل ومشفّرة بالكامل. لا تستطيع Apple قراءتها، ونحن أيضًا لا نستطيع. **مفتاح الاسترداد فقط يمكنه فتحها.**";
 "Your Vault" = "خزنتك";
 "Zoom in" = "تكبير";
 "Zoom out" = "تصغير";

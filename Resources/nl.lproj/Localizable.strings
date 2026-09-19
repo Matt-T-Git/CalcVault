@@ -66,7 +66,6 @@
 "Close slideshow" = "Sluit diavoorstelling";
 "Closes the Memory guide and shows the calculator." = "Sluit de Geheugen-gids en toont de rekenmachine.";
 "Closes the tour and opens Vault." = "Sluit de rondleiding en opent Kluis.";
-"Code strength" = "Codesterkte";
 "Code" = "Code";
 "Code updated." = "Code bijgewerkt.";
 "Color model" = "Kleurmodel";
@@ -94,11 +93,6 @@
 "Could not save slideshow settings: %@" = "Diavoorstelling-instellingen konden niet worden bewaard: %@";
 "Couldn't import the selected files. Try again." = "De geselecteerde bestanden konden niet worden geïmporteerd. Probeer opnieuw.";
 "Couldn't import the selected items. Try again." = "De geselecteerde items konden niet worden geïmporteerd. Probeer opnieuw.";
-"Couldn’t read a file. Unlock this %@ and try again." = "Er kon geen bestand worden gelezen. Ontgrendel deze %@ en probeer het opnieuw.";
-"Couldn’t reach iCloud. Check your connection and try again." = "iCloud is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.";
-"Sign in to iCloud and turn on iCloud Drive in Settings to use backup." = "Log in bij iCloud en schakel iCloud Drive in Instellingen in om back-up te gebruiken.";
-"iCloud is restricted on this %@, so backup can’t run." = "iCloud is beperkt op deze %@, dus back-up kan niet worden uitgevoerd.";
-"iCloud is temporarily unavailable. Try again in a moment." = "iCloud is tijdelijk niet beschikbaar. Probeer het zo opnieuw.";
 "Create" = "Maak";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Maak een aparte pincode en voeg onschuldige inhoud toe aan de lokkluis. Die deelt nooit bestanden met de echte kluis.";
 "Created" = "Gemaakt";
@@ -150,8 +144,11 @@
 "Erase All Decoy Vault Content" = "Alle inhoud van de lokkluis wissen";
 "Erase Decoy" = "Wis lokkluis";
 "Erase decoy vault?" = "Lokkluis wissen?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Het wissen van %@ verwijdert blijvend elke versleutelde foto, video en elk bestand in de %@-kluis.";
-"This action cannot be undone." = "Dit kan niet ongedaan worden gemaakt.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
+
+This action cannot be undone." = "Het wissen van %@ verwijdert blijvend elke versleutelde foto, video en elk bestand in de %@-kluis. 
+
+Dit kan niet ongedaan worden gemaakt.";
 "Error" = "Fout";
 "Exposure" = "Belichting";
 "Extra security" = "Extra beveiliging";
@@ -184,8 +181,8 @@
 "Give the device a firm shake while Memory is open." = "Schud het apparaat stevig terwijl Geheugen open is.";
 "Got It" = "Begrepen";
 "Green" = "Groen";
+"Guides" = "Gidsen";
 "Height" = "Hoogte";
-"Help" = "Hulp";
 "Hidden" = "Verborgen";
 "Hidden from All" = "Verborgen in Alles";
 "Hidden from All and Favourites." = "Verborgen in Alles en Favorieten.";
@@ -230,7 +227,6 @@
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Vergrendelt de kluis en keert terug naar de rekenmachine. Gebruik dit als toegankelijk alternatief voor sensor-paniektriggers.";
 "Long-press an item and choose Favourite to find it here." = "Houd een item ingedrukt en kies Favoriet om het hier terug te vinden.";
 "Long-press an item and choose Favourite." = "Houd een item ingedrukt en kies Favoriet.";
-"Longer codes that mix letters, numbers, and symbols are harder to guess." = "Langere codes die letters, cijfers en symbolen combineren zijn moeilijker te raden.";
 "Make" = "Merk";
 "Make one sharp, forceful flick of the device." = "Geef het apparaat één korte, krachtige ruk.";
 "Manual" = "Handmatig";
@@ -299,6 +295,7 @@
 "Photos, videos, and audio play from this button." = "Foto’s, video’s en audio starten via deze knop.";
 "Photos, videos, audio, and files from the plus menu. They appear in the matching tab." = "Foto’s, video’s, audio en bestanden via het plusmenu. Ze verschijnen in de bijbehorende tab.";
 "Pick a destination" = "Kies een bestemming";
+"Pink" = "Roze";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Leg het scherm naar beneden en houd het ongeveer 1,5 seconde zo.";
 "Play" = "Speel af";
 "Play a slideshow" = "Start een diavoorstelling";
@@ -373,9 +370,6 @@
 "Slideshows" = "Diavoorstellingen";
 "Software" = "Software";
 "Speed" = "Snelheid";
-"Preparing…" = "Voorbereiden…";
-"Preparing backup" = "Back-up voorbereiden";
-"Starting…" = "Bezig met starten…";
 "Start Slideshow" = "Start diavoorstelling";
 "Start slideshow" = "Start diavoorstelling";
 "Stay encrypted, shown under All" = "Blijven versleuteld, zichtbaar onder Alles";
@@ -449,10 +443,6 @@
 "Yes" = "Ja";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Je kunt de originelen in de Bestanden-app verwijderen. Wat Calc niet mag wijzigen, moet je daar zelf verwijderen.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Je kunt de originelen uit de Fotobibliotheek verwijderen. iOS vraagt om bevestiging.";
-"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "Je kunt dit scherm verlaten. Dit apparaat blijft wakker tot de back-up klaar is. Als je van app wisselt of het vergrendelt, stopt de upload en moet je helemaal opnieuw beginnen.";
-"There isn’t enough space on this %@ for the transfer. Free at least %@, then try again." = "Er is niet genoeg ruimte op deze %1$@ voor de overdracht. Maak minstens %2$@ vrij en probeer het opnieuw.";
-"The transfer was interrupted. Start again from the beginning." = "De overdracht is onderbroken. Begin opnieuw vanaf het begin.";
-"Your files are already backed up and fully encrypted. Apple can’t read them, and neither can we. **Only your recovery key can open them.**" = "Je bestanden zijn al geback-upt en volledig versleuteld. Apple kan ze niet lezen, en wij ook niet. **Alleen je herstelsleutel kan ze openen.**";
 "Your Vault" = "Je kluis";
 "Zoom in" = "Zoom in";
 "Zoom out" = "Zoom uit";

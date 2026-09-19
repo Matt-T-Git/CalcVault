@@ -61,7 +61,7 @@ final class AppearancePreferencesTests: XCTestCase {
     }
 
     func testEveryAccentHasASwatchAndForeground() {
-        XCTAssertEqual(AppAccent.allCases.map(\.rawValue), ["orange", "red", "blue", "teal", "green", "purple"])
+        XCTAssertEqual(AppAccent.allCases.map(\.rawValue), ["orange", "red", "blue", "teal", "green", "purple", "pink"])
         for accent in AppAccent.allCases {
             XCTAssertFalse(accent.title.isEmpty)
             _ = accent.swatch

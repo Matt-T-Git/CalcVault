@@ -36,6 +36,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
     case teal
     case green
     case purple
+    case pink
 
     var id: String { rawValue }
 
@@ -47,6 +48,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
         case .teal: String(localized: "Teal")
         case .green: String(localized: "Green")
         case .purple: String(localized: "Purple")
+        case .pink: String(localized: "Pink")
         }
     }
 
@@ -62,7 +64,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
     var foreground: Color {
         switch self {
         case .orange, .teal, .green: .black
-        case .red, .blue, .purple: .white
+        case .red, .blue, .purple, .pink: .white
         }
     }
 
@@ -74,6 +76,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
         case .teal: (0.10, 0.74, 0.68)
         case .green: (0.22, 0.74, 0.35)
         case .purple: (0.69, 0.36, 0.92)
+        case .pink: (1.0, 0.22, 0.48)
         }
     }
 
@@ -85,6 +88,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
         case .teal: (0.28, 0.84, 0.78)
         case .green: (0.38, 0.84, 0.48)
         case .purple: (0.80, 0.54, 1.0)
+        case .pink: (1.0, 0.42, 0.62)
         }
     }
 }

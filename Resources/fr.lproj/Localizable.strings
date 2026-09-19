@@ -66,7 +66,6 @@
 "Close slideshow" = "Fermer le diaporama";
 "Closes the Memory guide and shows the calculator." = "Ferme le guide Mémoire et affiche la calculatrice.";
 "Closes the tour and opens Vault." = "Ferme la visite et ouvre Coffre.";
-"Code strength" = "Robustesse du code";
 "Code" = "Code";
 "Code updated." = "Code mis à jour.";
 "Color model" = "Modèle colorimétrique";
@@ -94,11 +93,6 @@
 "Could not save slideshow settings: %@" = "Impossible d’enregistrer les réglages du diaporama : %@";
 "Couldn't import the selected files. Try again." = "Impossible d’importer les fichiers sélectionnés. Réessayez.";
 "Couldn't import the selected items. Try again." = "Impossible d’importer les éléments sélectionnés. Réessayez.";
-"Couldn’t read a file. Unlock this %@ and try again." = "Impossible de lire un fichier. Déverrouillez cet %@, puis réessayez.";
-"Couldn’t reach iCloud. Check your connection and try again." = "Impossible de joindre iCloud. Vérifiez votre connexion, puis réessayez.";
-"Sign in to iCloud and turn on iCloud Drive in Settings to use backup." = "Connectez-vous à iCloud et activez iCloud Drive dans Réglages pour utiliser la sauvegarde.";
-"iCloud is restricted on this %@, so backup can’t run." = "iCloud est limité sur cet %@, la sauvegarde ne peut pas s’exécuter.";
-"iCloud is temporarily unavailable. Try again in a moment." = "iCloud est temporairement indisponible. Réessayez dans un instant.";
 "Create" = "Créer";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Créez un code distinct et ajoutez du contenu anodin au coffre leurre. Il ne partage jamais de fichiers avec le vrai coffre.";
 "Created" = "Créé";
@@ -150,8 +144,11 @@
 "Erase All Decoy Vault Content" = "Effacer tout le contenu du coffre leurre";
 "Erase Decoy" = "Effacer le leurre";
 "Erase decoy vault?" = "Effacer le coffre leurre ?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Effacer %@ supprime définitivement toutes les photos, vidéos et fichiers chiffrés du coffre %@.";
-"This action cannot be undone." = "Cette action est irréversible.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
+
+This action cannot be undone." = "Effacer %@ supprime définitivement toutes les photos, vidéos et fichiers chiffrés du coffre %@. 
+
+Cette action est irréversible.";
 "Error" = "Erreur";
 "Exposure" = "Exposition";
 "Extra security" = "Sécurité supplémentaire";
@@ -184,8 +181,8 @@
 "Give the device a firm shake while Memory is open." = "Secouez fermement l’appareil lorsque Mémoire est ouverte.";
 "Got It" = "Compris";
 "Green" = "Vert";
+"Guides" = "Guides";
 "Height" = "Hauteur";
-"Help" = "Aide";
 "Hidden" = "Masqué";
 "Hidden from All" = "Masqué dans Tout";
 "Hidden from All and Favourites." = "Masqué dans Tout et Favoris.";
@@ -230,7 +227,6 @@
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Verrouille le coffre et revient à la calculatrice. Utilisez ceci comme alternative accessible aux déclencheurs de panique par capteurs.";
 "Long-press an item and choose Favourite to find it here." = "Appuyez longuement sur un élément et choisissez Favori pour le retrouver ici.";
 "Long-press an item and choose Favourite." = "Appuyez longuement sur un élément et choisissez Favori.";
-"Longer codes that mix letters, numbers, and symbols are harder to guess." = "Les codes plus longs qui mélangent lettres, chiffres et symboles sont plus difficiles à deviner.";
 "Make" = "Marque";
 "Make one sharp, forceful flick of the device." = "Donnez un coup sec et franc à l’appareil.";
 "Manual" = "Manuel";
@@ -299,6 +295,7 @@
 "Photos, videos, and audio play from this button." = "Les photos, vidéos et l’audio se lancent depuis ce bouton.";
 "Photos, videos, audio, and files from the plus menu. They appear in the matching tab." = "Photos, vidéos, audio et fichiers depuis le menu plus. Ils apparaissent dans l’onglet correspondant.";
 "Pick a destination" = "Choisir une destination";
+"Pink" = "Rose";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Placez l’écran face contre le support et gardez-le ainsi environ 1,5 seconde.";
 "Play" = "Lecture";
 "Play a slideshow" = "Lancer un diaporama";
@@ -373,9 +370,6 @@
 "Slideshows" = "Diaporamas";
 "Software" = "Logiciel";
 "Speed" = "Vitesse";
-"Preparing…" = "Préparation…";
-"Preparing backup" = "Préparation de la sauvegarde";
-"Starting…" = "Démarrage…";
 "Start Slideshow" = "Lancer le diaporama";
 "Start slideshow" = "Lancer le diaporama";
 "Stay encrypted, shown under All" = "Restent chiffrés, affichés dans Tout";
@@ -449,10 +443,6 @@
 "Yes" = "Oui";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Vous pouvez supprimer les originaux dans l’app Fichiers. Tout ce que Calc n’est pas autorisé à modifier doit y être supprimé par vos soins.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Vous pouvez retirer les originaux de la photothèque. iOS vous demandera confirmation.";
-"You can leave this screen. This device stays awake until backup finishes. Switching away or locking it stops the upload, and you will need to start again from the beginning." = "Vous pouvez quitter cet écran. Cet appareil reste éveillé jusqu’à la fin de la sauvegarde. Changer d’app ou le verrouiller interrompt l’envoi, et vous devrez recommencer depuis le début.";
-"There isn’t enough space on this %@ for the transfer. Free at least %@, then try again." = "Il n’y a pas assez d’espace sur cet %1$@ pour le transfert. Libérez au moins %2$@, puis réessayez.";
-"The transfer was interrupted. Start again from the beginning." = "Le transfert a été interrompu. Recommencez depuis le début.";
-"Your files are already backed up and fully encrypted. Apple can’t read them, and neither can we. **Only your recovery key can open them.**" = "Vos fichiers sont déjà sauvegardés et entièrement chiffrés. Apple ne peut pas les lire, et nous non plus. **Seule votre clé de récupération peut les ouvrir.**";
 "Your Vault" = "Votre coffre";
 "Zoom in" = "Zoomer";
 "Zoom out" = "Dézoomer";
