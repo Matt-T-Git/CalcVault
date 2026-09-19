@@ -172,11 +172,8 @@
 "Erase All Decoy Vault Content" = "Erase All Decoy Vault Content";
 "Erase Decoy" = "Erase Decoy";
 "Erase decoy vault?" = "Erase decoy vault?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault.";
+"This action cannot be undone." = "This action cannot be undone.";
 "Error" = "Error";
 "Exposure" = "Exposure";
 "Extra security" = "Extra security";

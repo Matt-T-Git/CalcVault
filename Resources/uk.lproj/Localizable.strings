@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Стерти весь вміст фіктивного сховища";
 "Erase Decoy" = "Стерти фіктивне";
 "Erase decoy vault?" = "Стерти фіктивне сховище?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Стирання «%@» остаточно видаляє всі зашифровані фото, відео та файли у сховищі «%@». 
-
-Цю дію не можна скасувати.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Стирання «%@» остаточно видаляє всі зашифровані фото, відео та файли у сховищі «%@».";
+"This action cannot be undone." = "Цю дію не можна скасувати.";
 "Error" = "Помилка";
 "Exposure" = "Експозиція";
 "Extra security" = "Додатковий захист";

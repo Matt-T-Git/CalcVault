@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Gesamten Inhalt des Tarn-Tresors löschen";
 "Erase Decoy" = "Tarnung löschen";
 "Erase decoy vault?" = "Tarn-Tresor löschen?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Das Löschen von %@ entfernt unwiderruflich jedes verschlüsselte Foto, Video und jede Datei im Tresor %@. 
-
-Das kann nicht rückgängig gemacht werden.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Das Löschen von %@ entfernt unwiderruflich jedes verschlüsselte Foto, Video und jede Datei im Tresor %@.";
+"This action cannot be undone." = "Das kann nicht rückgängig gemacht werden.";
 "Error" = "Fehler";
 "Exposure" = "Belichtung";
 "Extra security" = "Zusätzlicher Schutz";

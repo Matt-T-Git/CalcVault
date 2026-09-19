@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Apagar todo o conteúdo do cofre isca";
 "Erase Decoy" = "Apagar isca";
 "Erase decoy vault?" = "Apagar o cofre isca?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Apagar %@ exclui permanentemente todas as fotos, vídeos e arquivos criptografados do cofre %@. 
-
-Esta ação não pode ser desfeita.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Apagar %@ exclui permanentemente todas as fotos, vídeos e arquivos criptografados do cofre %@.";
+"This action cannot be undone." = "Esta ação não pode ser desfeita.";
 "Error" = "Erro";
 "Exposure" = "Exposição";
 "Extra security" = "Segurança extra";

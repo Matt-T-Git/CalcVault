@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Effacer tout le contenu du coffre leurre";
 "Erase Decoy" = "Effacer le leurre";
 "Erase decoy vault?" = "Effacer le coffre leurre ?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Effacer %@ supprime définitivement toutes les photos, vidéos et fichiers chiffrés du coffre %@. 
-
-Cette action est irréversible.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Effacer %@ supprime définitivement toutes les photos, vidéos et fichiers chiffrés du coffre %@.";
+"This action cannot be undone." = "Cette action est irréversible.";
 "Error" = "Erreur";
 "Exposure" = "Exposition";
 "Extra security" = "Sécurité supplémentaire";

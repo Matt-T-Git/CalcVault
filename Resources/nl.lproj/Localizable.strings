@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Alle inhoud van de lokkluis wissen";
 "Erase Decoy" = "Wis lokkluis";
 "Erase decoy vault?" = "Lokkluis wissen?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Het wissen van %@ verwijdert blijvend elke versleutelde foto, video en elk bestand in de %@-kluis. 
-
-Dit kan niet ongedaan worden gemaakt.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Het wissen van %@ verwijdert blijvend elke versleutelde foto, video en elk bestand in de %@-kluis.";
+"This action cannot be undone." = "Dit kan niet ongedaan worden gemaakt.";
 "Error" = "Fout";
 "Exposure" = "Belichting";
 "Extra security" = "Extra beveiliging";

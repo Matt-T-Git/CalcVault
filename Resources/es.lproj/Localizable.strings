@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Borrar todo el contenido de la bóveda señuelo";
 "Erase Decoy" = "Borrar señuelo";
 "Erase decoy vault?" = "¿Borrar la bóveda señuelo?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Borrar %@ elimina de forma permanente todas las fotos, vídeos y archivos cifrados de la bóveda %@. 
-
-Esta acción no se puede deshacer.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Borrar %@ elimina de forma permanente todas las fotos, vídeos y archivos cifrados de la bóveda %@.";
+"This action cannot be undone." = "Esta acción no se puede deshacer.";
 "Error" = "Error";
 "Exposure" = "Exposición";
 "Extra security" = "Seguridad extra";

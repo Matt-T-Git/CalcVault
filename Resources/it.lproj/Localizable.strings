@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Cancella tutti i contenuti della cassaforte esca";
 "Erase Decoy" = "Cancella esca";
 "Erase decoy vault?" = "Cancellare la cassaforte esca?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Cancellare %@ elimina in modo permanente ogni foto, video e file crittografato nella cassaforte %@. 
-
-L’azione non si può annullare.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Cancellare %@ elimina in modo permanente ogni foto, video e file crittografato nella cassaforte %@.";
+"This action cannot be undone." = "L’azione non si può annullare.";
 "Error" = "Errore";
 "Exposure" = "Esposizione";
 "Extra security" = "Sicurezza extra";

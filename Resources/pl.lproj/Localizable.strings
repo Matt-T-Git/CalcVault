@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Wymaż całą zawartość sejfu-wabika";
 "Erase Decoy" = "Wymaż wabik";
 "Erase decoy vault?" = "Wymazać sejf-wabik?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Wymazanie %@ trwale usuwa każde zaszyfrowane zdjęcie, wideo i plik w sejfie %@. 
-
-Tej czynności nie można cofnąć.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Wymazanie %@ trwale usuwa każde zaszyfrowane zdjęcie, wideo i plik w sejfie %@.";
+"This action cannot be undone." = "Tej czynności nie można cofnąć.";
 "Error" = "Błąd";
 "Exposure" = "Ekspozycja";
 "Extra security" = "Dodatkowa ochrona";

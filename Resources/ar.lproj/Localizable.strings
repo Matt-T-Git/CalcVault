@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "محو كل محتوى الخزنة التمويهية";
 "Erase Decoy" = "محو التمويه";
 "Erase decoy vault?" = "محو الخزنة التمويهية؟";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "محو %@ يحذف نهائيًا كل صورة وفيديو وملف مشفّر في خزنة %@. 
-
-لا يمكن التراجع عن هذا الإجراء.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "محو %@ يحذف نهائيًا كل صورة وفيديو وملف مشفّر في خزنة %@.";
+"This action cannot be undone." = "لا يمكن التراجع عن هذا الإجراء.";
 "Error" = "خطأ";
 "Exposure" = "التعريض";
 "Extra security" = "أمان إضافي";

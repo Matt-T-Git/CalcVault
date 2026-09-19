@@ -150,11 +150,8 @@
 "Erase All Decoy Vault Content" = "Radera allt innehåll i lockvalvet";
 "Erase Decoy" = "Radera lock";
 "Erase decoy vault?" = "Radera lockvalvet?";
-"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault. 
-
-This action cannot be undone." = "Om du raderar %@ tas alla krypterade foton, videor och filer i valvet %@ bort för alltid. 
-
-Det går inte att ångra.";
+"Erasing the %@ permanently deletes every encrypted photo, video, and file in the %@ vault." = "Om du raderar %@ tas alla krypterade foton, videor och filer i valvet %@ bort för alltid.";
+"This action cannot be undone." = "Det går inte att ångra.";
 "Error" = "Fel";
 "Exposure" = "Exponering";
 "Extra security" = "Extra säkerhet";

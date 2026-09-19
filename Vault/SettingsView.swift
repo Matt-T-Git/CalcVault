@@ -425,14 +425,24 @@ struct SettingsView: View {
                 .listRowBackground(theme.vaultCard)
                 .id(VaultSettingsTipStep.help)
 
-                Section("Danger Zone") {
-                    Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault. \n\nThis action cannot be undone.")
-                        .font(.footnote)
-                        .foregroundStyle(theme.vaultSecondary)
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault.")
+                            .foregroundStyle(theme.vaultSecondary)
+                        Text("This action cannot be undone.")
+                            .bold()
+                            .underline()
+                            .foregroundStyle(theme.vaultSecondary)
+                    }
+                    .font(.footnote)
+                    .accessibilityElement(children: .combine)
 
                     Button("Erase All \(activeVaultName) Content", role: .destructive) {
                         showWipeConfirm = true
                     }
+                } header: {
+                    Text("Danger Zone")
+                        .foregroundStyle(.red)
                 }
                 .listRowBackground(theme.vaultCard)
 
