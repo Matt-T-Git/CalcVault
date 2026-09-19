@@ -211,6 +211,7 @@
 "Incorrect password." = "Mot de passe incorrect.";
 "Info" = "Infos";
 "Invalid encrypted data." = "Données chiffrées non valides.";
+"It is the only way to restore a backup. If you lose it, no one can open the backup." = "C’est le seul moyen de restaurer une sauvegarde. Si vous la perdez, personne ne pourra l’ouvrir.";
 "It will no longer be protected by Calc’s encryption." = "Il ne sera plus protégé par le chiffrement de Calc.";
 "Item options" = "Options de l’élément";
 "Items you import stay in encrypted Memory on this device." = "Les éléments que vous importez restent dans Mémoire chiffrée sur cet appareil.";
@@ -403,6 +404,7 @@
 "This decrypts a temporary copy outside Memory." = "Cela déchiffre une copie temporaire hors de Mémoire.";
 "This folder holds %lld items." = "Ce dossier contient %lld éléments.";
 "This folder is empty." = "Ce dossier est vide.";
+"This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup." = "C’est la seule fois que votre clé de récupération s’affiche. Conservez-la en lieu sûr. C’est le seul moyen de restaurer une sauvegarde.";
 "This item is not a regular file or is not supported." = "Cet élément n’est pas un fichier standard ou n’est pas pris en charge.";
 "This permanently deletes all content stored in the decoy vault." = "Cela supprime définitivement tout le contenu du coffre leurre.";
 "This permanently deletes all encrypted items in the %@." = "Cela supprime définitivement tous les éléments chiffrés du %@.";
@@ -415,7 +417,7 @@
 "Tour pages" = "Pages de la visite";
 "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Transfert copie Mémoire directement vers un appareil à proximité.\n\nRien n’est envoyé.\n\nScannez, vérifiez la correspondance à 6 chiffres, puis déverrouillez avec le même code.";
 "Triggers" = "Déclencheurs";
-"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Activez la sauvegarde dans Réglages.\n\nLes fichiers sont envoyés déjà chiffrés.\n\nSeule votre clé de récupération peut les restaurer.\n\nSi une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Activez la sauvegarde dans Réglages.\n\nLes fichiers sont envoyés déjà chiffrés.\n\nVotre clé de récupération est le seul moyen de restaurer une sauvegarde.\n\nElle n’est affichée qu’une fois. Notez-la et conservez-la en lieu sûr.\n\nSi une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Tournez l’écran face vers le bas, puis face vers le haut en environ 1,25 seconde.";
 "Type" = "Type";
 "Unfavourite" = "Retirer des favoris";
@@ -450,6 +452,7 @@
 "Yes" = "Oui";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Vous pouvez supprimer les originaux dans l’app Fichiers. Tout ce que Calc n’est pas autorisé à modifier doit y être supprimé par vos soins.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Vous pouvez retirer les originaux de la photothèque. iOS vous demandera confirmation.";
+"You will see it once. Write it down and keep it in a safe place." = "Vous ne la verrez qu’une fois. Notez-la et conservez-la en lieu sûr.";
 "Your Vault" = "Votre coffre";
 "Zoom in" = "Zoomer";
 "Zoom out" = "Dézoomer";

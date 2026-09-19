@@ -77,11 +77,11 @@ struct RecoveryKeySheet: View {
             )
             bulletPoint(
                 "eye",
-                "You will see it once. Write it down or save it in a password manager."
+                "You will see it once. Write it down and keep it in a safe place."
             )
             bulletPoint(
                 "exclamationmark.triangle",
-                "If you lose both your code and this key, the backup cannot be opened by anyone."
+                "It is the only way to restore a backup. If you lose it, no one can open the backup."
             )
 
             primaryButton("Continue") {
@@ -94,7 +94,7 @@ struct RecoveryKeySheet: View {
         VStack(alignment: .leading, spacing: 16) {
             stepHeading(
                 title: "Write this down",
-                body: "This is the only time your recovery key is shown."
+                body: "This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup."
             )
 
             Text(recoveryKey?.formatted ?? "")

@@ -48,7 +48,7 @@ enum VaultIntroPage: Int, CaseIterable, Identifiable {
         case .appearance:
             String(localized: "Settings has Light, Dark, and System.\n\nApp Color changes buttons and highlights.\n\nApp Icon is the Home Screen icon, including dark and tinted versions.\n\nBackgrounds stay the same.")
         case .backup:
-            String(localized: "Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device.")
+            String(localized: "Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device.")
         case .transfer:
             String(localized: "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code.")
         }

@@ -57,6 +57,8 @@ final class VaultIntroTests: XCTestCase {
         XCTAssertTrue(VaultIntroPage.appearance.message.contains("App Icon"))
         XCTAssertTrue(VaultIntroPage.edit.message.contains("location"))
         XCTAssertTrue(VaultIntroPage.backup.message.contains("recovery key"))
+        XCTAssertTrue(VaultIntroPage.backup.message.contains("shown once"))
+        XCTAssertTrue(VaultIntroPage.backup.message.contains("safe place"))
         XCTAssertTrue(VaultIntroPage.backup.message.contains("setup offers restore"))
         XCTAssertTrue(VaultIntroPage.transfer.message.contains("6-digit"))
     }

@@ -211,6 +211,7 @@
 "Incorrect password." = "كلمة السر غير صحيحة.";
 "Info" = "معلومات";
 "Invalid encrypted data." = "بيانات مشفّرة غير صالحة.";
+"It is the only way to restore a backup. If you lose it, no one can open the backup." = "هو الطريقة الوحيدة لاستعادة نسخة احتياطية. إن فقدته، لا يستطيع أحد فتح النسخة.";
 "It will no longer be protected by Calc’s encryption." = "لن يعود محميًا بتشفير Calc.";
 "Item options" = "خيارات العنصر";
 "Items you import stay in encrypted Memory on this device." = "تبقى العناصر التي تستوردها في الذاكرة المشفّرة على هذا الجهاز.";
@@ -403,6 +404,7 @@
 "This decrypts a temporary copy outside Memory." = "يفك هذا تشفير نسخة مؤقتة خارج الذاكرة.";
 "This folder holds %lld items." = "يحوي هذا المجلد %lld عنصرًا.";
 "This folder is empty." = "هذا المجلد فارغ.";
+"This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup." = "هذه هي المرة الوحيدة التي يظهر فيها مفتاح الاسترداد. احفظه في مكان آمن. هو الطريقة الوحيدة لاستعادة نسخة احتياطية.";
 "This item is not a regular file or is not supported." = "هذا العنصر ليس ملفًا عاديًا أو غير مدعوم.";
 "This permanently deletes all content stored in the decoy vault." = "يحذف هذا نهائيًا كل المحتوى المخزَّن في الخزنة التمويهية.";
 "This permanently deletes all encrypted items in the %@." = "يحذف هذا نهائيًا كل العناصر المشفّرة في %@.";
@@ -415,7 +417,7 @@
 "Tour pages" = "صفحات الجولة";
 "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "ينسخ النقل الذاكرة مباشرة إلى جهاز قريب.\n\nلا يُرفع شيء.\n\nامسح، تحقق من تطابق الأرقام الستة، ثم افتح بنفس الرمز.";
 "Triggers" = "المحفّزات";
-"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "فعّل النسخ الاحتياطي في الإعدادات.\n\nتُرفع الملفات مشفّرة مسبقًا.\n\nمفتاح الاسترداد وحده يمكنه استعادتها.\n\nإذا كانت هناك نسخة في iCloud، يعرض الإعداد الاستعادة على هذا الجهاز.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "فعّل النسخ الاحتياطي في الإعدادات.\n\nتُرفع الملفات مشفّرة مسبقًا.\n\nمفتاح الاسترداد هو الطريقة الوحيدة لاستعادة نسخة احتياطية.\n\nيُعرض مرة واحدة. اكتبه واحفظه في مكان آمن.\n\nإذا كانت هناك نسخة في iCloud، يعرض الإعداد الاستعادة على هذا الجهاز.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "اقلب الشاشة للأسفل ثم للأعلى خلال نحو ١٫٢٥ ثانية.";
 "Type" = "النوع";
 "Unfavourite" = "إزالة من المفضلة";
@@ -450,6 +452,7 @@
 "Yes" = "نعم";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "يمكنك حذف الأصول من تطبيق الملفات. ما لا يُسمح لـ Calc بتعديله عليك حذفه بنفسك هناك.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "يمكنك إزالة الأصول من مكتبة الصور. سيطلب iOS التأكيد.";
+"You will see it once. Write it down and keep it in a safe place." = "ستراه مرة واحدة. اكتبه واحفظه في مكان آمن.";
 "Your Vault" = "خزنتك";
 "Zoom in" = "تكبير";
 "Zoom out" = "تصغير";

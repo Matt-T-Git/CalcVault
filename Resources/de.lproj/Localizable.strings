@@ -211,6 +211,7 @@
 "Incorrect password." = "Falsches Passwort.";
 "Info" = "Info";
 "Invalid encrypted data." = "Ungültige verschlüsselte Daten.";
+"It is the only way to restore a backup. If you lose it, no one can open the backup." = "Er ist der einzige Weg, ein Backup wiederherzustellen. Geht er verloren, kann niemand das Backup öffnen.";
 "It will no longer be protected by Calc’s encryption." = "Es ist dann nicht mehr durch die Verschlüsselung von Calc geschützt.";
 "Item options" = "Elementoptionen";
 "Items you import stay in encrypted Memory on this device." = "Importierte Elemente bleiben in verschlüsseltem Speicher auf diesem Gerät.";
@@ -403,6 +404,7 @@
 "This decrypts a temporary copy outside Memory." = "Dadurch wird eine temporäre Kopie außerhalb von Speicher entschlüsselt.";
 "This folder holds %lld items." = "Dieser Ordner enthält %lld Elemente.";
 "This folder is empty." = "Dieser Ordner ist leer.";
+"This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup." = "Das ist das einzige Mal, dass dein Wiederherstellungsschlüssel angezeigt wird. Bewahre ihn an einem sicheren Ort auf. Er ist der einzige Weg, ein Backup wiederherzustellen.";
 "This item is not a regular file or is not supported." = "Dieses Element ist keine reguläre Datei oder wird nicht unterstützt.";
 "This permanently deletes all content stored in the decoy vault." = "Dadurch wird der gesamte Inhalt des Tarn-Tresors unwiderruflich gelöscht.";
 "This permanently deletes all encrypted items in the %@." = "Dadurch werden alle verschlüsselten Elemente in %@ unwiderruflich gelöscht.";
@@ -415,7 +417,7 @@
 "Tour pages" = "Tour-Seiten";
 "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Übertragung kopiert Speicher direkt auf ein Gerät in der Nähe.\n\nNichts wird hochgeladen.\n\nScannen, die 6-stellige Übereinstimmung prüfen, dann mit demselben Code entsperren.";
 "Triggers" = "Auslöser";
-"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Schalte Backup in Einstellungen ein.\n\nDateien werden bereits verschlüsselt hochgeladen.\n\nNur dein Wiederherstellungsschlüssel kann sie wiederherstellen.\n\nLiegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Schalte Backup in Einstellungen ein.\n\nDateien werden bereits verschlüsselt hochgeladen.\n\nDein Wiederherstellungsschlüssel ist der einzige Weg, ein Backup wiederherzustellen.\n\nEr wird nur einmal angezeigt. Schreib ihn auf und bewahre ihn an einem sicheren Ort auf.\n\nLiegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Drehe das Display nach unten und innerhalb von etwa 1,25 Sekunden wieder nach oben.";
 "Type" = "Typ";
 "Unfavourite" = "Favorit entfernen";
@@ -450,6 +452,7 @@
 "Yes" = "Ja";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Du kannst die Originale in der Dateien-App löschen. Was Calc nicht ändern darf, musst du dort selbst löschen.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Du kannst die Originale aus der Fotomediathek entfernen. iOS fragt zur Bestätigung.";
+"You will see it once. Write it down and keep it in a safe place." = "Du siehst ihn nur einmal. Schreib ihn auf und bewahre ihn an einem sicheren Ort auf.";
 "Your Vault" = "Dein Tresor";
 "Zoom in" = "Vergrößern";
 "Zoom out" = "Verkleinern";

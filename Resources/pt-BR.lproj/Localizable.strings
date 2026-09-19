@@ -211,6 +211,7 @@
 "Incorrect password." = "Senha incorreta.";
 "Info" = "Info";
 "Invalid encrypted data." = "Dados criptografados inválidos.";
+"It is the only way to restore a backup. If you lose it, no one can open the backup." = "É o único jeito de restaurar um backup. Se você a perder, ninguém consegue abri-lo.";
 "It will no longer be protected by Calc’s encryption." = "Ele deixará de estar protegido pela criptografia do Calc.";
 "Item options" = "Opções do item";
 "Items you import stay in encrypted Memory on this device." = "Os itens que você importar ficam na Memória criptografada neste dispositivo.";
@@ -403,6 +404,7 @@
 "This decrypts a temporary copy outside Memory." = "Isso descriptografa uma cópia temporária fora da Memória.";
 "This folder holds %lld items." = "Esta pasta contém %lld itens.";
 "This folder is empty." = "Esta pasta está vazia.";
+"This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup." = "Esta é a única vez que sua chave de recuperação aparece. Guarde em um lugar seguro. É o único jeito de restaurar um backup.";
 "This item is not a regular file or is not supported." = "Este item não é um arquivo comum ou não é compatível.";
 "This permanently deletes all content stored in the decoy vault." = "Isso apaga permanentemente todo o conteúdo do cofre isca.";
 "This permanently deletes all encrypted items in the %@." = "Isso apaga permanentemente todos os itens criptografados em %@.";
@@ -415,7 +417,7 @@
 "Tour pages" = "Páginas do tour";
 "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "A transferência copia a Memória direto para um dispositivo próximo.\n\nNada é enviado.\n\nEscaneie, confira a correspondência de 6 dígitos e desbloqueie com o mesmo código.";
 "Triggers" = "Gatilhos";
-"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nOnly your recovery key can restore them.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Ative o backup em Ajustes.\n\nOs arquivos sobem já criptografados.\n\nSó sua chave de recuperação pode restaurá-los.\n\nSe já houver backup no iCloud, a configuração oferece restaurar neste dispositivo.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Ative o backup em Ajustes.\n\nOs arquivos sobem já criptografados.\n\nSua chave de recuperação é o único jeito de restaurar um backup.\n\nEla aparece só uma vez. Anote e guarde em um lugar seguro.\n\nSe já houver backup no iCloud, a configuração oferece restaurar neste dispositivo.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Vire a tela para baixo e depois para cima em cerca de 1,25 segundo.";
 "Type" = "Tipo";
 "Unfavourite" = "Desfavoritar";
@@ -450,6 +452,7 @@
 "Yes" = "Sim";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Você pode apagar os originais no app Arquivos. O que o Calc não puder alterar precisa ser apagado por você lá.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Você pode remover os originais da biblioteca de Fotos. O iOS pedirá confirmação.";
+"You will see it once. Write it down and keep it in a safe place." = "Você a verá só uma vez. Anote e guarde em um lugar seguro.";
 "Your Vault" = "Seu cofre";
 "Zoom in" = "Ampliar";
 "Zoom out" = "Reduzir";
