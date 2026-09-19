@@ -94,6 +94,7 @@
 "Could not save slideshow settings: %@" = "Diaschau-Einstellungen konnten nicht gesichert werden: %@";
 "Couldn't import the selected files. Try again." = "Die ausgewählten Dateien konnten nicht importiert werden. Versuche es erneut.";
 "Couldn't import the selected items. Try again." = "Die ausgewählten Elemente konnten nicht importiert werden. Versuche es erneut.";
+"Couldn’t read a file. Unlock this iPhone and try again." = "Eine Datei konnte nicht gelesen werden. Entsperre dieses iPhone und versuche es erneut.";
 "Create" = "Erstellen";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Lege eine eigene PIN fest und lege harmlose Inhalte in den Tarn-Tresor. Er teilt niemals Dateien mit dem echten Tresor.";
 "Created" = "Erstellt";

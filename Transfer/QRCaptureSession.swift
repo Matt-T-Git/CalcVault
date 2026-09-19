@@ -26,6 +26,10 @@ final class QRCaptureSession: NSObject, @unchecked Sendable {
 
     /// Touched only on `queue`.
     private var isConfigured = false
+    /// Touched only on `queue`. Desired run state, tracked separately from
+    /// the session's actual state because `start()` can be requested before
+    /// configuration has finished.
+    private var wantsToRun = false
     /// Touched only on the main actor. A QR code is re-detected on every
     /// frame, so the first match has to latch.
     private var hasScanned = false
@@ -50,6 +54,12 @@ final class QRCaptureSession: NSObject, @unchecked Sendable {
     /// run control belong off the main thread, which is the whole reason
     /// this type exists.
     func configure() async throws {
+        // Ask first, so a refused camera surfaces as a real error instead of
+        // a preview that stays black forever.
+        guard await Self.hasCameraAccess() else {
+            throw SecurityError.cameraAccessDenied
+        }
+
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async { [self] in
                 do {
@@ -62,19 +72,34 @@ final class QRCaptureSession: NSObject, @unchecked Sendable {
         }
     }
 
-    /// Serial queue guarantees ordering behind `configure()`, so callers do
-    /// not need to wait for configuration before starting.
+    /// Requests running. Safe to call before `configure()` has finished: the
+    /// intent is recorded and applied once configuration lands.
+    ///
+    /// Ordering genuinely cannot be assumed here. `configure()` reaches the
+    /// queue only after an `await`, while `start()` is called straight from
+    /// `viewWillAppear`, so the start request usually arrives first.
     func start() {
         queue.async { [self] in
-            guard isConfigured, !session.isRunning else { return }
-            session.startRunning()
+            wantsToRun = true
+            applyRunStateOnQueue()
         }
     }
 
     func stop() {
         queue.async { [self] in
-            guard session.isRunning else { return }
-            session.stopRunning()
+            wantsToRun = false
+            applyRunStateOnQueue()
+        }
+    }
+
+    private static func hasCameraAccess() async -> Bool {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            true
+        case .notDetermined:
+            await AVCaptureDevice.requestAccess(for: .video)
+        default:
+            false
         }
     }
 
@@ -105,6 +130,19 @@ final class QRCaptureSession: NSObject, @unchecked Sendable {
         output.setMetadataObjectsDelegate(self, queue: .main)
         output.metadataObjectTypes = [.qr]
         isConfigured = true
+
+        // A start request that arrived before configuration finished is
+        // honoured here rather than being dropped.
+        applyRunStateOnQueue()
+    }
+
+    private func applyRunStateOnQueue() {
+        guard isConfigured else { return }
+        if wantsToRun, !session.isRunning {
+            session.startRunning()
+        } else if !wantsToRun, session.isRunning {
+            session.stopRunning()
+        }
     }
 }
 

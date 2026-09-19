@@ -15,15 +15,12 @@ enum CiphertextDigest {
     ///
     /// Cooperatively cancellable: a 50 GB vault spends most of its time here,
     /// so an abandoned transfer must not keep grinding.
-    static func hex(ofFileAt url: URL) throws -> String {
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-
+    static func hex(
+        ofFileAt url: URL,
+        chunkByteSize: Int = readChunkSize
+    ) throws -> String {
         var hasher = SHA256()
-        while true {
-            try Task.checkCancellation()
-            let chunk = try handle.read(upToCount: readChunkSize) ?? Data()
-            if chunk.isEmpty { break }
+        try FileChunkReader.forEachChunk(ofFileAt: url, byteSize: chunkByteSize) { chunk in
             hasher.update(data: chunk)
         }
         return hasher.finalize().hexString

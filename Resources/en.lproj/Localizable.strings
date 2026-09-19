@@ -114,6 +114,7 @@
 "Couldn't import the selected items. Try again." = "Couldn't import the selected items. Try again.";
 "Couldn’t confirm the secure connection." = "Couldn’t confirm the secure connection.";
 "Couldn’t create the code" = "Couldn’t create the code";
+"Couldn’t read a file. Unlock this iPhone and try again." = "Couldn’t read a file. Unlock this iPhone and try again.";
 "Couldn’t save the incoming file." = "Couldn’t save the incoming file.";
 "Couldn’t start a secure pairing session." = "Couldn’t start a secure pairing session.";
 "Create" = "Create";

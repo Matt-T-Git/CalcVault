@@ -1,4 +1,5 @@
 import Foundation
+import System
 
 /// Streams both vaults to the receiving iPhone.
 ///
@@ -101,16 +102,19 @@ actor TransferSender {
 
         try await write(.fileStart(.init(entry: entry)))
 
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
+        // POSIX reads, not `FileHandle`: the Foundation overlay can raise an
+        // Objective-C exception on protected files, which Swift cannot catch.
+        let fd = try FileChunkReader.open(url)
+        defer { try? fd.close() }
+        var buffer = [UInt8](repeating: 0, count: chunkByteSize)
 
         while true {
             try Task.checkCancellation()
-            let chunk = try handle.read(upToCount: chunkByteSize) ?? Data()
-            if chunk.isEmpty { break }
+            let count = try FileChunkReader.readChunk(from: fd, into: &buffer)
+            if count == 0 { break }
             // `write` only returns once the peer has taken the bytes, which
             // is what stops a 50 GB vault queueing up in memory.
-            try await write(.fileChunk(chunk))
+            try await write(.fileChunk(Data(buffer[0..<count])))
         }
 
         try await write(.fileComplete(.init(

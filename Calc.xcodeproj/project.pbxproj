@@ -76,6 +76,7 @@
 		7E8F0EA1A31C838A5AA56677 /* CryptoEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */; };
 		814AB8F8E4E6A939A23C0DAD /* PanicMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81CF64D513AC2178A858CBF /* PanicMode.swift */; };
 		83114CA9730BEE33BE1143ED /* BlobPartSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0CC2ED1046A81E05E0EC7BD /* BlobPartSplitter.swift */; };
+		84EF13959BE92F60F6AFB432 /* FileChunkReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03415FB6C36CB2FE3BA03C99 /* FileChunkReader.swift */; };
 		850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC66E5BD2136226FD03F0C8B /* Haptics.swift */; };
 		851CD4CA2CBF5527788CA8C4 /* VaultPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FDE98E47240FE488A5C8FDB /* VaultPaths.swift */; };
 		882167EC1252150B9157395C /* PairingPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD056D884AF7F72F29FD0FC /* PairingPayload.swift */; };
@@ -160,6 +161,7 @@
 		0149F6D5AE12F534CA6B4DDC /* VaultCodeField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCodeField.swift; sourceTree = "<group>"; };
 		015C631CC6396DB0948459C8 /* VerticalLevelSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalLevelSlider.swift; sourceTree = "<group>"; };
 		02F0EAAA12F7C1725019CC90 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		03415FB6C36CB2FE3BA03C99 /* FileChunkReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileChunkReader.swift; sourceTree = "<group>"; };
 		044E7F0D670B1CC22E060603 /* VaultIntroAddScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroAddScene.swift; sourceTree = "<group>"; };
 		07A98C0A27BF8CF23E408BDD /* TransferSender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferSender.swift; sourceTree = "<group>"; };
 		0905FED24C4F911AA551B890 /* VideoLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoLayerView.swift; sourceTree = "<group>"; };
@@ -228,7 +230,7 @@
 		6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoEngine.swift; sourceTree = "<group>"; };
 		6DD056D884AF7F72F29FD0FC /* PairingPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingPayload.swift; sourceTree = "<group>"; };
 		72DF3F0D2AB6CDD6BDF770AD /* CloudBackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupService.swift; sourceTree = "<group>"; };
-		72EBA98FC2D733AEC0E739E6 /* CalcUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CalcUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		72EBA98FC2D733AEC0E739E6 /* CalcUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalcUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7401614F72B70F6F352A3B64 /* CalculatorCoachView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorCoachView.swift; sourceTree = "<group>"; };
 		76726999ADFD7BCABDA5E1DF /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		77745BE61E40212717BD86CF /* VaultIntroSecurityScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroSecurityScene.swift; sourceTree = "<group>"; };
@@ -257,7 +259,7 @@
 		9F5A17BC80DEDF1050B44CE8 /* TextInputDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextInputDialog.swift; sourceTree = "<group>"; };
 		9F97747925F4F2FE8663A276 /* VaultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultModels.swift; sourceTree = "<group>"; };
 		A0617029ED7A1C2AAAB647E1 /* ZoomableContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableContentView.swift; sourceTree = "<group>"; };
-		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7ACC3FF6FF3FB5105FA80EF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = en; path = en.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		A81CF64D513AC2178A858CBF /* PanicMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicMode.swift; sourceTree = "<group>"; };
 		A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTipGuide.swift; sourceTree = "<group>"; };
@@ -317,7 +319,7 @@
 		EC66E5BD2136226FD03F0C8B /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		EDE16734EF4A2BF2914998B9 /* SlideshowSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideshowSettingsSheet.swift; sourceTree = "<group>"; };
 		F2A6AC7603908ABB65481044 /* VaultViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultViewModel.swift; sourceTree = "<group>"; };
-		F5BF04980BFF034A4069BA1C /* CalcTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CalcTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5BF04980BFF034A4069BA1C /* CalcTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalcTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FDD2FBA786432A8259DAD683 /* WiFiAwareTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiAwareTransport.swift; sourceTree = "<group>"; };
 		FE616F1DB4F4A381F9100FDE /* RecoveryKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryKeyTests.swift; sourceTree = "<group>"; };
 		FF08BA0F9FD53D4569DB2315 /* VaultArchiveRole.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultArchiveRole.swift; sourceTree = "<group>"; };
@@ -549,6 +551,7 @@
 				ACEA03F048C1C78CFD0B2B9B /* CloudBackupStatus.swift */,
 				B495008546F0B945BFFBF6AA /* CloudRestoreService.swift */,
 				E79246760A900BE2C00A774E /* CloudRestoreView.swift */,
+				03415FB6C36CB2FE3BA03C99 /* FileChunkReader.swift */,
 				01480E9CAB517EB2B1E04531 /* RecoveryKeySheet.swift */,
 				D82BBD7587DC13D24F11D984 /* VaultArchiveEntry.swift */,
 				7EE2041DFC06A24DE6F5CF62 /* VaultArchiveEnumerator.swift */,
@@ -622,7 +625,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 2700;
+				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					2E4B96F00D630751C97EFFD8 = {
 						ProvisioningStyle = Automatic;
@@ -743,6 +746,7 @@
 				7E8F0EA1A31C838A5AA56677 /* CryptoEngine.swift in Sources */,
 				BE567941E11C0413CE348385 /* DocumentPreviewView.swift in Sources */,
 				0767666A96D29700D63BEAFA /* DrawingCanvasView.swift in Sources */,
+				84EF13959BE92F60F6AFB432 /* FileChunkReader.swift in Sources */,
 				850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */,
 				D1DAD926270F9B510E6B2CC9 /* IPadCalculatorView.swift in Sources */,
 				75766F7FB243F848A2CE960D /* ImageEditView.swift in Sources */,
@@ -910,7 +914,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -947,7 +950,6 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -983,7 +985,6 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1035,7 +1036,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -1072,7 +1072,6 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -1101,7 +1100,6 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";

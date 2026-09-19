@@ -22,6 +22,7 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(SecurityError.invalidPassword.localizedDescription, "Incorrect password.")
         XCTAssertTrue(SecurityError.photoLibraryAccessDenied.localizedDescription.contains("Open Settings"))
         XCTAssertTrue(SecurityError.cameraAccessDenied.localizedDescription.contains("Open Settings"))
+        XCTAssertTrue(SecurityError.fileUnreadable.localizedDescription.contains("Unlock"))
         XCTAssertTrue(
             SecurityError.rateLimited(secondsRemaining: 1).localizedDescription.contains("1")
         )

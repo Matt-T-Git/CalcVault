@@ -94,6 +94,7 @@
 "Could not save slideshow settings: %@" = "Nie można zapisać ustawień pokazu slajdów: %@";
 "Couldn't import the selected files. Try again." = "Nie udało się zaimportować zaznaczonych plików. Spróbuj ponownie.";
 "Couldn't import the selected items. Try again." = "Nie udało się zaimportować zaznaczonych elementów. Spróbuj ponownie.";
+"Couldn’t read a file. Unlock this iPhone and try again." = "Nie udało się odczytać pliku. Odblokuj tego iPhone’a i spróbuj ponownie.";
 "Create" = "Utwórz";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Utwórz osobny PIN i dodaj nieszkodliwą zawartość do sejfu-wabika. Nigdy nie udostępnia plików prawdziwemu sejfowi.";
 "Created" = "Utworzono";

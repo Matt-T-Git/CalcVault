@@ -94,6 +94,7 @@
 "Could not save slideshow settings: %@" = "تعذّر حفظ إعدادات العرض: %@";
 "Couldn't import the selected files. Try again." = "تعذّر استيراد الملفات المحددة. أعد المحاولة.";
 "Couldn't import the selected items. Try again." = "تعذّر استيراد العناصر المحددة. أعد المحاولة.";
+"Couldn’t read a file. Unlock this iPhone and try again." = "تعذّرت قراءة ملف. افتح قفل هذا الـ iPhone ثم أعد المحاولة.";
 "Create" = "إنشاء";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "أنشئ رمزًا منفصلًا وأضف محتوى غير حساس إلى الخزنة التمويهية. لا تشارك الملفات أبدًا مع الخزنة الحقيقية.";
 "Created" = "أُنشئ";

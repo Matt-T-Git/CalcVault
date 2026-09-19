@@ -94,6 +94,7 @@
 "Could not save slideshow settings: %@" = "Kunde inte spara bildspelsinställningarna: %@";
 "Couldn't import the selected files. Try again." = "Kunde inte importera de valda filerna. Försök igen.";
 "Couldn't import the selected items. Try again." = "Kunde inte importera de valda objekten. Försök igen.";
+"Couldn’t read a file. Unlock this iPhone and try again." = "Det gick inte att läsa en fil. Lås upp den här iPhonen och försök igen.";
 "Create" = "Skapa";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Skapa en separat kod och lägg till harmlöst innehåll i lockvalvet. Det delar aldrig filer med det riktiga valvet.";
 "Created" = "Skapat";

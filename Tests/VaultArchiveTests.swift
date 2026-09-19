@@ -134,6 +134,36 @@ final class VaultArchiveTests: XCTestCase {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         )
     }
+
+    func testDigestOfEmptyFile() throws {
+        let url = root.appendingPathComponent("empty.bin")
+        try Data().write(to: url)
+        XCTAssertEqual(
+            try CiphertextDigest.hex(ofFileAt: url),
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        )
+    }
+
+    /// A chunk smaller than the file proves the POSIX reader stitches reads
+    /// rather than stopping after the first `read(2)`.
+    func testDigestMatchesAcrossChunkBoundaries() throws {
+        let url = root.appendingPathComponent("chunked.bin")
+        let bytes = Data((0..<20).map { UInt8($0) })
+        try bytes.write(to: url)
+        XCTAssertEqual(
+            try CiphertextDigest.hex(ofFileAt: url, chunkByteSize: 7),
+            CiphertextDigest.hex(of: bytes)
+        )
+    }
+
+    func testDigestOfCompleteProtectedFile() throws {
+        let url = root.appendingPathComponent("protected.bin")
+        try Data("abc".utf8).write(to: url, options: .completeFileProtection)
+        XCTAssertEqual(
+            try CiphertextDigest.hex(ofFileAt: url),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        )
+    }
 }
 
 final class BlobPartSplitterTests: XCTestCase {

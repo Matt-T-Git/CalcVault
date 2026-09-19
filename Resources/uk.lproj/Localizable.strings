@@ -94,6 +94,7 @@
 "Could not save slideshow settings: %@" = "Не вдалося зберегти параметри слайд-шоу: %@";
 "Couldn't import the selected files. Try again." = "Не вдалося імпортувати вибрані файли. Спробуйте ще раз.";
 "Couldn't import the selected items. Try again." = "Не вдалося імпортувати вибрані елементи. Спробуйте ще раз.";
+"Couldn’t read a file. Unlock this iPhone and try again." = "Не вдалося прочитати файл. Розблокуйте цей iPhone і спробуйте ще раз.";
 "Create" = "Створити";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Створіть окремий код і додайте нешкідливий вміст до фіктивного сховища. Воно ніколи не має спільних файлів зі справжнім.";
 "Created" = "Створено";

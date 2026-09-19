@@ -16,6 +16,7 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case biometricsFailed
     case sessionLocked
     case fileNotFound
+    case fileUnreadable
     case invalidBlob
     case rateLimited(secondsRemaining: Int)
     case accessControlCreationFailed(String)
@@ -75,6 +76,8 @@ enum SecurityError: Error, LocalizedError, Sendable {
             String(localized: "Session is locked.")
         case .fileNotFound:
             String(localized: "File not found.")
+        case .fileUnreadable:
+            String(localized: "Couldn’t read a file. Unlock this iPhone and try again.")
         case .invalidBlob:
             String(localized: "Invalid encrypted data.")
         case .rateLimited(let seconds):
