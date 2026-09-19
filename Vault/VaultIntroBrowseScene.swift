@@ -34,6 +34,17 @@ struct VaultIntroBrowseScene: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(Capsule().fill(theme.vaultCard))
+
+            HStack(spacing: 8) {
+                Label("Folder", systemImage: "folder.fill")
+                Label("Hide from All", systemImage: "eye.slash")
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(theme.primaryText)
+            .labelStyle(.titleAndIcon)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(theme.vaultCard))
         }
         .frame(height: heroSize)
         .accessibilityHidden(true)

@@ -229,7 +229,7 @@
 "Location" = "Розташування";
 "Lock vault" = "Заблокувати сховище";
 "Lock when you are done" = "Заблокуйте, коли закінчите";
-"Locks Memory and shows the calculator. Choose the triggers and where it goes." = "Блокує Пам’ять і показує калькулятор. Виберіть тригери та місце переходу.";
+"Locks Memory, then can open the calculator, Safari, Maps, Music, or Weather. Choose shake, flick, face-down, or flip. Test Panic Mode locks without opening another app." = "Блокує Пам’ять, а тоді може відкрити калькулятор, Safari, Карти, Музику чи Погоду. Виберіть струшування, ривок, екраном униз або переворот. Тест режиму паніки блокує без відкриття іншої програми.";
 "Locks the vault and returns to the calculator." = "Блокує сховище й повертає до калькулятора.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Блокує сховище й повертає до калькулятора. Доступна альтернатива сенсорним тригерам паніки.";
 "Long-press an item and choose Favourite to find it here." = "Утримуйте елемент і виберіть «Обране», щоб знайти його тут.";
@@ -340,7 +340,7 @@
 "Save to Photos" = "Зберегти у Фото";
 "Save to Photos?" = "Зберегти у Фото?";
 "Scientific Mode" = "Науковий режим";
-"Scientific Mode adds extra keys on the calculator. Appearance and App Color change buttons and tints." = "Науковий режим додає додаткові клавіші на калькуляторі. Вигляд і колір програми змінюють кнопки й відтінки.";
+"Scientific Mode adds extra keys on the calculator. Appearance, App Color, and App Icon change the look." = "Науковий режим додає додаткові клавіші на калькуляторі. Вигляд, колір програми й іконка програми змінюють вигляд.";
 "Scientific exponent" = "Науковий степінь";
 "Screen Capture Protection" = "Захист від знімків екрана";
 "Screen capture protection disabled." = "Захист від знімків екрана вимкнено.";
@@ -357,7 +357,9 @@
 "Set Up Decoy Vault" = "Налаштувати фіктивне сховище";
 "Set how long photos stay on screen and how fast videos play." = "Налаштуйте, як довго фото залишаються на екрані та з якою швидкістю відтворюється відео.";
 "Settings" = "Параметри";
-"Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode." = "У Параметрах є автоблокування, захист від знімків екрана, фіктивне сховище з окремим кодом і Режим паніки.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code. Panic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather. Test Panic Mode locks Memory without opening another app." = "У Параметрах є автоблокування, захист від знімків екрана й фіктивне сховище з окремим кодом. Режим паніки може використати струшування, ривок, екраном униз або переворот, а тоді відкрити калькулятор, Safari, Карти, Музику чи Погоду. Тест режиму паніки блокує Пам’ять без відкриття іншої програми.";
+"Settings has Light, Dark, and System. App Color changes buttons and highlights. App Icon is the Home Screen icon, including dark and tinted versions. Backgrounds stay the same." = "У Параметрах є світлий, темний і системний. Колір програми змінює кнопки й підсвічування. Іконка програми — іконка Початкового екрана, зокрема темна й тонована версії. Тло не змінюється.";
+"Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them. If a backup is already in iCloud, setup offers restore on this device." = "Увімкніть резервне копіювання в Параметрах. Файли вже зашифровані перед вивантаженням. Лише ключ відновлення може їх відновити. Якщо копія вже в iCloud, налаштування пропонує відновлення на цьому пристрої.";
 "Shake" = "Струшування";
 "Share" = "Поділитися";
 "Share outside Memory?" = "Надіслати за межі Пам’яті?";
@@ -388,7 +390,7 @@
 "Store Memory" = "Зберегти в Пам’ять";
 "Stored" = "Збережено";
 "Strong" = "Надійний";
-"Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid." = "Перемикайте Фото, Відео, Аудіо та Файли у вкладках. Обране й папки — над сіткою.";
+"Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid. Hide from All keeps an item in its folder and out of All." = "Перемикайте Фото, Відео, Аудіо та Файли у вкладках. Обране й папки — над сіткою. Приховати з Усіх залишає елемент у папці поза Усіма.";
 "System" = "Система";
 "Take Photo or Video" = "Зняти фото або відео";
 "Taken" = "Знято";

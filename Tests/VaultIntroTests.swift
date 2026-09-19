@@ -50,10 +50,14 @@ final class VaultIntroTests: XCTestCase {
         XCTAssertEqual(VaultIntroPage.backup.title, "Encrypted iCloud backup")
         XCTAssertEqual(VaultIntroPage.transfer.title, "Move to another device")
         XCTAssertTrue(VaultIntroPage.lock.message.contains("Hold AC"))
-        XCTAssertTrue(VaultIntroPage.security.message.contains("Panic Mode"))
+        XCTAssertTrue(VaultIntroPage.browse.message.contains("Hide from All"))
+        XCTAssertTrue(VaultIntroPage.security.message.contains("Test Panic Mode"))
+        XCTAssertTrue(VaultIntroPage.security.message.contains("Safari"))
         XCTAssertTrue(VaultIntroPage.appearance.message.contains("App Color"))
+        XCTAssertTrue(VaultIntroPage.appearance.message.contains("App Icon"))
         XCTAssertTrue(VaultIntroPage.edit.message.contains("location"))
         XCTAssertTrue(VaultIntroPage.backup.message.contains("recovery key"))
+        XCTAssertTrue(VaultIntroPage.backup.message.contains("setup offers restore"))
         XCTAssertTrue(VaultIntroPage.transfer.message.contains("6-digit"))
     }
 

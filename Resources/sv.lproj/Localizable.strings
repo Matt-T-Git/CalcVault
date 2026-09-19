@@ -229,7 +229,7 @@
 "Location" = "Plats";
 "Lock vault" = "Lås valv";
 "Lock when you are done" = "Lås när du är klar";
-"Locks Memory and shows the calculator. Choose the triggers and where it goes." = "Låser Minne och visar miniräknaren. Välj utlösare och vart den tar vägen.";
+"Locks Memory, then can open the calculator, Safari, Maps, Music, or Weather. Choose shake, flick, face-down, or flip. Test Panic Mode locks without opening another app." = "Låser Minne och kan sedan öppna miniräknaren, Safari, Kartor, Musik eller Väder. Välj skaka, flick, skärmen nedåt eller vänd. Testa panikläge låser utan att öppna en annan app.";
 "Locks the vault and returns to the calculator." = "Låser valvet och återgår till miniräknaren.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Låser valvet och återgår till miniräknaren. Använd det här som tillgängligt alternativ till sensorutlösare för panik.";
 "Long-press an item and choose Favourite to find it here." = "Tryck länge på ett objekt och välj Favorit för att hitta det här.";
@@ -340,7 +340,7 @@
 "Save to Photos" = "Spara i Bilder";
 "Save to Photos?" = "Spara i Bilder?";
 "Scientific Mode" = "Vetenskapligt läge";
-"Scientific Mode adds extra keys on the calculator. Appearance and App Color change buttons and tints." = "Vetenskapligt läge lägger till extra tangenter på miniräknaren. Utseende och Appfärg ändrar knappar och nyanser.";
+"Scientific Mode adds extra keys on the calculator. Appearance, App Color, and App Icon change the look." = "Vetenskapligt läge lägger till extra tangenter på miniräknaren. Utseende, Appfärg och Appikon ändrar utseendet.";
 "Scientific exponent" = "Vetenskaplig exponent";
 "Screen Capture Protection" = "Skydd mot skärminspelning";
 "Screen capture protection disabled." = "Skydd mot skärminspelning är av.";
@@ -357,7 +357,9 @@
 "Set Up Decoy Vault" = "Ställ in lockvalv";
 "Set how long photos stay on screen and how fast videos play." = "Ställ in hur länge foton visas och hur snabbt videor spelas.";
 "Settings" = "Inställningar";
-"Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode." = "Inställningar har autolås, skydd mot skärminspelning, ett lockvalv med en egen kod och Panikläge.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code. Panic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather. Test Panic Mode locks Memory without opening another app." = "Inställningar har autolås, skydd mot skärminspelning och ett lockvalv med en egen kod. Panikläge kan använda skaka, flick, skärmen nedåt eller vänd, och sedan öppna miniräknaren, Safari, Kartor, Musik eller Väder. Testa panikläge låser Minne utan att öppna en annan app.";
+"Settings has Light, Dark, and System. App Color changes buttons and highlights. App Icon is the Home Screen icon, including dark and tinted versions. Backgrounds stay the same." = "Inställningar har Ljust, Mörkt och System. Appfärg ändrar knappar och markeringar. Appikonen är ikonen på hemskärmen, inklusive mörka och tonade versioner. Bakgrunderna är desamma.";
+"Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them. If a backup is already in iCloud, setup offers restore on this device." = "Slå på säkerhetskopiering i Inställningar. Filer laddas upp redan krypterade. Bara din återställningsnyckel kan återställa dem. Om en kopia redan finns i iCloud erbjuder installationen återställning på den här enheten.";
 "Shake" = "Skaka";
 "Share" = "Dela";
 "Share outside Memory?" = "Dela utanför Minne?";
@@ -388,7 +390,7 @@
 "Store Memory" = "Lagra minne";
 "Stored" = "Lagrat";
 "Strong" = "Starkt";
-"Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid." = "Växla mellan Bilder, Videor, Ljud och Filer i flikarna. Favoriter och mappar ligger ovanför rutnätet.";
+"Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid. Hide from All keeps an item in its folder and out of All." = "Växla mellan Bilder, Videor, Ljud och Filer i flikarna. Favoriter och mappar ligger ovanför rutnätet. Dölj från Alla behåller objektet i mappen, utanför Alla.";
 "System" = "System";
 "Take Photo or Video" = "Ta foto eller video";
 "Taken" = "Taget";

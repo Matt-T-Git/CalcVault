@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Decorative loop: appearance modes and App Color swatches.
+/// Decorative loop: appearance modes, App Color swatches, and matching App Icons.
 struct VaultIntroAppearanceScene: View {
     let isActive: Bool
 
@@ -14,7 +14,7 @@ struct VaultIntroAppearanceScene: View {
     private let accents = AppAccent.allCases
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 14) {
             HStack(spacing: 12) {
                 ForEach(Array(appearances.enumerated()), id: \.offset) { index, symbol in
                     Image(systemName: symbol)
@@ -22,7 +22,7 @@ struct VaultIntroAppearanceScene: View {
                         .foregroundStyle(
                             selectedAppearance == index ? theme.accentForeground : theme.vaultAccent
                         )
-                        .frame(width: heroSize * 0.22, height: heroSize * 0.22)
+                        .frame(width: heroSize * 0.2, height: heroSize * 0.2)
                         .background(
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .fill(selectedAppearance == index ? theme.vaultAccent : theme.vaultCard)
@@ -37,12 +37,12 @@ struct VaultIntroAppearanceScene: View {
                 }
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 ForEach(Array(accents.enumerated()), id: \.offset) { index, accent in
                     ZStack {
                         Circle()
                             .fill(accent.swatch)
-                            .frame(width: heroSize * 0.11, height: heroSize * 0.11)
+                            .frame(width: heroSize * 0.1, height: heroSize * 0.1)
                         if selectedAccent == index {
                             Image(systemName: "checkmark")
                                 .font(.caption.weight(.bold))
@@ -56,6 +56,20 @@ struct VaultIntroAppearanceScene: View {
                                 .padding(-3)
                         }
                     }
+                }
+            }
+
+            HStack(spacing: 8) {
+                ForEach(Array(accents.enumerated()), id: \.offset) { index, accent in
+                    ThemedAppIconView(accent: accent)
+                        .frame(width: heroSize * 0.1, height: heroSize * 0.1)
+                        .overlay {
+                            if selectedAccent == index {
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .stroke(theme.primaryText, lineWidth: 2)
+                                    .padding(-3)
+                            }
+                        }
                 }
             }
         }

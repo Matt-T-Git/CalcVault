@@ -9,7 +9,7 @@ struct VaultIntroBackupScene: View {
     @ScaledMetric(relativeTo: .title) private var heroSize = 232.0
     @State private var visibleCount = 0
 
-    private let tiles = ["lock.icloud", "key.fill", "icloud"]
+    private let tiles = ["lock.icloud", "key.fill", "arrow.down.icloud"]
 
     var body: some View {
         HStack(spacing: 12) {

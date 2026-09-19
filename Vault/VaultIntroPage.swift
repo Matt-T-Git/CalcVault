@@ -36,7 +36,7 @@ enum VaultIntroPage: Int, CaseIterable, Identifiable {
         case .add:
             String(localized: "Photos, videos, audio, and files from the plus menu. They appear in the matching tab.")
         case .browse:
-            String(localized: "Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid.")
+            String(localized: "Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid. Hide from All keeps an item in its folder and out of All.")
         case .play:
             String(localized: "Tap an item to open it. Slideshow plays photos, videos, or audio from the current tab.")
         case .edit:
@@ -44,11 +44,11 @@ enum VaultIntroPage: Int, CaseIterable, Identifiable {
         case .lock:
             String(localized: "The lock button returns you to the calculator. Hold AC and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.")
         case .security:
-            String(localized: "Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode.")
+            String(localized: "Settings has auto-lock, screen capture protection, and a decoy vault with a separate code. Panic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather. Test Panic Mode locks Memory without opening another app.")
         case .appearance:
-            String(localized: "Settings has Light, Dark, and System. App Color changes buttons and highlights. Backgrounds stay the same.")
+            String(localized: "Settings has Light, Dark, and System. App Color changes buttons and highlights. App Icon is the Home Screen icon, including dark and tinted versions. Backgrounds stay the same.")
         case .backup:
-            String(localized: "Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them on a new device.")
+            String(localized: "Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them. If a backup is already in iCloud, setup offers restore on this device.")
         case .transfer:
             String(localized: "Transfer copies Memory straight to a nearby device. Nothing is uploaded. Scan, check the 6-digit match, then unlock with the same code.")
         }

@@ -667,14 +667,14 @@ def intro() -> None:
     )
     add("Find items", "Tour page for tabs and folders.", es="Encontrar elementos", fr="Trouver des éléments", de="Elemente finden", pt="Encontrar itens", nl="Items vinden", ar="العثور على العناصر")
     add(
-        "Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid.",
-        "Tour page for browsing.",
-        es="Cambia entre Fotos, Vídeos, Audio y Archivos en las pestañas. Favoritos y carpetas están encima de la cuadrícula.",
-        fr="Passez de Photos, Vidéos, Audio et Fichiers dans les onglets. Les favoris et dossiers sont au-dessus de la grille.",
-        de="Wechsle in den Tabs zwischen Fotos, Videos, Audio und Dateien. Favoriten und Ordner sitzen über dem Raster.",
-        pt="Alterne Fotos, Vídeos, Áudio e Arquivos nas abas. Favoritos e pastas ficam acima da grade.",
-        nl="Wissel Foto’s, Video’s, Audio en Bestanden in de tabs. Favorieten en mappen staan boven het raster.",
-        ar="بدّل الصور والفيديو والصوت والملفات في علامات التبويب. المفضلة والمجلدات فوق الشبكة.",
+        "Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid. Hide from All keeps an item in its folder and out of All.",
+        "Tour page for browsing, including Hide from All.",
+        es="Cambia entre Fotos, Vídeos, Audio y Archivos en las pestañas. Favoritos y carpetas están encima de la cuadrícula. Ocultar de Todos deja el elemento en su carpeta y fuera de Todos.",
+        fr="Passez de Photos, Vidéos, Audio et Fichiers dans les onglets. Les favoris et dossiers sont au-dessus de la grille. Masquer de Tous garde l’élément dans son dossier, hors de Tous.",
+        de="Wechsle in den Tabs zwischen Fotos, Videos, Audio und Dateien. Favoriten und Ordner sitzen über dem Raster. Aus „Alle“ ausblenden behält das Element im Ordner, nicht in Alle.",
+        pt="Alterne Fotos, Vídeos, Áudio e Arquivos nas abas. Favoritos e pastas ficam acima da grade. Ocultar de Todos mantém o item na pasta e fora de Todos.",
+        nl="Wissel Foto’s, Video’s, Audio en Bestanden in de tabs. Favorieten en mappen staan boven het raster. Verbergen in Alles houdt een item in de map, buiten Alles.",
+        ar="بدّل الصور والفيديو والصوت والملفات في علامات التبويب. المفضلة والمجلدات فوق الشبكة. إخفاء من الكل يُبقي العنصر في مجلده خارج الكل.",
     )
     add("Play and view", "Tour page for playback.", es="Reproducir y ver", fr="Lire et afficher", de="Wiedergeben und ansehen", pt="Reproduzir e ver", nl="Afspelen en bekijken", ar="التشغيل والعرض")
     add(
@@ -700,14 +700,34 @@ def intro() -> None:
     )
     add("Extra security", "Tour page and Settings tip title.", es="Seguridad extra", fr="Sécurité supplémentaire", de="Zusätzlicher Schutz", pt="Segurança extra", nl="Extra beveiliging", ar="أمان إضافي")
     add(
-        "Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode.",
-        "Tour page for Settings security features.",
-        es="Ajustes incluye bloqueo automático, protección frente a capturas, una bóveda señuelo con un código distinto y modo pánico.",
-        fr="Réglages propose le verrouillage auto, la protection contre la capture, un coffre leurre avec un code distinct et le mode panique.",
-        de="Einstellungen bietet Autom. Sperre, Schutz vor Bildschirmaufnahme, einen Tarn-Tresor mit eigenem Code und den Panikmodus.",
-        pt="Ajustes tem bloqueio automático, proteção contra captura de tela, um cofre isca com código separado e modo pânico.",
-        nl="Instellingen heeft automatisch vergrendelen, bescherming tegen schermopname, een lokkluis met een aparte code en Paniekmodus.",
-        ar="الإعدادات فيها قفل تلقائي وحماية التقاط الشاشة وخزنة تمويهية برمز منفصل ووضع الذعر.",
+        "Settings has auto-lock, screen capture protection, and a decoy vault with a separate code. Panic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather. Test Panic Mode locks Memory without opening another app.",
+        "Tour page for Settings security and Panic Mode.",
+        es="Ajustes incluye bloqueo automático, protección frente a capturas y una bóveda señuelo con un código distinto. El modo pánico puede usar agitar, un gesto seco, boca abajo o un giro, y abrir la calculadora, Safari, Mapas, Música o Tiempo. Probar modo pánico bloquea Memoria sin abrir otra app.",
+        fr="Réglages propose le verrouillage auto, la protection contre la capture et un coffre leurre avec un code distinct. Le mode panique peut utiliser une secousse, un geste vif, face vers le bas ou un retournement, puis ouvrir la calculatrice, Safari, Plans, Musique ou Météo. Tester le mode panique verrouille Mémoire sans ouvrir une autre app.",
+        de="Einstellungen bietet Autom. Sperre, Schutz vor Bildschirmaufnahme und einen Tarn-Tresor mit eigenem Code. Der Panikmodus kann Schütteln, Schnippen, Face-down oder Umdrehen nutzen und dann Taschenrechner, Safari, Karten, Musik oder Wetter öffnen. Panikmodus testen sperrt Speicher, ohne eine andere App zu öffnen.",
+        pt="Ajustes tem bloqueio automático, proteção contra captura de tela e um cofre isca com código separado. O modo pânico pode usar agitar, um gesto seco, tela para baixo ou virar, e abrir a calculadora, Safari, Mapas, Música ou Tempo. Testar modo pânico bloqueia a Memória sem abrir outro app.",
+        nl="Instellingen heeft automatisch vergrendelen, bescherming tegen schermopname en een lokkluis met een aparte code. Paniekmodus kan schudden, flick, face-down of omdraaien gebruiken en daarna de rekenmachine, Safari, Kaarten, Muziek of Weer openen. Paniekmodus testen vergrendelt Geheugen zonder een andere app te openen.",
+        ar="الإعدادات فيها قفل تلقائي وحماية التقاط الشاشة وخزنة تمويهية برمز منفصل. وضع الذعر يمكن أن يستخدم الاهتزاز أو النقرة أو الوجه للأسفل أو القلب، ثم يفتح الآلة الحاسبة أو Safari أو الخرائط أو الموسيقى أو الطقس. اختبار وضع الذعر يقفل الذاكرة دون فتح تطبيق آخر.",
+    )
+    add(
+        "Settings has Light, Dark, and System. App Color changes buttons and highlights. App Icon is the Home Screen icon, including dark and tinted versions. Backgrounds stay the same.",
+        "Tour page for Appearance, App Color, and App Icon.",
+        es="Ajustes tiene Claro, Oscuro y Sistema. Color de la app cambia botones y resaltes. El icono de la app es el de la pantalla de inicio, incluidas las versiones oscura y tintada. Los fondos no cambian.",
+        fr="Réglages propose Clair, Sombre et Système. Couleur de l’app change les boutons et les surbrillances. L’icône de l’app est celle de l’écran d’accueil, y compris les versions sombre et teintée. Les fonds restent identiques.",
+        de="Einstellungen hat Hell, Dunkel und System. App-Farbe ändert Tasten und Hervorhebungen. Das App-Symbol ist das auf dem Home-Bildschirm, inklusive dunkler und getönter Varianten. Hintergründe bleiben gleich.",
+        pt="Ajustes tem Claro, Escuro e Sistema. Cor do app muda botões e destaques. O ícone do app é o da Tela de Início, incluindo versões escura e com tom. Os fundos permanecem iguais.",
+        nl="Instellingen heeft Licht, Donker en Systeem. Appkleur verandert knoppen en accenten. Het app-icoon is het beginschermicoon, inclusief donkere en getinte versies. Achtergronden blijven hetzelfde.",
+        ar="الإعدادات فيها فاتح وداكن ونظام. لون التطبيق يغيّر الأزرار والإبراز. أيقونة التطبيق هي أيقونة الشاشة الرئيسية، بما في ذلك النسختين الداكنة والملونة. الخلفيات تبقى كما هي.",
+    )
+    add(
+        "Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them. If a backup is already in iCloud, setup offers restore on this device.",
+        "Tour page for iCloud backup and first-launch restore.",
+        es="Activa la copia en Ajustes. Los archivos se suben ya cifrados. Solo tu clave de recuperación puede restaurarlos. Si ya hay una copia en iCloud, la configuración ofrece restaurar en este dispositivo.",
+        fr="Activez la sauvegarde dans Réglages. Les fichiers sont envoyés déjà chiffrés. Seule votre clé de récupération peut les restaurer. Si une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.",
+        de="Schalte Backup in Einstellungen ein. Dateien werden bereits verschlüsselt hochgeladen. Nur dein Wiederherstellungsschlüssel kann sie wiederherstellen. Liegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.",
+        pt="Ative o backup em Ajustes. Os arquivos sobem já criptografados. Só sua chave de recuperação pode restaurá-los. Se já houver backup no iCloud, a configuração oferece restaurar neste dispositivo.",
+        nl="Zet back-up aan in Instellingen. Bestanden worden al versleuteld geüpload. Alleen je herstelcode kan ze terugzetten. Als er al een back-up in iCloud staat, biedt de setup herstel op dit apparaat aan.",
+        ar="فعّل النسخ الاحتياطي في الإعدادات. تُرفع الملفات مشفّرة مسبقًا. مفتاح الاسترداد وحده يمكنه استعادتها. إذا كانت هناك نسخة في iCloud، يعرض الإعداد الاستعادة على هذا الجهاز.",
     )
     add("Vault tour", "Settings row that replays the intro.", es="Recorrido de la bóveda", fr="Visite du coffre", de="Tresor-Tour", pt="Tour do cofre", nl="Kluisrondleiding", ar="جولة الخزنة")
     add("How to open Memory", "Settings row that replays the calculator coach.", es="Cómo abrir Memoria", fr="Comment ouvrir Mémoire", de="So öffnest du Speicher", pt="Como abrir a Memória", nl="Geheugen openen", ar="كيفية فتح الذاكرة")
@@ -826,14 +846,14 @@ def intro() -> None:
         ar="القفل التلقائي وحماية الالتقاط وFace ID في هذا القسم. يمكنك أيضًا تغيير رمزك.",
     )
     add(
-        "Scientific Mode adds extra keys on the calculator. Appearance and App Color change buttons and tints.",
+        "Scientific Mode adds extra keys on the calculator. Appearance, App Color, and App Icon change the look.",
         "Settings look tip message.",
-        es="El modo científico añade teclas extra en la calculadora. Apariencia y Color de la app cambian botones y matices.",
-        fr="Le mode scientifique ajoute des touches sur la calculatrice. Apparence et Couleur de l’app changent les boutons et les teintes.",
-        de="Der Wissenschaftsmodus ergänzt Tasten auf dem Taschenrechner. Erscheinungsbild und App-Farbe ändern Tasten und Tönungen.",
-        pt="O modo científico adiciona teclas extras na calculadora. Aparência e Cor do app mudam botões e tons.",
-        nl="Wetenschappelijke modus voegt extra toetsen toe op de rekenmachine. Weergave en App-kleur veranderen knoppen en tinten.",
-        ar="يضيف الوضع العلمي مفاتيح إضافية على الآلة الحاسبة. المظهر ولون التطبيق يغيّران الأزرار والألوان.",
+        es="El modo científico añade teclas extra en la calculadora. Apariencia, Color de la app e Icono de la app cambian el aspecto.",
+        fr="Le mode scientifique ajoute des touches sur la calculatrice. Apparence, Couleur de l’app et Icône de l’app changent l’aspect.",
+        de="Der Wissenschaftsmodus ergänzt Tasten auf dem Taschenrechner. Erscheinungsbild, App-Farbe und App-Symbol ändern das Aussehen.",
+        pt="O modo científico adiciona teclas extras na calculadora. Aparência, Cor do app e Ícone do app mudam o visual.",
+        nl="Wetenschappelijke modus voegt extra toetsen toe op de rekenmachine. Weergave, App-kleur en App-icoon veranderen de look.",
+        ar="يضيف الوضع العلمي مفاتيح إضافية على الآلة الحاسبة. المظهر ولون التطبيق وأيقونة التطبيق تغيّر الشكل.",
     )
     add(
         "A separate code opens a harmless vault. Set this up only from the real vault.",
@@ -846,14 +866,14 @@ def intro() -> None:
         ar="رمز منفصل يفتح خزنة غير ضارة. اضبط هذا من الخزنة الحقيقية فقط.",
     )
     add(
-        "Locks Memory and shows the calculator. Choose the triggers and where it goes.",
+        "Locks Memory, then can open the calculator, Safari, Maps, Music, or Weather. Choose shake, flick, face-down, or flip. Test Panic Mode locks without opening another app.",
         "Settings Panic Mode tip message.",
-        es="Bloquea Memoria y muestra la calculadora. Elige los activadores y a dónde va.",
-        fr="Verrouille Mémoire et affiche la calculatrice. Choisissez les déclencheurs et la destination.",
-        de="Sperrt Speicher und zeigt den Taschenrechner. Wähle die Auslöser und das Ziel.",
-        pt="Bloqueia a Memória e mostra a calculadora. Escolha os gatilhos e o destino.",
-        nl="Vergrendelt Geheugen en toont de rekenmachine. Kies de triggers en de bestemming.",
-        ar="يقفل الذاكرة ويُظهر الآلة الحاسبة. اختر المحفزات والوجهة.",
+        es="Bloquea Memoria y puede abrir la calculadora, Safari, Mapas, Música o Tiempo. Elige agitar, un gesto seco, boca abajo o un giro. Probar modo pánico bloquea sin abrir otra app.",
+        fr="Verrouille Mémoire, puis peut ouvrir la calculatrice, Safari, Plans, Musique ou Météo. Choisissez secousse, geste vif, face vers le bas ou retournement. Tester le mode panique verrouille sans ouvrir une autre app.",
+        de="Sperrt Speicher und kann Taschenrechner, Safari, Karten, Musik oder Wetter öffnen. Wähle Schütteln, Schnippen, Face-down oder Umdrehen. Panikmodus testen sperrt, ohne eine andere App zu öffnen.",
+        pt="Bloqueia a Memória e pode abrir a calculadora, Safari, Mapas, Música ou Tempo. Escolha agitar, um gesto seco, tela para baixo ou virar. Testar modo pânico bloqueia sem abrir outro app.",
+        nl="Vergrendelt Geheugen en kan daarna de rekenmachine, Safari, Kaarten, Muziek of Weer openen. Kies schudden, flick, face-down of omdraaien. Paniekmodus testen vergrendelt zonder een andere app te openen.",
+        ar="يقفل الذاكرة ثم يمكنه فتح الآلة الحاسبة أو Safari أو الخرائط أو الموسيقى أو الطقس. اختر الاهتزاز أو النقرة أو الوجه للأسفل أو القلب. اختبار وضع الذعر يقفل دون فتح تطبيق آخر.",
     )
     add(
         "Set how long photos stay on screen and how fast videos play.",

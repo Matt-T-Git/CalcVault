@@ -169,7 +169,7 @@ struct VaultSettingsLookTip: Tip {
     }
 
     var message: Text? {
-        Text("Scientific Mode adds extra keys on the calculator. Appearance and App Color change buttons and tints.")
+        Text("Scientific Mode adds extra keys on the calculator. Appearance, App Color, and App Icon change the look.")
     }
 
     var image: Image? {
@@ -205,7 +205,7 @@ struct VaultSettingsPanicTip: Tip {
     }
 
     var message: Text? {
-        Text("Locks Memory and shows the calculator. Choose the triggers and where it goes.")
+        Text("Locks Memory, then can open the calculator, Safari, Maps, Music, or Weather. Choose shake, flick, face-down, or flip. Test Panic Mode locks without opening another app.")
     }
 
     var image: Image? {

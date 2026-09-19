@@ -229,7 +229,7 @@
 "Location" = "Localização";
 "Lock vault" = "Bloquear cofre";
 "Lock when you are done" = "Bloqueia quando terminares";
-"Locks Memory and shows the calculator. Choose the triggers and where it goes." = "Bloqueia a Memória e mostra a calculadora. Escolhe os gatilhos e o destino.";
+"Locks Memory, then can open the calculator, Safari, Maps, Music, or Weather. Choose shake, flick, face-down, or flip. Test Panic Mode locks without opening another app." = "Bloqueia a Memória e pode depois abrir a calculadora, o Safari, Mapas, Música ou Tempo. Escolhe agitar, um gesto seco, ecrã para baixo ou virar. Testar Modo de pânico bloqueia sem abrir outra app.";
 "Locks the vault and returns to the calculator." = "Bloqueia o cofre e volta à calculadora.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Bloqueia o cofre e volta à calculadora. Usa isto como alternativa acessível aos gatilhos de pânico por sensores.";
 "Long-press an item and choose Favourite to find it here." = "Toca e mantém premido um item e escolhe Favorito para o encontrares aqui.";
@@ -340,7 +340,7 @@
 "Save to Photos" = "Guardar em Fotografias";
 "Save to Photos?" = "Guardar em Fotografias?";
 "Scientific Mode" = "Modo científico";
-"Scientific Mode adds extra keys on the calculator. Appearance and App Color change buttons and tints." = "O Modo científico adiciona teclas extra na calculadora. O aspeto e a Cor da aplicação alteram botões e tons.";
+"Scientific Mode adds extra keys on the calculator. Appearance, App Color, and App Icon change the look." = "O Modo científico adiciona teclas extra na calculadora. O aspeto, a Cor da aplicação e o Ícone da aplicação alteram o visual.";
 "Scientific exponent" = "Expoente científico";
 "Screen Capture Protection" = "Proteção contra captura de ecrã";
 "Screen capture protection disabled." = "Proteção contra captura de ecrã desactivada.";
@@ -357,7 +357,9 @@
 "Set Up Decoy Vault" = "Configurar Cofre isco";
 "Set how long photos stay on screen and how fast videos play." = "Define quanto tempo as fotos ficam no ecrã e a velocidade dos vídeos.";
 "Settings" = "Definições";
-"Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode." = "Em Definições tens bloqueio automático, proteção contra captura de ecrã, um Cofre isco com código separado e Modo de pânico.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code. Panic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather. Test Panic Mode locks Memory without opening another app." = "Em Definições tens bloqueio automático, proteção contra captura de ecrã e um Cofre isco com código separado. O Modo de pânico pode usar agitar, um gesto seco, ecrã para baixo ou virar, e depois abrir a calculadora, o Safari, Mapas, Música ou Tempo. Testar Modo de pânico bloqueia a Memória sem abrir outra app.";
+"Settings has Light, Dark, and System. App Color changes buttons and highlights. App Icon is the Home Screen icon, including dark and tinted versions. Backgrounds stay the same." = "As Definições têm Claro, Escuro e Sistema. A Cor da aplicação altera botões e realces. O Ícone da aplicação é o do ecrã principal, incluindo versões escura e com tom. Os fundos mantêm-se iguais.";
+"Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them. If a backup is already in iCloud, setup offers restore on this device." = "Ativa a cópia de segurança em Definições. Os ficheiros são enviados já encriptados. Só a chave de recuperação os pode restaurar. Se já existir uma cópia no iCloud, a configuração oferece restaurar neste dispositivo.";
 "Shake" = "Sacudir";
 "Share" = "Partilhar";
 "Share outside Memory?" = "Partilhar fora da Memória?";
@@ -388,7 +390,7 @@
 "Store Memory" = "Armazenar Memória";
 "Stored" = "Armazenado";
 "Strong" = "Forte";
-"Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid." = "Alterna Fotos, Vídeos, Áudio e Ficheiros nos separadores. Os Favoritos e as pastas ficam acima da grelha.";
+"Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid. Hide from All keeps an item in its folder and out of All." = "Alterna Fotos, Vídeos, Áudio e Ficheiros nos separadores. Os Favoritos e as pastas ficam acima da grelha. Ocultar de Todos mantém o item na pasta e fora de Todos.";
 "System" = "Sistema";
 "Take Photo or Video" = "Tirar foto ou vídeo";
 "Taken" = "Capturada";
