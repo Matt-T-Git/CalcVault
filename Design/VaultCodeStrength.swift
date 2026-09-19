@@ -56,7 +56,7 @@ struct VaultCodeStrength: Sendable, Equatable {
     var guidance: String? {
         switch level {
         case .weak, .fair:
-            String(localized: "Longer codes with letters are harder to guess.")
+            String(localized: "Longer codes that mix letters, numbers, and symbols are harder to guess.")
         case .strong:
             nil
         }

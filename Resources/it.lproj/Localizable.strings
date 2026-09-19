@@ -233,7 +233,7 @@ L’azione non si può annullare.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Blocca la cassaforte e torna alla calcolatrice. Usala come alternativa accessibile agli attivatori panico dei sensori.";
 "Long-press an item and choose Favourite to find it here." = "Tieni premuto un elemento e scegli Preferito per ritrovarlo qui.";
 "Long-press an item and choose Favourite." = "Tieni premuto un elemento e scegli Preferito.";
-"Longer codes with letters are harder to guess." = "I codici più lunghi con lettere sono più difficili da indovinare.";
+"Longer codes that mix letters, numbers, and symbols are harder to guess." = "I codici più lunghi che mescolano lettere, numeri e simboli sono più difficili da indovinare.";
 "Make" = "Marca";
 "Make one sharp, forceful flick of the device." = "Dai un colpo secco e deciso al dispositivo.";
 "Manual" = "Manuale";

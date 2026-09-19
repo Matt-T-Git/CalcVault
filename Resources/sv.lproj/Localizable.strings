@@ -233,7 +233,7 @@ Det går inte att ångra.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Låser valvet och återgår till miniräknaren. Använd det här som tillgängligt alternativ till sensorutlösare för panik.";
 "Long-press an item and choose Favourite to find it here." = "Tryck länge på ett objekt och välj Favorit för att hitta det här.";
 "Long-press an item and choose Favourite." = "Tryck länge på ett objekt och välj Favorit.";
-"Longer codes with letters are harder to guess." = "Längre koder med bokstäver är svårare att gissa.";
+"Longer codes that mix letters, numbers, and symbols are harder to guess." = "Längre koder som blandar bokstäver, siffror och symboler är svårare att gissa.";
 "Make" = "Tillverkare";
 "Make one sharp, forceful flick of the device." = "Gör ett snabbt, kraftigt ryck med enheten.";
 "Manual" = "Manuellt";

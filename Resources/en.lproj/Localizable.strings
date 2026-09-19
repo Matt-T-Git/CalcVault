@@ -264,7 +264,7 @@ This action cannot be undone.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers.";
 "Long-press an item and choose Favourite to find it here." = "Long-press an item and choose Favourite to find it here.";
 "Long-press an item and choose Favourite." = "Long-press an item and choose Favourite.";
-"Longer codes with letters are harder to guess." = "Longer codes with letters are harder to guess.";
+"Longer codes that mix letters, numbers, and symbols are harder to guess." = "Longer codes that mix letters, numbers, and symbols are harder to guess.";
 "Looking for a backup in iCloud…" = "Looking for a backup in iCloud…";
 "Lost the connection to your other device." = "Lost the connection to your other device.";
 "Make" = "Make";

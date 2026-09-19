@@ -233,7 +233,7 @@ Dit kan niet ongedaan worden gemaakt.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Vergrendelt de kluis en keert terug naar de rekenmachine. Gebruik dit als toegankelijk alternatief voor sensor-paniektriggers.";
 "Long-press an item and choose Favourite to find it here." = "Houd een item ingedrukt en kies Favoriet om het hier terug te vinden.";
 "Long-press an item and choose Favourite." = "Houd een item ingedrukt en kies Favoriet.";
-"Longer codes with letters are harder to guess." = "Langere codes met letters zijn moeilijker te raden.";
+"Longer codes that mix letters, numbers, and symbols are harder to guess." = "Langere codes die letters, cijfers en symbolen combineren zijn moeilijker te raden.";
 "Make" = "Merk";
 "Make one sharp, forceful flick of the device." = "Geef het apparaat één korte, krachtige ruk.";
 "Manual" = "Handmatig";

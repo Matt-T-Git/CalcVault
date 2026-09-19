@@ -233,7 +233,7 @@ Esta acción no se puede deshacer.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Bloquea la bóveda y vuelve a la calculadora. Úsalo como alternativa accesible a los activadores de pánico por sensores.";
 "Long-press an item and choose Favourite to find it here." = "Mantén pulsado un elemento y elige Favorito para encontrarlo aquí.";
 "Long-press an item and choose Favourite." = "Mantén pulsado un elemento y elige Favorito.";
-"Longer codes with letters are harder to guess." = "Los códigos más largos con letras son más difíciles de adivinar.";
+"Longer codes that mix letters, numbers, and symbols are harder to guess." = "Los códigos más largos que mezclan letras, números y símbolos son más difíciles de adivinar.";
 "Make" = "Fabricante";
 "Make one sharp, forceful flick of the device." = "Da un latigazo seco y enérgico al dispositivo.";
 "Manual" = "Manual";

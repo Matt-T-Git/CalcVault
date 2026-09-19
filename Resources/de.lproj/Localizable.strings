@@ -233,7 +233,7 @@ Das kann nicht rückgängig gemacht werden.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Sperrt den Tresor und kehrt zum Taschenrechner zurück. Nutze das als barrierefreie Alternative zu den Sensor-Panikauslösern.";
 "Long-press an item and choose Favourite to find it here." = "Halte ein Element gedrückt und wähle Favorit, um es hier zu finden.";
 "Long-press an item and choose Favourite." = "Halte ein Element gedrückt und wähle Favorit.";
-"Longer codes with letters are harder to guess." = "Längere Codes mit Buchstaben sind schwerer zu erraten.";
+"Longer codes that mix letters, numbers, and symbols are harder to guess." = "Längere Codes, die Buchstaben, Zahlen und Symbole kombinieren, sind schwerer zu erraten.";
 "Make" = "Hersteller";
 "Make one sharp, forceful flick of the device." = "Gib dem Gerät einen kurzen, kräftigen Ruck.";
 "Manual" = "Manuell";

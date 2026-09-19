@@ -123,7 +123,10 @@ final class VaultCodeStrengthTests: XCTestCase {
     }
 
     func testGuidanceDisappearsOnlyWhenStrong() {
-        XCTAssertNotNil(VaultCodeStrength.evaluate("12345678").guidance)
+        XCTAssertEqual(
+            VaultCodeStrength.evaluate("12345678").guidance,
+            "Longer codes that mix letters, numbers, and symbols are harder to guess."
+        )
         XCTAssertNil(VaultCodeStrength.evaluate("Tr0ub4dor&Horse3").guidance)
     }
 }
