@@ -404,7 +404,7 @@
 "This decrypts a temporary copy outside Memory." = "This decrypts a temporary copy outside Memory.";
 "This folder holds %lld items." = "This folder holds %lld items.";
 "This folder is empty." = "This folder is empty.";
-"This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup." = "This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup.";
+"This is the only time your recovery key is shown. **Keep it in a safe place.** It is the only way to restore a backup." = "This is the only time your recovery key is shown. **Keep it in a safe place.** It is the only way to restore a backup.";
 "This item is not a regular file or is not supported." = "This item is not a regular file or is not supported.";
 "This permanently deletes all content stored in the decoy vault." = "This permanently deletes all content stored in the decoy vault.";
 "This permanently deletes all encrypted items in the %@." = "This permanently deletes all encrypted items in the %@.";
@@ -417,7 +417,7 @@
 "Tour pages" = "Tour pages";
 "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code.";
 "Triggers" = "Triggers";
-"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. **Write it down** and **keep it in a safe place.**\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. **Write it down** and **keep it in a safe place.**\n\nIf a backup is already in iCloud, setup offers restore on this device.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Turn the screen face-down, then face-up again within about 1.25 seconds.";
 "Type" = "Type";
 "Unfavourite" = "Unfavourite";
@@ -452,7 +452,7 @@
 "Yes" = "Yes";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "You can remove the originals from the Photos library. iOS will ask you to confirm.";
-"You will see it once. Write it down and keep it in a safe place." = "You will see it once. Write it down and keep it in a safe place.";
+"You will see it once. **Write it down** and **keep it in a safe place.**" = "You will see it once. **Write it down** and **keep it in a safe place.**";
 "Your Vault" = "Your Vault";
 "Zoom in" = "Zoom in";
 "Zoom out" = "Zoom out";

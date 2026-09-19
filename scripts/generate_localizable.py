@@ -731,25 +731,25 @@ def intro() -> None:
         ar="الإعدادات فيها فاتح وداكن ونظام.\n\nلون التطبيق يغيّر الأزرار والإبراز.\n\nأيقونة التطبيق هي أيقونة الشاشة الرئيسية، بما في ذلك النسختين الداكنة والملونة.\n\nالخلفيات تبقى كما هي.",
     )
     add(
-        "Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device.",
+        "Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. **Write it down** and **keep it in a safe place.**\n\nIf a backup is already in iCloud, setup offers restore on this device.",
         "Tour page for iCloud backup. Recovery key is shown once and must be kept safe.",
-        es="Activa la copia en Ajustes.\n\nLos archivos se suben ya cifrados.\n\nTu clave de recuperación es la única forma de restaurar una copia.\n\nSe muestra una vez. Anótala y guárdala en un lugar seguro.\n\nSi ya hay una copia en iCloud, la configuración ofrece restaurar en este dispositivo.",
-        fr="Activez la sauvegarde dans Réglages.\n\nLes fichiers sont envoyés déjà chiffrés.\n\nVotre clé de récupération est le seul moyen de restaurer une sauvegarde.\n\nElle n’est affichée qu’une fois. Notez-la et conservez-la en lieu sûr.\n\nSi une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.",
-        de="Schalte Backup in Einstellungen ein.\n\nDateien werden bereits verschlüsselt hochgeladen.\n\nDein Wiederherstellungsschlüssel ist der einzige Weg, ein Backup wiederherzustellen.\n\nEr wird nur einmal angezeigt. Schreib ihn auf und bewahre ihn an einem sicheren Ort auf.\n\nLiegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.",
-        pt="Ative o backup em Ajustes.\n\nOs arquivos sobem já criptografados.\n\nSua chave de recuperação é o único jeito de restaurar um backup.\n\nEla aparece só uma vez. Anote e guarde em um lugar seguro.\n\nSe já houver backup no iCloud, a configuração oferece restaurar neste dispositivo.",
-        nl="Zet back-up aan in Instellingen.\n\nBestanden worden al versleuteld geüpload.\n\nJe herstelcode is de enige manier om een back-up terug te zetten.\n\nHij wordt één keer getoond. Schrijf hem op en bewaar hem op een veilige plek.\n\nAls er al een back-up in iCloud staat, biedt de setup herstel op dit apparaat aan.",
-        ar="فعّل النسخ الاحتياطي في الإعدادات.\n\nتُرفع الملفات مشفّرة مسبقًا.\n\nمفتاح الاسترداد هو الطريقة الوحيدة لاستعادة نسخة احتياطية.\n\nيُعرض مرة واحدة. اكتبه واحفظه في مكان آمن.\n\nإذا كانت هناك نسخة في iCloud، يعرض الإعداد الاستعادة على هذا الجهاز.",
+        es="Activa la copia en Ajustes.\n\nLos archivos se suben ya cifrados.\n\nTu clave de recuperación es la única forma de restaurar una copia.\n\nSe muestra una vez. **Anótala** y **guárdala en un lugar seguro.**\n\nSi ya hay una copia en iCloud, la configuración ofrece restaurar en este dispositivo.",
+        fr="Activez la sauvegarde dans Réglages.\n\nLes fichiers sont envoyés déjà chiffrés.\n\nVotre clé de récupération est le seul moyen de restaurer une sauvegarde.\n\nElle n’est affichée qu’une fois. **Notez-la** et **conservez-la en lieu sûr.**\n\nSi une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.",
+        de="Schalte Backup in Einstellungen ein.\n\nDateien werden bereits verschlüsselt hochgeladen.\n\nDein Wiederherstellungsschlüssel ist der einzige Weg, ein Backup wiederherzustellen.\n\nEr wird nur einmal angezeigt. **Schreib ihn auf** und **bewahre ihn an einem sicheren Ort auf.**\n\nLiegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.",
+        pt="Ative o backup em Ajustes.\n\nOs arquivos sobem já criptografados.\n\nSua chave de recuperação é o único jeito de restaurar um backup.\n\nEla aparece só uma vez. **Anote** e **guarde em um lugar seguro.**\n\nSe já houver backup no iCloud, a configuração oferece restaurar neste dispositivo.",
+        nl="Zet back-up aan in Instellingen.\n\nBestanden worden al versleuteld geüpload.\n\nJe herstelcode is de enige manier om een back-up terug te zetten.\n\nHij wordt één keer getoond. **Schrijf hem op** en **bewaar hem op een veilige plek.**\n\nAls er al een back-up in iCloud staat, biedt de setup herstel op dit apparaat aan.",
+        ar="فعّل النسخ الاحتياطي في الإعدادات.\n\nتُرفع الملفات مشفّرة مسبقًا.\n\nمفتاح الاسترداد هو الطريقة الوحيدة لاستعادة نسخة احتياطية.\n\nيُعرض مرة واحدة. **اكتبه** و**احفظه في مكان آمن.**\n\nإذا كانت هناك نسخة في iCloud، يعرض الإعداد الاستعادة على هذا الجهاز.",
     )
     add("Encrypted iCloud backup", "Tour page for backup.", es="Copia de iCloud cifrada", fr="Sauvegarde iCloud chiffrée", de="Verschlüsseltes iCloud-Backup", pt="Backup do iCloud criptografado", nl="Versleutelde iCloud-back-up", ar="نسخة iCloud احتياطية مشفّرة")
     add(
-        "You will see it once. Write it down and keep it in a safe place.",
+        "You will see it once. **Write it down** and **keep it in a safe place.**",
         "Recovery key setup: shown once.",
-        es="La verás una vez. Anótala y guárdala en un lugar seguro.",
-        fr="Vous ne la verrez qu’une fois. Notez-la et conservez-la en lieu sûr.",
-        de="Du siehst ihn nur einmal. Schreib ihn auf und bewahre ihn an einem sicheren Ort auf.",
-        pt="Você a verá só uma vez. Anote e guarde em um lugar seguro.",
-        nl="Je ziet hem één keer. Schrijf hem op en bewaar hem op een veilige plek.",
-        ar="ستراه مرة واحدة. اكتبه واحفظه في مكان آمن.",
+        es="La verás una vez. **Anótala** y **guárdala en un lugar seguro.**",
+        fr="Vous ne la verrez qu’une fois. **Notez-la** et **conservez-la en lieu sûr.**",
+        de="Du siehst ihn nur einmal. **Schreib ihn auf** und **bewahre ihn an einem sicheren Ort auf.**",
+        pt="Você a verá só uma vez. **Anote** e **guarde em um lugar seguro.**",
+        nl="Je ziet hem één keer. **Schrijf hem op** en **bewaar hem op een veilige plek.**",
+        ar="ستراه مرة واحدة. **اكتبه** و**احفظه في مكان آمن.**",
     )
     add(
         "It is the only way to restore a backup. If you lose it, no one can open the backup.",
@@ -762,14 +762,14 @@ def intro() -> None:
         ar="هو الطريقة الوحيدة لاستعادة نسخة احتياطية. إن فقدته، لا يستطيع أحد فتح النسخة.",
     )
     add(
-        "This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup.",
+        "This is the only time your recovery key is shown. **Keep it in a safe place.** It is the only way to restore a backup.",
         "Recovery key reveal warning.",
-        es="Esta es la única vez que se muestra tu clave de recuperación. Guárdala en un lugar seguro. Es la única forma de restaurar una copia.",
-        fr="C’est la seule fois que votre clé de récupération s’affiche. Conservez-la en lieu sûr. C’est le seul moyen de restaurer une sauvegarde.",
-        de="Das ist das einzige Mal, dass dein Wiederherstellungsschlüssel angezeigt wird. Bewahre ihn an einem sicheren Ort auf. Er ist der einzige Weg, ein Backup wiederherzustellen.",
-        pt="Esta é a única vez que sua chave de recuperação aparece. Guarde em um lugar seguro. É o único jeito de restaurar um backup.",
-        nl="Dit is de enige keer dat je herstelcode wordt getoond. Bewaar hem op een veilige plek. Het is de enige manier om een back-up terug te zetten.",
-        ar="هذه هي المرة الوحيدة التي يظهر فيها مفتاح الاسترداد. احفظه في مكان آمن. هو الطريقة الوحيدة لاستعادة نسخة احتياطية.",
+        es="Esta es la única vez que se muestra tu clave de recuperación. **Guárdala en un lugar seguro.** Es la única forma de restaurar una copia.",
+        fr="C’est la seule fois que votre clé de récupération s’affiche. **Conservez-la en lieu sûr.** C’est le seul moyen de restaurer une sauvegarde.",
+        de="Das ist das einzige Mal, dass dein Wiederherstellungsschlüssel angezeigt wird. **Bewahre ihn an einem sicheren Ort auf.** Er ist der einzige Weg, ein Backup wiederherzustellen.",
+        pt="Esta é a única vez que sua chave de recuperação aparece. **Guarde em um lugar seguro.** É o único jeito de restaurar um backup.",
+        nl="Dit is de enige keer dat je herstelcode wordt getoond. **Bewaar hem op een veilige plek.** Het is de enige manier om een back-up terug te zetten.",
+        ar="هذه هي المرة الوحيدة التي يظهر فيها مفتاح الاسترداد. **احفظه في مكان آمن.** هو الطريقة الوحيدة لاستعادة نسخة احتياطية.",
     )
     add("Move to another device", "Tour page for device transfer.", es="Mover a otro dispositivo", fr="Transférer vers un autre appareil", de="Auf ein anderes Gerät übertragen", pt="Mover para outro dispositivo", nl="Verplaatsen naar een ander apparaat", ar="النقل إلى جهاز آخر")
     add(

@@ -77,7 +77,7 @@ struct RecoveryKeySheet: View {
             )
             bulletPoint(
                 "eye",
-                "You will see it once. Write it down and keep it in a safe place."
+                "You will see it once. **Write it down** and **keep it in a safe place.**"
             )
             bulletPoint(
                 "exclamationmark.triangle",
@@ -94,7 +94,7 @@ struct RecoveryKeySheet: View {
         VStack(alignment: .leading, spacing: 16) {
             stepHeading(
                 title: "Write this down",
-                body: "This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup."
+                body: "This is the only time your recovery key is shown. **Keep it in a safe place.** It is the only way to restore a backup."
             )
 
             Text(recoveryKey?.formatted ?? "")

@@ -404,7 +404,7 @@
 "This decrypts a temporary copy outside Memory." = "Dit ontcijfert een tijdelijke kopie buiten Geheugen.";
 "This folder holds %lld items." = "Deze map bevat %lld items.";
 "This folder is empty." = "Deze map is leeg.";
-"This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup." = "Dit is de enige keer dat je herstelcode wordt getoond. Bewaar hem op een veilige plek. Het is de enige manier om een back-up terug te zetten.";
+"This is the only time your recovery key is shown. **Keep it in a safe place.** It is the only way to restore a backup." = "Dit is de enige keer dat je herstelcode wordt getoond. **Bewaar hem op een veilige plek.** Het is de enige manier om een back-up terug te zetten.";
 "This item is not a regular file or is not supported." = "Dit item is geen gewoon bestand of wordt niet ondersteund.";
 "This permanently deletes all content stored in the decoy vault." = "Dit verwijdert blijvend alle inhoud van de lokkluis.";
 "This permanently deletes all encrypted items in the %@." = "Dit verwijdert blijvend alle versleutelde items in de %@.";
@@ -417,7 +417,7 @@
 "Tour pages" = "Pagina’s van de rondleiding";
 "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Overdracht kopieert Geheugen rechtstreeks naar een apparaat in de buurt.\n\nEr wordt niets geüpload.\n\nScan, controleer de 6-cijferige match en ontgrendel met dezelfde code.";
 "Triggers" = "Triggers";
-"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Zet back-up aan in Instellingen.\n\nBestanden worden al versleuteld geüpload.\n\nJe herstelcode is de enige manier om een back-up terug te zetten.\n\nHij wordt één keer getoond. Schrijf hem op en bewaar hem op een veilige plek.\n\nAls er al een back-up in iCloud staat, biedt de setup herstel op dit apparaat aan.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. **Write it down** and **keep it in a safe place.**\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Zet back-up aan in Instellingen.\n\nBestanden worden al versleuteld geüpload.\n\nJe herstelcode is de enige manier om een back-up terug te zetten.\n\nHij wordt één keer getoond. **Schrijf hem op** en **bewaar hem op een veilige plek.**\n\nAls er al een back-up in iCloud staat, biedt de setup herstel op dit apparaat aan.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Draai het scherm naar beneden en binnen ongeveer 1,25 seconde weer omhoog.";
 "Type" = "Type";
 "Unfavourite" = "Verwijder favoriet";
@@ -452,7 +452,7 @@
 "Yes" = "Ja";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Je kunt de originelen in de Bestanden-app verwijderen. Wat Calc niet mag wijzigen, moet je daar zelf verwijderen.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Je kunt de originelen uit de Fotobibliotheek verwijderen. iOS vraagt om bevestiging.";
-"You will see it once. Write it down and keep it in a safe place." = "Je ziet hem één keer. Schrijf hem op en bewaar hem op een veilige plek.";
+"You will see it once. **Write it down** and **keep it in a safe place.**" = "Je ziet hem één keer. **Schrijf hem op** en **bewaar hem op een veilige plek.**";
 "Your Vault" = "Je kluis";
 "Zoom in" = "Zoom in";
 "Zoom out" = "Zoom uit";

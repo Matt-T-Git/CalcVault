@@ -127,7 +127,7 @@ private struct VaultIntroPageContent: View {
                     .accessibilityValue(pageLabel)
                     .accessibilityFocused(focusedPage, equals: page)
 
-                Text(page.message)
+                Text(page.attributedMessage)
                     .font(.body)
                     .foregroundStyle(theme.vaultSecondary)
                     .multilineTextAlignment(.center)

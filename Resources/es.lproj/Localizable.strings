@@ -404,7 +404,7 @@
 "This decrypts a temporary copy outside Memory." = "Esto descifra una copia temporal fuera de Memoria.";
 "This folder holds %lld items." = "Esta carpeta contiene %lld elementos.";
 "This folder is empty." = "Esta carpeta está vacía.";
-"This is the only time your recovery key is shown. Keep it in a safe place. It is the only way to restore a backup." = "Esta es la única vez que se muestra tu clave de recuperación. Guárdala en un lugar seguro. Es la única forma de restaurar una copia.";
+"This is the only time your recovery key is shown. **Keep it in a safe place.** It is the only way to restore a backup." = "Esta es la única vez que se muestra tu clave de recuperación. **Guárdala en un lugar seguro.** Es la única forma de restaurar una copia.";
 "This item is not a regular file or is not supported." = "Este elemento no es un archivo normal o no es compatible.";
 "This permanently deletes all content stored in the decoy vault." = "Esto elimina de forma permanente todo el contenido de la bóveda señuelo.";
 "This permanently deletes all encrypted items in the %@." = "Esto elimina de forma permanente todos los elementos cifrados de %@.";
@@ -417,7 +417,7 @@
 "Tour pages" = "Páginas del recorrido";
 "Transfer copies Memory straight to a nearby device.\n\nNothing is uploaded.\n\nScan, check the 6-digit match, then unlock with the same code." = "Transferencia copia Memoria directo a un dispositivo cercano.\n\nNada se sube.\n\nEscanea, comprueba la coincidencia de 6 dígitos y desbloquea con el mismo código.";
 "Triggers" = "Activadores";
-"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. Write it down and keep it in a safe place.\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Activa la copia en Ajustes.\n\nLos archivos se suben ya cifrados.\n\nTu clave de recuperación es la única forma de restaurar una copia.\n\nSe muestra una vez. Anótala y guárdala en un lugar seguro.\n\nSi ya hay una copia en iCloud, la configuración ofrece restaurar en este dispositivo.";
+"Turn on backup in Settings.\n\nFiles upload already encrypted.\n\nYour recovery key is the only way to restore a backup.\n\nIt is shown once. **Write it down** and **keep it in a safe place.**\n\nIf a backup is already in iCloud, setup offers restore on this device." = "Activa la copia en Ajustes.\n\nLos archivos se suben ya cifrados.\n\nTu clave de recuperación es la única forma de restaurar una copia.\n\nSe muestra una vez. **Anótala** y **guárdala en un lugar seguro.**\n\nSi ya hay una copia en iCloud, la configuración ofrece restaurar en este dispositivo.";
 "Turn the screen face-down, then face-up again within about 1.25 seconds." = "Gira la pantalla boca abajo y luego boca arriba en unos 1,25 segundos.";
 "Type" = "Tipo";
 "Unfavourite" = "Quitar de favoritos";
@@ -452,7 +452,7 @@
 "Yes" = "Sí";
 "You can delete the originals from the Files app. Anything Calc isn’t allowed to modify has to be deleted there yourself." = "Puedes eliminar los originales en la app Archivos. Lo que Calc no pueda modificar tendrás que eliminarlo tú allí.";
 "You can remove the originals from the Photos library. iOS will ask you to confirm." = "Puedes quitar los originales de la biblioteca de Fotos. iOS te pedirá confirmación.";
-"You will see it once. Write it down and keep it in a safe place." = "La verás una vez. Anótala y guárdala en un lugar seguro.";
+"You will see it once. **Write it down** and **keep it in a safe place.**" = "La verás una vez. **Anótala** y **guárdala en un lugar seguro.**";
 "Your Vault" = "Tu bóveda";
 "Zoom in" = "Acercar";
 "Zoom out" = "Alejar";
