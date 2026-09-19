@@ -154,10 +154,3 @@ extension RecoveryKey: CustomStringConvertible, CustomDebugStringConvertible {
     var description: String { "RecoveryKey(redacted)" }
     var debugDescription: String { description }
 }
-
-private extension [UInt8] {
-    /// Best-effort scrub of a temporary key buffer.
-    mutating func resetBytes() {
-        withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) }
-    }
-}

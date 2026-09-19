@@ -39,7 +39,7 @@ struct PairingPayload: Codable, Sendable, Equatable {
                 String(localized: "Couldn’t start a secure pairing session.")
             )
         }
-        defer { bytes.withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) } }
+        defer { bytes.resetBytes() }
         return Data(bytes)
     }
 

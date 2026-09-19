@@ -37,6 +37,7 @@
 		30D375424F935D87A4C3F165 /* AccessibilitySmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD5540FFD1F65EFC90AA9BE4 /* AccessibilitySmokeTests.swift */; };
 		322791341B82AF486EE684C3 /* VaultTips.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA1A8E00DA8CD0E5924D7C2 /* VaultTips.swift */; };
 		33C19E6E36AF310BE6A3A9F2 /* VaultTipGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */; };
+		35E320A6EF2CB4E99D5247B1 /* ByteScrubbing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B41956DC639EE6E6E3F357 /* ByteScrubbing.swift */; };
 		3A005D6885B5D12E3DE51BE4 /* PeerTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6A9B404C2F6DB7E001A00 /* PeerTransport.swift */; };
 		3A9511017CF4178B50FD0143 /* SecurityError.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1067DD29875C74E5B314521 /* SecurityError.swift */; };
 		3BBA516A6A972453503474F3 /* CloudBackupStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACEA03F048C1C78CFD0B2B9B /* CloudBackupStatus.swift */; };
@@ -59,6 +60,7 @@
 		590C0FC58A168B9BB2F06259 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = CB016E10594CE3FAC4299C44 /* InfoPlist.strings */; };
 		5A057F543B7D4FFF14582C6C /* VideoPlaybackControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBD3CD0833978B1DE16BE004 /* VideoPlaybackControls.swift */; };
 		5A4E504D1A1E662D05519C45 /* CloudBackupStaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3B9D084ABA7E77375BD873 /* CloudBackupStaging.swift */; };
+		5B9F87CBC033890CB0094D47 /* QRCaptureSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21931020B39FA40D9F655EF9 /* QRCaptureSession.swift */; };
 		5CFAD73FB19A3B15CA4036CD /* PSKTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E62390AF152270CD5B240C4 /* PSKTransport.swift */; };
 		5DDB99C99A5204037099CADA /* CalcApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3DC6091B17C9EB9B117AE31 /* CalcApp.swift */; };
 		5DE4A0B61750022F79CCCB06 /* PasswordKDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9691E4152AF2E23C3484921D /* PasswordKDF.swift */; };
@@ -176,6 +178,7 @@
 		1D6FCDC0F368927A2EFDC124 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		1EDB61E0ED0251F93C98235F /* CameraCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCaptureView.swift; sourceTree = "<group>"; };
 		1F0625B8977D3737FA098BF8 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
+		21931020B39FA40D9F655EF9 /* QRCaptureSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCaptureSession.swift; sourceTree = "<group>"; };
 		23471D70DEA26E06CDE75D3B /* CalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorView.swift; sourceTree = "<group>"; };
 		27B048108A40BEEFF608F641 /* VideoMetadataWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoMetadataWriter.swift; sourceTree = "<group>"; };
 		2950BEE671FB0AA56856C0BE /* BackupSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupSettingsView.swift; sourceTree = "<group>"; };
@@ -194,6 +197,7 @@
 		3B9955E5A9DED82CCF26A826 /* BackupProgressRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupProgressRow.swift; sourceTree = "<group>"; };
 		3D2EAB2056C09A213B85ED61 /* MediaMetadataWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaMetadataWriterTests.swift; sourceTree = "<group>"; };
 		419D074204D921DEA8C821AA /* VaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultStore.swift; sourceTree = "<group>"; };
+		44B41956DC639EE6E6E3F357 /* ByteScrubbing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteScrubbing.swift; sourceTree = "<group>"; };
 		463D07AD6C375645B31C8C04 /* TransferMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferMessage.swift; sourceTree = "<group>"; };
 		493835F890E9C414FEBB3F7A /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		4A4E2702CC36ED9C4CF4D678 /* AppearancePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearancePreferences.swift; sourceTree = "<group>"; };
@@ -224,7 +228,7 @@
 		6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoEngine.swift; sourceTree = "<group>"; };
 		6DD056D884AF7F72F29FD0FC /* PairingPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingPayload.swift; sourceTree = "<group>"; };
 		72DF3F0D2AB6CDD6BDF770AD /* CloudBackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupService.swift; sourceTree = "<group>"; };
-		72EBA98FC2D733AEC0E739E6 /* CalcUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalcUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		72EBA98FC2D733AEC0E739E6 /* CalcUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CalcUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7401614F72B70F6F352A3B64 /* CalculatorCoachView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorCoachView.swift; sourceTree = "<group>"; };
 		76726999ADFD7BCABDA5E1DF /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		77745BE61E40212717BD86CF /* VaultIntroSecurityScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroSecurityScene.swift; sourceTree = "<group>"; };
@@ -253,7 +257,7 @@
 		9F5A17BC80DEDF1050B44CE8 /* TextInputDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextInputDialog.swift; sourceTree = "<group>"; };
 		9F97747925F4F2FE8663A276 /* VaultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultModels.swift; sourceTree = "<group>"; };
 		A0617029ED7A1C2AAAB647E1 /* ZoomableContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableContentView.swift; sourceTree = "<group>"; };
-		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7ACC3FF6FF3FB5105FA80EF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = en; path = en.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		A81CF64D513AC2178A858CBF /* PanicMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicMode.swift; sourceTree = "<group>"; };
 		A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTipGuide.swift; sourceTree = "<group>"; };
@@ -313,7 +317,7 @@
 		EC66E5BD2136226FD03F0C8B /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		EDE16734EF4A2BF2914998B9 /* SlideshowSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideshowSettingsSheet.swift; sourceTree = "<group>"; };
 		F2A6AC7603908ABB65481044 /* VaultViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultViewModel.swift; sourceTree = "<group>"; };
-		F5BF04980BFF034A4069BA1C /* CalcTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalcTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5BF04980BFF034A4069BA1C /* CalcTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CalcTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FDD2FBA786432A8259DAD683 /* WiFiAwareTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiAwareTransport.swift; sourceTree = "<group>"; };
 		FE616F1DB4F4A381F9100FDE /* RecoveryKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryKeyTests.swift; sourceTree = "<group>"; };
 		FF08BA0F9FD53D4569DB2315 /* VaultArchiveRole.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultArchiveRole.swift; sourceTree = "<group>"; };
@@ -356,6 +360,7 @@
 		1096F9D81093964EC409C512 /* Security */ = {
 			isa = PBXGroup;
 			children = (
+				44B41956DC639EE6E6E3F357 /* ByteScrubbing.swift */,
 				6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */,
 				7958882ADDFD12A13D18E0B8 /* KeychainStore.swift */,
 				9691E4152AF2E23C3484921D /* PasswordKDF.swift */,
@@ -425,6 +430,7 @@
 				6DD056D884AF7F72F29FD0FC /* PairingPayload.swift */,
 				D9F6A9B404C2F6DB7E001A00 /* PeerTransport.swift */,
 				9E62390AF152270CD5B240C4 /* PSKTransport.swift */,
+				21931020B39FA40D9F655EF9 /* QRCaptureSession.swift */,
 				BBD85255CF74C729D5FB51DA /* QRCodeImage.swift */,
 				EAB2138F9CAC3E20C78C4897 /* QRScannerView.swift */,
 				D4EF64361E40557AAD1EFDC7 /* TransferFraming.swift */,
@@ -616,7 +622,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					2E4B96F00D630751C97EFFD8 = {
 						ProvisioningStyle = Automatic;
@@ -718,6 +724,7 @@
 				02166C55908B762F14DE202D /* BackupProgressRow.swift in Sources */,
 				E1F47E4FC898AFBD652188E3 /* BackupSettingsView.swift in Sources */,
 				83114CA9730BEE33BE1143ED /* BlobPartSplitter.swift in Sources */,
+				35E320A6EF2CB4E99D5247B1 /* ByteScrubbing.swift in Sources */,
 				5DDB99C99A5204037099CADA /* CalcApp.swift in Sources */,
 				1926442B2AA66D1A0896A01C /* CalculatorCoachScenes.swift in Sources */,
 				3D68505487E67611074C3079 /* CalculatorCoachView.swift in Sources */,
@@ -760,6 +767,7 @@
 				3A005D6885B5D12E3DE51BE4 /* PeerTransport.swift in Sources */,
 				AE92B7B4C07775402C27964B /* PhotoLibraryDeleter.swift in Sources */,
 				2670F9535FF64E5C79AD993F /* ProtectedMediaView.swift in Sources */,
+				5B9F87CBC033890CB0094D47 /* QRCaptureSession.swift in Sources */,
 				EF805EC418B8412F496DF59F /* QRCodeImage.swift in Sources */,
 				8CB6CEE5DCEC861C07905B96 /* QRScannerView.swift in Sources */,
 				2E0A9A80CEEC19E206212CA4 /* QuickLookPreview.swift in Sources */,
@@ -902,6 +910,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -938,6 +947,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -965,7 +975,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -973,6 +983,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1024,6 +1035,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -1060,6 +1072,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -1081,13 +1094,14 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";

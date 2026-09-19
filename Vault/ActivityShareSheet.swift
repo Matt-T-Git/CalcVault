@@ -9,10 +9,8 @@ struct ActivityShareSheet: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
         controller.excludedActivityTypes = Self.excludedTypes
-        if #available(iOS 18.0, *) {
-            // Hides the share-sheet suggestion rows that surface Ask Siri / people picks.
-            controller.excludedActivitySectionTypes = [.peopleSuggestions]
-        }
+        // Hides the share-sheet suggestion rows that surface Ask Siri / people picks.
+        controller.excludedActivitySectionTypes = [.peopleSuggestions]
         controller.completionWithItemsHandler = { _, _, _, _ in
             onComplete?()
         }

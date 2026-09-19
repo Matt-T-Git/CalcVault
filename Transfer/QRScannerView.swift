@@ -7,8 +7,7 @@ struct QRScannerView: UIViewControllerRepresentable {
     let onFailure: (Error) -> Void
 
     func makeUIViewController(context: Context) -> QRScannerViewController {
-        let controller = QRScannerViewController()
-        controller.onScanned = onScanned
+        let controller = QRScannerViewController(onScanned: onScanned)
         controller.onFailure = onFailure
         return controller
     }
@@ -17,92 +16,55 @@ struct QRScannerView: UIViewControllerRepresentable {
 }
 
 final class QRScannerViewController: UIViewController {
-    var onScanned: ((Data) -> Void)?
     var onFailure: ((Error) -> Void)?
 
-    /// `AVCaptureSession` is safe to start and stop off the main thread and
-    /// Apple's own samples do exactly that, but it isn't `Sendable`. The
-    /// dedicated serial queue below is what actually keeps this ordered.
-    private nonisolated(unsafe) let session = AVCaptureSession()
-    private let sessionQueue = DispatchQueue(label: "com.filesafe.calc.qr-scanner")
+    /// All capture-session work lives behind this type, which documents the
+    /// queue confinement that makes it safe.
+    private let capture: QRCaptureSession
     private var previewLayer: AVCaptureVideoPreviewLayer?
-    /// A QR code is re-detected on every frame; only the first one counts.
-    private var hasScanned = false
+
+    init(onScanned: @escaping (Data) -> Void) {
+        capture = QRCaptureSession(onScanned: onScanned)
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("QRScannerViewController is created in code only")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
-        configureSession()
+
+        // Attach the preview before configuring, so the layer is already
+        // holding the session when inputs arrive on the session queue.
+        let layer = capture.makePreviewLayer()
+        layer.frame = view.bounds
+        view.layer.addSublayer(layer)
+        previewLayer = layer
+
+        Task {
+            do {
+                try await capture.configure()
+            } catch {
+                onFailure?(error)
+            }
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        let session = session
-        sessionQueue.async {
-            guard !session.isRunning else { return }
-            session.startRunning()
-        }
+        capture.start()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        let session = session
-        sessionQueue.async {
-            guard session.isRunning else { return }
-            session.stopRunning()
-        }
+        capture.stop()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         previewLayer?.frame = view.bounds
-    }
-
-    private func configureSession() {
-        guard
-            let device = AVCaptureDevice.default(for: .video),
-            let input = try? AVCaptureDeviceInput(device: device),
-            session.canAddInput(input)
-        else {
-            onFailure?(SecurityError.cameraUnavailable)
-            return
-        }
-        session.addInput(input)
-
-        let output = AVCaptureMetadataOutput()
-        guard session.canAddOutput(output) else {
-            onFailure?(SecurityError.cameraUnavailable)
-            return
-        }
-        session.addOutput(output)
-        output.setMetadataObjectsDelegate(self, queue: .main)
-        output.metadataObjectTypes = [.qr]
-
-        let layer = AVCaptureVideoPreviewLayer(session: session)
-        layer.videoGravity = .resizeAspectFill
-        layer.frame = view.bounds
-        view.layer.addSublayer(layer)
-        previewLayer = layer
-    }
-}
-
-// The metadata output is given `.main` as its callback queue, so these
-// callbacks genuinely arrive on the main actor.
-extension QRScannerViewController: @preconcurrency AVCaptureMetadataOutputObjectsDelegate {
-    func metadataOutput(
-        _ output: AVCaptureMetadataOutput,
-        didOutput metadataObjects: [AVMetadataObject],
-        from connection: AVCaptureConnection
-    ) {
-        guard
-            !hasScanned,
-            let object = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
-            let string = object.stringValue,
-            let data = string.data(using: .utf8)
-        else { return }
-
-        hasScanned = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        onScanned?(data)
     }
 }

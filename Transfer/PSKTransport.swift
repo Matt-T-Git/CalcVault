@@ -165,7 +165,7 @@ actor PSKTransport: PeerTransport {
         }
 
         var bytes = [UInt8](repeating: 0, count: 4)
-        exported.copyBytes(to: &bytes, count: 4)
+        bytes.withUnsafeMutableBytes { exported.copyBytes(to: $0, count: 4) }
         let value = bytes.reduce(UInt32.zero) { ($0 << 8) | UInt32($1) }
         return String(format: "%06u", value % 1_000_000)
     }
@@ -250,7 +250,9 @@ struct PSKTransportProvider: PeerTransportProvider {
         case .connector: try await PSKTransport.connect(using: payload)
         }
 
-        let verification = await transport.verification
+        // `verification` is an immutable Sendable `let`, so it is nonisolated
+        // and reading it does not hop onto the actor.
+        let verification = transport.verification
         do {
             let result = try await body(transport, verification)
             await transport.close()
