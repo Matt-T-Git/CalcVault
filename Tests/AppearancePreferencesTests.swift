@@ -28,6 +28,7 @@ final class AppearancePreferencesTests: XCTestCase {
 
         XCTAssertEqual(preferences.appearance, .dark)
         XCTAssertEqual(preferences.accent, .orange)
+        XCTAssertEqual(preferences.appIcon, .orange)
         XCTAssertEqual(preferences.appearance.preferredColorScheme, .dark)
     }
 
@@ -35,20 +36,24 @@ final class AppearancePreferencesTests: XCTestCase {
         let first = AppearancePreferences(defaults: defaults)
         first.appearance = .light
         first.accent = .teal
+        first.appIcon = .pink
 
         let second = AppearancePreferences(defaults: defaults)
         XCTAssertEqual(second.appearance, .light)
         XCTAssertEqual(second.accent, .teal)
+        XCTAssertEqual(second.appIcon, .pink)
         XCTAssertEqual(second.appearance.preferredColorScheme, .light)
     }
 
     func testInvalidStoredValuesFallBackToDefaults() {
         defaults.set("midnight", forKey: AppearancePreferenceKey.appearance)
         defaults.set("gold", forKey: AppearancePreferenceKey.accent)
+        defaults.set("gold", forKey: AppearancePreferenceKey.appIcon)
 
         let preferences = AppearancePreferences(defaults: defaults)
         XCTAssertEqual(preferences.appearance, .dark)
         XCTAssertEqual(preferences.accent, .orange)
+        XCTAssertEqual(preferences.appIcon, .orange)
     }
 
     func testSystemAppearanceDoesNotForceAColorScheme() {
@@ -70,6 +75,13 @@ final class AppearancePreferencesTests: XCTestCase {
         }
         XCTAssertEqual(AppAccent.red.title, "Red")
         XCTAssertEqual(AppAccent.red.foreground, .white)
+        XCTAssertNil(AppAccent.orange.alternateIconName)
+        XCTAssertEqual(AppAccent.red.alternateIconName, "AppIconRed")
+        XCTAssertEqual(AppAccent.blue.alternateIconName, "AppIconBlue")
+        XCTAssertEqual(AppAccent.teal.alternateIconName, "AppIconTeal")
+        XCTAssertEqual(AppAccent.green.alternateIconName, "AppIconGreen")
+        XCTAssertEqual(AppAccent.purple.alternateIconName, "AppIconPurple")
+        XCTAssertEqual(AppAccent.pink.alternateIconName, "AppIconPink")
     }
 
     func testDarkThemePreservesDefaultOrangeSurfaces() {

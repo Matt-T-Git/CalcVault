@@ -22,6 +22,10 @@
 "Aperture" = "Przysłona";
 "App Color" = "Kolor aplikacji";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Kolor aplikacji zmienia przyciski, odcienie i podświetlenia. Tła pozostają bez zmian.";
+"App Icon" = "Ikona aplikacji";
+"App Icon is the Home Screen icon. Orange is the default." = "Ikona aplikacji to ikona na ekranie początkowym. Pomarańczowy jest domyślny.";
+"%@ icon" = "Ikona %@";
+"Couldn’t change the Home Screen icon. Try again." = "Nie udało się zmienić ikony na ekranie początkowym. Spróbuj ponownie.";
 "Appearance" = "Wygląd";
 "Artist" = "Wykonawca";
 "At least 8 characters." = "Co najmniej 8 znaków.";

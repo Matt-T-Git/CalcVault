@@ -22,6 +22,10 @@
 "Aperture" = "Apertura";
 "App Color" = "Colore app";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Colore app cambia pulsanti, tinte e evidenziazioni. Gli sfondi restano uguali.";
+"App Icon" = "Icona app";
+"App Icon is the Home Screen icon. Orange is the default." = "L’icona dell’app è quella della schermata Home. Arancione è il valore predefinito.";
+"%@ icon" = "Icona %@";
+"Couldn’t change the Home Screen icon. Try again." = "Impossibile cambiare l’icona della schermata Home. Riprova.";
 "Appearance" = "Aspetto";
 "Artist" = "Artista";
 "At least 8 characters." = "Almeno 8 caratteri.";

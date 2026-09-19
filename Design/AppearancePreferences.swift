@@ -68,6 +68,26 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Primary (orange) uses the default catalog icon. Others use `AppIcon` + title.
+    var alternateIconName: String? {
+        switch self {
+        case .orange: nil
+        case .red: "AppIconRed"
+        case .blue: "AppIconBlue"
+        case .teal: "AppIconTeal"
+        case .green: "AppIconGreen"
+        case .purple: "AppIconPurple"
+        case .pink: "AppIconPink"
+        }
+    }
+
+    var usesDarkGlyphOnIcon: Bool {
+        switch self {
+        case .orange, .teal, .green: true
+        case .red, .blue, .purple, .pink: false
+        }
+    }
+
     var rgb: (red: Double, green: Double, blue: Double) {
         switch self {
         case .orange: (1.0, 0.58, 0.0)
@@ -96,6 +116,7 @@ enum AppAccent: String, CaseIterable, Identifiable, Sendable {
 enum AppearancePreferenceKey {
     static let appearance = "appearance.mode"
     static let accent = "appearance.accent"
+    static let appIcon = "appearance.appIcon"
 }
 
 @MainActor
@@ -109,6 +130,10 @@ final class AppearancePreferences {
         didSet { persist() }
     }
 
+    var appIcon: AppAccent {
+        didSet { persist() }
+    }
+
     @ObservationIgnored
     private let defaults: UserDefaults
 
@@ -116,6 +141,7 @@ final class AppearancePreferences {
         self.defaults = defaults
         appearance = AppAppearance(rawValue: defaults.string(forKey: AppearancePreferenceKey.appearance) ?? "") ?? .dark
         accent = AppAccent(rawValue: defaults.string(forKey: AppearancePreferenceKey.accent) ?? "") ?? .orange
+        appIcon = AppAccent(rawValue: defaults.string(forKey: AppearancePreferenceKey.appIcon) ?? "") ?? .orange
     }
 
     func theme(system: ColorScheme) -> CalcTheme {
@@ -128,6 +154,7 @@ final class AppearancePreferences {
     private func persist() {
         defaults.set(appearance.rawValue, forKey: AppearancePreferenceKey.appearance)
         defaults.set(accent.rawValue, forKey: AppearancePreferenceKey.accent)
+        defaults.set(appIcon.rawValue, forKey: AppearancePreferenceKey.appIcon)
     }
 }
 
@@ -146,6 +173,9 @@ struct PreferredAppearanceModifier: ViewModifier {
                     style: preferences.appearance.userInterfaceStyle,
                     tint: UIColor(preferences.accent.swatch)
                 )
+            }
+            .task {
+                await AppIconSwitcher.synchronize(to: preferences.appIcon)
             }
     }
 }

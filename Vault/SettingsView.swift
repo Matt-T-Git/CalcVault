@@ -222,11 +222,42 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("settings.accent")
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        LabeledContent("App Icon", value: appearancePreferences.appIcon.title)
+
+                        HStack(spacing: 8) {
+                            ForEach(AppAccent.allCases) { icon in
+                                let isSelected = appearancePreferences.appIcon == icon
+                                Button {
+                                    appearancePreferences.appIcon = icon
+                                } label: {
+                                    ThemedAppIconView(accent: icon)
+                                        .frame(width: 36, height: 36)
+                                        .overlay {
+                                            if isSelected {
+                                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                    .stroke(theme.primaryText, lineWidth: 2)
+                                                    .padding(-4)
+                                            }
+                                        }
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text("\(icon.title) icon"))
+                                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                                .accessibilityValue(isSelected ? "Selected" : "Not selected")
+                                .accessibilityIdentifier("settings.appIcon.\(icon.rawValue)")
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("settings.appIcon")
                 } header: {
                     Text("Appearance")
                 } footer: {
                     Text("Dark is the default. System follows the iPhone or iPad appearance.")
                     Text("App Color changes buttons, tints, and highlights. Backgrounds stay the same.")
+                    Text("App Icon is the Home Screen icon. Orange is the default.")
                 }
                 .listRowBackground(theme.vaultCard)
 
@@ -565,6 +596,9 @@ struct SettingsView: View {
                     CalcAccessibility.announce(newMessage)
                 }
             }
+            .onChange(of: appearancePreferences.appIcon) { _, icon in
+                Task { await applyHomeScreenIcon(icon) }
+            }
             .onChange(of: tipGuide.settingsStep) { _, step in
                 scrollToSettingsTip(proxy, step: step)
             }
@@ -731,6 +765,16 @@ struct SettingsView: View {
             session.refreshConfig()
         } catch {
             message = String(localized: "Could not save panic settings: \(error.localizedDescription)")
+        }
+    }
+
+    private func applyHomeScreenIcon(_ icon: AppAccent) async {
+        do {
+            try await AppIconSwitcher.apply(icon)
+        } catch {
+            appearancePreferences.appIcon = AppIconSwitcher.currentIcon
+            message = String(localized: "Couldn’t change the Home Screen icon. Try again.")
+            Haptics.error()
         }
     }
 

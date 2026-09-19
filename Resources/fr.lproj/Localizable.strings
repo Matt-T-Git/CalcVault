@@ -1,5 +1,6 @@
 "%@ disabled." = "%@ désactivé.";
 "%@ enabled." = "%@ activé.";
+"%@ icon" = "Icône %@";
 "%lld of %lld" = "%1$lld sur %2$lld";
 "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed." = "%1$lld éléments sur %2$lld restaurés dans Photos et retirés de Mémoire. Les autres n’ont pas pu être traités.";
 "%lld of %lld items saved to Photos. The remaining items could not be processed." = "%1$lld éléments sur %2$lld enregistrés dans Photos. Les autres n’ont pas pu être traités.";
@@ -22,6 +23,8 @@
 "Aperture" = "Ouverture";
 "App Color" = "Couleur de l’app";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Couleur de l’app change les boutons, les teintes et les surbrillances. Les fonds restent identiques.";
+"App Icon" = "Icône de l’app";
+"App Icon is the Home Screen icon. Orange is the default." = "L’icône de l’app est celle de l’écran d’accueil. Orange est le réglage par défaut.";
 "Appearance" = "Apparence";
 "Artist" = "Artiste";
 "At least 8 characters." = "Au moins 8 caractères.";
@@ -93,6 +96,7 @@
 "Could not save slideshow settings: %@" = "Impossible d’enregistrer les réglages du diaporama : %@";
 "Couldn't import the selected files. Try again." = "Impossible d’importer les fichiers sélectionnés. Réessayez.";
 "Couldn't import the selected items. Try again." = "Impossible d’importer les éléments sélectionnés. Réessayez.";
+"Couldn’t change the Home Screen icon. Try again." = "Impossible de changer l’icône de l’écran d’accueil. Réessayez.";
 "Create" = "Créer";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Créez un code distinct et ajoutez du contenu anodin au coffre leurre. Il ne partage jamais de fichiers avec le vrai coffre.";
 "Created" = "Créé";

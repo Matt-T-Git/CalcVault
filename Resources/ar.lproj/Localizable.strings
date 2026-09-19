@@ -1,5 +1,6 @@
 "%@ disabled." = "تم إيقاف %@.";
 "%@ enabled." = "تم تفعيل %@.";
+"%@ icon" = "أيقونة %@";
 "%lld of %lld" = "%1$lld من %2$lld";
 "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed." = "استُعيد %1$lld من %2$lld عنصر إلى الصور وأُزيلت من الذاكرة. تعذّر معالجة البقية.";
 "%lld of %lld items saved to Photos. The remaining items could not be processed." = "حُفظ %1$lld من %2$lld عنصر في الصور. تعذّر معالجة البقية.";
@@ -22,6 +23,8 @@
 "Aperture" = "فتحة العدسة";
 "App Color" = "لون التطبيق";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "لون التطبيق يغيّر الأزرار والصبغات والإبراز. الخلفيات تبقى كما هي.";
+"App Icon" = "أيقونة التطبيق";
+"App Icon is the Home Screen icon. Orange is the default." = "أيقونة التطبيق هي أيقونة الشاشة الرئيسية. البرتقالي هو الافتراضي.";
 "Appearance" = "المظهر";
 "Artist" = "الفنان";
 "At least 8 characters." = "٨ أحرف على الأقل.";
@@ -93,6 +96,7 @@
 "Could not save slideshow settings: %@" = "تعذّر حفظ إعدادات العرض: %@";
 "Couldn't import the selected files. Try again." = "تعذّر استيراد الملفات المحددة. أعد المحاولة.";
 "Couldn't import the selected items. Try again." = "تعذّر استيراد العناصر المحددة. أعد المحاولة.";
+"Couldn’t change the Home Screen icon. Try again." = "تعذّر تغيير أيقونة الشاشة الرئيسية. حاول مرة أخرى.";
 "Create" = "إنشاء";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "أنشئ رمزًا منفصلًا وأضف محتوى غير حساس إلى الخزنة التمويهية. لا تشارك الملفات أبدًا مع الخزنة الحقيقية.";
 "Created" = "أُنشئ";

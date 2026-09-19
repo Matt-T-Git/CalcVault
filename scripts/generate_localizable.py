@@ -188,6 +188,7 @@ def common() -> None:
     add("Not selected", "Accessibility value for an unselected control.", es="No seleccionado", fr="Non sélectionné", de="Nicht ausgewählt", pt="Não selecionado", nl="Niet geselecteerd", ar="غير محدَّد")
     add("Appearance", "Settings section.", es="Apariencia", fr="Apparence", de="Erscheinungsbild", pt="Aparência", nl="Weergave", ar="المظهر")
     add("App Color", "Accent colour for buttons and tints. Not a theme.", es="Color de la app", fr="Couleur de l’app", de="App-Farbe", pt="Cor do app", nl="Appkleur", ar="لون التطبيق")
+    add("App Icon", "Home Screen icon setting.", es="Icono de la app", fr="Icône de l’app", de="App-Symbol", pt="Ícone do app", nl="App-icoon", ar="أيقونة التطبيق")
     add("Security", "Settings section.", es="Seguridad", fr="Sécurité", de="Sicherheit", pt="Segurança", nl="Beveiliging", ar="الأمان")
     add("Favourites", "British source spelling. Saved-items filter.", es="Favoritos", fr="Favoris", de="Favoriten", pt="Favoritos", nl="Favorieten", ar="المفضلة")
     add("All", "Library filter and media segment.", es="Todo", fr="Tout", de="Alle", pt="Tudo", nl="Alles", ar="الكل")
@@ -283,6 +284,36 @@ def settings() -> None:
         pt="Cor do app altera botões, tons e destaques. Os fundos permanecem iguais.",
         nl="Appkleur verandert knoppen, tinten en accenten. Achtergronden blijven hetzelfde.",
         ar="لون التطبيق يغيّر الأزرار والصبغات والإبراز. الخلفيات تبقى كما هي.",
+    )
+    add(
+        "App Icon is the Home Screen icon. Orange is the default.",
+        "App Icon footer.",
+        es="El icono de la app es el de la pantalla de inicio. Naranja es el valor por defecto.",
+        fr="L’icône de l’app est celle de l’écran d’accueil. Orange est le réglage par défaut.",
+        de="Das App-Symbol ist das auf dem Home-Bildschirm. Orange ist die Standardeinstellung.",
+        pt="O ícone do app é o da Tela de Início. Laranja é o padrão.",
+        nl="Het app-icoon is het icoon op het beginscherm. Oranje is de standaard.",
+        ar="أيقونة التطبيق هي أيقونة الشاشة الرئيسية. البرتقالي هو الافتراضي.",
+    )
+    add(
+        "%@ icon",
+        "VoiceOver label for a Home Screen icon swatch. %@ is the colour name.",
+        es="Icono %@",
+        fr="Icône %@",
+        de="%@-Symbol",
+        pt="Ícone %@",
+        nl="%@-icoon",
+        ar="أيقونة %@",
+    )
+    add(
+        "Couldn’t change the Home Screen icon. Try again.",
+        "App Icon change failed.",
+        es="No se pudo cambiar el icono de la pantalla de inicio. Inténtalo de nuevo.",
+        fr="Impossible de changer l’icône de l’écran d’accueil. Réessayez.",
+        de="Das Home-Bildschirm-Symbol konnte nicht geändert werden. Versuche es erneut.",
+        pt="Não foi possível alterar o ícone da Tela de Início. Tente novamente.",
+        nl="Het beginschermicoon kon niet worden gewijzigd. Probeer het opnieuw.",
+        ar="تعذّر تغيير أيقونة الشاشة الرئيسية. حاول مرة أخرى.",
     )
     add(
         "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault.",

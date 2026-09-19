@@ -73,6 +73,8 @@
 		5DE4A0B61750022F79CCCB06 /* PasswordKDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9691E4152AF2E23C3484921D /* PasswordKDF.swift */; };
 		5EB56D426EC1FDC3F33650CE /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76726999ADFD7BCABDA5E1DF /* L10n.swift */; };
 		5FD6B41C778CDC551A6CA167 /* AppearancePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A4E2702CC36ED9C4CF4D678 /* AppearancePreferences.swift */; };
+		A11C0517C3E8000100000001 /* AppIconSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000002 /* AppIconSwitcher.swift */; };
+		A11C0517C3E8000100000003 /* ThemedAppIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000004 /* ThemedAppIconView.swift */; };
 		6146B4D3EEF9B646AD10145F /* CloudRestoreService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B495008546F0B945BFFBF6AA /* CloudRestoreService.swift */; };
 		617E690D562CF4F647D24CDC /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F97747925F4F2FE8663A276 /* VaultModels.swift */; };
 		6443E5489F42E5D4B0605B71 /* ImportedFileDeleter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E876EBB6BCAD5BEB83E2BA4B /* ImportedFileDeleter.swift */; };
@@ -216,6 +218,8 @@
 		463D07AD6C375645B31C8C04 /* TransferMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferMessage.swift; sourceTree = "<group>"; };
 		493835F890E9C414FEBB3F7A /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		4A4E2702CC36ED9C4CF4D678 /* AppearancePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearancePreferences.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000002 /* AppIconSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconSwitcher.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000004 /* ThemedAppIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemedAppIconView.swift; sourceTree = "<group>"; };
 		4CA6C430F11273CC39869B07 /* VaultHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultHomeView.swift; sourceTree = "<group>"; };
 		4EDC62A5CB6090CC94A9749C /* CloudBackupSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupSchema.swift; sourceTree = "<group>"; };
 		515312FA062A0CE89ADC59E8 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
@@ -415,6 +419,7 @@
 			isa = PBXGroup;
 			children = (
 				4A4E2702CC36ED9C4CF4D678 /* AppearancePreferences.swift */,
+				A11C0517C3E8000100000002 /* AppIconSwitcher.swift */,
 				31958FE6FC86A60B24294D9E /* ConfirmDialog.swift */,
 				15FB163E44FC3726387F2695 /* CopyGlossary.md */,
 				EC66E5BD2136226FD03F0C8B /* Haptics.swift */,
@@ -425,6 +430,7 @@
 				B095C94D2DB2B3E827EE9A8B /* ScreenCaptureProtector.swift */,
 				3A4040682350C63B8B67C1E0 /* SplashView.swift */,
 				9F5A17BC80DEDF1050B44CE8 /* TextInputDialog.swift */,
+				A11C0517C3E8000100000004 /* ThemedAppIconView.swift */,
 				BD7B82EDBCF5651EF8A5A53D /* Theme.swift */,
 				0149F6D5AE12F534CA6B4DDC /* VaultCodeField.swift */,
 				AF9804CD209DAEE594BF2C9B /* VaultCodeStrength.swift */,
@@ -758,6 +764,8 @@
 				9F3896B9084C1BDF1605B577 /* ActivityShareSheet.swift in Sources */,
 				40FAECBAD6A673C5D238EE3A /* AppSession.swift in Sources */,
 				5FD6B41C778CDC551A6CA167 /* AppearancePreferences.swift in Sources */,
+				A11C0517C3E8000100000001 /* AppIconSwitcher.swift in Sources */,
+				A11C0517C3E8000100000003 /* ThemedAppIconView.swift in Sources */,
 				93DCE5EB5026B632BF7C1B38 /* BackupConfigSubset.swift in Sources */,
 				02166C55908B762F14DE202D /* BackupProgressRow.swift in Sources */,
 				E1F47E4FC898AFBD652188E3 /* BackupSettingsView.swift in Sources */,
@@ -1043,8 +1051,10 @@
 		2785E978778E6B8BA0BF49C9 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconRed AppIconBlue AppIconTeal AppIconGreen AppIconPurple AppIconPink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Calc.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 43RG5Y9R6V;
@@ -1209,8 +1219,10 @@
 		982140B0BCAFC38C1FF34342 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconRed AppIconBlue AppIconTeal AppIconGreen AppIconPurple AppIconPink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Calc.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 43RG5Y9R6V;

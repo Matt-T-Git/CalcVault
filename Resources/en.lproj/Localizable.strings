@@ -1,5 +1,6 @@
 "%@ disabled." = "%@ disabled.";
 "%@ enabled." = "%@ enabled.";
+"%@ icon" = "%@ icon";
 "%lld of %lld" = "%1$lld of %2$lld";
 "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed." = "%1$lld of %2$lld items restored to Photos and removed from Memory. The remaining items could not be processed.";
 "%lld of %lld items saved to Photos. The remaining items could not be processed." = "%1$lld of %2$lld items saved to Photos. The remaining items could not be processed.";
@@ -22,6 +23,8 @@
 "Aperture" = "Aperture";
 "App Color" = "App Color";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "App Color changes buttons, tints, and highlights. Backgrounds stay the same.";
+"App Icon" = "App Icon";
+"App Icon is the Home Screen icon. Orange is the default." = "App Icon is the Home Screen icon. Orange is the default.";
 "Appearance" = "Appearance";
 "Artist" = "Artist";
 "At least 8 characters." = "At least 8 characters.";
@@ -93,6 +96,7 @@
 "Could not save slideshow settings: %@" = "Could not save slideshow settings: %@";
 "Couldn't import the selected files. Try again." = "Couldn't import the selected files. Try again.";
 "Couldn't import the selected items. Try again." = "Couldn't import the selected items. Try again.";
+"Couldn’t change the Home Screen icon. Try again." = "Couldn’t change the Home Screen icon. Try again.";
 "Create" = "Create";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault.";
 "Created" = "Created";

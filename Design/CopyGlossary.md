@@ -12,6 +12,7 @@ Use this when writing or translating user-visible text. Voice is calm, specific,
 | **Decoy Vault** | Optional duress vault with a separate code. | Keep “decoy” as a security term, not a joke. |
 | **Panic Mode** | Locks Memory and shows the calculator (or another app). | Feature name; keep “Panic” recognizable. |
 | **App Color** | Accent colour for buttons and tints. Backgrounds do not change. | Not “theme” (Appearance is Dark / Light / System). |
+| **App Icon** | Home Screen icon. One icon per App Color; orange is the default. | Separate from App Color. |
 | **Favourites** | British spelling. Saved items filter. | Translate the concept; do not switch the English source to “Favorites”. |
 | **Face ID / Touch ID / Optic ID** | Apple biometric names. | Keep Apple’s names. |
 | **Code** | Unlock secret (not “password” in UI). | Prefer “code” over “password” in user-facing strings. |

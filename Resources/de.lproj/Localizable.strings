@@ -1,5 +1,6 @@
 "%@ disabled." = "%@ deaktiviert.";
 "%@ enabled." = "%@ aktiviert.";
+"%@ icon" = "%@-Symbol";
 "%lld of %lld" = "%1$lld von %2$lld";
 "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed." = "%1$lld von %2$lld Elementen in Fotos wiederhergestellt und aus Speicher entfernt. Die übrigen konnten nicht verarbeitet werden.";
 "%lld of %lld items saved to Photos. The remaining items could not be processed." = "%1$lld von %2$lld Elementen in Fotos gesichert. Die übrigen konnten nicht verarbeitet werden.";
@@ -22,6 +23,8 @@
 "Aperture" = "Blende";
 "App Color" = "App-Farbe";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "App-Farbe ändert Tasten, Tönungen und Hervorhebungen. Hintergründe bleiben gleich.";
+"App Icon" = "App-Symbol";
+"App Icon is the Home Screen icon. Orange is the default." = "Das App-Symbol ist das auf dem Home-Bildschirm. Orange ist die Standardeinstellung.";
 "Appearance" = "Erscheinungsbild";
 "Artist" = "Interpret";
 "At least 8 characters." = "Mindestens 8 Zeichen.";
@@ -93,6 +96,7 @@
 "Could not save slideshow settings: %@" = "Diaschau-Einstellungen konnten nicht gesichert werden: %@";
 "Couldn't import the selected files. Try again." = "Die ausgewählten Dateien konnten nicht importiert werden. Versuche es erneut.";
 "Couldn't import the selected items. Try again." = "Die ausgewählten Elemente konnten nicht importiert werden. Versuche es erneut.";
+"Couldn’t change the Home Screen icon. Try again." = "Das Home-Bildschirm-Symbol konnte nicht geändert werden. Versuche es erneut.";
 "Create" = "Erstellen";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Lege eine eigene PIN fest und lege harmlose Inhalte in den Tarn-Tresor. Er teilt niemals Dateien mit dem echten Tresor.";
 "Created" = "Erstellt";

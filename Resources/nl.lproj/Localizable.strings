@@ -1,5 +1,6 @@
 "%@ disabled." = "%@ uitgeschakeld.";
 "%@ enabled." = "%@ ingeschakeld.";
+"%@ icon" = "%@-icoon";
 "%lld of %lld" = "%1$lld van %2$lld";
 "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed." = "%1$lld van %2$lld items teruggezet naar Foto’s en verwijderd uit Geheugen. De overige items konden niet worden verwerkt.";
 "%lld of %lld items saved to Photos. The remaining items could not be processed." = "%1$lld van %2$lld items bewaard in Foto’s. De overige items konden niet worden verwerkt.";
@@ -22,6 +23,8 @@
 "Aperture" = "Diafragma";
 "App Color" = "Appkleur";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Appkleur verandert knoppen, tinten en accenten. Achtergronden blijven hetzelfde.";
+"App Icon" = "App-icoon";
+"App Icon is the Home Screen icon. Orange is the default." = "Het app-icoon is het icoon op het beginscherm. Oranje is de standaard.";
 "Appearance" = "Weergave";
 "Artist" = "Artiest";
 "At least 8 characters." = "Minimaal 8 tekens.";
@@ -93,6 +96,7 @@
 "Could not save slideshow settings: %@" = "Diavoorstelling-instellingen konden niet worden bewaard: %@";
 "Couldn't import the selected files. Try again." = "De geselecteerde bestanden konden niet worden geïmporteerd. Probeer opnieuw.";
 "Couldn't import the selected items. Try again." = "De geselecteerde items konden niet worden geïmporteerd. Probeer opnieuw.";
+"Couldn’t change the Home Screen icon. Try again." = "Het beginschermicoon kon niet worden gewijzigd. Probeer het opnieuw.";
 "Create" = "Maak";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Maak een aparte pincode en voeg onschuldige inhoud toe aan de lokkluis. Die deelt nooit bestanden met de echte kluis.";
 "Created" = "Gemaakt";

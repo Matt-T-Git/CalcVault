@@ -1,5 +1,6 @@
 "%@ disabled." = "%@ desativado.";
 "%@ enabled." = "%@ ativado.";
+"%@ icon" = "Ícone %@";
 "%lld of %lld" = "%1$lld de %2$lld";
 "%lld of %lld items restored to Photos and removed from Memory. The remaining items could not be processed." = "%1$lld de %2$lld itens restaurados em Fotos e removidos da Memória. Os restantes não puderam ser processados.";
 "%lld of %lld items saved to Photos. The remaining items could not be processed." = "%1$lld de %2$lld itens salvos em Fotos. Os restantes não puderam ser processados.";
@@ -22,6 +23,8 @@
 "Aperture" = "Abertura";
 "App Color" = "Cor do app";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Cor do app altera botões, tons e destaques. Os fundos permanecem iguais.";
+"App Icon" = "Ícone do app";
+"App Icon is the Home Screen icon. Orange is the default." = "O ícone do app é o da Tela de Início. Laranja é o padrão.";
 "Appearance" = "Aparência";
 "Artist" = "Artista";
 "At least 8 characters." = "Pelo menos 8 caracteres.";
@@ -93,6 +96,7 @@
 "Could not save slideshow settings: %@" = "Não foi possível salvar os ajustes da apresentação: %@";
 "Couldn't import the selected files. Try again." = "Não foi possível importar os arquivos selecionados. Tente de novo.";
 "Couldn't import the selected items. Try again." = "Não foi possível importar os itens selecionados. Tente de novo.";
+"Couldn’t change the Home Screen icon. Try again." = "Não foi possível alterar o ícone da Tela de Início. Tente novamente.";
 "Create" = "Criar";
 "Create a separate PIN and add harmless content to the decoy vault. It never shares files with the real vault." = "Crie um PIN separado e adicione conteúdo inofensivo ao cofre isca. Ele nunca compartilha arquivos com o cofre real.";
 "Created" = "Criado";
