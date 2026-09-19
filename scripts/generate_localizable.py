@@ -656,78 +656,101 @@ def intro() -> None:
     )
     add("Add items", "Second tour page and import tip title.", es="Añadir elementos", fr="Ajouter des éléments", de="Elemente hinzufügen", pt="Adicionar itens", nl="Items toevoegen", ar="إضافة عناصر")
     add(
-        "Photos, videos, audio, and files from the plus menu. They appear in the matching tab.",
+        "Photos, videos, audio, and files from the plus menu.\nThey appear in the matching tab.",
         "Tour page for importing.",
-        es="Fotos, vídeos, audio y archivos desde el menú más. Aparecen en la pestaña correspondiente.",
-        fr="Photos, vidéos, audio et fichiers depuis le menu plus. Ils apparaissent dans l’onglet correspondant.",
-        de="Fotos, Videos, Audio und Dateien über das Plus-Menü. Sie erscheinen im passenden Tab.",
-        pt="Fotos, vídeos, áudio e arquivos pelo menu de mais. Eles aparecem na aba correspondente.",
-        nl="Foto’s, video’s, audio en bestanden via het plusmenu. Ze verschijnen in de bijbehorende tab.",
-        ar="صور وفيديو وصوت وملفات من قائمة الزائد. تظهر في علامة التبويب المناسبة.",
+        es="Fotos, vídeos, audio y archivos desde el menú más.\nAparecen en la pestaña correspondiente.",
+        fr="Photos, vidéos, audio et fichiers depuis le menu plus.\nIls apparaissent dans l’onglet correspondant.",
+        de="Fotos, Videos, Audio und Dateien über das Plus-Menü.\nSie erscheinen im passenden Tab.",
+        pt="Fotos, vídeos, áudio e arquivos pelo menu de mais.\nEles aparecem na aba correspondente.",
+        nl="Foto’s, video’s, audio en bestanden via het plusmenu.\nZe verschijnen in de bijbehorende tab.",
+        ar="صور وفيديو وصوت وملفات من قائمة الزائد.\nتظهر في علامة التبويب المناسبة.",
     )
     add("Find items", "Tour page for tabs and folders.", es="Encontrar elementos", fr="Trouver des éléments", de="Elemente finden", pt="Encontrar itens", nl="Items vinden", ar="العثور على العناصر")
     add(
-        "Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid. Hide from All keeps an item in its folder and out of All.",
+        "Switch Photos, Videos, Audio, and Files in the tabs.\nFavourites and folders sit above the grid.\nHide from All keeps an item in its folder and out of All.",
         "Tour page for browsing, including Hide from All.",
-        es="Cambia entre Fotos, Vídeos, Audio y Archivos en las pestañas. Favoritos y carpetas están encima de la cuadrícula. Ocultar de Todos deja el elemento en su carpeta y fuera de Todos.",
-        fr="Passez de Photos, Vidéos, Audio et Fichiers dans les onglets. Les favoris et dossiers sont au-dessus de la grille. Masquer de Tous garde l’élément dans son dossier, hors de Tous.",
-        de="Wechsle in den Tabs zwischen Fotos, Videos, Audio und Dateien. Favoriten und Ordner sitzen über dem Raster. Aus „Alle“ ausblenden behält das Element im Ordner, nicht in Alle.",
-        pt="Alterne Fotos, Vídeos, Áudio e Arquivos nas abas. Favoritos e pastas ficam acima da grade. Ocultar de Todos mantém o item na pasta e fora de Todos.",
-        nl="Wissel Foto’s, Video’s, Audio en Bestanden in de tabs. Favorieten en mappen staan boven het raster. Verbergen in Alles houdt een item in de map, buiten Alles.",
-        ar="بدّل الصور والفيديو والصوت والملفات في علامات التبويب. المفضلة والمجلدات فوق الشبكة. إخفاء من الكل يُبقي العنصر في مجلده خارج الكل.",
+        es="Cambia entre Fotos, Vídeos, Audio y Archivos en las pestañas.\nFavoritos y carpetas están encima de la cuadrícula.\nOcultar de Todos deja el elemento en su carpeta y fuera de Todos.",
+        fr="Passez de Photos, Vidéos, Audio et Fichiers dans les onglets.\nLes favoris et dossiers sont au-dessus de la grille.\nMasquer de Tous garde l’élément dans son dossier, hors de Tous.",
+        de="Wechsle in den Tabs zwischen Fotos, Videos, Audio und Dateien.\nFavoriten und Ordner sitzen über dem Raster.\nAus „Alle“ ausblenden behält das Element im Ordner, nicht in Alle.",
+        pt="Alterne Fotos, Vídeos, Áudio e Arquivos nas abas.\nFavoritos e pastas ficam acima da grade.\nOcultar de Todos mantém o item na pasta e fora de Todos.",
+        nl="Wissel Foto’s, Video’s, Audio en Bestanden in de tabs.\nFavorieten en mappen staan boven het raster.\nVerbergen in Alles houdt een item in de map, buiten Alles.",
+        ar="بدّل الصور والفيديو والصوت والملفات في علامات التبويب.\nالمفضلة والمجلدات فوق الشبكة.\nإخفاء من الكل يُبقي العنصر في مجلده خارج الكل.",
     )
     add("Play and view", "Tour page for playback.", es="Reproducir y ver", fr="Lire et afficher", de="Wiedergeben und ansehen", pt="Reproduzir e ver", nl="Afspelen en bekijken", ar="التشغيل والعرض")
     add(
-        "Tap an item to open it. Slideshow plays photos, videos, or audio from the current tab.",
+        "Tap an item to open it.\nSlideshow plays photos, videos, or audio from the current tab.",
         "Tour page for viewing media.",
-        es="Toca un elemento para abrirlo. El pase de diapositivas reproduce fotos, vídeos o audio de la pestaña actual.",
-        fr="Touchez un élément pour l’ouvrir. Le diaporama lit photos, vidéos ou audio de l’onglet actuel.",
-        de="Tippe auf ein Element, um es zu öffnen. Die Diashow spielt Fotos, Videos oder Audio aus dem aktuellen Tab.",
-        pt="Toque em um item para abri-lo. A apresentação reproduz fotos, vídeos ou áudio da aba atual.",
-        nl="Tik op een item om het te openen. De diavoorstelling speelt foto’s, video’s of audio van de huidige tab.",
-        ar="اضغط عنصرًا لفتحه. عرض الشرائح يشغّل الصور أو الفيديو أو الصوت من علامة التبويب الحالية.",
+        es="Toca un elemento para abrirlo.\nEl pase de diapositivas reproduce fotos, vídeos o audio de la pestaña actual.",
+        fr="Touchez un élément pour l’ouvrir.\nLe diaporama lit photos, vidéos ou audio de l’onglet actuel.",
+        de="Tippe auf ein Element, um es zu öffnen.\nDie Diashow spielt Fotos, Videos oder Audio aus dem aktuellen Tab.",
+        pt="Toque em um item para abri-lo.\nA apresentação reproduz fotos, vídeos ou áudio da aba atual.",
+        nl="Tik op een item om het te openen.\nDe diavoorstelling speelt foto’s, video’s of audio van de huidige tab.",
+        ar="اضغط عنصرًا لفتحه.\nعرض الشرائح يشغّل الصور أو الفيديو أو الصوت من علامة التبويب الحالية.",
+    )
+    add("Edit photos and details", "Tour page for photo edits and Info.", es="Edita fotos y detalles", fr="Modifier photos et détails", de="Fotos und Details bearbeiten", pt="Edite fotos e detalhes", nl="Foto’s en details bewerken", ar="تعديل الصور والتفاصيل")
+    add(
+        "Crop, rotate, or draw on a photo in Memory.\nInfo lets you change or remove details such as location before you share.",
+        "Tour page for editing photos and Info.",
+        es="Recorta, rota o dibuja en una foto en Memoria.\nInfo te permite cambiar o quitar detalles como la ubicación antes de compartir.",
+        fr="Recadrez, faites pivoter ou dessinez sur une photo dans Mémoire.\nInfo vous permet de modifier ou retirer des détails tels que le lieu avant de partager.",
+        de="Zuschneiden, drehen oder zeichnen auf einem Foto in Speicher.\nInfo lässt dich Details wie den Ort ändern oder entfernen, bevor du teilst.",
+        pt="Corte, gire ou desenhe em uma foto na Memória.\nInfo permite alterar ou remover detalhes como localização antes de compartilhar.",
+        nl="Bijsnijden, draaien of tekenen op een foto in Geheugen.\nInfo laat je details zoals locatie wijzigen of verwijderen voordat je deelt.",
+        ar="قص أو دوّر أو ارسم على صورة في الذاكرة.\nتتيح المعلومات تغيير التفاصيل مثل الموقع أو إزالتها قبل المشاركة.",
     )
     add("Lock when you are done", "Tour page for locking.", es="Bloquea cuando termines", fr="Verrouillez lorsque vous avez terminé", de="Sperre, wenn du fertig bist", pt="Bloqueie quando terminar", nl="Vergrendel als je klaar bent", ar="اقفل عندما تنتهي")
     add(
-        "The lock button returns you to the calculator. Hold AC and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.",
-        "Tour page for locking and returning.",
-        es="El botón de bloqueo te devuelve a la calculadora. Mantén AC e introduce tu código para volver. Mantén la pantalla si Face ID está activado. El bloqueo automático puede bloquear por ti.",
-        fr="Le bouton de verrouillage vous ramène à la calculatrice. Maintenez AC et saisissez votre code pour revenir. Maintenez l’affichage si Face ID est activé. Le verrouillage auto peut verrouiller pour vous.",
-        de="Die Sperrtaste bringt dich zurück zum Taschenrechner. Halte AC und gib deinen Code ein, um zurückzukommen. Halte die Anzeige, wenn Face ID an ist. Die automatische Sperre kann für dich sperren.",
-        pt="O botão de bloqueio devolve você à calculadora. Segure AC e digite seu código para voltar. Segure a tela se o Face ID estiver ativado. O bloqueio automático pode bloquear por você.",
-        nl="De vergrendelknop brengt je terug naar de rekenmachine. Houd AC ingedrukt en voer je code in om terug te komen. Houd het display vast als Face ID aan staat. Automatisch vergrendelen kan voor je vergrendelen.",
-        ar="يعيدك زر القفل إلى الآلة الحاسبة. اضغط مطولًا على AC وأدخل رمزك للعودة. اضغط مطولًا على الشاشة إذا كان Face ID قيد التشغيل. يمكن للقفل التلقائي أن يقفل نيابة عنك.",
+        "The lock button returns you to the calculator.\nHold AC and enter your code to come back.\nHold the display if Face ID is on.\nAuto-lock can lock for you.",
+        "Tour page for locking and returning. Line breaks before each Hold and Auto-lock.",
+        es="El botón de bloqueo te devuelve a la calculadora.\nMantén AC e introduce tu código para volver.\nMantén la pantalla si Face ID está activado.\nEl bloqueo automático puede bloquear por ti.",
+        fr="Le bouton de verrouillage vous ramène à la calculatrice.\nMaintenez AC et saisissez votre code pour revenir.\nMaintenez l’affichage si Face ID est activé.\nLe verrouillage auto peut verrouiller pour vous.",
+        de="Die Sperrtaste bringt dich zurück zum Taschenrechner.\nHalte AC und gib deinen Code ein, um zurückzukommen.\nHalte die Anzeige, wenn Face ID an ist.\nDie automatische Sperre kann für dich sperren.",
+        pt="O botão de bloqueio devolve você à calculadora.\nSegure AC e digite seu código para voltar.\nSegure a tela se o Face ID estiver ativado.\nO bloqueio automático pode bloquear por você.",
+        nl="De vergrendelknop brengt je terug naar de rekenmachine.\nHoud AC ingedrukt en voer je code in om terug te komen.\nHoud het display vast als Face ID aan staat.\nAutomatisch vergrendelen kan voor je vergrendelen.",
+        ar="يعيدك زر القفل إلى الآلة الحاسبة.\nاضغط مطولًا على AC وأدخل رمزك للعودة.\nاضغط مطولًا على الشاشة إذا كان Face ID قيد التشغيل.\nيمكن للقفل التلقائي أن يقفل نيابة عنك.",
     )
     add("Extra security", "Tour page and Settings tip title.", es="Seguridad extra", fr="Sécurité supplémentaire", de="Zusätzlicher Schutz", pt="Segurança extra", nl="Extra beveiliging", ar="أمان إضافي")
     add(
-        "Settings has auto-lock, screen capture protection, and a decoy vault with a separate code. Panic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather. Test Panic Mode locks Memory without opening another app.",
-        "Tour page for Settings security and Panic Mode.",
-        es="Ajustes incluye bloqueo automático, protección frente a capturas y una bóveda señuelo con un código distinto. El modo pánico puede usar agitar, un gesto seco, boca abajo o un giro, y abrir la calculadora, Safari, Mapas, Música o Tiempo. Probar modo pánico bloquea Memoria sin abrir otra app.",
-        fr="Réglages propose le verrouillage auto, la protection contre la capture et un coffre leurre avec un code distinct. Le mode panique peut utiliser une secousse, un geste vif, face vers le bas ou un retournement, puis ouvrir la calculatrice, Safari, Plans, Musique ou Météo. Tester le mode panique verrouille Mémoire sans ouvrir une autre app.",
-        de="Einstellungen bietet Autom. Sperre, Schutz vor Bildschirmaufnahme und einen Tarn-Tresor mit eigenem Code. Der Panikmodus kann Schütteln, Schnippen, Face-down oder Umdrehen nutzen und dann Taschenrechner, Safari, Karten, Musik oder Wetter öffnen. Panikmodus testen sperrt Speicher, ohne eine andere App zu öffnen.",
-        pt="Ajustes tem bloqueio automático, proteção contra captura de tela e um cofre isca com código separado. O modo pânico pode usar agitar, um gesto seco, tela para baixo ou virar, e abrir a calculadora, Safari, Mapas, Música ou Tempo. Testar modo pânico bloqueia a Memória sem abrir outro app.",
-        nl="Instellingen heeft automatisch vergrendelen, bescherming tegen schermopname en een lokkluis met een aparte code. Paniekmodus kan schudden, flick, face-down of omdraaien gebruiken en daarna de rekenmachine, Safari, Kaarten, Muziek of Weer openen. Paniekmodus testen vergrendelt Geheugen zonder een andere app te openen.",
-        ar="الإعدادات فيها قفل تلقائي وحماية التقاط الشاشة وخزنة تمويهية برمز منفصل. وضع الذعر يمكن أن يستخدم الاهتزاز أو النقرة أو الوجه للأسفل أو القلب، ثم يفتح الآلة الحاسبة أو Safari أو الخرائط أو الموسيقى أو الطقس. اختبار وضع الذعر يقفل الذاكرة دون فتح تطبيق آخر.",
+        "Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\nTest Panic Mode locks Memory without opening another app.",
+        "Tour page for Settings security and Panic Mode. Line breaks before Panic and Test.",
+        es="Ajustes incluye bloqueo automático, protección frente a capturas y una bóveda señuelo con un código distinto.\nEl modo pánico puede usar agitar, un gesto seco, boca abajo o un giro, y abrir la calculadora, Safari, Mapas, Música o Tiempo.\nProbar modo pánico bloquea Memoria sin abrir otra app.",
+        fr="Réglages propose le verrouillage auto, la protection contre la capture et un coffre leurre avec un code distinct.\nLe mode panique peut utiliser une secousse, un geste vif, face vers le bas ou un retournement, puis ouvrir la calculatrice, Safari, Plans, Musique ou Météo.\nTester le mode panique verrouille Mémoire sans ouvrir une autre app.",
+        de="Einstellungen bietet Autom. Sperre, Schutz vor Bildschirmaufnahme und einen Tarn-Tresor mit eigenem Code.\nDer Panikmodus kann Schütteln, Schnippen, Face-down oder Umdrehen nutzen und dann Taschenrechner, Safari, Karten, Musik oder Wetter öffnen.\nPanikmodus testen sperrt Speicher, ohne eine andere App zu öffnen.",
+        pt="Ajustes tem bloqueio automático, proteção contra captura de tela e um cofre isca com código separado.\nO modo pânico pode usar agitar, um gesto seco, tela para baixo ou virar, e abrir a calculadora, Safari, Mapas, Música ou Tempo.\nTestar modo pânico bloqueia a Memória sem abrir outro app.",
+        nl="Instellingen heeft automatisch vergrendelen, bescherming tegen schermopname en een lokkluis met een aparte code.\nPaniekmodus kan schudden, flick, face-down of omdraaien gebruiken en daarna de rekenmachine, Safari, Kaarten, Muziek of Weer openen.\nPaniekmodus testen vergrendelt Geheugen zonder een andere app te openen.",
+        ar="الإعدادات فيها قفل تلقائي وحماية التقاط الشاشة وخزنة تمويهية برمز منفصل.\nوضع الذعر يمكن أن يستخدم الاهتزاز أو النقرة أو الوجه للأسفل أو القلب، ثم يفتح الآلة الحاسبة أو Safari أو الخرائط أو الموسيقى أو الطقس.\nاختبار وضع الذعر يقفل الذاكرة دون فتح تطبيق آخر.",
     )
     add(
-        "Settings has Light, Dark, and System. App Color changes buttons and highlights. App Icon is the Home Screen icon, including dark and tinted versions. Backgrounds stay the same.",
+        "Settings has Light, Dark, and System.\nApp Color changes buttons and highlights.\nApp Icon is the Home Screen icon, including dark and tinted versions.\nBackgrounds stay the same.",
         "Tour page for Appearance, App Color, and App Icon.",
-        es="Ajustes tiene Claro, Oscuro y Sistema. Color de la app cambia botones y resaltes. El icono de la app es el de la pantalla de inicio, incluidas las versiones oscura y tintada. Los fondos no cambian.",
-        fr="Réglages propose Clair, Sombre et Système. Couleur de l’app change les boutons et les surbrillances. L’icône de l’app est celle de l’écran d’accueil, y compris les versions sombre et teintée. Les fonds restent identiques.",
-        de="Einstellungen hat Hell, Dunkel und System. App-Farbe ändert Tasten und Hervorhebungen. Das App-Symbol ist das auf dem Home-Bildschirm, inklusive dunkler und getönter Varianten. Hintergründe bleiben gleich.",
-        pt="Ajustes tem Claro, Escuro e Sistema. Cor do app muda botões e destaques. O ícone do app é o da Tela de Início, incluindo versões escura e com tom. Os fundos permanecem iguais.",
-        nl="Instellingen heeft Licht, Donker en Systeem. Appkleur verandert knoppen en accenten. Het app-icoon is het beginschermicoon, inclusief donkere en getinte versies. Achtergronden blijven hetzelfde.",
-        ar="الإعدادات فيها فاتح وداكن ونظام. لون التطبيق يغيّر الأزرار والإبراز. أيقونة التطبيق هي أيقونة الشاشة الرئيسية، بما في ذلك النسختين الداكنة والملونة. الخلفيات تبقى كما هي.",
+        es="Ajustes tiene Claro, Oscuro y Sistema.\nColor de la app cambia botones y resaltes.\nEl icono de la app es el de la pantalla de inicio, incluidas las versiones oscura y tintada.\nLos fondos no cambian.",
+        fr="Réglages propose Clair, Sombre et Système.\nCouleur de l’app change les boutons et les surbrillances.\nL’icône de l’app est celle de l’écran d’accueil, y compris les versions sombre et teintée.\nLes fonds restent identiques.",
+        de="Einstellungen hat Hell, Dunkel und System.\nApp-Farbe ändert Tasten und Hervorhebungen.\nDas App-Symbol ist das auf dem Home-Bildschirm, inklusive dunkler und getönter Varianten.\nHintergründe bleiben gleich.",
+        pt="Ajustes tem Claro, Escuro e Sistema.\nCor do app muda botões e destaques.\nO ícone do app é o da Tela de Início, incluindo versões escura e com tom.\nOs fundos permanecem iguais.",
+        nl="Instellingen heeft Licht, Donker en Systeem.\nAppkleur verandert knoppen en accenten.\nHet app-icoon is het beginschermicoon, inclusief donkere en getinte versies.\nAchtergronden blijven hetzelfde.",
+        ar="الإعدادات فيها فاتح وداكن ونظام.\nلون التطبيق يغيّر الأزرار والإبراز.\nأيقونة التطبيق هي أيقونة الشاشة الرئيسية، بما في ذلك النسختين الداكنة والملونة.\nالخلفيات تبقى كما هي.",
     )
     add(
-        "Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them. If a backup is already in iCloud, setup offers restore on this device.",
+        "Turn on backup in Settings.\nFiles upload already encrypted.\nOnly your recovery key can restore them.\nIf a backup is already in iCloud, setup offers restore on this device.",
         "Tour page for iCloud backup and first-launch restore.",
-        es="Activa la copia en Ajustes. Los archivos se suben ya cifrados. Solo tu clave de recuperación puede restaurarlos. Si ya hay una copia en iCloud, la configuración ofrece restaurar en este dispositivo.",
-        fr="Activez la sauvegarde dans Réglages. Les fichiers sont envoyés déjà chiffrés. Seule votre clé de récupération peut les restaurer. Si une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.",
-        de="Schalte Backup in Einstellungen ein. Dateien werden bereits verschlüsselt hochgeladen. Nur dein Wiederherstellungsschlüssel kann sie wiederherstellen. Liegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.",
-        pt="Ative o backup em Ajustes. Os arquivos sobem já criptografados. Só sua chave de recuperação pode restaurá-los. Se já houver backup no iCloud, a configuração oferece restaurar neste dispositivo.",
-        nl="Zet back-up aan in Instellingen. Bestanden worden al versleuteld geüpload. Alleen je herstelcode kan ze terugzetten. Als er al een back-up in iCloud staat, biedt de setup herstel op dit apparaat aan.",
-        ar="فعّل النسخ الاحتياطي في الإعدادات. تُرفع الملفات مشفّرة مسبقًا. مفتاح الاسترداد وحده يمكنه استعادتها. إذا كانت هناك نسخة في iCloud، يعرض الإعداد الاستعادة على هذا الجهاز.",
+        es="Activa la copia en Ajustes.\nLos archivos se suben ya cifrados.\nSolo tu clave de recuperación puede restaurarlos.\nSi ya hay una copia en iCloud, la configuración ofrece restaurar en este dispositivo.",
+        fr="Activez la sauvegarde dans Réglages.\nLes fichiers sont envoyés déjà chiffrés.\nSeule votre clé de récupération peut les restaurer.\nSi une sauvegarde est déjà dans iCloud, la configuration propose de restaurer sur cet appareil.",
+        de="Schalte Backup in Einstellungen ein.\nDateien werden bereits verschlüsselt hochgeladen.\nNur dein Wiederherstellungsschlüssel kann sie wiederherstellen.\nLiegt schon ein Backup in iCloud, bietet die Einrichtung die Wiederherstellung auf diesem Gerät an.",
+        pt="Ative o backup em Ajustes.\nOs arquivos sobem já criptografados.\nSó sua chave de recuperação pode restaurá-los.\nSe já houver backup no iCloud, a configuração oferece restaurar neste dispositivo.",
+        nl="Zet back-up aan in Instellingen.\nBestanden worden al versleuteld geüpload.\nAlleen je herstelcode kan ze terugzetten.\nAls er al een back-up in iCloud staat, biedt de setup herstel op dit apparaat aan.",
+        ar="فعّل النسخ الاحتياطي في الإعدادات.\nتُرفع الملفات مشفّرة مسبقًا.\nمفتاح الاسترداد وحده يمكنه استعادتها.\nإذا كانت هناك نسخة في iCloud، يعرض الإعداد الاستعادة على هذا الجهاز.",
+    )
+    add("Encrypted iCloud backup", "Tour page for backup.", es="Copia de iCloud cifrada", fr="Sauvegarde iCloud chiffrée", de="Verschlüsseltes iCloud-Backup", pt="Backup do iCloud criptografado", nl="Versleutelde iCloud-back-up", ar="نسخة iCloud احتياطية مشفّرة")
+    add("Move to another device", "Tour page for device transfer.", es="Mover a otro dispositivo", fr="Transférer vers un autre appareil", de="Auf ein anderes Gerät übertragen", pt="Mover para outro dispositivo", nl="Verplaatsen naar een ander apparaat", ar="النقل إلى جهاز آخر")
+    add(
+        "Transfer copies Memory straight to a nearby device.\nNothing is uploaded.\nScan, check the 6-digit match, then unlock with the same code.",
+        "Tour page for nearby transfer.",
+        es="Transferencia copia Memoria directo a un dispositivo cercano.\nNada se sube.\nEscanea, comprueba la coincidencia de 6 dígitos y desbloquea con el mismo código.",
+        fr="Transfert copie Mémoire directement vers un appareil à proximité.\nRien n’est envoyé.\nScannez, vérifiez la correspondance à 6 chiffres, puis déverrouillez avec le même code.",
+        de="Übertragung kopiert Speicher direkt auf ein Gerät in der Nähe.\nNichts wird hochgeladen.\nScannen, die 6-stellige Übereinstimmung prüfen, dann mit demselben Code entsperren.",
+        pt="A transferência copia a Memória direto para um dispositivo próximo.\nNada é enviado.\nEscaneie, confira a correspondência de 6 dígitos e desbloqueie com o mesmo código.",
+        nl="Overdracht kopieert Geheugen rechtstreeks naar een apparaat in de buurt.\nEr wordt niets geüpload.\nScan, controleer de 6-cijferige match en ontgrendel met dezelfde code.",
+        ar="ينسخ النقل الذاكرة مباشرة إلى جهاز قريب.\nلا يُرفع شيء.\nامسح، تحقق من تطابق الأرقام الستة، ثم افتح بنفس الرمز.",
     )
     add("Vault tour", "Settings row that replays the intro.", es="Recorrido de la bóveda", fr="Visite du coffre", de="Tresor-Tour", pt="Tour do cofre", nl="Kluisrondleiding", ar="جولة الخزنة")
     add("How to open Memory", "Settings row that replays the calculator coach.", es="Cómo abrir Memoria", fr="Comment ouvrir Mémoire", de="So öffnest du Speicher", pt="Como abrir a Memória", nl="Geheugen openen", ar="كيفية فتح الذاكرة")
@@ -783,14 +806,14 @@ def intro() -> None:
         ar="اضغط مطولًا على AC ثم اختر رمزًا من 8 أحرف على الأقل.",
     )
     add(
-        "Hold AC and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on AC.",
+        "Hold AC and enter your code.\nAfter Face ID is on, hold the calculator display.\nVoiceOver uses the Open Memory action on AC.",
         "Memory coach page for returning.",
-        es="Mantén AC e introduce tu código. Cuando Face ID esté activado, mantén la pantalla de la calculadora. VoiceOver usa la acción Abrir Memoria en AC.",
-        fr="Maintenez AC et saisissez votre code. Une fois Face ID activé, maintenez l’affichage de la calculatrice. VoiceOver utilise l’action Ouvrir Mémoire sur AC.",
-        de="Halte AC und gib deinen Code ein. Ist Face ID an, halte die Taschenrechneranzeige. VoiceOver nutzt die Aktion Speicher öffnen auf AC.",
-        pt="Segure AC e digite seu código. Com o Face ID ativado, segure a tela da calculadora. O VoiceOver usa a ação Abrir Memória em AC.",
-        nl="Houd AC ingedrukt en voer je code in. Als Face ID aan staat, houd je het rekenmachinedisplay vast. VoiceOver gebruikt de actie Open Geheugen op AC.",
-        ar="اضغط مطولًا على AC وأدخل رمزك. بعد تشغيل Face ID، اضغط مطولًا على شاشة الآلة الحاسبة. يستخدم VoiceOver إجراء فتح الذاكرة على AC.",
+        es="Mantén AC e introduce tu código.\nCuando Face ID esté activado, mantén la pantalla de la calculadora.\nVoiceOver usa la acción Abrir Memoria en AC.",
+        fr="Maintenez AC et saisissez votre code.\nUne fois Face ID activé, maintenez l’affichage de la calculatrice.\nVoiceOver utilise l’action Ouvrir Mémoire sur AC.",
+        de="Halte AC und gib deinen Code ein.\nIst Face ID an, halte die Taschenrechneranzeige.\nVoiceOver nutzt die Aktion Speicher öffnen auf AC.",
+        pt="Segure AC e digite seu código.\nCom o Face ID ativado, segure a tela da calculadora.\nO VoiceOver usa a ação Abrir Memória em AC.",
+        nl="Houd AC ingedrukt en voer je code in.\nAls Face ID aan staat, houd je het rekenmachinedisplay vast.\nVoiceOver gebruikt de actie Open Geheugen op AC.",
+        ar="اضغط مطولًا على AC وأدخل رمزك.\nبعد تشغيل Face ID، اضغط مطولًا على شاشة الآلة الحاسبة.\nيستخدم VoiceOver إجراء فتح الذاكرة على AC.",
     )
     add(
         "Closes the Memory guide and shows the calculator.",
@@ -1815,7 +1838,7 @@ def validate() -> None:
 
 
 def escape_strings_value(value: str) -> str:
-    return value.replace("\\", "\\\\").replace('"', '\\"')
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
 def write_strings_file(path: Path, pairs: dict[str, str]) -> None:

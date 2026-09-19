@@ -18,7 +18,7 @@ enum CalculatorCoachPage: Int, CaseIterable, Identifiable {
         case .store:
             String(localized: "Hold AC, then choose a code of at least 8 characters.")
         case .open:
-            String(localized: "Hold AC and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on AC.")
+            String(localized: "Hold AC and enter your code.\nAfter Face ID is on, hold the calculator display.\nVoiceOver uses the Open Memory action on AC.")
         }
     }
 }

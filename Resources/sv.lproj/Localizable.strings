@@ -196,7 +196,7 @@
 "Hide controls" = "Dölj reglage";
 "Hide from All" = "Dölj från Alla";
 "Hold" = "Håll";
-"Hold AC and enter your code. After Face ID is on, hold the calculator display. VoiceOver uses the Open Memory action on AC." = "Håll AC och ange koden. När Face ID är på, håll miniräknarskärmen. VoiceOver använder åtgärden Öppna Minne på AC.";
+"Hold AC and enter your code.\nAfter Face ID is on, hold the calculator display.\nVoiceOver uses the Open Memory action on AC." = "Håll AC och ange koden.\nNär Face ID är på, håll miniräknarskärmen.\nVoiceOver använder åtgärden Öppna Minne på AC.";
 "Hold AC, then choose a code of at least 8 characters." = "Håll AC och välj sedan en kod med minst 8 tecken.";
 "How long each photo stays on screen. Applies to the current photo too." = "Hur länge varje foto visas. Gäller även det aktuella fotot.";
 "How to open Memory" = "Så öppnar du Minne";
@@ -301,7 +301,7 @@
 "Photos access is off. Open Settings to allow Photos access so you can save items back to your library." = "Åtkomst till Bilder är av. Öppna Inställningar och tillåt Bilder så att du kan spara tillbaka objekt till biblioteket.";
 "Photos moved the originals to Recently Deleted." = "Bilder flyttade originalen till Senast raderade.";
 "Photos, videos, and audio play from this button." = "Foton, videor och ljud spelas från den här knappen.";
-"Photos, videos, audio, and files from the plus menu. They appear in the matching tab." = "Foton, videor, ljud och filer från plusmenyn. De visas i rätt flik.";
+"Photos, videos, audio, and files from the plus menu.\nThey appear in the matching tab." = "Foton, videor, ljud och filer från plusmenyn.\nDe visas i rätt flik.";
 "Pick a destination" = "Välj destination";
 "Pink" = "Rosa";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Lägg skärmen nedåt och håll den så i ungefär 1,5 sekunder.";
@@ -357,9 +357,9 @@
 "Set Up Decoy Vault" = "Ställ in lockvalv";
 "Set how long photos stay on screen and how fast videos play." = "Ställ in hur länge foton visas och hur snabbt videor spelas.";
 "Settings" = "Inställningar";
-"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code. Panic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather. Test Panic Mode locks Memory without opening another app." = "Inställningar har autolås, skydd mot skärminspelning och ett lockvalv med en egen kod. Panikläge kan använda skaka, flick, skärmen nedåt eller vänd, och sedan öppna miniräknaren, Safari, Kartor, Musik eller Väder. Testa panikläge låser Minne utan att öppna en annan app.";
-"Settings has Light, Dark, and System. App Color changes buttons and highlights. App Icon is the Home Screen icon, including dark and tinted versions. Backgrounds stay the same." = "Inställningar har Ljust, Mörkt och System. Appfärg ändrar knappar och markeringar. Appikonen är ikonen på hemskärmen, inklusive mörka och tonade versioner. Bakgrunderna är desamma.";
-"Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them. If a backup is already in iCloud, setup offers restore on this device." = "Slå på säkerhetskopiering i Inställningar. Filer laddas upp redan krypterade. Bara din återställningsnyckel kan återställa dem. Om en kopia redan finns i iCloud erbjuder installationen återställning på den här enheten.";
+"Settings has auto-lock, screen capture protection, and a decoy vault with a separate code.\nPanic Mode can use shake, flick, face-down, or flip, then open the calculator, Safari, Maps, Music, or Weather.\nTest Panic Mode locks Memory without opening another app." = "Inställningar har autolås, skydd mot skärminspelning och ett lockvalv med en egen kod.\nPanikläge kan använda skaka, flick, skärmen nedåt eller vänd, och sedan öppna miniräknaren, Safari, Kartor, Musik eller Väder.\nTesta panikläge låser Minne utan att öppna en annan app.";
+"Settings has Light, Dark, and System.\nApp Color changes buttons and highlights.\nApp Icon is the Home Screen icon, including dark and tinted versions.\nBackgrounds stay the same." = "Inställningar har Ljust, Mörkt och System.\nAppfärg ändrar knappar och markeringar.\nAppikonen är ikonen på hemskärmen, inklusive mörka och tonade versioner.\nBakgrunderna är desamma.";
+"Turn on backup in Settings.\nFiles upload already encrypted.\nOnly your recovery key can restore them.\nIf a backup is already in iCloud, setup offers restore on this device." = "Slå på säkerhetskopiering i Inställningar.\nFiler laddas upp redan krypterade.\nBara din återställningsnyckel kan återställa dem.\nOm en kopia redan finns i iCloud erbjuder installationen återställning på den här enheten.";
 "Shake" = "Skaka";
 "Share" = "Dela";
 "Share outside Memory?" = "Dela utanför Minne?";
@@ -390,12 +390,12 @@
 "Store Memory" = "Lagra minne";
 "Stored" = "Lagrat";
 "Strong" = "Starkt";
-"Switch Photos, Videos, Audio, and Files in the tabs. Favourites and folders sit above the grid. Hide from All keeps an item in its folder and out of All." = "Växla mellan Bilder, Videor, Ljud och Filer i flikarna. Favoriter och mappar ligger ovanför rutnätet. Dölj från Alla behåller objektet i mappen, utanför Alla.";
+"Switch Photos, Videos, Audio, and Files in the tabs.\nFavourites and folders sit above the grid.\nHide from All keeps an item in its folder and out of All." = "Växla mellan Bilder, Videor, Ljud och Filer i flikarna.\nFavoriter och mappar ligger ovanför rutnätet.\nDölj från Alla behåller objektet i mappen, utanför Alla.";
 "System" = "System";
 "Take Photo or Video" = "Ta foto eller video";
 "Taken" = "Taget";
 "Takes a photo or video, imports from Photos or Files, or creates a folder." = "Tar ett foto eller en video, importerar från Bilder eller Filer eller skapar en mapp.";
-"Tap an item to open it. Slideshow plays photos, videos, or audio from the current tab." = "Tryck på ett objekt för att öppna det. Bildspel spelar foton, videor eller ljud från den aktuella fliken.";
+"Tap an item to open it.\nSlideshow plays photos, videos, or audio from the current tab." = "Tryck på ett objekt för att öppna det.\nBildspel spelar foton, videor eller ljud från den aktuella fliken.";
 "Teal" = "Blågrön";
 "Test Panic Mode" = "Testa panikläge";
 "Text" = "Text";
@@ -404,7 +404,7 @@
 "The encrypted copies stay in Memory." = "De krypterade kopiorna stannar i Minne.";
 "The encrypted copies will be deleted from Memory." = "De krypterade kopiorna raderas från Minne.";
 "The encrypted copy is deleted from Memory." = "Den krypterade kopian raderas från Minne.";
-"The lock button returns you to the calculator. Hold AC and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you." = "Låsknappen tar dig tillbaka till miniräknaren. Håll AC och ange koden för att komma tillbaka. Håll skärmen om Face ID är på. Autolås kan låsa åt dig.";
+"The lock button returns you to the calculator.\nHold AC and enter your code to come back.\nHold the display if Face ID is on.\nAuto-lock can lock for you." = "Låsknappen tar dig tillbaka till miniräknaren.\nHåll AC och ange koden för att komma tillbaka.\nHåll skärmen om Face ID är på.\nAutolås kan låsa åt dig.";
 "The real vault is not affected." = "Det riktiga valvet påverkas inte.";
 "They will no longer be protected by Calc’s encryption." = "De skyddas inte längre av Calcs kryptering.";
 "This cannot be undone." = "Det går inte att ångra.";
@@ -479,3 +479,8 @@
 "Latitude must be between -90 and 90." = "Latituden måste vara mellan -90 och 90.";
 "Longitude must be between -180 and 180." = "Longituden måste vara mellan -180 och 180.";
 "Loading details for %@" = "Läser in uppgifter för %@";
+"Edit photos and details" = "Redigera foton och detaljer";
+"Encrypted iCloud backup" = "Krypterad iCloud-säkerhetskopia";
+"Move to another device" = "Flytta till en annan enhet";
+"Crop, rotate, or draw on a photo in Memory.\nInfo lets you change or remove details such as location before you share." = "Beskär, rotera eller rita på ett foto i Minne.\nInfo låter dig ändra eller ta bort detaljer som plats innan du delar.";
+"Transfer copies Memory straight to a nearby device.\nNothing is uploaded.\nScan, check the 6-digit match, then unlock with the same code." = "Överföring kopierar Minne direkt till en enhet i närheten.\nInget laddas upp.\nSkanna, kontrollera den 6-siffriga matchningen och lås upp med samma kod.";
