@@ -164,6 +164,32 @@ final class VaultArchiveTests: XCTestCase {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         )
     }
+
+    @MainActor
+    func testProgressPercentUsesBytesAndIsCompleteWhenVerifying() {
+        let status = CloudBackupStatus()
+        status.reset(filesTotal: 4, bytesTotal: 200)
+        status.phase = .transferring
+        XCTAssertTrue(status.isWaitingToShowProgress)
+        status.recordProgress(files: 0, bytes: 50)
+        XCTAssertFalse(status.isWaitingToShowProgress)
+        XCTAssertEqual(status.fractionComplete, 0.25, accuracy: 0.0001)
+        XCTAssertEqual(
+            status.percentComplete,
+            0.25.formatted(.percent.precision(.fractionLength(0)))
+        )
+        status.phase = .verifying
+        XCTAssertEqual(status.fractionComplete, 1)
+        XCTAssertFalse(status.isWaitingToShowProgress)
+    }
+
+    @MainActor
+    func testPreparingShowsAsWaiting() {
+        let status = CloudBackupStatus()
+        status.phase = .preparing
+        XCTAssertTrue(status.isWaitingToShowProgress)
+        XCTAssertEqual(status.fractionComplete, 0)
+    }
 }
 
 final class BlobPartSplitterTests: XCTestCase {

@@ -20,8 +20,9 @@ actor BlobPartSplitter {
     ) throws -> [URL] {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
-        let input = try FileHandle(forReadingFrom: source)
+        let input = try FileChunkReader.open(source)
         defer { try? input.close() }
+        var buffer = [UInt8](repeating: 0, count: copyChunkSize)
 
         var partURLs: [URL] = []
         var partIndex = 0
@@ -32,19 +33,22 @@ actor BlobPartSplitter {
             guard FileManager.default.createFile(atPath: partURL.path, contents: nil) else {
                 throw SecurityError.transferFailed("Could not stage backup part \(partIndex).")
             }
-            let output = try FileHandle(forWritingTo: partURL)
+            let output = try FileChunkReader.openForWriting(partURL)
 
             var written: Int64 = 0
             do {
                 while written < partByteSize {
                     try Task.checkCancellation()
                     let wanted = Int(min(Int64(copyChunkSize), partByteSize - written))
-                    let chunk = try input.read(upToCount: wanted) ?? Data()
-                    if chunk.isEmpty { break }
-                    try output.write(contentsOf: chunk)
-                    written += Int64(chunk.count)
+                    let count = try FileChunkReader.readChunk(
+                        from: input,
+                        into: &buffer,
+                        maxByteCount: wanted
+                    )
+                    if count == 0 { break }
+                    try FileChunkReader.write(Data(buffer[0..<count]), to: output)
+                    written += Int64(count)
                 }
-                try output.synchronize()
                 try output.close()
             } catch {
                 try? output.close()
@@ -81,20 +85,20 @@ actor BlobPartSplitter {
             throw SecurityError.transferFailed("Could not create the restored file.")
         }
 
-        let output = try FileHandle(forWritingTo: destination)
+        let output = try FileChunkReader.openForWriting(destination)
         do {
+            var buffer = [UInt8](repeating: 0, count: copyChunkSize)
             for part in parts {
                 try Task.checkCancellation()
-                let input = try FileHandle(forReadingFrom: part)
+                let input = try FileChunkReader.open(part)
                 defer { try? input.close() }
                 while true {
                     try Task.checkCancellation()
-                    let chunk = try input.read(upToCount: copyChunkSize) ?? Data()
-                    if chunk.isEmpty { break }
-                    try output.write(contentsOf: chunk)
+                    let count = try FileChunkReader.readChunk(from: input, into: &buffer)
+                    if count == 0 { break }
+                    try FileChunkReader.write(Data(buffer[0..<count]), to: output)
                 }
             }
-            try output.synchronize()
             try output.close()
         } catch {
             try? output.close()

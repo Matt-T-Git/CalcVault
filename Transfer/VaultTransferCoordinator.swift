@@ -132,8 +132,12 @@ final class VaultTransferCoordinator {
     }
 
     func cancel() {
+        guard isBusy else { return }
         let pending = confirmation
         confirmation = nil
+        // Flip the phase first so Stop can dismiss immediately. The running
+        // task is then cancelled; it must not overwrite this with `.failed`.
+        phase = .cancelled
         pending?.resume(throwing: SecurityError.transferCancelled)
         transferTask?.cancel()
     }
@@ -184,14 +188,26 @@ final class VaultTransferCoordinator {
             }
             do {
                 let biometricsWereEnabled = try await work()
-                self?.phase = .finished(biometricsWereEnabled: biometricsWereEnabled)
-            } catch is CancellationError {
-                self?.phase = .cancelled
+                guard let self, self.phase != .cancelled else { return }
+                self.phase = .finished(biometricsWereEnabled: biometricsWereEnabled)
             } catch {
-                self?.phase = .failed(self?.message(for: error) ?? "")
+                self?.applyTerminalFailure(error)
             }
             self?.transferTask = nil
         }
+    }
+
+    private func applyTerminalFailure(_ error: Error) {
+        if case .cancelled = phase { return }
+        if error is CancellationError {
+            phase = .cancelled
+            return
+        }
+        if case SecurityError.transferCancelled = error {
+            phase = .cancelled
+            return
+        }
+        phase = .failed(message(for: error))
     }
 
     private func message(for error: Error) -> String {

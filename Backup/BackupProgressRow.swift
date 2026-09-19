@@ -1,9 +1,6 @@
 import SwiftUI
 
 /// Live progress for a backup, restore, or device transfer.
-///
-/// Reports measured counts rather than a spinner, because these operations
-/// can run for tens of minutes and a user needs to see that it is moving.
 struct BackupProgressRow: View {
     let status: CloudBackupStatus
     var throughputBytesPerSecond: Double = 0
@@ -12,8 +9,23 @@ struct BackupProgressRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ProgressView(value: status.fractionComplete)
-                .tint(theme.vaultAccent)
+            HStack(alignment: .center, spacing: 12) {
+                if status.isWaitingToShowProgress {
+                    ProgressView()
+                        .tint(theme.vaultAccent)
+                }
+
+                if showsDeterminateBar {
+                    ProgressView(value: status.fractionComplete)
+                        .tint(theme.vaultAccent)
+                        .frame(maxWidth: .infinity)
+                    Text(status.percentComplete)
+                        .font(.callout.monospacedDigit())
+                        .foregroundStyle(theme.primaryText)
+                        .layoutPriority(1)
+                        .accessibilityHidden(true)
+                }
+            }
 
             Text(headline)
                 .font(.callout)
@@ -30,10 +42,23 @@ struct BackupProgressRow: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(phaseLabel)
-        .accessibilityValue(headline)
+        .accessibilityValue(accessibilityValue)
         // Progress changes constantly; announcing every tick would make
         // VoiceOver unusable.
         .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private var showsDeterminateBar: Bool {
+        (status.phase == .transferring && status.bytesTotal > 0)
+            || status.phase == .verifying
+            || status.phase == .finished
+    }
+
+    private var accessibilityValue: String {
+        if status.isWaitingToShowProgress, !showsDeterminateBar {
+            return headline
+        }
+        return "\(status.percentComplete), \(headline)"
     }
 
     private var phaseLabel: String {
@@ -48,9 +73,16 @@ struct BackupProgressRow: View {
     }
 
     private var headline: String {
-        let bytes = "\(formatted(status.bytesDone)) of \(formatted(status.bytesTotal))"
-        guard status.filesTotal > 0 else { return bytes }
-        return "\(status.filesDone) of \(status.filesTotal) files · \(bytes)"
+        switch status.phase {
+        case .preparing:
+            return String(localized: "Preparing…")
+        case .transferring where status.filesTotal == 0 && status.bytesTotal == 0:
+            return String(localized: "Starting…")
+        case .transferring, .verifying, .finished, .failed, .idle:
+            let bytes = "\(formatted(status.bytesDone)) of \(formatted(status.bytesTotal))"
+            guard status.filesTotal > 0 else { return bytes }
+            return "\(status.filesDone) of \(status.filesTotal) files · \(bytes)"
+        }
     }
 
     private func formatted(_ bytes: Int64) -> String {

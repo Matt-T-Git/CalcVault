@@ -30,17 +30,17 @@ actor TransferSender {
     }
 
     func send() async throws {
+        await publishProgress(
+            from: try await VaultArchiveEnumerator.shared.manifest(
+                for: Array(pathsByKind.values),
+                computeDigests: false
+            ),
+            phase: .preparing
+        )
+
         let manifest = try await buildManifest()
         let payloadEntries = manifest.entries.filter { !$0.role.isKeyMaterial }
-
-        if let status {
-            let files = payloadEntries.count { $0.role == .blob }
-            let bytes = payloadEntries.reduce(Int64(0)) { $0 + $1.byteSize }
-            await MainActor.run {
-                status.reset(filesTotal: files, bytesTotal: bytes)
-                status.phase = .transferring
-            }
-        }
+        await publishProgress(from: VaultArchiveManifest(entries: payloadEntries), phase: .transferring)
 
         try await write(.start(.init(
             protocolVersion: TransferMessage.protocolVersion,
@@ -115,6 +115,7 @@ actor TransferSender {
             // `write` only returns once the peer has taken the bytes, which
             // is what stops a 50 GB vault queueing up in memory.
             try await write(.fileChunk(Data(buffer[0..<count])))
+            await status?.recordProgress(files: 0, bytes: Int64(count))
         }
 
         try await write(.fileComplete(.init(
@@ -124,7 +125,7 @@ actor TransferSender {
 
         await status?.recordProgress(
             files: entry.role == .blob ? 1 : 0,
-            bytes: entry.byteSize
+            bytes: 0
         )
     }
 
@@ -145,6 +146,21 @@ actor TransferSender {
             throw SecurityError.transferFailed(
                 String(localized: "The other iPhone replied unexpectedly.")
             )
+        }
+    }
+
+    private func publishProgress(
+        from manifest: VaultArchiveManifest,
+        phase: CloudBackupStatus.Phase
+    ) async {
+        guard let status else { return }
+        let payload = manifest.entries.filter { !$0.role.isKeyMaterial }
+        await MainActor.run {
+            status.reset(
+                filesTotal: payload.count { $0.role == .blob },
+                bytesTotal: payload.reduce(0) { $0 + $1.byteSize }
+            )
+            status.phase = phase
         }
     }
 

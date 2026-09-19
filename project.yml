@@ -76,6 +76,25 @@ targets:
       - path: Resources
     entitlements:
       path: Calc.entitlements
+      # XcodeGen rewrites this file on every generate. Keep the keys here
+      # or CloudKit silently loses its entitlement and CKContainer refuses
+      # to start.
+      properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.filesafe.calc
+        com.apple.developer.icloud-services:
+          - CloudKit
+        # Debug builds must hit the Development environment. Without this,
+        # CloudKit can ask the Production container, which does not exist yet
+        # and looks like "not signed in."
+        com.apple.developer.icloud-container-environment: Development
+        aps-environment: development
+        # Required for the iOS 26 Wi-Fi Aware transfer path. Info.plist already
+        # declares `_calcvault._tcp` as publishable and subscribable; without
+        # this entitlement `WAPublishableService.allServices` stays empty.
+        com.apple.developer.wifi-aware:
+          - Publish
+          - Subscribe
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.filesafe.calc

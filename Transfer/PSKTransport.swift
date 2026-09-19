@@ -174,20 +174,25 @@ actor PSKTransport: PeerTransport {
 
     func send(_ data: Data) async throws {
         guard !isClosed else { throw SecurityError.peerDisconnected }
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            let box = ContinuationBox(continuation)
-            // Completion-gated so the caller cannot outrun the link and pile
-            // a multi-gigabyte vault into memory.
-            connection.send(
-                content: data,
-                completion: .contentProcessed { error in
-                    if let error {
-                        box.resume(throwing: SecurityError.transferFailed(error.localizedDescription))
-                    } else {
-                        box.resume(returning: ())
+        try Task.checkCancellation()
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                let box = ContinuationBox(continuation)
+                // Completion-gated so the caller cannot outrun the link and pile
+                // a multi-gigabyte vault into memory.
+                connection.send(
+                    content: data,
+                    completion: .contentProcessed { error in
+                        if let error {
+                            box.resume(throwing: SecurityError.transferFailed(error.localizedDescription))
+                        } else {
+                            box.resume(returning: ())
+                        }
                     }
-                }
-            )
+                )
+            }
+        } onCancel: {
+            connection.cancel()
         }
     }
 
@@ -204,21 +209,26 @@ actor PSKTransport: PeerTransport {
     }
 
     private func receiveSome(upTo count: Int) async throws -> Data {
-        try await withCheckedThrowingContinuation {
-            (continuation: CheckedContinuation<Data, Error>) in
-            let box = ContinuationBox(continuation)
-            connection.receive(minimumIncompleteLength: 1, maximumLength: count) {
-                content, _, isComplete, error in
-                if let error {
-                    box.resume(throwing: SecurityError.transferFailed(error.localizedDescription))
-                } else if let content, !content.isEmpty {
-                    box.resume(returning: content)
-                } else if isComplete {
-                    box.resume(throwing: SecurityError.peerDisconnected)
-                } else {
-                    box.resume(returning: Data())
+        try Task.checkCancellation()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation {
+                (continuation: CheckedContinuation<Data, Error>) in
+                let box = ContinuationBox(continuation)
+                connection.receive(minimumIncompleteLength: 1, maximumLength: count) {
+                    content, _, isComplete, error in
+                    if let error {
+                        box.resume(throwing: SecurityError.transferFailed(error.localizedDescription))
+                    } else if let content, !content.isEmpty {
+                        box.resume(returning: content)
+                    } else if isComplete {
+                        box.resume(throwing: SecurityError.peerDisconnected)
+                    } else {
+                        box.resume(returning: Data())
+                    }
                 }
             }
+        } onCancel: {
+            connection.cancel()
         }
     }
 

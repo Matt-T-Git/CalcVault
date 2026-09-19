@@ -70,6 +70,7 @@ actor TransferReceiver {
                     )
                 }
                 try handle.write(contentsOf: data)
+                await status?.recordProgress(files: 0, bytes: Int64(data.count))
 
             case .fileComplete(let complete):
                 guard let entry = currentEntry, entry.id == complete.entryID else {
@@ -81,7 +82,7 @@ actor TransferReceiver {
                 closeCurrent()
                 await status?.recordProgress(
                     files: entry.role == .blob ? 1 : 0,
-                    bytes: entry.byteSize
+                    bytes: 0
                 )
 
             case .transferComplete(let complete):

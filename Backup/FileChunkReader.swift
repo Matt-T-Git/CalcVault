@@ -42,13 +42,52 @@ enum FileChunkReader {
         }
     }
 
+    static func openForWriting(_ url: URL) throws -> FileDescriptor {
+        do {
+            return try url.withUnsafeFileSystemRepresentation { pointer in
+                guard let pointer else { throw SecurityError.fileUnreadable }
+                return try FileDescriptor.open(
+                    FilePath(String(cString: pointer)),
+                    .writeOnly,
+                    options: [.truncate]
+                )
+            }
+        } catch let error as Errno {
+            throw mapped(error)
+        }
+    }
+
+    static func write(_ data: Data, to fd: FileDescriptor) throws {
+        guard !data.isEmpty else { return }
+        do {
+            try data.withUnsafeBytes { raw in
+                var offset = 0
+                while offset < raw.count {
+                    let slice = UnsafeRawBufferPointer(
+                        rebasing: raw[offset..<raw.count]
+                    )
+                    let count = try fd.write(slice)
+                    if count == 0 { throw SecurityError.fileUnreadable }
+                    offset += count
+                }
+            }
+        } catch let error as Errno {
+            throw mapped(error)
+        }
+    }
+
     static func readChunk(
         from fd: FileDescriptor,
-        into buffer: inout [UInt8]
+        into buffer: inout [UInt8],
+        maxByteCount: Int? = nil
     ) throws -> Int {
+        let length = min(buffer.count, maxByteCount ?? buffer.count)
+        guard length > 0 else { return 0 }
         do {
             return try buffer.withUnsafeMutableBytes { raw in
-                try fd.read(into: raw)
+                try fd.read(
+                    into: UnsafeMutableRawBufferPointer(rebasing: raw.prefix(length))
+                )
             }
         } catch let error as Errno {
             throw mapped(error)

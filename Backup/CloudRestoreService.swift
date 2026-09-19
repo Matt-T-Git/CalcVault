@@ -45,9 +45,7 @@ actor CloudRestoreService {
     // MARK: - Discovery
 
     func findBackup() async throws -> Summary? {
-        guard (try? await container.accountStatus()) == .available else {
-            throw SecurityError.iCloudAccountUnavailable
-        }
+        try await CloudKitAccount.requireAvailable(container, log: log)
 
         var summary = Summary(vaultKinds: [], itemCount: 0, totalBytes: 0, updatedAt: nil)
         for kind in VaultKind.allCases {

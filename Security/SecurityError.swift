@@ -34,6 +34,9 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case recoveryKeyMismatch
     case backupNotConfigured
     case iCloudAccountUnavailable
+    case iCloudRestricted
+    case iCloudTemporarilyUnavailable
+    case iCloudUnreachable
     case iCloudQuotaExceeded
     case archiveIncomplete
     case destinationVaultNotEmpty
@@ -107,7 +110,13 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .backupNotConfigured:
             String(localized: "Turn on iCloud backup first.")
         case .iCloudAccountUnavailable:
-            String(localized: "Sign in to iCloud in Settings to use backup.")
+            String(localized: "Sign in to iCloud and turn on iCloud Drive in Settings to use backup.")
+        case .iCloudRestricted:
+            String(localized: "iCloud is restricted on this iPhone, so backup can’t run.")
+        case .iCloudTemporarilyUnavailable:
+            String(localized: "iCloud is temporarily unavailable. Try again in a moment.")
+        case .iCloudUnreachable:
+            String(localized: "Couldn’t reach iCloud. Check your connection and try again.")
         case .iCloudQuotaExceeded:
             String(localized: "Your iCloud storage is full. Free up space, then try again.")
         case .archiveIncomplete:

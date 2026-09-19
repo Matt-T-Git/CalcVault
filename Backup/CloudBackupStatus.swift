@@ -20,6 +20,19 @@ final class CloudBackupStatus {
         }
     }
 
+    /// True while work is happening but no measured bytes have landed yet.
+    /// The progress row shows a spinner here instead of a frozen 0%.
+    var isWaitingToShowProgress: Bool {
+        switch phase {
+        case .preparing:
+            true
+        case .transferring:
+            filesDone == 0 && bytesDone == 0
+        case .idle, .verifying, .finished, .failed:
+            false
+        }
+    }
+
     var phase: Phase = .idle
     var filesDone = 0
     var filesTotal = 0
@@ -28,8 +41,17 @@ final class CloudBackupStatus {
     var lastCompletedAt: Date?
 
     var fractionComplete: Double {
-        guard bytesTotal > 0 else { return 0 }
-        return min(Double(bytesDone) / Double(bytesTotal), 1)
+        switch phase {
+        case .verifying, .finished:
+            return 1
+        case .idle, .preparing, .transferring, .failed:
+            guard bytesTotal > 0 else { return 0 }
+            return min(Double(bytesDone) / Double(bytesTotal), 1)
+        }
+    }
+
+    var percentComplete: String {
+        fractionComplete.formatted(.percent.precision(.fractionLength(0)))
     }
 
     /// Deliberately coarse. A precise-looking countdown that keeps changing

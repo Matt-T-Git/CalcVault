@@ -103,6 +103,7 @@ final class AppSession {
         guard isUnlocked, activeVaultKind == .primary else {
             throw SecurityError.sessionLocked
         }
+        backupStatus.phase = .preparing
         isBusy = true
         defer { isBusy = false }
 
@@ -134,6 +135,7 @@ final class AppSession {
         guard isUnlocked, activeVaultKind == .primary, iCloudBackupEnabled else {
             throw SecurityError.backupNotConfigured
         }
+        backupStatus.phase = .preparing
         isBusy = true
         defer { isBusy = false }
 

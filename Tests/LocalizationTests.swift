@@ -26,6 +26,10 @@ final class LocalizationTests: XCTestCase {
         XCTAssertTrue(
             SecurityError.rateLimited(secondsRemaining: 1).localizedDescription.contains("1")
         )
+        XCTAssertTrue(SecurityError.iCloudAccountUnavailable.localizedDescription.contains("iCloud Drive"))
+        XCTAssertTrue(SecurityError.iCloudRestricted.localizedDescription.contains("restricted"))
+        XCTAssertTrue(SecurityError.iCloudTemporarilyUnavailable.localizedDescription.contains("temporarily"))
+        XCTAssertTrue(SecurityError.iCloudUnreachable.localizedDescription.contains("connection"))
     }
 
     func testEnumTitlesAreLocalized() {

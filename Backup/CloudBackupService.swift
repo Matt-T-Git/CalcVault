@@ -14,6 +14,10 @@ import OSLog
 actor CloudBackupService {
     static let shared = CloudBackupService()
 
+    /// Small enough that `handleSent` can tick the file count before the
+    /// next batch. A single batch of every vault file looked frozen at 0.
+    private static let maximumRecordsPerBatch = 8
+
     private let container: CKContainer
     private var engine: CKSyncEngine?
     /// Maps a CloudKit record name to the archive entry it carries, so the
@@ -35,10 +39,6 @@ actor CloudBackupService {
     }
 
     // MARK: - Availability
-
-    func accountIsAvailable() async -> Bool {
-        (try? await container.accountStatus()) == .available
-    }
 
     private func beginProgress(entries: [VaultArchiveEntry]) async {
         guard let status else { return }
@@ -76,45 +76,49 @@ actor CloudBackupService {
         paths: [VaultKind: VaultPaths],
         crypto: CryptoEngine = .shared
     ) async throws {
-        guard await accountIsAvailable() else {
-            throw SecurityError.iCloudAccountUnavailable
-        }
-
-        pathsByKind = paths
-        let engine = try await makeEngine()
-
-        var pending: [CKSyncEngine.PendingRecordZoneChange] = []
-        var pendingZones: [CKSyncEngine.PendingDatabaseChange] = []
-        var allEntries: [VaultArchiveEntry] = []
-
         await setPhase(.preparing)
-
-        for (kind, vmk) in vaultMasterKeys {
-            guard let vaultPaths = paths[kind] else { continue }
-            let zoneID = CloudBackupSchema.zoneID(for: kind)
-            pendingZones.append(.saveZone(CKRecordZone(zoneID: zoneID)))
-
-            let sealed = try await recoveryKey.wrap(vmk, using: crypto)
-            try await stageMeta(kind: kind, recoveryWrappedVMK: sealed, vmk: vmk, crypto: crypto)
-            pending.append(.saveRecord(CloudBackupSchema.metaRecordID(for: kind)))
-
-            let entries = try await VaultArchiveEnumerator.shared
-                .entries(for: vaultPaths, computeDigests: true)
-                .filter { CloudBackupSchema.isBackedUp($0.role) }
-
-            for entry in entries {
-                let recordName = CloudBackupSchema.objectRecordName(for: entry)
-                entryIndex[recordName] = entry
-                pending.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
-            }
-            allEntries.append(contentsOf: entries)
-        }
-
-        await beginProgress(entries: allEntries)
-        engine.state.add(pendingDatabaseChanges: pendingZones)
-        engine.state.add(pendingRecordZoneChanges: pending)
-
         do {
+            try await CloudKitAccount.requireAvailable(container, log: log)
+
+            pathsByKind = paths
+            let engine = try await makeEngine()
+
+            var pending: [CKSyncEngine.PendingRecordZoneChange] = []
+            var pendingZones: [CKSyncEngine.PendingDatabaseChange] = []
+            var allEntries: [VaultArchiveEntry] = []
+
+            for (kind, vmk) in vaultMasterKeys {
+                guard paths[kind] != nil else { continue }
+                let zoneID = CloudBackupSchema.zoneID(for: kind)
+                pendingZones.append(.saveZone(CKRecordZone(zoneID: zoneID)))
+
+                let sealed = try await recoveryKey.wrap(vmk, using: crypto)
+                let entries = try await stageMeta(
+                    kind: kind,
+                    recoveryWrappedVMK: sealed,
+                    vmk: vmk,
+                    crypto: crypto
+                )
+                pending.append(.saveRecord(CloudBackupSchema.metaRecordID(for: kind)))
+
+                for entry in entries {
+                    let recordName = CloudBackupSchema.objectRecordName(for: entry)
+                    entryIndex[recordName] = entry
+                    pending.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
+                }
+                allEntries.append(contentsOf: entries)
+            }
+
+            // Zones have to exist before object records can land. Sending
+            // both together left the first file batch failing with
+            // zoneNotFound and the UI stuck on 0 files.
+            if !pendingZones.isEmpty {
+                engine.state.add(pendingDatabaseChanges: pendingZones)
+                try await engine.sendChanges()
+            }
+
+            await beginProgress(entries: allEntries)
+            engine.state.add(pendingRecordZoneChanges: pending)
             try await engine.sendChanges()
             await finishProgress(.finished)
         } catch is CancellationError {
@@ -128,19 +132,7 @@ actor CloudBackupService {
 
     /// Maps CloudKit failures onto messages that tell the user what to do.
     private func describe(_ error: Error) -> String {
-        guard let ckError = error as? CKError else {
-            return (error as? SecurityError)?.errorDescription ?? error.localizedDescription
-        }
-        return switch ckError.code {
-        case .quotaExceeded:
-            SecurityError.iCloudQuotaExceeded.errorDescription ?? ""
-        case .notAuthenticated, .managedAccountRestricted:
-            SecurityError.iCloudAccountUnavailable.errorDescription ?? ""
-        case .networkFailure, .networkUnavailable:
-            String(localized: "No connection to iCloud. Backup will continue when you’re back online.")
-        default:
-            String(localized: "Backup didn’t finish. Try again.")
-        }
+        CloudKitAccount.userMessage(for: error)
     }
 
     /// Removes everything from iCloud by deleting the zones outright.
@@ -155,42 +147,40 @@ actor CloudBackupService {
 
     /// Re-enumerates each vault and queues whatever changed since last time.
     func backUpNow(paths: [VaultKind: VaultPaths]) async throws {
-        guard await accountIsAvailable() else {
-            throw SecurityError.iCloudAccountUnavailable
-        }
-        pathsByKind = paths
-        let engine = try await makeEngine()
-
-        var pending: [CKSyncEngine.PendingRecordZoneChange] = []
-        var liveRecordNames: Set<String> = []
-
-        for (kind, vaultPaths) in paths {
-            let entries = try await VaultArchiveEnumerator.shared
-                .entries(for: vaultPaths, computeDigests: true)
-                .filter { CloudBackupSchema.isBackedUp($0.role) }
-
-            for entry in entries {
-                let recordName = CloudBackupSchema.objectRecordName(for: entry)
-                liveRecordNames.insert(recordName)
-                // Re-upload only when the ciphertext actually changed.
-                if entryIndex[recordName]?.sha256 != entry.sha256 {
-                    entryIndex[recordName] = entry
-                    pending.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
-                }
-            }
-            pending.append(.saveRecord(CloudBackupSchema.metaRecordID(for: kind)))
-        }
-
-        // Anything we previously uploaded that no longer exists locally was deleted.
-        for (recordName, entry) in entryIndex where !liveRecordNames.contains(recordName) {
-            pending.append(.deleteRecord(CloudBackupSchema.objectRecordID(for: entry)))
-            entryIndex.removeValue(forKey: recordName)
-        }
-
-        await beginProgress(entries: Array(entryIndex.values))
-        engine.state.add(pendingRecordZoneChanges: pending)
-
+        await setPhase(.preparing)
         do {
+            try await CloudKitAccount.requireAvailable(container, log: log)
+            pathsByKind = paths
+            let engine = try await makeEngine()
+
+            var pending: [CKSyncEngine.PendingRecordZoneChange] = []
+            var liveRecordNames: Set<String> = []
+
+            for (kind, vaultPaths) in paths {
+                let entries = try await VaultArchiveEnumerator.shared
+                    .entries(for: vaultPaths, computeDigests: true)
+                    .filter { CloudBackupSchema.isBackedUp($0.role) }
+
+                for entry in entries {
+                    let recordName = CloudBackupSchema.objectRecordName(for: entry)
+                    liveRecordNames.insert(recordName)
+                    // Re-upload only when the ciphertext actually changed.
+                    if entryIndex[recordName]?.sha256 != entry.sha256 {
+                        entryIndex[recordName] = entry
+                        pending.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
+                    }
+                }
+                pending.append(.saveRecord(CloudBackupSchema.metaRecordID(for: kind)))
+            }
+
+            // Anything we previously uploaded that no longer exists locally was deleted.
+            for (recordName, entry) in entryIndex where !liveRecordNames.contains(recordName) {
+                pending.append(.deleteRecord(CloudBackupSchema.objectRecordID(for: entry)))
+                entryIndex.removeValue(forKey: recordName)
+            }
+
+            await beginProgress(entries: Array(entryIndex.values))
+            engine.state.add(pendingRecordZoneChanges: pending)
             try await engine.sendChanges()
             await finishProgress(.finished)
         } catch is CancellationError {
@@ -229,8 +219,8 @@ actor CloudBackupService {
         recoveryWrappedVMK: Data,
         vmk: SymmetricKey,
         crypto: CryptoEngine
-    ) async throws {
-        guard let vaultPaths = pathsByKind[kind] else { return }
+    ) async throws -> [VaultArchiveEntry] {
+        guard let vaultPaths = pathsByKind[kind] else { return [] }
 
         let manifest = try await VaultArchiveEnumerator.shared.manifest(
             for: [vaultPaths],
@@ -260,6 +250,7 @@ actor CloudBackupService {
         }
 
         stagedMeta[kind] = (recoveryWrappedVMK, manifestURL, encryptedConfig)
+        return filtered.entries
     }
 
     // MARK: - Record construction
@@ -422,9 +413,17 @@ extension CloudBackupService: CKSyncEngineDelegate {
     ) async {
         // An oversized object's own record lands first; its parts follow.
         for record in sent.savedRecords {
+            if record.recordID.recordName.contains("#") {
+                await recordPartProgress(record)
+                continue
+            }
             guard let entry = entryIndex[record.recordID.recordName] else { continue }
             if CloudBackupSchema.partCount(forByteSize: entry.byteSize) > 1 {
                 try? await stageParts(for: entry, engine: syncEngine)
+                await status?.recordProgress(
+                    files: entry.role == .blob ? 1 : 0,
+                    bytes: 0
+                )
             } else {
                 await status?.recordProgress(
                     files: entry.role == .blob ? 1 : 0,
@@ -457,14 +456,24 @@ extension CloudBackupService: CKSyncEngineDelegate {
         }
     }
 
+    private func recordPartProgress(_ record: CKRecord) async {
+        guard
+            let asset = record[CloudBackupSchema.PartField.payload] as? CKAsset,
+            let url = asset.fileURL
+        else { return }
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        await status?.recordProgress(files: 0, bytes: size)
+    }
+
     func nextRecordZoneChangeBatch(
         _ context: CKSyncEngine.SendChangesContext,
         syncEngine: CKSyncEngine
     ) async -> CKSyncEngine.RecordZoneChangeBatch? {
         let changes = syncEngine.state.pendingRecordZoneChanges.filter(context.options.scope.contains)
         guard !changes.isEmpty else { return nil }
+        let batch = Array(changes.prefix(Self.maximumRecordsPerBatch))
 
-        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: changes) { recordID in
+        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: batch) { recordID in
             await self.record(for: recordID)
         }
     }

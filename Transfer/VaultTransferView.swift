@@ -33,10 +33,7 @@ struct VaultTransferView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(coordinator.isBusy ? "Stop" : "Close") {
-                        coordinator.cancel()
-                        if !coordinator.isBusy { onClose() }
-                    }
+                    Button(coordinator.isBusy ? "Stop" : "Close", action: dismissTransfer)
                 }
             }
         }
@@ -46,6 +43,11 @@ struct VaultTransferView: View {
             if role == .receiver { coordinator.startReceiving(session: session) }
         }
         .onDisappear { coordinator.reset() }
+    }
+
+    private func dismissTransfer() {
+        coordinator.cancel()
+        onClose()
     }
 
     @ViewBuilder

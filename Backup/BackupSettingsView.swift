@@ -10,7 +10,14 @@ struct BackupSettingsView: View {
     @State private var showTurnOffConfirm = false
     @State private var pendingRecoveryKey: RecoveryKey?
     @State private var decoyCode = ""
+    @State private var pendingDecoyBackup: PendingDecoyBackup?
     @State private var errorText: String?
+    @FocusState private var decoyFieldFocused: Bool
+
+    private enum PendingDecoyBackup {
+        case skip
+        case include(String)
+    }
 
     var body: some View {
         List {
@@ -42,12 +49,12 @@ struct BackupSettingsView: View {
                 Text(
                     session.iCloudBackupEnabled
                         ? "Your files are uploaded already encrypted. Only your recovery key can open them."
-                        : "Your files are encrypted on this iPhone before they are uploaded. Apple can’t read them, and neither can we."
+                        : "Your files are encrypted on this device before they are uploaded. Apple can’t read them, and neither can we."
                 )
             }
             .listRowBackground(theme.vaultCard)
 
-            if session.backupStatus.phase.isActive {
+            if session.isBusy || session.backupStatus.phase.isActive {
                 Section {
                     BackupProgressRow(status: session.backupStatus)
                 }
@@ -88,26 +95,13 @@ struct BackupSettingsView: View {
         .background(theme.vaultBackground)
         .navigationTitle("Backup")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showRecoveryKeySheet) {
+        .sheet(isPresented: $showRecoveryKeySheet, onDismiss: handleRecoveryKeyDismissed) {
             RecoveryKeySheet(
-                onConfirmed: { key in
-                    pendingRecoveryKey = key
-                    showRecoveryKeySheet = false
-                    // The decoy vault has its own code, and its master key
-                    // cannot be re-sealed without it.
-                    if session.decoyConfigured {
-                        showDecoyPrompt = true
-                    } else {
-                        Task { await enable(decoyCode: nil) }
-                    }
-                },
-                onCancel: {
-                    pendingRecoveryKey = nil
-                    showRecoveryKeySheet = false
-                }
+                onConfirmed: confirmRecoveryKey,
+                onCancel: cancelRecoveryKey
             )
         }
-        .sheet(isPresented: $showDecoyPrompt) {
+        .sheet(isPresented: $showDecoyPrompt, onDismiss: handleDecoyPromptDismissed) {
             decoyPromptSheet
         }
         .overlay {
@@ -134,6 +128,8 @@ struct BackupSettingsView: View {
                 Section {
                     SecureField("Decoy code", text: $decoyCode)
                         .vaultCodeField()
+                        .focused($decoyFieldFocused)
+                        .accessibilityHint("Used once to include the decoy vault in this backup.")
                 } footer: {
                     Text("Enter your decoy code once so it can be backed up too. Skip this and only the real vault is backed up.")
                 }
@@ -142,46 +138,99 @@ struct BackupSettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Skip") {
-                        showDecoyPrompt = false
-                        Task { await enable(decoyCode: nil) }
-                    }
+                    Button("Skip", action: skipDecoyBackup)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Continue") {
-                        let code = decoyCode
-                        decoyCode = ""
-                        showDecoyPrompt = false
-                        Task { await enable(decoyCode: code) }
-                    }
-                    .disabled(decoyCode.count < 8)
+                    Button("Continue", action: confirmDecoyCode)
+                        .disabled(decoyCode.count < 8)
                 }
             }
         }
-        .presentationDetents([.medium])
+        .scrollDismissesKeyboard(.interactively)
     }
 
     // MARK: - Actions
 
+    private func confirmRecoveryKey(_ key: RecoveryKey) {
+        pendingRecoveryKey = key
+        showRecoveryKeySheet = false
+    }
+
+    private func cancelRecoveryKey() {
+        pendingRecoveryKey = nil
+        showRecoveryKeySheet = false
+    }
+
+    /// Presenting the decoy sheet (or starting backup) while the recovery-key
+    /// sheet is still tearing down is what used to race SwiftUI.
+    private func handleRecoveryKeyDismissed() {
+        guard pendingRecoveryKey != nil else { return }
+        if session.decoyConfigured {
+            showDecoyPrompt = true
+        } else {
+            Task { await enable(decoyCode: nil) }
+        }
+    }
+
+    private func skipDecoyBackup() {
+        pendingDecoyBackup = .skip
+        dismissDecoyPrompt()
+    }
+
+    private func confirmDecoyCode() {
+        pendingDecoyBackup = .include(decoyCode)
+        decoyCode = ""
+        dismissDecoyPrompt()
+    }
+
+    private func dismissDecoyPrompt() {
+        decoyFieldFocused = false
+        showDecoyPrompt = false
+    }
+
+    /// Work starts only after the keyboard and sheet are gone. Starting it
+    /// from the Continue button crashed: the field was still first responder
+    /// on a dismissing medium sheet.
+    private func handleDecoyPromptDismissed() {
+        guard let pendingDecoyBackup else { return }
+        self.pendingDecoyBackup = nil
+        switch pendingDecoyBackup {
+        case .skip:
+            Task { await enable(decoyCode: nil) }
+        case .include(let code):
+            Task { await enable(decoyCode: code) }
+        }
+    }
+
     private func enable(decoyCode: String?) async {
         guard let key = pendingRecoveryKey else { return }
         errorText = nil
+        CalcAccessibility.announce("Preparing backup")
         do {
             try await session.enableCloudBackup(recoveryKey: key, decoyCode: decoyCode)
             pendingRecoveryKey = nil
             CalcAccessibility.announce("Backup turned on")
         } catch {
             Haptics.error()
-            errorText = (error as? SecurityError)?.errorDescription ?? error.localizedDescription
+            if case .failed = session.backupStatus.phase {
+                errorText = nil
+            } else {
+                errorText = (error as? SecurityError)?.errorDescription ?? error.localizedDescription
+            }
         }
     }
 
     private func backUpNow() async {
         errorText = nil
+        CalcAccessibility.announce("Preparing backup")
         do {
             try await session.backUpNow()
         } catch {
-            errorText = (error as? SecurityError)?.errorDescription ?? error.localizedDescription
+            if case .failed = session.backupStatus.phase {
+                errorText = nil
+            } else {
+                errorText = (error as? SecurityError)?.errorDescription ?? error.localizedDescription
+            }
         }
     }
 
