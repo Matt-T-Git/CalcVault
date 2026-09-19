@@ -8,6 +8,7 @@ enum VaultIntroPage: Int, CaseIterable, Identifiable {
     case edit
     case lock
     case security
+    case appearance
     case backup
     case transfer
 
@@ -22,6 +23,7 @@ enum VaultIntroPage: Int, CaseIterable, Identifiable {
         case .edit: String(localized: "Edit photos and details")
         case .lock: String(localized: "Lock when you are done")
         case .security: String(localized: "Extra security")
+        case .appearance: String(localized: "Appearance")
         case .backup: String(localized: "Encrypted iCloud backup")
         case .transfer: String(localized: "Move to another device")
         }
@@ -43,6 +45,8 @@ enum VaultIntroPage: Int, CaseIterable, Identifiable {
             String(localized: "The lock button returns you to the calculator. Hold AC and enter your code to come back. Hold the display if Face ID is on. Auto-lock can lock for you.")
         case .security:
             String(localized: "Settings has auto-lock, screen capture protection, a decoy vault with a separate code, and Panic Mode.")
+        case .appearance:
+            String(localized: "Settings has Light, Dark, and System. App Color changes buttons and highlights. Backgrounds stay the same.")
         case .backup:
             String(localized: "Turn on backup in Settings. Files upload already encrypted. Only your recovery key can restore them on a new device.")
         case .transfer:

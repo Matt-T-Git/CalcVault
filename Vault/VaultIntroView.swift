@@ -155,6 +155,8 @@ private struct VaultIntroPageContent: View {
             VaultIntroLockScene(isActive: isActive)
         case .security:
             VaultIntroSecurityScene(isActive: isActive)
+        case .appearance:
+            VaultIntroAppearanceScene(isActive: isActive)
         case .backup:
             VaultIntroBackupScene(isActive: isActive)
         case .transfer:

@@ -37,7 +37,7 @@ final class VaultIntroTests: XCTestCase {
     func testIntroPagesCoverVaultAddAndLock() {
         XCTAssertEqual(
             VaultIntroPage.allCases.map(\.self),
-            [.vault, .add, .browse, .play, .edit, .lock, .security, .backup, .transfer]
+            [.vault, .add, .browse, .play, .edit, .lock, .security, .appearance, .backup, .transfer]
         )
         XCTAssertEqual(VaultIntroPage.vault.title, "Your Vault")
         XCTAssertEqual(VaultIntroPage.add.title, "Add items")
@@ -46,10 +46,12 @@ final class VaultIntroTests: XCTestCase {
         XCTAssertEqual(VaultIntroPage.edit.title, "Edit photos and details")
         XCTAssertEqual(VaultIntroPage.lock.title, "Lock when you are done")
         XCTAssertEqual(VaultIntroPage.security.title, "Extra security")
+        XCTAssertEqual(VaultIntroPage.appearance.title, "Appearance")
         XCTAssertEqual(VaultIntroPage.backup.title, "Encrypted iCloud backup")
         XCTAssertEqual(VaultIntroPage.transfer.title, "Move to another device")
         XCTAssertTrue(VaultIntroPage.lock.message.contains("Hold AC"))
         XCTAssertTrue(VaultIntroPage.security.message.contains("Panic Mode"))
+        XCTAssertTrue(VaultIntroPage.appearance.message.contains("App Color"))
         XCTAssertTrue(VaultIntroPage.edit.message.contains("location"))
         XCTAssertTrue(VaultIntroPage.backup.message.contains("recovery key"))
         XCTAssertTrue(VaultIntroPage.transfer.message.contains("6-digit"))

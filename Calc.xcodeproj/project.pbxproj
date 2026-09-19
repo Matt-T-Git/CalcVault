@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		00FCEB0DA6908EB9D1400826 /* VaultIntroBrowseScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 359C36010783EF68FDB23841 /* VaultIntroBrowseScene.swift */; };
+		4F8A91C2D3E4051627384A5C /* VaultIntroAppearanceScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F8A91C2D3E4051627384A5B /* VaultIntroAppearanceScene.swift */; };
 		061728394A5B6C7D8E9F0A1C /* CalculatorCoachMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 061728394A5B6C7D8E9F0A1B /* CalculatorCoachMode.swift */; };
 		8E1A2B3C4D5E6F708192A3B5 /* VaultIntroEditScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E1A2B3C4D5E6F708192A3B4 /* VaultIntroEditScene.swift */; };
 		A0C1D2E3F405162738495A6C /* VaultIntroBackupScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C1D2E3F405162738495A6B /* VaultIntroBackupScene.swift */; };
@@ -173,6 +174,7 @@
 		02F0EAAA12F7C1725019CC90 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		03415FB6C36CB2FE3BA03C99 /* FileChunkReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileChunkReader.swift; sourceTree = "<group>"; };
 		044E7F0D670B1CC22E060603 /* VaultIntroAddScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroAddScene.swift; sourceTree = "<group>"; };
+		4F8A91C2D3E4051627384A5B /* VaultIntroAppearanceScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroAppearanceScene.swift; sourceTree = "<group>"; };
 		061728394A5B6C7D8E9F0A1B /* CalculatorCoachMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorCoachMode.swift; sourceTree = "<group>"; };
 		07A98C0A27BF8CF23E408BDD /* TransferSender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferSender.swift; sourceTree = "<group>"; };
 		0905FED24C4F911AA551B890 /* VideoLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoLayerView.swift; sourceTree = "<group>"; };
@@ -534,6 +536,7 @@
 				B68E7B136515B6850DE6A8B3 /* VaultForegroundAudioSession.swift */,
 				4CA6C430F11273CC39869B07 /* VaultHomeView.swift */,
 				044E7F0D670B1CC22E060603 /* VaultIntroAddScene.swift */,
+				4F8A91C2D3E4051627384A5B /* VaultIntroAppearanceScene.swift */,
 				A0C1D2E3F405162738495A6B /* VaultIntroBackupScene.swift */,
 				359C36010783EF68FDB23841 /* VaultIntroBrowseScene.swift */,
 				8E1A2B3C4D5E6F708192A3B4 /* VaultIntroEditScene.swift */,
@@ -840,6 +843,7 @@
 				C9982092CB98115F8C75A383 /* VaultForegroundAudioSession.swift in Sources */,
 				E6A8063A7C4A3DAC6768556F /* VaultHomeView.swift in Sources */,
 				970FB7DC666497903D852A08 /* VaultIntroAddScene.swift in Sources */,
+				4F8A91C2D3E4051627384A5C /* VaultIntroAppearanceScene.swift in Sources */,
 				A0C1D2E3F405162738495A6C /* VaultIntroBackupScene.swift in Sources */,
 				00FCEB0DA6908EB9D1400826 /* VaultIntroBrowseScene.swift in Sources */,
 				8E1A2B3C4D5E6F708192A3B5 /* VaultIntroEditScene.swift in Sources */,
