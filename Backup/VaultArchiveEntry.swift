@@ -33,6 +33,17 @@ struct VaultArchiveEntry: Codable, Sendable, Hashable, Identifiable {
         "\(id)\t\(byteSize)\t\(sha256 ?? "-")"
     }
 
+    /// Copy with a digest filled in after the file is hashed for upload.
+    func withSHA256(_ digest: String) -> VaultArchiveEntry {
+        VaultArchiveEntry(
+            vaultKind: vaultKind,
+            role: role,
+            fileID: fileID,
+            byteSize: byteSize,
+            sha256: digest
+        )
+    }
+
     /// Resolves the on-disk location of this entry for a given vault layout.
     func url(in paths: VaultPaths) -> URL {
         switch role {

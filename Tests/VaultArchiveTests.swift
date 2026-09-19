@@ -71,6 +71,20 @@ final class VaultArchiveTests: XCTestCase {
         XCTAssertTrue(entries.allSatisfy { $0.sha256 == nil })
     }
 
+    func testWithSHA256PreservesIdentity() {
+        let entry = VaultArchiveEntry(
+            vaultKind: .primary,
+            role: .blob,
+            fileID: UUID(),
+            byteSize: 40,
+            sha256: nil
+        )
+        let hashed = entry.withSHA256(String(repeating: "ab", count: 32))
+        XCTAssertEqual(hashed.id, entry.id)
+        XCTAssertEqual(hashed.byteSize, 40)
+        XCTAssertEqual(hashed.sha256?.count, 64)
+    }
+
     // MARK: - Manifest
 
     func testManifestDigestIsOrderIndependent() async throws {

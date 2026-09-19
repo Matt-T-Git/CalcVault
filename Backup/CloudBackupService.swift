@@ -26,6 +26,13 @@ actor CloudBackupService {
     private var pathsByKind: [VaultKind: VaultPaths] = [:]
     private var stagedPartDirectories: Set<URL> = []
     private var status: CloudBackupStatus?
+    /// Set when a record cannot be built (usually a hash failure). The
+    /// sync-engine batch callback cannot throw, so we surface it after
+    /// `sendChanges()` returns.
+    private var recordBuildError: (any Error)?
+    /// Recovery-wrapped keys collected during enable, applied to meta
+    /// records after the files have been hashed on the way out.
+    private var pendingEnableMeta: [VaultKind: (wrappedVMK: Data, vmk: SymmetricKey)] = [:]
 
     private let log = Logger(subsystem: "com.filesafe.calc", category: "CloudBackup")
 
@@ -77,54 +84,72 @@ actor CloudBackupService {
         crypto: CryptoEngine = .shared
     ) async throws {
         await setPhase(.preparing)
+        recordBuildError = nil
+        pendingEnableMeta.removeAll()
         do {
             try await CloudKitAccount.requireAvailable(container, log: log)
 
             pathsByKind = paths
             let engine = try await makeEngine()
 
-            var pending: [CKSyncEngine.PendingRecordZoneChange] = []
+            var pendingObjects: [CKSyncEngine.PendingRecordZoneChange] = []
             var pendingZones: [CKSyncEngine.PendingDatabaseChange] = []
             var allEntries: [VaultArchiveEntry] = []
 
             for (kind, vmk) in vaultMasterKeys {
-                guard paths[kind] != nil else { continue }
-                let zoneID = CloudBackupSchema.zoneID(for: kind)
-                pendingZones.append(.saveZone(CKRecordZone(zoneID: zoneID)))
+                guard let vaultPaths = paths[kind] else { continue }
+                pendingZones.append(.saveZone(CKRecordZone(zoneID: CloudBackupSchema.zoneID(for: kind))))
 
                 let sealed = try await recoveryKey.wrap(vmk, using: crypto)
-                let entries = try await stageMeta(
-                    kind: kind,
-                    recoveryWrappedVMK: sealed,
-                    vmk: vmk,
-                    crypto: crypto
-                )
-                pending.append(.saveRecord(CloudBackupSchema.metaRecordID(for: kind)))
+                pendingEnableMeta[kind] = (sealed, vmk)
+
+                // Sizes only. Hashing 50+ GB here kept Preparing on screen
+                // for minutes; each file is hashed when its record is built.
+                let entries = try await VaultArchiveEnumerator.shared
+                    .entries(for: vaultPaths, computeDigests: false)
+                    .filter { CloudBackupSchema.isBackedUp($0.role) }
 
                 for entry in entries {
                     let recordName = CloudBackupSchema.objectRecordName(for: entry)
                     entryIndex[recordName] = entry
-                    pending.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
+                    pendingObjects.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
                 }
                 allEntries.append(contentsOf: entries)
             }
 
-            // Zones have to exist before object records can land. Sending
-            // both together left the first file batch failing with
-            // zoneNotFound and the UI stuck on 0 files.
+            await beginProgress(entries: allEntries)
+
             if !pendingZones.isEmpty {
                 engine.state.add(pendingDatabaseChanges: pendingZones)
                 try await engine.sendChanges()
             }
 
-            await beginProgress(entries: allEntries)
-            engine.state.add(pendingRecordZoneChanges: pending)
+            engine.state.add(pendingRecordZoneChanges: pendingObjects)
+            try await engine.sendChanges()
+            try throwIfRecordBuildFailed()
+
+            for (kind, input) in pendingEnableMeta {
+                try await stageMeta(
+                    kind: kind,
+                    recoveryWrappedVMK: input.wrappedVMK,
+                    vmk: input.vmk,
+                    crypto: crypto
+                )
+            }
+            pendingEnableMeta.removeAll()
+            engine.state.add(
+                pendingRecordZoneChanges: vaultMasterKeys.keys.map {
+                    .saveRecord(CloudBackupSchema.metaRecordID(for: $0))
+                }
+            )
             try await engine.sendChanges()
             await finishProgress(.finished)
         } catch is CancellationError {
+            pendingEnableMeta.removeAll()
             await finishProgress(.idle)
             throw SecurityError.transferCancelled
         } catch {
+            pendingEnableMeta.removeAll()
             await finishProgress(.failed(describe(error)))
             throw error
         }
@@ -148,6 +173,7 @@ actor CloudBackupService {
     /// Re-enumerates each vault and queues whatever changed since last time.
     func backUpNow(paths: [VaultKind: VaultPaths]) async throws {
         await setPhase(.preparing)
+        recordBuildError = nil
         do {
             try await CloudKitAccount.requireAvailable(container, log: log)
             pathsByKind = paths
@@ -156,21 +182,22 @@ actor CloudBackupService {
             var pending: [CKSyncEngine.PendingRecordZoneChange] = []
             var liveRecordNames: Set<String> = []
 
-            for (kind, vaultPaths) in paths {
+            for (_, vaultPaths) in paths {
                 let entries = try await VaultArchiveEnumerator.shared
-                    .entries(for: vaultPaths, computeDigests: true)
+                    .entries(for: vaultPaths, computeDigests: false)
                     .filter { CloudBackupSchema.isBackedUp($0.role) }
 
                 for entry in entries {
                     let recordName = CloudBackupSchema.objectRecordName(for: entry)
                     liveRecordNames.insert(recordName)
-                    // Re-upload only when the ciphertext actually changed.
-                    if entryIndex[recordName]?.sha256 != entry.sha256 {
-                        entryIndex[recordName] = entry
-                        pending.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
+                    if let previous = entryIndex[recordName],
+                       previous.byteSize == entry.byteSize,
+                       previous.sha256 != nil {
+                        continue
                     }
+                    entryIndex[recordName] = entry
+                    pending.append(.saveRecord(CloudBackupSchema.objectRecordID(for: entry)))
                 }
-                pending.append(.saveRecord(CloudBackupSchema.metaRecordID(for: kind)))
             }
 
             // Anything we previously uploaded that no longer exists locally was deleted.
@@ -181,6 +208,15 @@ actor CloudBackupService {
 
             await beginProgress(entries: Array(entryIndex.values))
             engine.state.add(pendingRecordZoneChanges: pending)
+            try await engine.sendChanges()
+            try throwIfRecordBuildFailed()
+
+            try restageMetaManifests()
+            engine.state.add(
+                pendingRecordZoneChanges: paths.keys.map {
+                    .saveRecord(CloudBackupSchema.metaRecordID(for: $0))
+                }
+            )
             try await engine.sendChanges()
             await finishProgress(.finished)
         } catch is CancellationError {
@@ -214,20 +250,31 @@ actor CloudBackupService {
 
     private var stagedMeta: [VaultKind: (wrappedVMK: Data, manifestURL: URL, config: Data?)] = [:]
 
+    private func throwIfRecordBuildFailed() throws {
+        if let recordBuildError {
+            self.recordBuildError = nil
+            throw recordBuildError
+        }
+    }
+
+    private func restageMetaManifests() throws {
+        for (kind, staged) in stagedMeta {
+            let entries = entryIndex.values.filter { $0.vaultKind == kind }
+            let filtered = VaultArchiveManifest(entries: Array(entries))
+            try JSONEncoder().encode(filtered).write(to: staged.manifestURL, options: [.atomic])
+        }
+    }
+
     private func stageMeta(
         kind: VaultKind,
         recoveryWrappedVMK: Data,
         vmk: SymmetricKey,
         crypto: CryptoEngine
-    ) async throws -> [VaultArchiveEntry] {
-        guard let vaultPaths = pathsByKind[kind] else { return [] }
+    ) async throws {
+        guard let vaultPaths = pathsByKind[kind] else { return }
 
-        let manifest = try await VaultArchiveEnumerator.shared.manifest(
-            for: [vaultPaths],
-            computeDigests: true
-        )
         let filtered = VaultArchiveManifest(
-            entries: manifest.entries.filter { CloudBackupSchema.isBackedUp($0.role) }
+            entries: entryIndex.values.filter { $0.vaultKind == kind }
         )
 
         let staging = try CloudBackupStaging.directory(for: kind)
@@ -250,7 +297,6 @@ actor CloudBackupService {
         }
 
         stagedMeta[kind] = (recoveryWrappedVMK, manifestURL, encryptedConfig)
-        return filtered.entries
     }
 
     // MARK: - Record construction
@@ -303,12 +349,23 @@ actor CloudBackupService {
             return nil
         }
 
-        let record = CKRecord(recordType: CloudBackupSchema.RecordType.object, recordID: recordID)
-        record[CloudBackupSchema.ObjectField.role] = entry.role.rawValue as CKRecordValue
-        record[CloudBackupSchema.ObjectField.byteSize] = entry.byteSize as CKRecordValue
-        record[CloudBackupSchema.ObjectField.ciphertextSHA256] = (entry.sha256 ?? "") as CKRecordValue
+        var hashed = entry
+        if hashed.sha256 == nil {
+            do {
+                hashed = hashed.withSHA256(try CiphertextDigest.hex(ofFileAt: fileURL))
+                entryIndex[recordID.recordName] = hashed
+            } catch {
+                recordBuildError = error
+                return nil
+            }
+        }
 
-        let partCount = CloudBackupSchema.partCount(forByteSize: entry.byteSize)
+        let record = CKRecord(recordType: CloudBackupSchema.RecordType.object, recordID: recordID)
+        record[CloudBackupSchema.ObjectField.role] = hashed.role.rawValue as CKRecordValue
+        record[CloudBackupSchema.ObjectField.byteSize] = hashed.byteSize as CKRecordValue
+        record[CloudBackupSchema.ObjectField.ciphertextSHA256] = (hashed.sha256 ?? "") as CKRecordValue
+
+        let partCount = CloudBackupSchema.partCount(forByteSize: hashed.byteSize)
         record[CloudBackupSchema.ObjectField.partCount] = partCount as CKRecordValue
 
         if partCount == 1 {
