@@ -99,7 +99,7 @@ struct VaultHomeView: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .callout) private var vaultTabHeight = 36
+    @ScaledMetric(relativeTo: .callout) private var vaultTabHeight = 44
     @ScaledMetric(relativeTo: .title3) private var chromeButtonSize = 52
     private let store: VaultStore
     @State private var model: VaultViewModel
@@ -1475,6 +1475,7 @@ struct VaultHomeView: View {
             }
         }
         .pickerStyle(.segmented)
+        .controlSize(.large)
         .frame(minHeight: vaultTabHeight)
         .padding(.horizontal, 16)
         .padding(.top, 10)
