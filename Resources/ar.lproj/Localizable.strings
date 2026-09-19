@@ -66,6 +66,7 @@
 "Close slideshow" = "إغلاق العرض";
 "Closes the Memory guide and shows the calculator." = "يغلق دليل الذاكرة ويُظهر الآلة الحاسبة.";
 "Closes the tour and opens Vault." = "يغلق الجولة ويفتح الخزنة.";
+"Code strength" = "قوة الرمز";
 "Code" = "الرمز";
 "Code updated." = "تم تحديث الرمز.";
 "Color model" = "نموذج اللون";
@@ -227,6 +228,7 @@ This action cannot be undone." = "محو %@ يحذف نهائيًا كل صور�
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "يقفل الخزنة ويعود إلى الآلة الحاسبة. استخدم هذا بديلًا ميسَّرًا لمحفّزات الذعر بالحساسات.";
 "Long-press an item and choose Favourite to find it here." = "اضغط مطولًا على عنصر واختر المفضلة للعثور عليه هنا.";
 "Long-press an item and choose Favourite." = "اضغط مطولًا على عنصر واختر المفضلة.";
+"Longer codes with letters are harder to guess." = "يصعب تخمين الرموز الأطول التي تحتوي على حروف.";
 "Make" = "الشركة";
 "Make one sharp, forceful flick of the device." = "انفض الجهاز نفضة واحدة حادة وقوية.";
 "Manual" = "يدوي";

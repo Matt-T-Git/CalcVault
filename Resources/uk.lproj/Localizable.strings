@@ -66,6 +66,7 @@
 "Close slideshow" = "Закрити слайд-шоу";
 "Closes the Memory guide and shows the calculator." = "Закриває гід Пам’яті й показує калькулятор.";
 "Closes the tour and opens Vault." = "Закриває тур і відкриває Сховище.";
+"Code strength" = "Надійність коду";
 "Code" = "Код";
 "Code updated." = "Код оновлено.";
 "Color model" = "Колірна модель";
@@ -227,6 +228,7 @@ This action cannot be undone." = "Стирання «%@» остаточно в�
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Блокує сховище й повертає до калькулятора. Доступна альтернатива сенсорним тригерам паніки.";
 "Long-press an item and choose Favourite to find it here." = "Утримуйте елемент і виберіть «Обране», щоб знайти його тут.";
 "Long-press an item and choose Favourite." = "Утримуйте елемент і виберіть «Обране».";
+"Longer codes with letters are harder to guess." = "Довші коди з літерами важче вгадати.";
 "Make" = "Виробник";
 "Make one sharp, forceful flick of the device." = "Зробіть один різкий сильний рух пристроєм.";
 "Manual" = "Вручну";

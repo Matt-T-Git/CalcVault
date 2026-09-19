@@ -28,6 +28,21 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case textPreviewTooLarge
     case invalidMetadata(String)
 
+    // Backup and transfer
+    case invalidRecoveryKey
+    case recoveryKeyMismatch
+    case backupNotConfigured
+    case iCloudAccountUnavailable
+    case iCloudQuotaExceeded
+    case archiveIncomplete
+    case destinationVaultNotEmpty
+    case insufficientStorage
+    case incompatibleTransferVersion
+    case transferCancelled
+    case peerDisconnected
+    case pairingFailed(String)
+    case transferFailed(String)
+
     var errorDescription: String? {
         switch self {
         case .keyDerivationFailed:
@@ -81,6 +96,32 @@ enum SecurityError: Error, LocalizedError, Sendable {
         case .textPreviewTooLarge:
             String(localized: "This text file is too large to preview safely. You can still share or export it.")
         case .invalidMetadata(let reason):
+            reason
+        case .invalidRecoveryKey:
+            String(localized: "That recovery key isn’t right. Check it and try again.")
+        case .recoveryKeyMismatch:
+            String(localized: "That doesn’t match the recovery key you were shown.")
+        case .backupNotConfigured:
+            String(localized: "Turn on iCloud backup first.")
+        case .iCloudAccountUnavailable:
+            String(localized: "Sign in to iCloud in Settings to use backup.")
+        case .iCloudQuotaExceeded:
+            String(localized: "Your iCloud storage is full. Free up space, then try again.")
+        case .archiveIncomplete:
+            String(localized: "Some files didn’t arrive correctly, so nothing was changed.")
+        case .destinationVaultNotEmpty:
+            String(localized: "This iPhone already has calculator memory. Erase it before transferring.")
+        case .insufficientStorage:
+            String(localized: "There isn’t enough space on this iPhone for the transfer.")
+        case .incompatibleTransferVersion:
+            String(localized: "These iPhones are running different versions. Update both, then try again.")
+        case .transferCancelled:
+            String(localized: "Transfer cancelled.")
+        case .peerDisconnected:
+            String(localized: "Lost the connection to your other iPhone.")
+        case .pairingFailed(let reason):
+            reason
+        case .transferFailed(let reason):
             reason
         }
     }

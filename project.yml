@@ -16,7 +16,7 @@ options:
     - ar
 settings:
   base:
-    SWIFT_VERSION: "5.0"
+    SWIFT_VERSION: "6.0"
     TARGETED_DEVICE_FAMILY: "1,2"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     CURRENT_PROJECT_VERSION: 1
@@ -33,6 +33,7 @@ settings:
     INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Save items from calculator memory"
     INFOPLIST_KEY_NSCameraUsageDescription: "Take photos and videos directly into calculator memory"
     INFOPLIST_KEY_NSMicrophoneUsageDescription: "Record audio with videos saved to calculator memory"
+    INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Find your other iPhone to move calculator memory across"
     CODE_SIGN_STYLE: Automatic
     ENABLE_PREVIEWS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: NO
@@ -53,14 +54,28 @@ targets:
           UIColorName: LaunchBackground
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIBackgroundModes:
+          - remote-notification
+        # Bonjour service for the QR/TLS-PSK transfer fallback. Must match the
+        # Wi-Fi Aware service name below so both transports advertise identically.
+        NSBonjourServices:
+          - _calcvault._tcp
+        WiFiAwareServices:
+          _calcvault._tcp:
+            Publishable: {}
+            Subscribable: {}
     sources:
       - path: App
+      - path: Backup
       - path: Decoy
+      - path: Transfer
       - path: Vault
       - path: Security
       - path: Photos
       - path: Design
       - path: Resources
+    entitlements:
+      path: Calc.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.filesafe.calc
@@ -69,6 +84,10 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SUPPORTS_XR_DESIGNED_FOR_IPAD: NO
+        # The app target runs Swift 6 language mode. This override was previously
+        # only in the .pbxproj, so regenerating silently downgraded it to 5.0.
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
   CalcTests:
     type: bundle.unit-test
     platform: iOS

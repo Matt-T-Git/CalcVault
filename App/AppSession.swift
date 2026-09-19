@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import CryptoKit
 
 @MainActor
 @Observable
@@ -23,6 +24,8 @@ final class AppSession {
     var scientificModeEnabled = false
     var decoyModeEnabled = false
     var decoyConfigured = false
+    var iCloudBackupEnabled = false
+    let backupStatus = CloudBackupStatus()
     var hasCompletedVaultIntro = false
     var isShowingVaultIntro = false
     var hasCompletedCalculatorCoach = false
@@ -86,6 +89,144 @@ final class AppSession {
         decoyConfigured = VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup
         hasCompletedVaultIntro = primaryConfig.hasCompletedVaultIntro
         hasCompletedCalculatorCoach = primaryConfig.hasCompletedCalculatorCoach
+        iCloudBackupEnabled = primaryConfig.iCloudBackupEnabled
+    }
+
+    // MARK: - Encrypted iCloud backup
+
+    /// Turns on backup for the real vault, and the decoy too when one exists.
+    ///
+    /// The decoy's master key lives behind its own code, so the caller has to
+    /// collect that code once. Without it the decoy simply is not backed up
+    /// rather than being uploaded under weaker protection.
+    func enableCloudBackup(recoveryKey: RecoveryKey, decoyCode: String?) async throws {
+        guard isUnlocked, activeVaultKind == .primary else {
+            throw SecurityError.sessionLocked
+        }
+        isBusy = true
+        defer { isBusy = false }
+
+        var keys: [VaultKind: SymmetricKey] = [:]
+        var paths: [VaultKind: VaultPaths] = [:]
+
+        keys[.primary] = try await primarySession.currentVMK()
+        paths[.primary] = VaultPaths(kind: .primary)
+
+        if let decoyCode, decoyConfigured {
+            keys[.decoy] = try await decoySession.vaultMasterKey(forPassword: decoyCode)
+            paths[.decoy] = VaultPaths(kind: .decoy)
+        }
+
+        await CloudBackupService.shared.attach(status: backupStatus)
+        try await CloudBackupService.shared.enableBackup(
+            recoveryKey: recoveryKey,
+            vaultMasterKeys: keys,
+            paths: paths
+        )
+
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        config.iCloudBackupEnabled = true
+        try config.save(to: VaultPaths(kind: .primary))
+        refreshConfig()
+    }
+
+    func backUpNow() async throws {
+        guard isUnlocked, activeVaultKind == .primary, iCloudBackupEnabled else {
+            throw SecurityError.backupNotConfigured
+        }
+        isBusy = true
+        defer { isBusy = false }
+
+        var paths: [VaultKind: VaultPaths] = [.primary: VaultPaths(kind: .primary)]
+        if decoyConfigured { paths[.decoy] = VaultPaths(kind: .decoy) }
+
+        await CloudBackupService.shared.attach(status: backupStatus)
+        try await CloudBackupService.shared.backUpNow(paths: paths)
+    }
+
+    /// Looks for an existing backup before the user commits to anything.
+    func findCloudBackup() async throws -> CloudRestoreService.Summary? {
+        try await CloudRestoreService.shared.findBackup()
+    }
+
+    /// Rebuilds this device's vaults from iCloud.
+    ///
+    /// The recovery key opens the master key; the code the user had on their
+    /// old iPhone is irrelevant, because its wrapped copy was never uploaded.
+    /// A brand new `wrap.dat` is written from whatever code they choose here.
+    func restoreFromCloudBackup(
+        recoveryKey: RecoveryKey,
+        newPassword: String,
+        newDecoyPassword: String?
+    ) async throws {
+        guard !isSetup else { throw SecurityError.destinationVaultNotEmpty }
+        isBusy = true
+        defer { isBusy = false }
+
+        await CloudRestoreService.shared.attach(status: backupStatus)
+        let backup = try await CloudRestoreService.shared.unlock(recoveryKey: recoveryKey)
+
+        guard let primaryKey = backup.vaultMasterKeys[.primary] else {
+            throw SecurityError.archiveIncomplete
+        }
+
+        var paths: [VaultKind: VaultPaths] = [.primary: VaultPaths(kind: .primary)]
+        if backup.vaultMasterKeys[.decoy] != nil {
+            paths[.decoy] = VaultPaths(kind: .decoy)
+        }
+        try await CloudRestoreService.shared.download(backup, into: paths)
+
+        try await primarySession.adoptRestoredVaultMasterKey(
+            primaryKey,
+            newPassword: newPassword
+        )
+
+        if let decoyKey = backup.vaultMasterKeys[.decoy], let newDecoyPassword {
+            guard newDecoyPassword != newPassword else {
+                throw SecurityError.decoyPasswordMatchesPrimary
+            }
+            try await decoySession.adoptRestoredVaultMasterKey(
+                decoyKey,
+                newPassword: newDecoyPassword
+            )
+            await decoySession.lock()
+        }
+
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        if let subset = await CloudRestoreService.shared.restoredConfigSubset(backup) {
+            subset.apply(to: &config)
+        }
+        // Only claim a decoy exists if one was actually rebuilt here.
+        config.decoyModeEnabled = backup.vaultMasterKeys[.decoy] != nil && newDecoyPassword != nil
+        config.iCloudBackupEnabled = true
+        config.isSetup = true
+        try config.save(to: VaultPaths(kind: .primary))
+
+        refreshConfig()
+        isUnlocked = true
+        activeVaultKind = .primary
+        route = .vault
+        Haptics.success()
+    }
+
+    /// True when the backup being restored also contains a decoy vault, so
+    /// the flow knows to ask for a second code.
+    func cloudBackupContainsDecoy(recoveryKey: RecoveryKey) async throws -> Bool {
+        let backup = try await CloudRestoreService.shared.unlock(recoveryKey: recoveryKey)
+        return backup.vaultMasterKeys[.decoy] != nil
+    }
+
+    func disableCloudBackup() async throws {
+        isBusy = true
+        defer { isBusy = false }
+        try await CloudBackupService.shared.disableBackup()
+        CloudBackupStateStore.clear()
+        CloudBackupStaging.removeAll()
+
+        var config = VaultConfig.load(from: VaultPaths(kind: .primary))
+        config.iCloudBackupEnabled = false
+        try config.save(to: VaultPaths(kind: .primary))
+        refreshConfig()
     }
 
     private var shouldSkipGuidance: Bool {

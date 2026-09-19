@@ -18,6 +18,9 @@ struct VaultConfig: Codable, Sendable {
     var scientificModeEnabled: Bool
     /// Stored in the primary configuration and controls whether the decoy credential is accepted.
     var decoyModeEnabled: Bool
+    /// Whether encrypted backup to the user's iCloud account is switched on.
+    /// The recovery key that protects it is never stored here, or anywhere.
+    var iCloudBackupEnabled: Bool
     /// Set after the first post-unlock Vault tour (or Skip). Not a secret.
     var hasCompletedVaultIntro: Bool
     /// Set after the first-install Memory coach on the calculator (or Skip). Not a secret.
@@ -39,6 +42,7 @@ struct VaultConfig: Codable, Sendable {
         panicDestination: PanicDestination = .calculator,
         scientificModeEnabled: Bool = false,
         decoyModeEnabled: Bool = false,
+        iCloudBackupEnabled: Bool = false,
         hasCompletedVaultIntro: Bool = false,
         hasCompletedCalculatorCoach: Bool = false,
         isSetup: Bool,
@@ -57,6 +61,7 @@ struct VaultConfig: Codable, Sendable {
         self.panicDestination = panicDestination
         self.scientificModeEnabled = scientificModeEnabled
         self.decoyModeEnabled = decoyModeEnabled
+        self.iCloudBackupEnabled = iCloudBackupEnabled
         self.hasCompletedVaultIntro = hasCompletedVaultIntro
         self.hasCompletedCalculatorCoach = hasCompletedCalculatorCoach
         self.isSetup = isSetup
@@ -77,6 +82,7 @@ struct VaultConfig: Codable, Sendable {
         panicDestination: .calculator,
         scientificModeEnabled: false,
         decoyModeEnabled: false,
+        iCloudBackupEnabled: false,
         hasCompletedVaultIntro: false,
         hasCompletedCalculatorCoach: false,
         isSetup: false,
@@ -108,6 +114,7 @@ struct VaultConfig: Codable, Sendable {
         case panicDestination
         case scientificModeEnabled
         case decoyModeEnabled
+        case iCloudBackupEnabled
         case hasCompletedVaultIntro
         case hasCompletedCalculatorCoach
         case isSetup
@@ -139,6 +146,7 @@ struct VaultConfig: Codable, Sendable {
             ?? .calculator
         scientificModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .scientificModeEnabled) ?? false
         decoyModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .decoyModeEnabled) ?? false
+        iCloudBackupEnabled = try values.decodeIfPresent(Bool.self, forKey: .iCloudBackupEnabled) ?? false
         hasCompletedVaultIntro = try values.decodeIfPresent(Bool.self, forKey: .hasCompletedVaultIntro) ?? false
         hasCompletedCalculatorCoach = try values.decodeIfPresent(Bool.self, forKey: .hasCompletedCalculatorCoach) ?? false
         isSetup = try values.decode(Bool.self, forKey: .isSetup)

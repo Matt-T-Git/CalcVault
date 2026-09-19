@@ -66,6 +66,7 @@
 "Close slideshow" = "Fechar apresentação";
 "Closes the Memory guide and shows the calculator." = "Fecha o guia da Memória e mostra a calculadora.";
 "Closes the tour and opens Vault." = "Fecha a visita guiada e abre o Cofre.";
+"Code strength" = "Força do código";
 "Code" = "Código";
 "Code updated." = "Código actualizado.";
 "Color model" = "Modelo de cor";
@@ -227,6 +228,7 @@ Esta ação não pode ser anulada.";
 "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers." = "Bloqueia o cofre e volta à calculadora. Usa isto como alternativa acessível aos gatilhos de pânico por sensores.";
 "Long-press an item and choose Favourite to find it here." = "Toca e mantém premido um item e escolhe Favorito para o encontrares aqui.";
 "Long-press an item and choose Favourite." = "Toca e mantém premido um item e escolhe Favorito.";
+"Longer codes with letters are harder to guess." = "Códigos mais longos com letras são mais difíceis de adivinhar.";
 "Make" = "Fabricante";
 "Make one sharp, forceful flick of the device." = "Dá um esticão seco e firme no dispositivo.";
 "Manual" = "Manual";
