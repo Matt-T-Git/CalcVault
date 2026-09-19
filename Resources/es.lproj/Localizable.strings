@@ -24,7 +24,7 @@
 "App Color" = "Color de la app";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Color de la app cambia botones, matices y resaltes. Los fondos no cambian.";
 "App Icon" = "Icono de la app";
-"App Icon is the Home Screen icon. Orange is the default." = "El icono de la app es el de la pantalla de inicio. Naranja es el valor por defecto.";
+"App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version." = "El icono de la app es el de la pantalla de inicio. Naranja es el valor por defecto. La pantalla de inicio también puede mostrar una versión oscura o tintada.";
 "Appearance" = "Apariencia";
 "Artist" = "Artista";
 "At least 8 characters." = "Al menos 8 caracteres.";

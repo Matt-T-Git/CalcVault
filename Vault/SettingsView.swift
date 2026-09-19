@@ -257,7 +257,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Dark is the default. System follows the iPhone or iPad appearance.")
                     Text("App Color changes buttons, tints, and highlights. Backgrounds stay the same.")
-                    Text("App Icon is the Home Screen icon. Orange is the default.")
+                    Text("App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version.")
                 }
                 .listRowBackground(theme.vaultCard)
 

@@ -286,14 +286,14 @@ def settings() -> None:
         ar="لون التطبيق يغيّر الأزرار والصبغات والإبراز. الخلفيات تبقى كما هي.",
     )
     add(
-        "App Icon is the Home Screen icon. Orange is the default.",
-        "App Icon footer.",
-        es="El icono de la app es el de la pantalla de inicio. Naranja es el valor por defecto.",
-        fr="L’icône de l’app est celle de l’écran d’accueil. Orange est le réglage par défaut.",
-        de="Das App-Symbol ist das auf dem Home-Bildschirm. Orange ist die Standardeinstellung.",
-        pt="O ícone do app é o da Tela de Início. Laranja é o padrão.",
-        nl="Het app-icoon is het icoon op het beginscherm. Oranje is de standaard.",
-        ar="أيقونة التطبيق هي أيقونة الشاشة الرئيسية. البرتقالي هو الافتراضي.",
+        "App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version.",
+        "App Icon footer. Mentions system Light, Dark, and Tinted Home Screen icons.",
+        es="El icono de la app es el de la pantalla de inicio. Naranja es el valor por defecto. La pantalla de inicio también puede mostrar una versión oscura o tintada.",
+        fr="L’icône de l’app est celle de l’écran d’accueil. Orange est le réglage par défaut. L’écran d’accueil peut aussi afficher une version sombre ou teintée.",
+        de="Das App-Symbol ist das auf dem Home-Bildschirm. Orange ist die Standardeinstellung. Der Home-Bildschirm kann auch eine dunkle oder getönte Version zeigen.",
+        pt="O ícone do app é o da Tela de Início. Laranja é o padrão. A Tela de Início também pode mostrar uma versão escura ou com tom.",
+        nl="Het app-icoon is het icoon op het beginscherm. Oranje is de standaard. Het beginscherm kan ook een donkere of getinte versie tonen.",
+        ar="أيقونة التطبيق هي أيقونة الشاشة الرئيسية. البرتقالي هو الافتراضي. يمكن للشاشة الرئيسية أيضًا عرض نسخة داكنة أو ملونة.",
     )
     add(
         "%@ icon",

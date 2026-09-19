@@ -24,7 +24,7 @@
 "App Color" = "Appkleur";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Appkleur verandert knoppen, tinten en accenten. Achtergronden blijven hetzelfde.";
 "App Icon" = "App-icoon";
-"App Icon is the Home Screen icon. Orange is the default." = "Het app-icoon is het icoon op het beginscherm. Oranje is de standaard.";
+"App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version." = "Het app-icoon is het icoon op het beginscherm. Oranje is de standaard. Het beginscherm kan ook een donkere of getinte versie tonen.";
 "Appearance" = "Weergave";
 "Artist" = "Artiest";
 "At least 8 characters." = "Minimaal 8 tekens.";

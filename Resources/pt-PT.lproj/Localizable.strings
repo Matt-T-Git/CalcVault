@@ -23,7 +23,7 @@
 "App Color" = "Cor da aplicação";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "A cor da aplicação altera botões, tons e realces. Os fundos mantêm-se iguais.";
 "App Icon" = "Ícone da aplicação";
-"App Icon is the Home Screen icon. Orange is the default." = "O ícone da aplicação é o do ecrã principal. Laranja é o predefinido.";
+"App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version." = "O ícone da aplicação é o do ecrã principal. Laranja é o predefinido. O ecrã principal também pode mostrar uma versão escura ou com tom.";
 "%@ icon" = "Ícone %@";
 "Couldn’t change the Home Screen icon. Try again." = "Não foi possível alterar o ícone do ecrã principal. Tente novamente.";
 "Appearance" = "Aspeto";

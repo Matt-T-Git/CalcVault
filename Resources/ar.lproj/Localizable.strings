@@ -24,7 +24,7 @@
 "App Color" = "لون التطبيق";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "لون التطبيق يغيّر الأزرار والصبغات والإبراز. الخلفيات تبقى كما هي.";
 "App Icon" = "أيقونة التطبيق";
-"App Icon is the Home Screen icon. Orange is the default." = "أيقونة التطبيق هي أيقونة الشاشة الرئيسية. البرتقالي هو الافتراضي.";
+"App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version." = "أيقونة التطبيق هي أيقونة الشاشة الرئيسية. البرتقالي هو الافتراضي. يمكن للشاشة الرئيسية أيضًا عرض نسخة داكنة أو ملونة.";
 "Appearance" = "المظهر";
 "Artist" = "الفنان";
 "At least 8 characters." = "٨ أحرف على الأقل.";

@@ -23,7 +23,7 @@
 "App Color" = "Appfärg";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Appfärg ändrar knappar, nyanser och markeringar. Bakgrunderna är desamma.";
 "App Icon" = "Appikon";
-"App Icon is the Home Screen icon. Orange is the default." = "Appikonen är ikonen på hemskärmen. Orange är standard.";
+"App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version." = "Appikonen är ikonen på hemskärmen. Orange är standard. Hemskärmen kan också visa en mörk eller tonad version.";
 "%@ icon" = "%@-ikon";
 "Couldn’t change the Home Screen icon. Try again." = "Det gick inte att ändra hemskärmens ikon. Försök igen.";
 "Appearance" = "Utseende";

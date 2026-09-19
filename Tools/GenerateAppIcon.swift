@@ -2,6 +2,7 @@
 // Run from the repo root:  swift Tools/GenerateAppIcon.swift
 //
 // Writes the default orange AppIcon plus one alternate icon per App Color.
+// Each set includes Light, Dark, and Tinted Home Screen variants.
 // Kept in the repo so the icon can be adjusted by editing values rather than an image editor.
 // Not part of the app target.
 
@@ -12,9 +13,12 @@ import UniformTypeIdentifiers
 
 let canvas: CGFloat = 1024
 let bodyDark = CGColor(red: 0.09, green: 0.10, blue: 0.12, alpha: 1)
+let bodyOnDark = CGColor(red: 0.20, green: 0.21, blue: 0.24, alpha: 1)
 let displayDark = CGColor(red: 0.04, green: 0.045, blue: 0.055, alpha: 1)
 let keyGray = CGColor(red: 0.24, green: 0.26, blue: 0.30, alpha: 1)
+let keyGrayOnDark = CGColor(red: 0.34, green: 0.36, blue: 0.40, alpha: 1)
 let white = CGColor(red: 1, green: 1, blue: 1, alpha: 1)
+let black = CGColor(red: 0, green: 0, blue: 0, alpha: 1)
 
 struct IconAccent {
     let name: String
@@ -28,8 +32,31 @@ struct IconAccent {
         CGColor(red: red, green: green, blue: blue, alpha: 1)
     }
 
+    var grayscale: CGColor {
+        let luma = 0.299 * red + 0.587 * green + 0.114 * blue
+        return CGColor(red: luma, green: luma, blue: luma, alpha: 1)
+    }
+
     var assetName: String {
         isDefault ? "AppIcon" : "AppIcon\(name)"
+    }
+}
+
+enum IconStyle: CaseIterable {
+    case light
+    case dark
+    case tinted
+
+    var filename: String {
+        switch self {
+        case .light: "CalcIcon.png"
+        case .dark: "CalcIcon-dark.png"
+        case .tinted: "CalcIcon-tinted.png"
+        }
+    }
+
+    var usesAlpha: Bool {
+        self == .dark
     }
 }
 
@@ -48,7 +75,12 @@ enum Glyph {
     case plus, minus, multiply, divide
 }
 
-func renderIcon(accent: IconAccent) -> CGImage {
+func gray(_ value: CGFloat) -> CGColor {
+    CGColor(red: value, green: value, blue: value, alpha: 1)
+}
+
+func renderIcon(accent: IconAccent, style: IconStyle) -> CGImage {
+    let alphaInfo: CGImageAlphaInfo = style.usesAlpha ? .premultipliedLast : .noneSkipLast
     guard let context = CGContext(
         data: nil,
         width: Int(canvas),
@@ -56,7 +88,7 @@ func renderIcon(accent: IconAccent) -> CGImage {
         bitsPerComponent: 8,
         bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB)!,
-        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        bitmapInfo: alphaInfo.rawValue
     ) else {
         fatalError("Could not create bitmap context")
     }
@@ -65,6 +97,7 @@ func renderIcon(accent: IconAccent) -> CGImage {
     context.scaleBy(x: 1, y: -1)
     context.interpolationQuality = .high
     context.setAllowsAntialiasing(true)
+    context.clear(CGRect(x: 0, y: 0, width: canvas, height: canvas))
 
     func fillRoundedRect(_ rect: CGRect, radius: CGFloat, color: CGColor) {
         let path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
@@ -92,18 +125,51 @@ func renderIcon(accent: IconAccent) -> CGImage {
         ))
     }
 
-    context.setFillColor(accent.color)
-    context.fill(CGRect(x: 0, y: 0, width: canvas, height: canvas))
+    let bodyColor: CGColor
+    let displayColor: CGColor
+    let keyColor: CGColor
+    let accentKey: CGColor
+    let glyphOnAccent: CGColor
+    let glyphOnKey: CGColor
+
+    switch style {
+    case .light:
+        context.setFillColor(accent.color)
+        context.fill(CGRect(x: 0, y: 0, width: canvas, height: canvas))
+        bodyColor = bodyDark
+        displayColor = displayDark
+        keyColor = keyGray
+        accentKey = accent.color
+        glyphOnAccent = accent.darkGlyph ? bodyDark : white
+        glyphOnKey = white
+    case .dark:
+        // Leave the canvas clear so the system Home Screen fill shows through.
+        bodyColor = bodyOnDark
+        displayColor = displayDark
+        keyColor = keyGrayOnDark
+        accentKey = accent.color
+        glyphOnAccent = accent.darkGlyph ? bodyDark : white
+        glyphOnKey = white
+    case .tinted:
+        context.setFillColor(black)
+        context.fill(CGRect(x: 0, y: 0, width: canvas, height: canvas))
+        bodyColor = gray(0.28)
+        displayColor = gray(0.10)
+        keyColor = gray(0.42)
+        accentKey = accent.grayscale
+        glyphOnAccent = accent.darkGlyph ? black : white
+        glyphOnKey = white
+    }
 
     let body = CGRect(x: 148, y: 128, width: 728, height: 768)
-    fillRoundedRect(body, radius: 132, color: bodyDark)
+    fillRoundedRect(body, radius: 132, color: bodyColor)
 
     let contentInset: CGFloat = 60
     let contentX = body.minX + contentInset
     let contentWidth = body.width - contentInset * 2
 
     let display = CGRect(x: contentX, y: body.minY + 56, width: contentWidth, height: 120)
-    fillRoundedRect(display, radius: 40, color: displayDark)
+    fillRoundedRect(display, radius: 40, color: displayColor)
 
     let keyGap: CGFloat = 40
     let keysTop = display.maxY + 44
@@ -113,7 +179,6 @@ func renderIcon(accent: IconAccent) -> CGImage {
     let keyRadius: CGFloat = 58
     let glyphWidth: CGFloat = 26
     let arm: CGFloat = 50
-    let glyphOnAccent = accent.darkGlyph ? bodyDark : white
 
     let layout: [(glyph: Glyph, column: Int, row: Int, isAccent: Bool)] = [
         (.plus, 0, 0, false),
@@ -129,10 +194,10 @@ func renderIcon(accent: IconAccent) -> CGImage {
             width: keyWidth,
             height: keyHeight
         )
-        fillRoundedRect(rect, radius: keyRadius, color: key.isAccent ? accent.color : keyGray)
+        fillRoundedRect(rect, radius: keyRadius, color: key.isAccent ? accentKey : keyColor)
 
         let center = CGPoint(x: rect.midX, y: rect.midY)
-        let glyphColor = key.isAccent ? glyphOnAccent : white
+        let glyphColor = key.isAccent ? glyphOnAccent : glyphOnKey
 
         switch key.glyph {
         case .plus:
@@ -152,7 +217,7 @@ func renderIcon(accent: IconAccent) -> CGImage {
     }
 
     guard let image = context.makeImage() else {
-        fatalError("Could not render \(accent.assetName)")
+        fatalError("Could not render \(accent.assetName) \(style.filename)")
     }
     return image
 }
@@ -182,6 +247,30 @@ func writeContentsJSON(in directory: URL) {
           "idiom" : "universal",
           "platform" : "ios",
           "size" : "1024x1024"
+        },
+        {
+          "appearances" : [
+            {
+              "appearance" : "luminosity",
+              "value" : "dark"
+            }
+          ],
+          "filename" : "CalcIcon-dark.png",
+          "idiom" : "universal",
+          "platform" : "ios",
+          "size" : "1024x1024"
+        },
+        {
+          "appearances" : [
+            {
+              "appearance" : "luminosity",
+              "value" : "tinted"
+            }
+          ],
+          "filename" : "CalcIcon-tinted.png",
+          "idiom" : "universal",
+          "platform" : "ios",
+          "size" : "1024x1024"
         }
       ],
       "info" : {
@@ -197,7 +286,9 @@ func writeContentsJSON(in directory: URL) {
 let catalog = URL(fileURLWithPath: "Resources/Assets.xcassets")
 for accent in accents {
     let set = catalog.appendingPathComponent("\(accent.assetName).appiconset")
-    writePNG(renderIcon(accent: accent), to: set.appendingPathComponent("CalcIcon.png"))
+    for style in IconStyle.allCases {
+        writePNG(renderIcon(accent: accent, style: style), to: set.appendingPathComponent(style.filename))
+    }
     writeContentsJSON(in: set)
     print("Wrote \(set.path)")
 }

@@ -23,7 +23,7 @@
 "App Color" = "Колір програми";
 "App Color changes buttons, tints, and highlights. Backgrounds stay the same." = "Колір програми змінює кнопки, відтінки й підсвічування. Тло не змінюється.";
 "App Icon" = "Іконка програми";
-"App Icon is the Home Screen icon. Orange is the default." = "Іконка програми — це іконка на Початковому екрані. Помаранчевий є типовим.";
+"App Icon is the Home Screen icon. Orange is the default. The Home Screen can also show a dark or tinted version." = "Іконка програми — це іконка на Початковому екрані. Помаранчевий є типовим. Початковий екран також може показати темну або тоновану версію.";
 "%@ icon" = "Іконка %@";
 "Couldn’t change the Home Screen icon. Try again." = "Не вдалося змінити іконку Початкового екрана. Спробуйте ще раз.";
 "Appearance" = "Вигляд";
