@@ -35,6 +35,7 @@ struct SplashView: View {
                     .offset(y: titleIn ? 0 : 6)
             }
         }
+        .environment(\.dynamicTypeSize, .large)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Calculator")
         .accessibilityHint("Loading calculator.")
