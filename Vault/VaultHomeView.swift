@@ -101,6 +101,9 @@ struct VaultHomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .callout) private var vaultTabHeight = 44
     @ScaledMetric(relativeTo: .title3) private var chromeButtonSize = 52
+
+    private var chromeButtonLength: CGFloat { min(chromeButtonSize, 52) }
+    private var chipMinHeight: CGFloat { min(vaultTabHeight, 52) }
     private let store: VaultStore
     @State private var model: VaultViewModel
     @State private var selectedSection: Section = .all
@@ -365,6 +368,7 @@ struct VaultHomeView: View {
             }
         }
         .padding(.bottom, 10)
+        .dynamicTypeSize(.xSmall ... .xxxLarge)
     }
 
     /// When a root or one of its children is selected, expose that root for the subchip row.
@@ -401,7 +405,7 @@ struct VaultHomeView: View {
             }
             .foregroundStyle(selected ? theme.accentForeground : theme.primaryText)
             .padding(.horizontal, 14)
-            .frame(minHeight: vaultTabHeight)
+            .frame(minHeight: chipMinHeight)
             .background(
                 Capsule().fill(selected ? theme.vaultAccent : theme.vaultCard)
             )
@@ -415,6 +419,13 @@ struct VaultHomeView: View {
         .accessibilityLabel(title)
         .accessibilityValue(selected ? "Selected" : "Not selected")
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer {
+            if let systemImage {
+                Label(title, systemImage: systemImage)
+            } else {
+                Text(title)
+            }
+        }
         .modifier(OptionalAccessibilityIdentifier(identifier: identifier))
     }
 
@@ -1149,39 +1160,7 @@ struct VaultHomeView: View {
     }
 
     private var vaultChromeBar: some View {
-        HStack(spacing: 10) {
-            if isSelecting {
-                vaultLockButton(
-                    hint: "Locks the vault and returns to the calculator."
-                )
-                Button("Cancel", action: endSelection)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(theme.vaultAccent)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: chromeButtonSize)
-                    .background(Capsule().fill(theme.vaultCard))
-                Spacer(minLength: 8)
-                Button(allDisplayedSelected ? "Deselect All" : "Select All") {
-                    toggleSelectAll()
-                }
-                .font(.body.weight(.semibold))
-                .foregroundStyle(theme.vaultAccent)
-                .padding(.horizontal, 14)
-                .frame(minHeight: chromeButtonSize)
-                .background(Capsule().fill(theme.vaultCard))
-                .disabled(displayedItems.isEmpty)
-            } else {
-                vaultLockButton(
-                    hint: "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers."
-                )
-                vaultSettingsButton
-                Spacer(minLength: 8)
-                vaultSelectButton
-                vaultSlideshowButton
-                importMenu
-                    .disabled(bulkActionRunning || model.isLoading)
-            }
-        }
+        vaultChromeSingleRow
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 4)
@@ -1189,11 +1168,59 @@ struct VaultHomeView: View {
         .dynamicTypeSize(.xSmall ... .xxxLarge)
     }
 
+    private var vaultChromeSingleRow: some View {
+        HStack(spacing: 10) {
+            vaultChromeLeading
+            Spacer(minLength: 8)
+            vaultChromeTrailing
+        }
+    }
+
+    @ViewBuilder
+    private var vaultChromeLeading: some View {
+        if isSelecting {
+            vaultLockButton(
+                hint: "Locks the vault and returns to the calculator."
+            )
+            Button("Cancel", action: endSelection)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(theme.vaultAccent)
+                .padding(.horizontal, 14)
+                .frame(minHeight: chromeButtonLength)
+                .background(Capsule().fill(theme.vaultCard))
+        } else {
+            vaultLockButton(
+                hint: "Locks the vault and returns to the calculator. Use this as the accessible alternative to sensor panic triggers."
+            )
+            vaultSettingsButton
+        }
+    }
+
+    @ViewBuilder
+    private var vaultChromeTrailing: some View {
+        if isSelecting {
+            Button(allDisplayedSelected ? "Deselect All" : "Select All") {
+                toggleSelectAll()
+            }
+            .font(.body.weight(.semibold))
+            .foregroundStyle(theme.vaultAccent)
+            .padding(.horizontal, 14)
+            .frame(minHeight: chromeButtonLength)
+            .background(Capsule().fill(theme.vaultCard))
+            .disabled(displayedItems.isEmpty)
+        } else {
+            vaultSelectButton
+            vaultSlideshowButton
+            importMenu
+                .disabled(bulkActionRunning || model.isLoading)
+        }
+    }
+
     private func vaultChromeIcon(_ systemName: String, tint: Color) -> some View {
         Image(systemName: systemName)
             .font(.title3)
             .foregroundStyle(tint)
-            .frame(width: chromeButtonSize, height: chromeButtonSize)
+            .frame(width: chromeButtonLength, height: chromeButtonLength)
             .background(Circle().fill(theme.vaultCard))
     }
 
@@ -1468,18 +1495,34 @@ struct VaultHomeView: View {
     }
 
     private var mediaPicker: some View {
-        Picker("Media", selection: $selectedSection) {
-            ForEach(Section.allCases, id: \.self) { section in
-                Text(section.rawValue)
-                    .tag(section)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Section.allCases, id: \.self) { section in
+                            filterChip(section.rawValue, selected: selectedSection == section) {
+                                selectedSection = section
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            } else {
+                Picker("Media", selection: $selectedSection) {
+                    ForEach(Section.allCases, id: \.self) { section in
+                        Text(section.rawValue)
+                            .tag(section)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .controlSize(.large)
+                .frame(minHeight: chipMinHeight)
+                .padding(.horizontal, 16)
             }
         }
-        .pickerStyle(.segmented)
-        .controlSize(.large)
-        .frame(minHeight: vaultTabHeight)
-        .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 16)
+        .dynamicTypeSize(.xSmall ... .xxxLarge)
         .accessibilityIdentifier(CalcAccessibilityID.vaultMediaTabs)
         .vaultPopoverTip(
             VaultTipCoordinator.tabsTip,
@@ -1786,24 +1829,35 @@ struct VaultHomeView: View {
     }
 
     private var emptyState: some View {
+        ViewThatFits(in: .vertical) {
+            emptyStateStack
+            ScrollView {
+                emptyStateStack
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var emptyStateStack: some View {
         VStack(spacing: 14) {
-            Spacer()
             Image(systemName: emptyIcon)
-                .font(.largeTitle.weight(.light))
+                .font(dynamicTypeSize.isAccessibilitySize ? .title.weight(.light) : .largeTitle.weight(.light))
                 .foregroundStyle(theme.vaultAccent)
                 .accessibilityHidden(true)
             Text(emptyTitle)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(theme.primaryText)
+                .multilineTextAlignment(.center)
             Text(emptySubtitle)
                 .font(.body)
                 .foregroundStyle(theme.vaultSecondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-            Spacer()
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 16 : 40)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement(children: .combine)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity)
     }
 
     private var emptyIcon: String {

@@ -51,7 +51,7 @@ struct IPhoneCalculatorView: View {
                             .frame(height: scientificDisplayHeight(for: geo.size.height), alignment: .center)
                     } else {
                         display
-                            .frame(maxHeight: .infinity, alignment: .center)
+                            .frame(height: standardDisplayHeight(for: geo.size.height), alignment: .center)
                     }
 
                     if session.scientificModeEnabled {
@@ -86,7 +86,8 @@ struct IPhoneCalculatorView: View {
     @ScaledMetric(relativeTo: .title2) private var expressionFontSize = 22.0
 
     private var displayFontSize: CGFloat {
-        engine.display.count > 9 ? displayFontCompact : displayFontRegular
+        let raw = engine.display.count > 9 ? displayFontCompact : displayFontRegular
+        return min(raw, 96)
     }
 
     private static let keypadPadding: CGFloat = 12
@@ -104,7 +105,7 @@ struct IPhoneCalculatorView: View {
         let verticalSpacing: CGFloat = session.scientificModeEnabled ? 8 : 18
         let reservedDisplayHeight = session.scientificModeEnabled
             ? scientificDisplayHeight(for: size.height)
-            : 100
+            : standardDisplayHeight(for: size.height)
         let usableHeight = size.height
             - reservedDisplayHeight
             - (verticalSpacing * (rowCount - 1))
@@ -115,6 +116,10 @@ struct IPhoneCalculatorView: View {
 
     private func scientificDisplayHeight(for height: CGFloat) -> CGFloat {
         min(150, max(90, height * 0.16))
+    }
+
+    private func standardDisplayHeight(for height: CGFloat) -> CGFloat {
+        min(168, max(88, height * 0.22))
     }
 
     /// Rows breathe more than columns so the keypad covers the lower screen without
@@ -284,8 +289,9 @@ struct IPhoneCalculatorView: View {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .font(CalcDynamicType.roundedFont(size: max(14, keySize * 0.27), weight: .semibold, relativeTo: .callout))
-                .minimumScaleFactor(0.6)
+                .font(.system(size: max(14, keySize * 0.27), weight: .semibold, design: .rounded))
+                .minimumScaleFactor(0.45)
+                .lineLimit(1)
         }
         .buttonStyle(keyStyle(
             fill: isActive ? theme.operatorKey : theme.scientificKey,
@@ -313,8 +319,9 @@ struct IPhoneCalculatorView: View {
             engine.applyUnary(operation, inverse: scientificInverse, angleUnit: angleUnit)
         } label: {
             Text(scientificTitle(title, operation: operation))
-                .font(CalcDynamicType.roundedFont(size: max(14, keySize * 0.27), weight: .semibold, relativeTo: .callout))
-                .minimumScaleFactor(0.55)
+                .font(.system(size: max(14, keySize * 0.27), weight: .semibold, design: .rounded))
+                .minimumScaleFactor(0.45)
+                .lineLimit(1)
         }
         .buttonStyle(keyStyle(
             fill: theme.scientificKey,
@@ -396,7 +403,9 @@ struct IPhoneCalculatorView: View {
             powerOperationActive = false
         } label: {
             Text(engine.clearButtonTitle)
-                .font(CalcDynamicType.roundedFont(size: keyFontSize(keySize), weight: .medium, relativeTo: .title2))
+                .font(.system(size: keyFontSize(keySize), weight: .medium, design: .rounded))
+                .minimumScaleFactor(0.45)
+                .lineLimit(1)
                 .foregroundStyle(theme.utilityKeyForeground)
                 .contentTransition(.opacity)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: engine.clearButtonTitle)

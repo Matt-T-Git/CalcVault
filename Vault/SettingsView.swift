@@ -200,12 +200,12 @@ struct SettingsView: View {
                                             .frame(width: 36, height: 36)
                                         if isSelected {
                                             Image(systemName: "checkmark")
-                                                .font(.body.weight(.bold))
+                                                .font(.system(size: 14, weight: .bold))
                                                 .foregroundStyle(accent.foreground)
                                                 .accessibilityHidden(true)
                                         }
                                     }
-                                    .frame(minWidth: 44, minHeight: 44)
+                                    .frame(width: 44, height: 44)
                                     .overlay {
                                         if isSelected {
                                             Circle()
@@ -308,13 +308,11 @@ struct SettingsView: View {
 
                     Picker("After panic", selection: $panicDestination) {
                         ForEach(PanicDestination.allCases) { destination in
-                            Label {
-                                Text(destination.title)
-                                    .padding(.leading, 6)
-                            } icon: {
+                            HStack(spacing: 8) {
                                 Image(systemName: destination.systemImage)
+                                Text(destination.title)
                             }
-                                .tag(destination)
+                            .tag(destination)
                         }
                     }
                     .settingsPickerChrome(theme)
@@ -560,6 +558,7 @@ struct SettingsView: View {
             }
             }
         }
+        .dynamicTypeSize(.xSmall ... .xxxLarge)
         .preferredColorScheme(appearancePreferences.appearance.preferredColorScheme)
         .modifier(ForcedColorSchemeModifier(scheme: appearancePreferences.appearance.preferredColorScheme))
         .tint(theme.vaultAccent)
@@ -812,6 +811,7 @@ private extension View {
             .scrollContentBackground(.hidden)
             .background(theme.vaultBackground)
             .tint(theme.vaultAccent)
+            .dynamicTypeSize(.xSmall ... .xxxLarge)
     }
 
     func settingsPickerChrome(_ theme: CalcTheme) -> some View {

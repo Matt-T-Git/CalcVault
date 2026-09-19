@@ -147,7 +147,8 @@ struct IPadCalculatorView: View {
     @ScaledMetric(relativeTo: .title2) private var expressionFontSize = 24.0
 
     private var displayFontSize: CGFloat {
-        engine.display.count > 12 ? displayFontCompact : displayFontRegular
+        let raw = engine.display.count > 12 ? displayFontCompact : displayFontRegular
+        return min(raw, 120)
     }
 
     private var display: some View {

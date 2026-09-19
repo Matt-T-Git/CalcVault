@@ -241,14 +241,10 @@ struct CalcKeyStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(
-                size: CalcDynamicType.scaled(fontSize, relativeTo: .title2),
-                weight: .medium,
-                design: .rounded
-            ))
+            .font(.system(size: fontSize, weight: .medium, design: .rounded))
             .foregroundStyle(foreground)
             .lineLimit(1)
-            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.5 : 0.6)
+            .minimumScaleFactor(0.45)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 Circle()

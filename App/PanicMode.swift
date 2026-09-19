@@ -242,9 +242,7 @@ struct ShakeCaptureView: UIViewRepresentable {
 
     func updateUIView(_ uiView: ShakeResponderView, context: Context) {
         uiView.onShake = onShake
-        if uiView.window != nil {
-            uiView.becomeFirstResponder()
-        }
+        uiView.claimShakeResponderIfNeeded()
     }
 }
 
@@ -255,9 +253,26 @@ final class ShakeResponderView: UIView {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        if window != nil {
-            becomeFirstResponder()
-        }
+        claimShakeResponderIfNeeded()
+    }
+
+    /// Shake needs first responder, but Settings code fields also do. Reclaiming
+    /// on every SwiftUI refresh steals the keyboard as soon as someone types.
+    func claimShakeResponderIfNeeded() {
+        guard window != nil else { return }
+        if isFirstResponder { return }
+        if Self.hasOtherFirstResponder(besides: self) { return }
+        becomeFirstResponder()
+    }
+
+    private static func hasOtherFirstResponder(besides excluded: UIView) -> Bool {
+        let windows = excluded.window?.windowScene?.windows ?? []
+        return windows.contains { hasFirstResponder(in: $0, besides: excluded) }
+    }
+
+    private static func hasFirstResponder(in view: UIView, besides excluded: UIView) -> Bool {
+        if view !== excluded, view.isFirstResponder { return true }
+        return view.subviews.contains { hasFirstResponder(in: $0, besides: excluded) }
     }
 
     override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
