@@ -22,6 +22,7 @@ struct IPadCalculatorView: View {
     @State private var scientificInverse = false
     @State private var angleUnit: CalculatorEngine.AngleUnit = .radians
     @State private var powerOperationActive = false
+    @FocusState private var memoryCodeFocused: Bool
     @AccessibilityFocusState private var memoryFocus: MemoryFocus?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -556,6 +557,7 @@ struct IPadCalculatorView: View {
                     .padding()
                     .background(RoundedRectangle(cornerRadius: 14).fill(theme.digitKey))
                     .foregroundStyle(theme.onDigitKey)
+                    .focused($memoryCodeFocused)
                     .accessibilityFocused($memoryFocus, equals: .code)
 
                 if let errorText {
@@ -589,11 +591,11 @@ struct IPadCalculatorView: View {
             .accessibilityAddTraits(.isModal)
         }
         .calcEscapeAction { dismissMemorySheet() }
-        .onAppear {
-            Task {
-                try? await Task.sleep(for: .milliseconds(100))
-                memoryFocus = .code
-            }
+        .task {
+            memoryCodeFocused = true
+            try? await Task.sleep(for: .milliseconds(100))
+            memoryCodeFocused = true
+            memoryFocus = .code
         }
     }
 

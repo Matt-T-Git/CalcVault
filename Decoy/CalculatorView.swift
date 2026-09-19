@@ -26,6 +26,7 @@ struct IPhoneCalculatorView: View {
     @State private var scientificInverse = false
     @State private var angleUnit: CalculatorEngine.AngleUnit = .radians
     @State private var powerOperationActive = false
+    @FocusState private var memoryCodeFocused: Bool
     @AccessibilityFocusState private var memoryAccessibilityFocus: MemoryAccessibilityElement?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -514,6 +515,7 @@ struct IPhoneCalculatorView: View {
                     .background(RoundedRectangle(cornerRadius: 14).fill(theme.digitKey))
                     .foregroundStyle(theme.onDigitKey)
                     .padding(.horizontal)
+                    .focused($memoryCodeFocused)
                     .accessibilityFocused($memoryAccessibilityFocus, equals: .code)
 
                 if let errorText {
@@ -563,11 +565,11 @@ struct IPhoneCalculatorView: View {
             .accessibilityAddTraits(.isModal)
         }
         .calcEscapeAction { dismissMemorySheet() }
-        .onAppear {
-            Task {
-                try? await Task.sleep(for: .milliseconds(100))
-                memoryAccessibilityFocus = .code
-            }
+        .task {
+            memoryCodeFocused = true
+            try? await Task.sleep(for: .milliseconds(100))
+            memoryCodeFocused = true
+            memoryAccessibilityFocus = .code
         }
     }
 

@@ -425,7 +425,7 @@ struct SettingsView: View {
                 .listRowBackground(theme.vaultCard)
                 .id(VaultSettingsTipStep.help)
 
-                Section {
+                Section("Danger Zone") {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault.")
                             .foregroundStyle(theme.vaultSecondary)
@@ -440,9 +440,6 @@ struct SettingsView: View {
                     Button("Erase All \(activeVaultName) Content", role: .destructive) {
                         showWipeConfirm = true
                     }
-                } header: {
-                    Text("Danger Zone")
-                        .foregroundStyle(.red)
                 }
                 .listRowBackground(theme.vaultCard)
 
