@@ -1,6 +1,7 @@
 import SwiftUI
 import Observation
 import CryptoKit
+import LocalAuthentication
 import UIKit
 
 @MainActor
@@ -19,6 +20,11 @@ final class AppSession {
     var biometricsEnabled = false
     var autoLockSeconds = 30
     var screenCaptureProtectionEnabled = true
+    var biometryType: LABiometryType = .none
+    var biometricUnavailableReason: String?
+    var photoSlideshowSeconds: Double = 5
+    var videoPlaybackRate: Float = 1
+    var clipboardClearSeconds: Int = 60
     var tiltHideEnabled = false
     var tiltHideStyle: TiltHideStyle = .gradientBlur
     /// Manual cover while Tilt to Hide is on. Sensor tilt resumes after the phone is upright.
@@ -86,6 +92,9 @@ final class AppSession {
         biometricsEnabled = config.biometricsEnabled
         autoLockSeconds = config.autoLockSeconds
         screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
+        photoSlideshowSeconds = config.photoSlideshowSeconds
+        videoPlaybackRate = config.videoPlaybackRate
+        clipboardClearSeconds = config.clipboardClearSeconds
         tiltHideEnabled = config.tiltHideEnabled
         tiltHideStyle = config.tiltHideStyle
         panicModeEnabled = config.panicModeEnabled
@@ -97,6 +106,20 @@ final class AppSession {
         hasCompletedVaultIntro = primaryConfig.hasCompletedVaultIntro
         hasCompletedCalculatorCoach = primaryConfig.hasCompletedCalculatorCoach
         iCloudBackupEnabled = primaryConfig.iCloudBackupEnabled
+    }
+
+    /// Resolved once the vault is open, so Settings can show Face ID or Touch ID on its first frame.
+    func refreshBiometricAvailability() {
+        let context = LAContext()
+        var error: NSError?
+        let canEvaluate = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        biometryType = context.biometryType
+        if canEvaluate || biometryType == .none {
+            biometricUnavailableReason = nil
+        } else {
+            biometricUnavailableReason = error?.localizedDescription
+                ?? "Biometrics are not available."
+        }
     }
 
     // MARK: - Encrypted iCloud backup

@@ -299,36 +299,41 @@ enum VaultTipCoordinator {
 }
 
 extension View {
-    @ViewBuilder
     func vaultPopoverTip(
         _ tip: some Tip,
         enabled: Bool,
         onDismiss: (() -> Void)? = nil
     ) -> some View {
-        if enabled {
-            modifier(VaultPopoverTipModifier(tip: tip, onDismiss: onDismiss))
-        } else {
-            self
-        }
+        modifier(VaultPopoverTipModifier(tip: tip, isEnabled: enabled, onDismiss: onDismiss))
     }
 }
 
 private struct VaultPopoverTipModifier<TipType: Tip>: ViewModifier {
     let tip: TipType
+    let isEnabled: Bool
     let onDismiss: (() -> Void)?
     @State private var isPresented = true
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *), onDismiss != nil {
-            content
-                .popoverTip(tip, isPresented: $isPresented)
-                .onChange(of: isPresented) { _, presented in
-                    if !presented {
-                        onDismiss?()
-                    }
-                }
-        } else {
+        if #available(iOS 26.0, *) {
+            content.popoverTip(tip, isPresented: presented)
+        } else if isEnabled {
             content.popoverTip(tip)
+        } else {
+            content
         }
+    }
+
+    private var presented: Binding<Bool> {
+        Binding(
+            get: { isEnabled && isPresented },
+            set: { newValue in
+                guard isEnabled else { return }
+                isPresented = newValue
+                if !newValue {
+                    onDismiss?()
+                }
+            }
+        )
     }
 }

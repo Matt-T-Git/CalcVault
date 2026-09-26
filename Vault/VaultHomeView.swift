@@ -181,6 +181,9 @@ struct VaultHomeView: View {
             )
             .ignoresSafeArea()
         }
+        .onAppear {
+            session.refreshBiometricAvailability()
+        }
         .task {
             session.presentVaultIntroIfNeeded()
             await model.refresh()
@@ -242,11 +245,15 @@ struct VaultHomeView: View {
         .fullScreenCover(item: $model.editItem, content: editSheet)
         .fullScreenCover(item: $slideshow, content: slideshowView)
         .sheet(isPresented: $showSettings) {
-            SettingsView()
+            SettingsView(form: SettingsFormState(session: session))
         }
         .onChange(of: showSettings) { _, presented in
             if presented {
-                tipGuide.noteSettingsOpened(includeDecoy: session.activeVaultKind == .primary)
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard showSettings else { return }
+                    tipGuide.noteSettingsOpened(includeDecoy: session.activeVaultKind == .primary)
+                }
             } else {
                 tipGuide.noteSettingsClosed()
             }
@@ -1420,8 +1427,8 @@ struct VaultHomeView: View {
         }
     }
 
-    private var vaultContent: AnyView {
-        AnyView(ZStack {
+    private var vaultContent: some View {
+        ZStack {
             theme.vaultBackground.ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -1438,7 +1445,7 @@ struct VaultHomeView: View {
             if model.isLoading {
                 loadingOverlay
             }
-        })
+        }
     }
 
     private var displayedItems: [VaultItem] {
@@ -1480,7 +1487,6 @@ struct VaultHomeView: View {
         session.hasCompletedVaultIntro
             && !session.isShowingVaultIntro
             && !isSelecting
-            && !showSettings
             && !showCamera
             && !showPicker
             && !showFileImporter

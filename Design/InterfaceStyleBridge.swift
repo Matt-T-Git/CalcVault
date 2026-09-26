@@ -62,8 +62,12 @@ struct InterfaceStyleBridge: UIViewRepresentable {
         var controller = view.parentViewController
         while let current = controller {
             apply(style, tint: tint, to: current)
-            apply(style, tint: tint, to: current.presentedViewController)
-            controller = current.parent ?? current.presentingViewController
+            // A sheet only needs its own controller. Walking into the presenter
+            // restyles the whole vault and stalls the presentation.
+            if current.presentingViewController != nil {
+                break
+            }
+            controller = current.parent
         }
 
         guard let window = view.window, window.windowLevel < .alert else { return }
