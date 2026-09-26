@@ -81,6 +81,8 @@
 		6729B04B7A56BA737D4F4A47 /* VaultIntroPlayScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D211DBF4FA4CF5743EF4C40A /* VaultIntroPlayScene.swift */; };
 		7200A40D84C5BACE5A90FA1E /* Localizable.stringsdict in Resources */ = {isa = PBXBuildFile; fileRef = EA13071C5AE4852AF529364F /* Localizable.stringsdict */; };
 		75766F7FB243F848A2CE960D /* ImageEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB740F6A0D3E909582B70BD /* ImageEditView.swift */; };
+		A11C0517C3E8000100000012 /* PhotoEditRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000013 /* PhotoEditRenderer.swift */; };
+		A11C0517C3E8000100000014 /* PhotoEditSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000015 /* PhotoEditSession.swift */; };
 		7673AC5B5FE7A73B40296C79 /* CalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23471D70DEA26E06CDE75D3B /* CalculatorView.swift */; };
 		7BC61A2F305EA43F009C8B62 /* CurrentDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */; };
 		7BC61A31305EA441009C8B62 /* TransferStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A30305EA441009C8B62 /* TransferStorage.swift */; };
@@ -211,6 +213,8 @@
 		3A2FF90AD95F856A4E31A228 /* VaultArchiveManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultArchiveManifest.swift; sourceTree = "<group>"; };
 		3A4040682350C63B8B67C1E0 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		3AB740F6A0D3E909582B70BD /* ImageEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEditView.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000013 /* PhotoEditRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEditRenderer.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000015 /* PhotoEditSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEditSession.swift; sourceTree = "<group>"; };
 		3B9955E5A9DED82CCF26A826 /* BackupProgressRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupProgressRow.swift; sourceTree = "<group>"; };
 		3D2EAB2056C09A213B85ED61 /* MediaMetadataWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaMetadataWriterTests.swift; sourceTree = "<group>"; };
 		419D074204D921DEA8C821AA /* VaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultStore.swift; sourceTree = "<group>"; };
@@ -526,6 +530,8 @@
 				6529F2EC5685DC099ACCBC8E /* DocumentPreviewView.swift */,
 				0B4E20FFA189486288A72645 /* DrawingCanvasView.swift */,
 				3AB740F6A0D3E909582B70BD /* ImageEditView.swift */,
+				A11C0517C3E8000100000013 /* PhotoEditRenderer.swift */,
+				A11C0517C3E8000100000015 /* PhotoEditSession.swift */,
 				0930A8ABE2D453407D5C69E0 /* ImageInfoView.swift */,
 				D1FEC804D85F2AF9BCAEF53F /* ImageMetadata.swift */,
 				1C4A8B9809EBAD5D86E7F405 /* ImageMetadataWriter.swift */,
@@ -796,6 +802,8 @@
 				850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */,
 				D1DAD926270F9B510E6B2CC9 /* IPadCalculatorView.swift in Sources */,
 				75766F7FB243F848A2CE960D /* ImageEditView.swift in Sources */,
+				A11C0517C3E8000100000012 /* PhotoEditRenderer.swift in Sources */,
+				A11C0517C3E8000100000014 /* PhotoEditSession.swift in Sources */,
 				CB10A255D726B1F921CFEAB6 /* ImageInfoView.swift in Sources */,
 				57E861CCF4ACF75E25EA9C76 /* ImageMetadata.swift in Sources */,
 				0977D62C77BF8A423833A34E /* ImageMetadataWriter.swift in Sources */,

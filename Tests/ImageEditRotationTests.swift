@@ -25,6 +25,70 @@ final class ImageEditRotationTests: XCTestCase {
         XCTAssertEqual(rotated.pixelHeight, image.pixelHeight)
     }
 
+    func testNormalizedCropRatios() {
+        let size = CGSize(width: 400, height: 200)
+        XCTAssertEqual(AspectPreset.original.normalizedRatio(imageSize: size), 1)
+        XCTAssertNil(AspectPreset.free.normalizedRatio(imageSize: size))
+        XCTAssertEqual(
+            AspectPreset.threeTwo.normalizedRatio(imageSize: size) ?? -1,
+            1.5 * 200 / 400,
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            AspectPreset.nineSixteen.normalizedRatio(imageSize: size) ?? -1,
+            (9.0 / 16.0) * 200 / 400,
+            accuracy: 0.0001
+        )
+    }
+
+    func testClockwiseCropRotation() {
+        let rect = CGRect(x: 0.1, y: 0.2, width: 0.3, height: 0.4)
+        let turned = PhotoEditSession.rotateCrop(rect, clockwise: true)
+        XCTAssertEqual(turned.origin.x, 0.4, accuracy: 0.0001)
+        XCTAssertEqual(turned.origin.y, 0.1, accuracy: 0.0001)
+        XCTAssertEqual(turned.width, 0.4, accuracy: 0.0001)
+        XCTAssertEqual(turned.height, 0.3, accuracy: 0.0001)
+    }
+
+    func testClockwiseUnitTransform() {
+        let turned = CGPoint(x: 0.2, y: 0.4).applying(PhotoEditSession.clockwiseUnitTransform)
+        XCTAssertEqual(turned.x, 0.6, accuracy: 0.0001)
+        XCTAssertEqual(turned.y, 0.2, accuracy: 0.0001)
+    }
+
+    func testFlipTwiceRestoresOrientation() {
+        var session = PhotoEditSession()
+        session.flipHorizontally()
+        session.flipHorizontally()
+        XCTAssertFalse(session.flipHorizontal)
+        session.flipVertically()
+        session.flipVertically()
+        XCTAssertFalse(session.flipVertical)
+    }
+
+    func testLabelScaleIncreasesFontSizeAndUndoRestoresIt() {
+        let size = CGSize(width: 400, height: 300)
+        let base = PhotoLabelMetrics.fontSize(text: "Hello", in: size, scale: 1)
+        let larger = PhotoLabelMetrics.fontSize(text: "Hello", in: size, scale: 2)
+        XCTAssertGreaterThan(larger, base)
+
+        var history = PhotoEditHistory()
+        history.pushDiscrete()
+        history.session.label.scale = 2
+        history.undo()
+        XCTAssertEqual(history.session.label.scale, 1)
+    }
+
+    func testUndoRestoresSessionBeforeLastChange() {
+        var history = PhotoEditHistory()
+        history.pushDiscrete()
+        history.session.straighten = 8
+        XCTAssertTrue(history.canUndo)
+        history.undo()
+        XCTAssertEqual(history.session.straighten, 0)
+        XCTAssertFalse(history.canUndo)
+    }
+
     func testCopyDisplayNameUsesCopyThenNumber() {
         XCTAssertEqual(VaultStore.copyDisplayName(for: "Photo", existing: []), "Photo copy")
         XCTAssertEqual(
