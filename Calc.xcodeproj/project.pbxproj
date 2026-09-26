@@ -83,6 +83,9 @@
 		75766F7FB243F848A2CE960D /* ImageEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB740F6A0D3E909582B70BD /* ImageEditView.swift */; };
 		A11C0517C3E8000100000012 /* PhotoEditRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000013 /* PhotoEditRenderer.swift */; };
 		A11C0517C3E8000100000014 /* PhotoEditSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000015 /* PhotoEditSession.swift */; };
+		A11C0517C3E8000100000017 /* LegalDocumentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000016 /* LegalDocumentView.swift */; };
+		A11C0517C3E8000100000019 /* PrivacyPolicy.md in Resources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000018 /* PrivacyPolicy.md */; };
+		A11C0517C3E800010000001B /* TermsOfUse.md in Resources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E800010000001A /* TermsOfUse.md */; };
 		7673AC5B5FE7A73B40296C79 /* CalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23471D70DEA26E06CDE75D3B /* CalculatorView.swift */; };
 		7BC61A2F305EA43F009C8B62 /* CurrentDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */; };
 		7BC61A31305EA441009C8B62 /* TransferStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A30305EA441009C8B62 /* TransferStorage.swift */; };
@@ -215,6 +218,9 @@
 		3AB740F6A0D3E909582B70BD /* ImageEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEditView.swift; sourceTree = "<group>"; };
 		A11C0517C3E8000100000013 /* PhotoEditRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEditRenderer.swift; sourceTree = "<group>"; };
 		A11C0517C3E8000100000015 /* PhotoEditSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEditSession.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000016 /* LegalDocumentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalDocumentView.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000018 /* PrivacyPolicy.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PrivacyPolicy.md; sourceTree = "<group>"; };
+		A11C0517C3E800010000001A /* TermsOfUse.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TermsOfUse.md; sourceTree = "<group>"; };
 		3B9955E5A9DED82CCF26A826 /* BackupProgressRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupProgressRow.swift; sourceTree = "<group>"; };
 		3D2EAB2056C09A213B85ED61 /* MediaMetadataWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaMetadataWriterTests.swift; sourceTree = "<group>"; };
 		419D074204D921DEA8C821AA /* VaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultStore.swift; sourceTree = "<group>"; };
@@ -412,11 +418,21 @@
 			isa = PBXGroup;
 			children = (
 				9D416875002636DA7206C2C9 /* Assets.xcassets */,
+				A11C0517C3E800010000001C /* Legal */,
 				CB016E10594CE3FAC4299C44 /* InfoPlist.strings */,
 				EF31CCC8CF5CC0E22CB68159 /* Localizable.strings */,
 				EA13071C5AE4852AF529364F /* Localizable.stringsdict */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		A11C0517C3E800010000001C /* Legal */ = {
+			isa = PBXGroup;
+			children = (
+				A11C0517C3E8000100000018 /* PrivacyPolicy.md */,
+				A11C0517C3E800010000001A /* TermsOfUse.md */,
+			);
+			path = Legal;
 			sourceTree = "<group>";
 		};
 		1C21A13BC3767379F991542F /* Design */ = {
@@ -543,6 +559,7 @@
 				5DC1209D6442F89A2C313766 /* MoveToFolderSheet.swift */,
 				C9FA07BE051576B605DFF50A /* QuickLookPreview.swift */,
 				D57AD4316AD5C1F413E4E26A /* SecurePasteboard.swift */,
+				A11C0517C3E8000100000016 /* LegalDocumentView.swift */,
 				991B435961648968F3E87556 /* SettingsView.swift */,
 				EDE16734EF4A2BF2914998B9 /* SlideshowSettingsSheet.swift */,
 				B68E7B136515B6850DE6A8B3 /* VaultForegroundAudioSession.swift */,
@@ -724,6 +741,8 @@
 			files = (
 				C4AA4B6EB1F5EC08FF226D84 /* Assets.xcassets in Resources */,
 				B0EF42EE06D32A0EA778C78F /* CopyGlossary.md in Resources */,
+				A11C0517C3E8000100000019 /* PrivacyPolicy.md in Resources */,
+				A11C0517C3E800010000001B /* TermsOfUse.md in Resources */,
 				590C0FC58A168B9BB2F06259 /* InfoPlist.strings in Resources */,
 				1D1D89976757C6F2CC0AA68B /* Localizable.strings in Resources */,
 				7200A40D84C5BACE5A90FA1E /* Localizable.stringsdict in Resources */,
@@ -836,6 +855,7 @@
 				5185F05904C1D8EED648C3E9 /* ScreenCaptureProtector.swift in Sources */,
 				1425E573E2E3C2E7BDB9A14F /* SecurePasteboard.swift in Sources */,
 				3A9511017CF4178B50FD0143 /* SecurityError.swift in Sources */,
+				A11C0517C3E8000100000017 /* LegalDocumentView.swift in Sources */,
 				AE4EF959B55F4559AE9D9F68 /* SettingsView.swift in Sources */,
 				02FEFDADF2F19AAE4B13DE8C /* SetupView.swift in Sources */,
 				DDE54BB3BCEEB63F42F9A301 /* SlideshowSettingsSheet.swift in Sources */,

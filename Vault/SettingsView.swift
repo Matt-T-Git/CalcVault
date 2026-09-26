@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(AppearancePreferences.self) private var appearancePreferences
     @Environment(\.calcTheme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var biometricsEnabled = false
@@ -36,6 +37,7 @@ struct SettingsView: View {
     @State private var showDecoyWipeConfirm = false
     @State private var showVaultTour = false
     @State private var showCalculatorCoach = false
+    @State private var legalDocument: LegalDocumentView.Kind?
 
     private var biometricLabel: String {
         switch biometricType {
@@ -44,6 +46,18 @@ struct SettingsView: View {
         case .opticID: "Optic ID"
         default: "Biometrics"
         }
+    }
+
+    private var appDisplayName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+            ?? "Calc"
+    }
+
+    private var appVersionLabel: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+        return "\(version) (\(build))"
     }
 
     private var biometricSymbol: String {
@@ -469,6 +483,37 @@ struct SettingsView: View {
                 .listRowBackground(theme.vaultCard)
                 .id(VaultSettingsTipStep.help)
 
+                Section {
+                    LabeledContent("App Version", value: appVersionLabel)
+                        .accessibilityIdentifier("settings.version")
+
+                    Button {
+                        if let url = URL(string: "mailto:help@dinkyapps.io") {
+                            openURL(url)
+                        }
+                    } label: {
+                        Label("Contact Support", systemImage: "envelope")
+                    }
+                    .accessibilityIdentifier("settings.contactSupport")
+
+                    Button {
+                        legalDocument = .privacy
+                    } label: {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
+                    .accessibilityIdentifier("settings.privacyPolicy")
+
+                    Button {
+                        legalDocument = .terms
+                    } label: {
+                        Label("Terms of Use", systemImage: "doc.text")
+                    }
+                    .accessibilityIdentifier("settings.terms")
+                } header: {
+                    Text("About")
+                }
+                .listRowBackground(theme.vaultCard)
+
                 Section("Danger Zone") {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Erasing the \(activeVaultName.lowercased()) permanently deletes every encrypted photo, video, and file in the \(activeVaultName.lowercased()) vault.")
@@ -521,6 +566,9 @@ struct SettingsView: View {
                 CalculatorCoachView(mode: .guide) {
                     showCalculatorCoach = false
                 }
+            }
+            .sheet(item: $legalDocument) { kind in
+                LegalDocumentView(kind: kind)
             }
             .sheet(isPresented: $showDecoySetup) {
                 DecoyCodeSheet(isChange: session.decoyConfigured) { current, password in
