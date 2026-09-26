@@ -5,7 +5,7 @@ import UIKit
 struct MediaViewer: View {
     let store: VaultStore
     let paths: VaultPaths
-    var onEdited: ((VaultItem) async -> Void)? = nil
+    var onEdited: ((VaultItem, ImageEditView.SaveOutcome) async -> Void)? = nil
     var onToggleFavorite: ((VaultItem) async -> Void)? = nil
     var onToggleHidden: ((VaultItem) async -> Void)? = nil
     var onRename: ((VaultItem) -> Void)? = nil
@@ -60,7 +60,7 @@ struct MediaViewer: View {
         startItem: VaultItem,
         store: VaultStore = .shared,
         paths: VaultPaths = VaultPaths(),
-        onEdited: ((VaultItem) async -> Void)? = nil,
+        onEdited: ((VaultItem, ImageEditView.SaveOutcome) async -> Void)? = nil,
         onToggleFavorite: ((VaultItem) async -> Void)? = nil,
         onToggleHidden: ((VaultItem) async -> Void)? = nil,
         onRename: ((VaultItem) -> Void)? = nil,
@@ -292,9 +292,11 @@ struct MediaViewer: View {
         }
         .fullScreenCover(isPresented: $showEdit) {
             let editedItem = currentItem
-            ImageEditView(item: editedItem, store: store, onSaved: {
-                reloadToken = UUID()
-                await onEdited?(editedItem)
+            ImageEditView(item: editedItem, store: store, onSaved: { outcome in
+                if outcome == .overwritten {
+                    reloadToken = UUID()
+                }
+                await onEdited?(editedItem, outcome)
             })
         }
         .onDisappear {

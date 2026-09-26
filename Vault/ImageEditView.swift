@@ -2,8 +2,13 @@ import SwiftUI
 import PencilKit
 import UIKit
 
-/// Crop, rotate, and draw on an encrypted vault photo, then re-encrypt in place.
+/// Crop, rotate, and draw on an encrypted vault photo, then overwrite it or save a new photo.
 struct ImageEditView: View {
+    enum SaveOutcome: Sendable {
+        case overwritten
+        case savedAsNew
+    }
+
     enum EditMode: String, CaseIterable, Identifiable {
         case crop = "Crop"
         case draw = "Draw"
@@ -31,6 +36,7 @@ struct ImageEditView: View {
 
     @Environment(AppSession.self) private var session
     @Environment(\.calcTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Smallest fraction of the image either crop dimension may shrink to.
     private static let minimumCropSize: CGFloat = 0.05
@@ -39,7 +45,7 @@ struct ImageEditView: View {
 
     let item: VaultItem
     let store: VaultStore
-    var onSaved: () async -> Void
+    var onSaved: (SaveOutcome) async -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var sourceImage: UIImage?
@@ -53,6 +59,7 @@ struct ImageEditView: View {
     @State private var pendingRotationDegrees: CGFloat = 0
     @State private var rotationGeneration = 0
     @State private var errorText: String?
+    @State private var showSaveChoice = false
     @State private var dragStartCrop: CGRect?
     @State private var activeHandle: CropDragHandle?
 
@@ -65,7 +72,7 @@ struct ImageEditView: View {
     init(
         item: VaultItem,
         store: VaultStore = .shared,
-        onSaved: @escaping () async -> Void
+        onSaved: @escaping (SaveOutcome) async -> Void
     ) {
         self.item = item
         self.store = store
@@ -146,7 +153,7 @@ struct ImageEditView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        Task { await save() }
+                        presentSaveChoice()
                     } label: {
                         if isSaving {
                             ProgressView().tint(theme.vaultAccent)
@@ -161,6 +168,13 @@ struct ImageEditView: View {
                 }
             }
         }
+        .overlay {
+            if showSaveChoice {
+                saveChoiceDialog
+                    .transition(.themedDialog)
+            }
+        }
+        .animation(reduceMotion ? nil : CalcTheme.spring, value: showSaveChoice)
         .task {
             await load()
         }
@@ -563,6 +577,45 @@ struct ImageEditView: View {
         }
     }
 
+    private var saveChoiceDialog: some View {
+        OptionsDialog(
+            title: "Save this photo?",
+            message: {
+                Text(item.displayName)
+            },
+            options: [
+                OptionsDialogOption(
+                    title: "Save as New File",
+                    subtitle: "Keep the original",
+                    systemImage: "doc.on.doc",
+                    action: saveAsNewFile
+                ),
+                OptionsDialogOption(
+                    title: "Overwrite",
+                    subtitle: "Replace this photo",
+                    systemImage: "arrow.triangle.2.circlepath",
+                    isDestructive: true,
+                    action: overwritePhoto
+                )
+            ],
+            onCancel: { showSaveChoice = false }
+        )
+    }
+
+    private func presentSaveChoice() {
+        showSaveChoice = true
+    }
+
+    private func saveAsNewFile() {
+        showSaveChoice = false
+        Task { await save(asNewFile: true) }
+    }
+
+    private func overwritePhoto() {
+        showSaveChoice = false
+        Task { await save(asNewFile: false) }
+    }
+
     private func load() async {
         isLoading = true
         defer { isLoading = false }
@@ -581,7 +634,7 @@ struct ImageEditView: View {
         }
     }
 
-    private func save() async {
+    private func save(asNewFile: Bool) async {
         guard workingImage != nil else { return }
         isSaving = true
         errorText = nil
@@ -596,9 +649,16 @@ struct ImageEditView: View {
             guard let jpeg = cropped.jpegData(compressionQuality: 0.92) else {
                 throw SecurityError.encryptionFailed
             }
-            try await store.replaceImageData(jpeg, for: item, displayName: item.displayName)
+            let outcome: SaveOutcome
+            if asNewFile {
+                try await store.saveImageAsNewFile(jpeg, copying: item)
+                outcome = .savedAsNew
+            } else {
+                try await store.replaceImageData(jpeg, for: item, displayName: item.displayName)
+                outcome = .overwritten
+            }
             Haptics.success()
-            await onSaved()
+            await onSaved(outcome)
             dismiss()
         } catch {
             Haptics.error()

@@ -1597,8 +1597,8 @@ struct VaultHomeView: View {
     }
 
     private func editSheet(item: VaultItem) -> AnyView {
-        AnyView(ImageEditView(item: item, store: store, onSaved: {
-            await model.refreshAfterEdit(of: item)
+        AnyView(ImageEditView(item: item, store: store, onSaved: { outcome in
+            await model.refreshAfterEdit(of: item, outcome: outcome)
         }))
     }
 
@@ -1720,8 +1720,8 @@ struct VaultHomeView: View {
             startItem: item,
             store: store,
             paths: session.activePaths,
-            onEdited: { editedItem in
-                await model.refreshAfterEdit(of: editedItem)
+            onEdited: { editedItem, outcome in
+                await model.refreshAfterEdit(of: editedItem, outcome: outcome)
             },
             onToggleFavorite: { toggledItem in
                 await model.toggleFavorite(toggledItem)

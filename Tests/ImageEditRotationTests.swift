@@ -25,6 +25,21 @@ final class ImageEditRotationTests: XCTestCase {
         XCTAssertEqual(rotated.pixelHeight, image.pixelHeight)
     }
 
+    func testCopyDisplayNameUsesCopyThenNumber() {
+        XCTAssertEqual(VaultStore.copyDisplayName(for: "Photo", existing: []), "Photo copy")
+        XCTAssertEqual(
+            VaultStore.copyDisplayName(for: "Photo", existing: ["Photo copy"]),
+            "Photo copy 2"
+        )
+        XCTAssertEqual(
+            VaultStore.copyDisplayName(
+                for: "Photo",
+                existing: ["Photo copy", "Photo copy 2"]
+            ),
+            "Photo copy 3"
+        )
+    }
+
     private func solidImage(width: Int, height: Int, scale: CGFloat) -> UIImage {
         let size = CGSize(width: width, height: height)
         let format = UIGraphicsImageRendererFormat()

@@ -353,6 +353,47 @@ actor VaultStore {
         }
     }
 
+    /// Stores an edited JPEG as its own vault item in the original's folder.
+    @discardableResult
+    func saveImageAsNewFile(_ data: Data, copying item: VaultItem) async throws -> VaultItem {
+        guard item.mediaType == .image else { throw SecurityError.invalidBlob }
+
+        let temp = try await VaultTemporaryFiles.shared.makeURL(filename: "\(UUID().uuidString).jpg")
+        do {
+            try data.write(to: temp, options: [.atomic, .completeFileProtection])
+            let manifest = try await loadManifestMigratingAudio()
+            let existing = Set(manifest.items.map(\.displayName))
+            let name = Self.copyDisplayName(for: item.displayName, existing: existing)
+            var imported = try await importFile(
+                from: temp,
+                displayName: name,
+                uti: .jpeg,
+                sourceLocalIdentifier: nil,
+                folderID: item.folderID
+            )
+            if item.isHiddenFromLibrary, item.folderID != nil {
+                try await setHiddenFromLibrary(id: imported.id, true)
+                imported.isHiddenFromLibrary = true
+            }
+            await VaultTemporaryFiles.shared.remove(temp)
+            return imported
+        } catch {
+            await VaultTemporaryFiles.shared.remove(temp)
+            throw error
+        }
+    }
+
+    /// "Photo copy", then "Photo copy 2", skipping names already in the vault.
+    nonisolated static func copyDisplayName(for displayName: String, existing: Set<String>) -> String {
+        let base = "\(displayName) copy"
+        if !existing.contains(base) { return base }
+        var number = 2
+        while existing.contains("\(displayName) copy \(number)") {
+            number += 1
+        }
+        return "\(displayName) copy \(number)"
+    }
+
     /// Replaces an existing blob while keeping the vault id, type, and file format.
     @discardableResult
     func replaceItemFile(from url: URL, for item: VaultItem) async throws -> VaultItem {

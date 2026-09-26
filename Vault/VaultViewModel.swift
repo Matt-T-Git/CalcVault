@@ -671,10 +671,17 @@ final class VaultViewModel {
         }
     }
 
-    func refreshAfterEdit(of item: VaultItem) async {
-        thumbnailCache[item.id] = nil
+    func refreshAfterEdit(of item: VaultItem, outcome: ImageEditView.SaveOutcome) async {
+        if outcome == .overwritten {
+            thumbnailCache[item.id] = nil
+        }
         await refresh()
-        notice = String(localized: "Photo updated.")
+        switch outcome {
+        case .overwritten:
+            notice = String(localized: "Photo updated.")
+        case .savedAsNew:
+            notice = String(localized: "Saved as a new photo.")
+        }
     }
 
     func loadThumbnails(for items: [VaultItem]) async {
