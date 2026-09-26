@@ -24,6 +24,8 @@ struct SplashView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 22) {
+                Spacer(minLength: 0)
+
                 mark
                     .frame(width: 172, height: 172)
                     .scaleEffect(markIn ? 1 : 0.82)
@@ -34,11 +36,18 @@ struct SplashView: View {
                     .foregroundStyle(.white.opacity(0.92))
                     .opacity(titleIn ? 1 : 0)
                     .offset(y: titleIn ? 0 : 6)
+
+                Spacer(minLength: 0)
+
+                Text("© 2026 Dinky Apps")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.72))
+                    .padding(.bottom, 8)
             }
         }
         .environment(\.dynamicTypeSize, .large)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Calculator")
+        .accessibilityLabel("Calculator. Copyright 2026 Dinky Apps.")
         .accessibilityHint("Loading calculator.")
         .accessibilityAction(named: "Continue") {
             onFinished()

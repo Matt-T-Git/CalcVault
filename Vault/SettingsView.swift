@@ -541,6 +541,15 @@ struct SettingsView: View {
                     }
                     .listRowBackground(theme.vaultCard)
                 }
+
+                Text("© 2026 Dinky Apps")
+                    .font(.footnote)
+                    .foregroundStyle(theme.vaultSecondary)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .accessibilityLabel("Copyright 2026 Dinky Apps")
             }
             .settingsListSurface(theme)
             .accessibilityHidden(showWipeConfirm || showDecoyWipeConfirm)
