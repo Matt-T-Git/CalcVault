@@ -14,6 +14,14 @@ enum VaultMediaType: String, Codable, Sendable {
         case .audio, .file: false
         }
     }
+
+    /// Grid thumbnails for photos, videos, and documents can be blurred. Audio stays an icon.
+    var supportsThumbnailBlur: Bool {
+        switch self {
+        case .image, .video, .file: true
+        case .audio: false
+        }
+    }
 }
 
 struct VaultFolder: Identifiable, Codable, Sendable, Hashable {
@@ -52,6 +60,8 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
     /// Hidden items remain available inside their assigned folder but are excluded from
     /// the All and Favourites filters.
     var isHiddenFromLibrary: Bool
+    /// Grid-only. The stored thumbnail and the opened item stay unchanged.
+    var isThumbnailBlurred: Bool
     /// `nil` = unfiled (visible under All).
     var folderID: UUID?
 
@@ -66,6 +76,7 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         sourceLocalIdentifier: String? = nil,
         isFavorite: Bool = false,
         isHiddenFromLibrary: Bool = false,
+        isThumbnailBlurred: Bool = false,
         folderID: UUID? = nil
     ) {
         self.id = id
@@ -78,12 +89,13 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         self.sourceLocalIdentifier = sourceLocalIdentifier
         self.isFavorite = isFavorite
         self.isHiddenFromLibrary = isHiddenFromLibrary
+        self.isThumbnailBlurred = isThumbnailBlurred
         self.folderID = folderID
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, displayName, mediaType, byteSize, createdAt, uti, isLarge
-        case sourceLocalIdentifier, isFavorite, isHiddenFromLibrary, folderID
+        case sourceLocalIdentifier, isFavorite, isHiddenFromLibrary, isThumbnailBlurred, folderID
     }
 
     init(from decoder: Decoder) throws {
@@ -98,6 +110,7 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         sourceLocalIdentifier = try values.decodeIfPresent(String.self, forKey: .sourceLocalIdentifier)
         isFavorite = try values.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
         isHiddenFromLibrary = try values.decodeIfPresent(Bool.self, forKey: .isHiddenFromLibrary) ?? false
+        isThumbnailBlurred = try values.decodeIfPresent(Bool.self, forKey: .isThumbnailBlurred) ?? false
         folderID = try values.decodeIfPresent(UUID.self, forKey: .folderID)
     }
 }

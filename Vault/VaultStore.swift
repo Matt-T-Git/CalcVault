@@ -142,6 +142,27 @@ actor VaultStore {
         }
     }
 
+    func setThumbnailBlurred(id: UUID, _ isBlurred: Bool) async throws {
+        try await mutateManifest { manifest in
+            guard let index = manifest.items.firstIndex(where: { $0.id == id }) else {
+                throw SecurityError.fileNotFound
+            }
+            guard manifest.items[index].mediaType.supportsThumbnailBlur else { return }
+            manifest.items[index].isThumbnailBlurred = isBlurred
+        }
+    }
+
+    func setThumbnailBlurred(ids: Set<UUID>, _ isBlurred: Bool) async throws {
+        guard !ids.isEmpty else { return }
+        try await mutateManifest { manifest in
+            try validateItemIDs(ids, in: manifest)
+            for index in manifest.items.indices where ids.contains(manifest.items[index].id) {
+                guard manifest.items[index].mediaType.supportsThumbnailBlur else { continue }
+                manifest.items[index].isThumbnailBlurred = isBlurred
+            }
+        }
+    }
+
     func setFavorite(ids: Set<UUID>, _ isFavorite: Bool) async throws {
         guard !ids.isEmpty else { return }
         try await mutateManifest { manifest in

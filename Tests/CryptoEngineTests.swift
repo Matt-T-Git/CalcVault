@@ -194,6 +194,15 @@ final class CryptoEngineTests: XCTestCase {
         let withAudio = VaultSelectionCapabilities(items: [photo, audio])
         XCTAssertFalse(withAudio.supportsPhotos)
         XCTAssertTrue(withAudio.canHide)
+        XCTAssertTrue(withAudio.canBlurThumbnail)
+        XCTAssertFalse(withAudio.allEligibleThumbnailsBlurred)
+
+        var blurredPhoto = photo
+        blurredPhoto.isThumbnailBlurred = true
+        let blurredWithAudio = VaultSelectionCapabilities(items: [blurredPhoto, audio])
+        XCTAssertTrue(blurredWithAudio.allEligibleThumbnailsBlurred)
+
+        XCTAssertFalse(VaultSelectionCapabilities(items: [audio]).canBlurThumbnail)
     }
 
     @MainActor
@@ -284,15 +293,20 @@ final class CryptoEngineTests: XCTestCase {
             JSONSerialization.jsonObject(with: JSONEncoder().encode(item)) as? [String: Any]
         )
         legacyObject.removeValue(forKey: "isHiddenFromLibrary")
+        legacyObject.removeValue(forKey: "isThumbnailBlurred")
         let legacyData = try JSONSerialization.data(withJSONObject: legacyObject)
-        XCTAssertFalse(try JSONDecoder().decode(VaultItem.self, from: legacyData).isHiddenFromLibrary)
+        let legacy = try JSONDecoder().decode(VaultItem.self, from: legacyData)
+        XCTAssertFalse(legacy.isHiddenFromLibrary)
+        XCTAssertFalse(legacy.isThumbnailBlurred)
 
         item.isHiddenFromLibrary = true
+        item.isThumbnailBlurred = true
         let decoded = try JSONDecoder().decode(
             VaultItem.self,
             from: JSONEncoder().encode(item)
         )
         XCTAssertTrue(decoded.isHiddenFromLibrary)
+        XCTAssertTrue(decoded.isThumbnailBlurred)
     }
 
     func testCameraStyleImportDoesNotAttachAPhotosIdentifier() async throws {

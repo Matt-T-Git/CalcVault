@@ -763,6 +763,46 @@ final class VaultViewModel {
         }
     }
 
+    func toggleThumbnailBlurred(_ item: VaultItem) async {
+        guard item.mediaType.supportsThumbnailBlur else { return }
+        do {
+            let blurred = !item.isThumbnailBlurred
+            try await store.setThumbnailBlurred(id: item.id, blurred)
+            await refresh()
+            notice = blurred
+                ? String(localized: "Thumbnail blurred.")
+                : String(localized: "Thumbnail shown.")
+            Haptics.keyTap()
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    func setThumbnailBlurred(_ items: [VaultItem], _ isBlurred: Bool) async {
+        let eligible = items.filter(\.mediaType.supportsThumbnailBlur)
+        guard !eligible.isEmpty else { return }
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try Task.checkCancellation()
+            try await store.setThumbnailBlurred(ids: Set(eligible.map(\.id)), isBlurred)
+            guard generation == stateGeneration else { return }
+            await refresh()
+            notice = isBlurred
+                ? String(localized: "Thumbnail blurred.")
+                : String(localized: "Thumbnail shown.")
+            Haptics.success()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == stateGeneration else { return }
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
     func toggleHiddenFromLibrary(_ item: VaultItem) async {
         do {
             let hidden = !item.isHiddenFromLibrary

@@ -23,6 +23,15 @@ struct VaultSelectionCapabilities {
         !items.isEmpty && items.allSatisfy(\.mediaType.supportsPhotos)
     }
 
+    var canBlurThumbnail: Bool {
+        items.contains { $0.mediaType.supportsThumbnailBlur }
+    }
+
+    var allEligibleThumbnailsBlurred: Bool {
+        let eligible = items.filter(\.mediaType.supportsThumbnailBlur)
+        return !eligible.isEmpty && eligible.allSatisfy(\.isThumbnailBlurred)
+    }
+
     var sharesFolder: Bool {
         guard let first = items.first else { return false }
         return items.allSatisfy { $0.folderID == first.folderID }
@@ -458,6 +467,16 @@ struct VaultHomeView: View {
                 Label(
                     item.isHiddenFromLibrary ? "Show in All" : "Hide from All",
                     systemImage: item.isHiddenFromLibrary ? "eye" : "eye.slash"
+                )
+            }
+        }
+        if item.mediaType.supportsThumbnailBlur {
+            Button {
+                Task { await model.toggleThumbnailBlurred(item) }
+            } label: {
+                Label(
+                    item.isThumbnailBlurred ? "Show Thumbnail" : "Blur Thumbnail",
+                    systemImage: item.isThumbnailBlurred ? "photo" : "camera.filters"
                 )
             }
         }
@@ -956,6 +975,21 @@ struct VaultHomeView: View {
                         Label(
                             allSelectedAreHidden ? "Show in All" : "Hide from All",
                             systemImage: allSelectedAreHidden ? "eye" : "eye.slash"
+                        )
+                    }
+                }
+                if selectionCapabilities.canBlurThumbnail {
+                    Button {
+                        let items = selectedItems
+                        let shouldBlur = !selectionCapabilities.allEligibleThumbnailsBlurred
+                        endSelection()
+                        beginBulkAction {
+                            await model.setThumbnailBlurred(items, shouldBlur)
+                        }
+                    } label: {
+                        Label(
+                            selectionCapabilities.allEligibleThumbnailsBlurred ? "Show Thumbnail" : "Blur Thumbnail",
+                            systemImage: selectionCapabilities.allEligibleThumbnailsBlurred ? "photo" : "camera.filters"
                         )
                     }
                 }
@@ -1684,6 +1718,12 @@ struct VaultHomeView: View {
         .accessibilityAction(named: "Start Slideshow", enabled: item.mediaType != .file) {
             startSlideshow(from: item)
         }
+        .accessibilityAction(
+            named: item.isThumbnailBlurred ? "Show Thumbnail" : "Blur Thumbnail",
+            enabled: item.mediaType.supportsThumbnailBlur
+        ) {
+            Task { await model.toggleThumbnailBlurred(item) }
+        }
         .accessibilityAction(named: "Delete") {
             model.confirmVaultDelete(item)
         }
@@ -1711,6 +1751,7 @@ struct VaultHomeView: View {
         var states: [String] = []
         if item.isFavorite { states.append("Favourite") }
         if item.isHiddenFromLibrary { states.append("Hidden from All") }
+        if item.isThumbnailBlurred { states.append("Thumbnail blurred") }
         return states.isEmpty ? "No additional status" : states.joined(separator: ", ")
     }
 
@@ -1921,6 +1962,7 @@ struct VaultCell: View {
             .overlay {
                 if let image {
                     ProtectedImageView(image: image, contentMode: .scaleAspectFill)
+                        .blur(radius: item.isThumbnailBlurred ? 18 : 0, opaque: false)
                 } else {
                     Image(systemName: fallbackIcon)
                         .font(.title2)
@@ -1937,13 +1979,19 @@ struct VaultCell: View {
                             isSelected ? theme.vaultAccent : Color.black.opacity(0.55)
                         )
                         .padding(7)
-                } else if item.isFavorite || item.isHiddenFromLibrary {
+                } else if item.isFavorite || item.isHiddenFromLibrary || item.isThumbnailBlurred {
                     HStack(spacing: 5) {
+                        if item.isThumbnailBlurred {
+                            Image(systemName: "camera.filters")
+                                .accessibilityHidden(true)
+                        }
                         if item.isHiddenFromLibrary {
                             Image(systemName: "eye.slash.fill")
+                                .accessibilityHidden(true)
                         }
                         if item.isFavorite {
                             Image(systemName: "star.fill")
+                                .accessibilityHidden(true)
                         }
                     }
                     .font(.caption2)
