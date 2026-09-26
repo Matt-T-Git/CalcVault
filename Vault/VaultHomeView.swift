@@ -1272,6 +1272,12 @@ struct VaultHomeView: View {
             Label("Lock vault", systemImage: "lock.fill")
         }
         .accessibilityIdentifier(CalcAccessibilityID.vaultLock)
+        .accessibilityAction(
+            named: "Hide screen",
+            enabled: session.tiltHideEnabled && session.tiltHideCommand != .hidden
+        ) {
+            session.tiltHideCommand = .hidden
+        }
         .vaultPopoverTip(
             VaultTipCoordinator.lockTip,
             enabled: showsHomeTip(.lock)

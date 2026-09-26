@@ -12,6 +12,9 @@ struct VaultConfig: Codable, Sendable {
     var clipboardClearSeconds: Int
     /// Hides decrypted media from screenshots and blanks Memory during recording/mirroring.
     var screenCaptureProtectionEnabled: Bool
+    /// Sweeps a cover across Memory when the phone tilts sideways. Does not lock the vault.
+    var tiltHideEnabled: Bool
+    var tiltHideStyle: TiltHideStyle
     var panicModeEnabled: Bool
     var panicTriggers: Set<PanicTrigger>
     var panicDestination: PanicDestination
@@ -37,6 +40,8 @@ struct VaultConfig: Codable, Sendable {
         videoVolume: Float = 1,
         clipboardClearSeconds: Int = 60,
         screenCaptureProtectionEnabled: Bool = true,
+        tiltHideEnabled: Bool = false,
+        tiltHideStyle: TiltHideStyle = .gradientBlur,
         panicModeEnabled: Bool = false,
         panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases),
         panicDestination: PanicDestination = .calculator,
@@ -56,6 +61,8 @@ struct VaultConfig: Codable, Sendable {
         self.videoVolume = videoVolume
         self.clipboardClearSeconds = clipboardClearSeconds
         self.screenCaptureProtectionEnabled = screenCaptureProtectionEnabled
+        self.tiltHideEnabled = tiltHideEnabled
+        self.tiltHideStyle = tiltHideStyle
         self.panicModeEnabled = panicModeEnabled
         self.panicTriggers = panicTriggers
         self.panicDestination = panicDestination
@@ -77,6 +84,8 @@ struct VaultConfig: Codable, Sendable {
         videoVolume: 1,
         clipboardClearSeconds: 60,
         screenCaptureProtectionEnabled: true,
+        tiltHideEnabled: false,
+        tiltHideStyle: .gradientBlur,
         panicModeEnabled: false,
         panicTriggers: Set(PanicTrigger.allCases),
         panicDestination: .calculator,
@@ -109,6 +118,8 @@ struct VaultConfig: Codable, Sendable {
         case videoVolume
         case clipboardClearSeconds
         case screenCaptureProtectionEnabled
+        case tiltHideEnabled
+        case tiltHideStyle
         case panicModeEnabled
         case panicTriggers
         case panicDestination
@@ -135,6 +146,8 @@ struct VaultConfig: Codable, Sendable {
             Bool.self,
             forKey: .screenCaptureProtectionEnabled
         ) ?? true
+        tiltHideEnabled = try values.decodeIfPresent(Bool.self, forKey: .tiltHideEnabled) ?? false
+        tiltHideStyle = try values.decodeIfPresent(TiltHideStyle.self, forKey: .tiltHideStyle) ?? .gradientBlur
         panicModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .panicModeEnabled) ?? false
         if let rawTriggers = try values.decodeIfPresent([String].self, forKey: .panicTriggers) {
             let decodedTriggers = Set(rawTriggers.compactMap(PanicTrigger.init(rawValue:)))

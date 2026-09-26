@@ -19,6 +19,10 @@ final class AppSession {
     var biometricsEnabled = false
     var autoLockSeconds = 30
     var screenCaptureProtectionEnabled = true
+    var tiltHideEnabled = false
+    var tiltHideStyle: TiltHideStyle = .gradientBlur
+    /// Manual cover while Tilt to Hide is on. Sensor tilt resumes after the phone is upright.
+    var tiltHideCommand: TiltHideCommand = .follow
     var panicModeEnabled = false
     var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
     var panicDestination: PanicDestination = .calculator
@@ -82,6 +86,8 @@ final class AppSession {
         biometricsEnabled = config.biometricsEnabled
         autoLockSeconds = config.autoLockSeconds
         screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
+        tiltHideEnabled = config.tiltHideEnabled
+        tiltHideStyle = config.tiltHideStyle
         panicModeEnabled = config.panicModeEnabled
         panicTriggers = config.panicTriggers
         panicDestination = config.panicDestination

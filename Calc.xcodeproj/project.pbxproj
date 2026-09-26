@@ -92,6 +92,8 @@
 		7BC61A33305EA442009C8B62 /* TransferStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A32305EA442009C8B62 /* TransferStorageTests.swift */; };
 		7E8F0EA1A31C838A5AA56677 /* CryptoEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1630CEFCF364EBF19F442D /* CryptoEngine.swift */; };
 		814AB8F8E4E6A939A23C0DAD /* PanicMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81CF64D513AC2178A858CBF /* PanicMode.swift */; };
+		A11C0517C3E8000100000021 /* TiltHide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000020 /* TiltHide.swift */; };
+		A11C0517C3E8000100000023 /* TiltHideTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000022 /* TiltHideTests.swift */; };
 		83114CA9730BEE33BE1143ED /* BlobPartSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0CC2ED1046A81E05E0EC7BD /* BlobPartSplitter.swift */; };
 		84EF13959BE92F60F6AFB432 /* FileChunkReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03415FB6C36CB2FE3BA03C99 /* FileChunkReader.swift */; };
 		850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC66E5BD2136226FD03F0C8B /* Haptics.swift */; };
@@ -296,6 +298,8 @@
 		A537409A5F69B8ED216FE2D0 /* Calc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Calc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7ACC3FF6FF3FB5105FA80EF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = en; path = en.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		A81CF64D513AC2178A858CBF /* PanicMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicMode.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000020 /* TiltHide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltHide.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000022 /* TiltHideTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltHideTests.swift; sourceTree = "<group>"; };
 		A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTipGuide.swift; sourceTree = "<group>"; };
 		ABCDB58CC4E6832876291B59 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = de; path = de.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		ACEA03F048C1C78CFD0B2B9B /* CloudBackupStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupStatus.swift; sourceTree = "<group>"; };
@@ -386,6 +390,7 @@
 				1F0625B8977D3737FA098BF8 /* LocalizationTests.swift */,
 				3D2EAB2056C09A213B85ED61 /* MediaMetadataWriterTests.swift */,
 				98484F3394DAD15DC4210756 /* PanicModeTests.swift */,
+				A11C0517C3E8000100000022 /* TiltHideTests.swift */,
 				FE616F1DB4F4A381F9100FDE /* RecoveryKeyTests.swift */,
 				B485704EE4F3D7CD6A41F2DD /* TransferProtocolTests.swift */,
 				E5F1154712D737D488F5E751 /* VaultArchiveTests.swift */,
@@ -531,6 +536,7 @@
 				C3DC6091B17C9EB9B117AE31 /* CalcApp.swift */,
 				60410FA7E82486251E46EDA3 /* OrientationLock.swift */,
 				A81CF64D513AC2178A858CBF /* PanicMode.swift */,
+				A11C0517C3E8000100000020 /* TiltHide.swift */,
 				93E9981483A75C26C30B1FD5 /* RootView.swift */,
 				6BEF060962902FC734854857 /* SnapshotShield.swift */,
 				7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */,
@@ -763,6 +769,7 @@
 				E95D93AD5C5D20EBE46D4C32 /* LocalizationTests.swift in Sources */,
 				E2F19A352C9E74093635C217 /* MediaMetadataWriterTests.swift in Sources */,
 				A0221D087316A40914E9B8D8 /* PanicModeTests.swift in Sources */,
+				A11C0517C3E8000100000023 /* TiltHideTests.swift in Sources */,
 				475ACAA9DB53C930E9D288B3 /* RecoveryKeyTests.swift in Sources */,
 				C4F87D67F7691AB8355EB52A /* TransferProtocolTests.swift in Sources */,
 				5691D196CF95EDBEBCDA515C /* VaultArchiveTests.swift in Sources */,
@@ -841,6 +848,7 @@
 				5CFAD73FB19A3B15CA4036CD /* PSKTransport.swift in Sources */,
 				882167EC1252150B9157395C /* PairingPayload.swift in Sources */,
 				814AB8F8E4E6A939A23C0DAD /* PanicMode.swift in Sources */,
+				A11C0517C3E8000100000021 /* TiltHide.swift in Sources */,
 				5DE4A0B61750022F79CCCB06 /* PasswordKDF.swift in Sources */,
 				3A005D6885B5D12E3DE51BE4 /* PeerTransport.swift in Sources */,
 				AE92B7B4C07775402C27964B /* PhotoLibraryDeleter.swift in Sources */,

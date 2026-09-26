@@ -28,6 +28,8 @@ struct SettingsView: View {
     @State private var videoPlaybackRate: Float = 1
     @State private var clipboardClearSeconds: Int = 60
     @State private var screenCaptureProtectionEnabled = true
+    @State private var tiltHideEnabled = false
+    @State private var tiltHideStyle: TiltHideStyle = .gradientBlur
     @State private var panicModeEnabled = false
     @State private var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
     @State private var panicDestination: PanicDestination = .calculator
@@ -100,6 +102,22 @@ struct SettingsView: View {
                     }
                     .tint(theme.vaultAccent)
                     .accessibilityIdentifier("settings.screenCaptureProtection")
+
+                    NavigationLink {
+                        TiltHideSettingsView(
+                            isEnabled: $tiltHideEnabled,
+                            style: $tiltHideStyle,
+                            onChange: saveTiltHideSettings
+                        )
+                    } label: {
+                        HStack {
+                            Label("Tilt to Hide", systemImage: "iphone.gen3.motion")
+                            Spacer()
+                            Text(tiltHideEnabled ? tiltHideStyle.title : "Off")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.tiltHide")
 
                     Button("Change Code") {
                         showChangePassword = true
@@ -639,6 +657,8 @@ struct SettingsView: View {
                 videoPlaybackRate = config.videoPlaybackRate
                 clipboardClearSeconds = config.clipboardClearSeconds
                 screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
+                tiltHideEnabled = config.tiltHideEnabled
+                tiltHideStyle = config.tiltHideStyle
                 panicModeEnabled = config.panicModeEnabled
                 panicTriggers = config.panicTriggers
                 panicDestination = config.panicDestination
@@ -812,6 +832,20 @@ struct SettingsView: View {
         }
     }
 
+    private func saveTiltHideSettings() {
+        do {
+            var config = VaultConfig.load(from: session.activePaths)
+            config.tiltHideEnabled = tiltHideEnabled
+            config.tiltHideStyle = tiltHideStyle
+            try config.save(to: session.activePaths)
+            session.refreshConfig()
+        } catch {
+            tiltHideEnabled = session.tiltHideEnabled
+            tiltHideStyle = session.tiltHideStyle
+            message = String(localized: "Could not save tilt to hide: \(error.localizedDescription)")
+        }
+    }
+
     private func savePanicSettings() {
         do {
             var config = VaultConfig.load(from: session.activePaths)
@@ -934,6 +968,91 @@ private extension View {
         self
             .tint(theme.vaultAccent)
             .id(theme.accent)
+    }
+}
+
+private struct TiltHideSettingsView: View {
+    @Binding var isEnabled: Bool
+    @Binding var style: TiltHideStyle
+    let onChange: () -> Void
+    @Environment(\.calcTheme) private var theme
+
+    var body: some View {
+        List {
+            Section {
+                Toggle("Tilt to Hide", isOn: $isEnabled)
+                    .tint(theme.vaultAccent)
+                    .onChange(of: isEnabled) { _, _ in
+                        onChange()
+                    }
+
+                ForEach(TiltHideStyle.allCases) { option in
+                    Button {
+                        style = option
+                        onChange()
+                    } label: {
+                        HStack(spacing: 12) {
+                            TiltHideStylePreview(style: option)
+                            Text(option.title)
+                                .foregroundStyle(theme.primaryText)
+                            Spacer(minLength: 8)
+                            Image(systemName: style == option ? "checkmark.circle.fill" : "circle")
+                                .font(.title3)
+                                .foregroundStyle(style == option ? theme.vaultAccent : theme.vaultSecondary)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!isEnabled)
+                    .accessibilityAddTraits(style == option ? .isSelected : [])
+                }
+            } footer: {
+                Text("Tilt the phone sideways and a cover sweeps in from the opposite edge. Tilt back to uncover.")
+            }
+            .listRowBackground(theme.vaultCard)
+        }
+        .settingsListSurface(theme)
+        .navigationTitle("Tilt to Hide")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct TiltHideStylePreview: View {
+    let style: TiltHideStyle
+
+    var body: some View {
+        Group {
+            switch style {
+            case .black:
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(.black)
+            case .gradientBlur:
+                mosaic
+                    .blur(radius: 4)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+        }
+        .frame(width: 44, height: 44)
+        .accessibilityHidden(true)
+    }
+
+    private var mosaic: some View {
+        let rows: [[Color]] = [
+            [Color(red: 0.55, green: 0.72, blue: 0.62), Color(red: 0.82, green: 0.62, blue: 0.42), Color(red: 0.45, green: 0.58, blue: 0.72)],
+            [Color(red: 0.72, green: 0.48, blue: 0.55), Color(red: 0.62, green: 0.55, blue: 0.38), Color(red: 0.48, green: 0.66, blue: 0.58)],
+            [Color(red: 0.42, green: 0.55, blue: 0.68), Color(red: 0.68, green: 0.58, blue: 0.72), Color(red: 0.58, green: 0.68, blue: 0.48)]
+        ]
+        return VStack(spacing: 2) {
+            ForEach(rows.indices, id: \.self) { row in
+                HStack(spacing: 2) {
+                    ForEach(rows[row].indices, id: \.self) { column in
+                        rows[row][column]
+                    }
+                }
+            }
+        }
     }
 }
 
