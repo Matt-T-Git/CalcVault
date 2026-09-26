@@ -159,19 +159,35 @@ private final class PlayerLayerHostView: UIView {
     }
 }
 
+/// Identifies one request to move a document to its top or bottom edge.
+struct DocumentScrollToken: Equatable {
+    var id: UUID
+    var edge: VerticalEdge
+}
+
 struct ProtectedPDFView: View {
     @Environment(AppSession.self) private var session
     let url: URL
+    var scrollToken: DocumentScrollToken? = nil
 
     var body: some View {
-        PDFRepresentable(url: url, protected: session.screenCaptureProtectionEnabled)
-            .id(session.screenCaptureProtectionEnabled)
+        PDFRepresentable(
+            url: url,
+            protected: session.screenCaptureProtectionEnabled,
+            scrollToken: scrollToken
+        )
+        .id(session.screenCaptureProtectionEnabled)
     }
 }
 
 private struct PDFRepresentable: UIViewRepresentable {
     let url: URL
     let protected: Bool
+    let scrollToken: DocumentScrollToken?
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
 
     func makeUIView(context: Context) -> UIView {
         let pdfView = PDFView()
@@ -191,22 +207,42 @@ private struct PDFRepresentable: UIViewRepresentable {
         if pdfView?.document?.documentURL != url {
             pdfView?.document = PDFDocument(url: url)
         }
+        guard let pdfView, let scrollToken, scrollToken.id != context.coordinator.appliedScrollID else { return }
+        pdfView.layoutIfNeeded()
+        guard pdfView.bounds.height > 0 else { return }
+        context.coordinator.appliedScrollID = scrollToken.id
+        let animated = !context.environment.accessibilityReduceMotion
+        jump(pdfView, to: scrollToken.edge, animated: animated)
+    }
+
+    final class Coordinator {
+        var appliedScrollID: UUID?
     }
 }
 
 struct ProtectedTextView: View {
     @Environment(AppSession.self) private var session
     let text: String
+    var scrollToken: DocumentScrollToken? = nil
 
     var body: some View {
-        TextRepresentable(text: text, protected: session.screenCaptureProtectionEnabled)
-            .id(session.screenCaptureProtectionEnabled)
+        TextRepresentable(
+            text: text,
+            protected: session.screenCaptureProtectionEnabled,
+            scrollToken: scrollToken
+        )
+        .id(session.screenCaptureProtectionEnabled)
     }
 }
 
 private struct TextRepresentable: UIViewRepresentable {
     let text: String
     let protected: Bool
+    let scrollToken: DocumentScrollToken?
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
 
     func makeUIView(context: Context) -> UIView {
         let textView = UITextView()
@@ -228,5 +264,51 @@ private struct TextRepresentable: UIViewRepresentable {
         if textView?.text != text {
             textView?.text = text
         }
+        guard let textView, let scrollToken, scrollToken.id != context.coordinator.appliedScrollID else { return }
+        textView.layoutIfNeeded()
+        guard textView.bounds.height > 0 else { return }
+        context.coordinator.appliedScrollID = scrollToken.id
+        let animated = !context.environment.accessibilityReduceMotion
+        jump(textView, to: scrollToken.edge, animated: animated)
     }
+
+    final class Coordinator {
+        var appliedScrollID: UUID?
+    }
+}
+
+/// PDF page space starts at the bottom-left, so the top of a page is `maxY`.
+@MainActor
+private func jump(_ pdfView: PDFView, to edge: VerticalEdge, animated: Bool) {
+    guard let document = pdfView.document, document.pageCount > 0 else { return }
+    let index = edge == .top ? 0 : document.pageCount - 1
+    guard let page = document.page(at: index) else { return }
+    let bounds = page.bounds(for: pdfView.displayBox)
+    let rect = CGRect(
+        x: bounds.minX,
+        y: edge == .top ? bounds.maxY - 1 : bounds.minY,
+        width: max(bounds.width, 1),
+        height: 1
+    )
+    let wereEnabled = UIView.areAnimationsEnabled
+    if !animated {
+        UIView.setAnimationsEnabled(false)
+    }
+    pdfView.go(to: rect, on: page)
+    if !animated {
+        UIView.setAnimationsEnabled(wereEnabled)
+    }
+}
+
+@MainActor
+private func jump(_ textView: UITextView, to edge: VerticalEdge, animated: Bool) {
+    let top = -textView.adjustedContentInset.top
+    let y: CGFloat
+    if edge == .top {
+        y = top
+    } else {
+        let bottom = textView.contentSize.height - textView.bounds.height + textView.adjustedContentInset.bottom
+        y = max(top, bottom)
+    }
+    textView.setContentOffset(CGPoint(x: textView.contentOffset.x, y: y), animated: animated)
 }

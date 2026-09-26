@@ -17,6 +17,7 @@ struct ZoomableContentView<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
 
     @State private var scale: CGFloat = 1
     @State private var committedScale: CGFloat = 1
@@ -53,7 +54,13 @@ struct ZoomableContentView<Content: View>: View {
                 .gesture(panOrSwipe(in: proxy.size), including: dragMask)
                 .simultaneousGesture(magnify(in: proxy.size))
                 .onTapGesture(count: 2) { toggleZoom(in: proxy.size) }
-                .onTapGesture(perform: onTap)
+                .onTapGesture { (location: CGPoint) in
+                    guard allowsPagingSwipe else {
+                        onTap()
+                        return
+                    }
+                    handleSideTap(at: location, in: proxy.size)
+                }
                 .onAppear { containerSize = proxy.size }
                 .onChange(of: proxy.size) { _, newValue in
                     containerSize = newValue
@@ -79,6 +86,23 @@ struct ZoomableContentView<Content: View>: View {
                     onNext: onNext,
                     onPrevious: onPrevious
                 ))
+        }
+    }
+
+    /// Leading and trailing bands page the slideshow. A zoomed item, and the center band, keep the tap.
+    private func handleSideTap(at location: CGPoint, in container: CGSize) {
+        switch SlideshowSideTap.target(
+            x: location.x,
+            width: container.width,
+            layoutDirection: layoutDirection,
+            isZoomed: isCurrentlyZoomed
+        ) {
+        case .previous:
+            onPrevious?()
+        case .next:
+            onNext?()
+        case .toggle:
+            onTap()
         }
     }
 
@@ -199,6 +223,34 @@ struct ZoomableContentView<Content: View>: View {
             width: min(max(proposed.width, -maxX), maxX),
             height: min(max(proposed.height, -maxY), maxY)
         )
+    }
+}
+
+/// Where a slideshow tap lands. Leading is previous, in the current layout direction.
+enum SlideshowSideTap {
+    enum Target {
+        case previous
+        case next
+        case toggle
+    }
+
+    private static let band: CGFloat = 0.3
+
+    static func target(
+        x: CGFloat,
+        width: CGFloat,
+        layoutDirection: LayoutDirection,
+        isZoomed: Bool
+    ) -> Target {
+        guard !isZoomed, width > 0 else { return .toggle }
+
+        let leadingBoundary = width * band
+        let trailingBoundary = width * (1 - band)
+        let isLeading = layoutDirection == .rightToLeft ? x >= trailingBoundary : x <= leadingBoundary
+        let isTrailing = layoutDirection == .rightToLeft ? x <= leadingBoundary : x >= trailingBoundary
+        if isLeading { return .previous }
+        if isTrailing { return .next }
+        return .toggle
     }
 }
 

@@ -14,6 +14,7 @@ struct DocumentPreviewView: View {
     @State private var errorText: String?
     @State private var showQuickLookWarning = false
     @State private var didOfferQuickLook = false
+    @State private var scrollToken: DocumentScrollToken?
 
     private let maximumTextBytes: Int64 = 5 * 1024 * 1024
 
@@ -35,12 +36,12 @@ struct DocumentPreviewView: View {
             Color.black
 
             if let text {
-                ProtectedTextView(text: text)
+                ProtectedTextView(text: text, scrollToken: scrollToken)
                     .accessibilityLabel("Text document, \(item.displayName)")
             } else if let previewURL {
                 switch kind {
                 case .pdf:
-                    ProtectedPDFView(url: previewURL)
+                    ProtectedPDFView(url: previewURL, scrollToken: scrollToken)
                         .accessibilityLabel("PDF document, \(item.displayName)")
                 case .quickLook:
                     QuickLookPreview(url: previewURL)
@@ -99,6 +100,13 @@ struct DocumentPreviewView: View {
                     }
                 )
                 .transition(.themedDialog)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if canJumpDocument {
+                DocumentJumpButtons { edge in
+                    jump(to: edge)
+                }
             }
         }
         .task(id: isActive) {
@@ -173,6 +181,19 @@ struct DocumentPreviewView: View {
         }
     }
 
+    private var canJumpDocument: Bool {
+        if text != nil { return true }
+        return previewURL != nil && kind == .pdf
+    }
+
+    private func jump(to edge: VerticalEdge) {
+        scrollToken = DocumentScrollToken(id: UUID(), edge: edge)
+        let announcement = edge == .top
+            ? String(localized: "Top of document")
+            : String(localized: "Bottom of document")
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
     private func decodeText(_ data: Data) -> String? {
         for encoding in [String.Encoding.utf8, .utf16, .utf16LittleEndian, .utf16BigEndian, .isoLatin1] {
             if let value = String(data: data, encoding: encoding) {
@@ -187,7 +208,54 @@ struct DocumentPreviewView: View {
         previewURL = nil
         text = nil
         errorText = nil
+        scrollToken = nil
         showQuickLookWarning = false
         didOfferQuickLook = false
+    }
+}
+
+/// Trailing controls that move a long text file or PDF to either edge.
+private struct DocumentJumpButtons: View {
+    let onJump: (VerticalEdge) -> Void
+
+    @ScaledMetric(relativeTo: .body) private var diameter = 44.0
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Button {
+                onJump(.top)
+            } label: {
+                Image(systemName: "arrow.up.to.line")
+                    .font(.body.weight(.semibold))
+                    .frame(width: max(diameter, 44), height: max(diameter, 44))
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityLabel("Go to top")
+            .accessibilityIdentifier("document.jumpToTop")
+
+            Button {
+                onJump(.bottom)
+            } label: {
+                Image(systemName: "arrow.down.to.line")
+                    .font(.body.weight(.semibold))
+                    .frame(width: max(diameter, 44), height: max(diameter, 44))
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityLabel("Go to bottom")
+            .accessibilityIdentifier("document.jumpToBottom")
+        }
+        .padding(.trailing, 16)
+        .padding(.bottom, bottomClearance)
+        .foregroundStyle(.white)
+    }
+
+    /// The document page is edge to edge, so this lifts the controls clear of the home indicator.
+    private var bottomClearance: CGFloat {
+        let inset = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .safeAreaInsets.bottom ?? 0
+        return inset + 12
     }
 }

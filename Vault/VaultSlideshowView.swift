@@ -1,6 +1,7 @@
 import SwiftUI
 import AVKit
 import AVFoundation
+import Combine
 import UniformTypeIdentifiers
 
 /// Full-screen playback for one encrypted media section.
@@ -31,6 +32,7 @@ struct VaultSlideshowView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
     @State private var currentIndex = 0
     @State private var image: UIImage?
     @State private var artwork: UIImage?
@@ -43,6 +45,9 @@ struct VaultSlideshowView: View {
     @State private var showSettings = false
     @State private var settingsToken = UUID()
     @State private var isZoomed = false
+    /// A video that finishes while zoomed waits, then advances once it returns to fit.
+    @State private var advanceAfterZoom = false
+    @State private var videoContentSize: CGSize = .zero
 
     private var currentItem: VaultItem {
         items[currentIndex]
@@ -94,9 +99,19 @@ struct VaultSlideshowView: View {
                 } else if player != nil, currentItem.mediaType == .audio {
                     audioStage
                 } else if let player {
-                    ProtectedVideoLayerView(player: player)
-                        .contentShape(Rectangle())
-                        .onTapGesture(perform: toggleControls)
+                    ZoomableContentView(
+                        contentSize: videoContentSize,
+                        accessibilityLabelText: "Video, \(currentItem.displayName)",
+                        onTap: toggleControls,
+                        onNext: advance,
+                        onPrevious: previous,
+                        nextAccessibilityName: "Next item",
+                        previousAccessibilityName: "Previous item",
+                        isZoomed: $isZoomed
+                    ) {
+                        ProtectedVideoLayerView(player: player)
+                    }
+                    .id(currentItem.id)
                 } else if let errorText {
                     ContentUnavailableView(
                         "Unable to Play",
@@ -145,6 +160,15 @@ struct VaultSlideshowView: View {
                   isPlaying,
                   let finished = notification.object as? AVPlayerItem,
                   finished === player?.currentItem else { return }
+            if isZoomed {
+                advanceAfterZoom = true
+                return
+            }
+            advance()
+        }
+        .onChange(of: isZoomed) { _, zoomed in
+            guard !zoomed, advanceAfterZoom else { return }
+            advanceAfterZoom = false
             advance()
         }
         .sheet(isPresented: $showSettings) {
@@ -178,30 +202,36 @@ struct VaultSlideshowView: View {
     }
 
     private var audioStage: some View {
-        VStack(spacing: 20) {
-            if let artwork {
-                ProtectedImageView(image: artwork, contentMode: .scaleAspectFit)
-                    .frame(maxWidth: 280, maxHeight: 280)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .accessibilityHidden(true)
-            } else {
-                Image(systemName: "waveform")
-                    .font(.largeTitle.weight(.medium))
+        GeometryReader { proxy in
+            VStack(spacing: 20) {
+                if let artwork {
+                    ProtectedImageView(image: artwork, contentMode: .scaleAspectFit)
+                        .frame(maxWidth: 280, maxHeight: 280)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .accessibilityHidden(true)
+                } else {
+                    Image(systemName: "waveform")
+                        .font(.largeTitle.weight(.medium))
+                        .foregroundStyle(.white)
+                        .accessibilityHidden(true)
+                }
+                Text(currentItem.displayName)
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(.white)
-                    .accessibilityHidden(true)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
             }
-            Text(currentItem.displayName)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .contentShape(Rectangle())
+            .onTapGesture { (location: CGPoint) in
+                handleSideTap(at: location, in: proxy.size)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Audio, \(currentItem.displayName)")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: "Previous item", previous)
+            .accessibilityAction(named: "Next item", advance)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: toggleControls)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Audio, \(currentItem.displayName)")
-        .accessibilityAddTraits(.isButton)
     }
 
     private var controls: some View {
@@ -287,6 +317,8 @@ struct VaultSlideshowView: View {
         errorText = nil
         image = nil
         artwork = nil
+        videoContentSize = .zero
+        advanceAfterZoom = false
         cleanUpVideo()
 
         do {
@@ -328,6 +360,9 @@ struct VaultSlideshowView: View {
         }
 
         isLoading = false
+        // Stay alive on this task so the frame size can arrive after the player is ready.
+        guard errorText == nil, currentItem.mediaType == .video, let item = player?.currentItem else { return }
+        await trackVideoPresentationSize(of: item)
     }
 
     @MainActor
@@ -338,6 +373,32 @@ struct VaultSlideshowView: View {
         if let videoURL {
             VaultTempExport.removeTempFile(videoURL)
             self.videoURL = nil
+        }
+    }
+
+    private func handleSideTap(at location: CGPoint, in container: CGSize) {
+        switch SlideshowSideTap.target(
+            x: location.x,
+            width: container.width,
+            layoutDirection: layoutDirection,
+            isZoomed: isZoomed
+        ) {
+        case .previous:
+            previous()
+        case .next:
+            advance()
+        case .toggle:
+            toggleControls()
+        }
+    }
+
+    @MainActor
+    private func trackVideoPresentationSize(of item: AVPlayerItem) async {
+        // Failure is Never, so cancellation ends the sequence instead of throwing.
+        for await size in item.publisher(for: \.presentationSize).values {
+            if size.width > 1, size.height > 1 {
+                videoContentSize = size
+            }
         }
     }
 
@@ -362,12 +423,16 @@ struct VaultSlideshowView: View {
     }
 
     private func advance() {
+        advanceAfterZoom = false
+        isZoomed = false
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             currentIndex = (currentIndex + 1) % items.count
         }
     }
 
     private func previous() {
+        advanceAfterZoom = false
+        isZoomed = false
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             currentIndex = (currentIndex - 1 + items.count) % items.count
         }
