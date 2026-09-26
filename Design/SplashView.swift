@@ -7,19 +7,20 @@ import SwiftUI
 struct SplashView: View {
     var onFinished: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.calcTheme) private var theme
 
     @State private var markIn = false
     @State private var keysIn = false
     @State private var titleIn = false
     @State private var readout = 0
 
-    private let splashTheme = CalcTheme.darkDefault
+    private let keypadBackground = Color(red: 0.05, green: 0.05, blue: 0.06)
     private let bodyDark = Color(red: 0.09, green: 0.10, blue: 0.12)
     private let keyGray = Color(red: 0.24, green: 0.26, blue: 0.30)
 
     var body: some View {
         ZStack {
-            splashTheme.keypadBackground
+            keypadBackground
                 .ignoresSafeArea()
 
             VStack(spacing: 22) {
@@ -47,7 +48,7 @@ struct SplashView: View {
 
     private var mark: some View {
         RoundedRectangle(cornerRadius: 42, style: .continuous)
-            .fill(splashTheme.vaultAccent)
+            .fill(theme.vaultAccent)
             .overlay {
                 VStack(spacing: 9) {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -85,11 +86,12 @@ struct SplashView: View {
 
     private func key(_ symbol: String, index: Int, isAccent: Bool = false) -> some View {
         RoundedRectangle(cornerRadius: 11, style: .continuous)
-            .fill(isAccent ? splashTheme.vaultAccent : keyGray)
+            .fill(isAccent ? theme.vaultAccent : keyGray)
             .overlay {
                 Image(systemName: symbol)
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(isAccent ? bodyDark : .white)
+                    .foregroundStyle(isAccent ? theme.accentForeground : .white)
+                    .accessibilityHidden(true)
             }
             .scaleEffect(keysIn ? 1 : 0.55)
             .opacity(keysIn ? 1 : 0)
@@ -129,4 +131,13 @@ struct SplashView: View {
         try? await Task.sleep(for: .milliseconds(480))
         onFinished()
     }
+}
+
+#Preview("Splash") {
+    SplashView(onFinished: {})
+}
+
+#Preview("Splash — Changed Color") {
+    SplashView(onFinished: {})
+        .environment(\.calcTheme, CalcTheme(colorScheme: .dark, accent: .blue))
 }
