@@ -155,10 +155,27 @@ enum ImageMetadataReader {
         if key == kCGImagePropertyExifWhiteBalance, let number = intValue(value) {
             return number == 0 ? String(localized: "Auto") : String(localized: "Manual")
         }
+        if key == kCGImagePropertyTIFFOrientation, let number = intValue(value) {
+            return orientationDescription(for: number) ?? formatNumber(value)
+        }
         if let array = value as? [Any] {
             return array.map(formatNumber).joined(separator: ", ")
         }
         return formatNumber(value)
+    }
+
+    static func orientationDescription(for value: Int) -> String? {
+        switch value {
+        case 1: String(localized: "Normal")
+        case 2: String(localized: "Flipped horizontally")
+        case 3: String(localized: "Upside down")
+        case 4: String(localized: "Flipped vertically")
+        case 5: String(localized: "Rotated left, flipped")
+        case 6: String(localized: "Rotated right")
+        case 7: String(localized: "Rotated right, flipped")
+        case 8: String(localized: "Rotated left")
+        default: nil
+        }
     }
 
     private static func formatNumber(_ value: Any) -> String {

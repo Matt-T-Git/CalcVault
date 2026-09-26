@@ -51,6 +51,8 @@ struct ImageEditView: View {
     @State private var labelDragStart: CGPoint?
     @State private var labelScaleStart: Double?
     @State private var labelGesture: LabelGesture?
+    @State private var selectedLabelID: UUID?
+    @FocusState private var labelFieldFocused: Bool
     @State private var isTracingRedaction = false
 
     @State private var drawingTool: DrawingToolKind = .pen
@@ -111,34 +113,43 @@ struct ImageEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 16) {
-                        Button("Cancel") { dismiss() }
-                            .disabled(isSaving)
-                        Button(action: undoEdit) {
-                            Image(systemName: "arrow.uturn.backward")
-                        }
-                        .accessibilityLabel("Undo") // [VERIFY]
-                        .disabled(!history.canUndo || isSaving)
+                    Button("Cancel") { dismiss() }
+                        .disabled(isSaving)
+                }
+                if #available(iOS 26, *) {
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: undoEdit) {
+                        Image(systemName: "arrow.uturn.backward")
                     }
+                    .accessibilityLabel("Undo") // [VERIFY]
+                    .disabled(!history.canUndo || isSaving)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 16) {
-                        Button("Reset", action: resetEdits)
-                            .disabled(!hasEdits || isSaving)
-                        Button {
-                            presentSaveChoice()
-                        } label: {
-                            if isSaving {
-                                ProgressView().tint(theme.vaultAccent)
-                            } else {
-                                Text("Save")
-                                    .fontWeight(.semibold)
-                            }
+                    Button("Reset", action: resetEdits)
+                        .disabled(!hasEdits || isSaving)
+                }
+                if #available(iOS 26, *) {
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        presentSaveChoice()
+                    } label: {
+                        if isSaving {
+                            ProgressView().tint(theme.vaultAccent)
+                        } else {
+                            Text("Save")
+                                .fontWeight(.semibold)
                         }
-                        .disabled(sourceImage == nil || isSaving)
-                        .accessibilityLabel("Save")
-                        .accessibilityValue(isSaving ? "Saving" : "")
                     }
+                    .disabled(sourceImage == nil || isSaving)
+                    .accessibilityLabel("Save")
+                    .accessibilityValue(isSaving ? "Saving" : "")
+                }
+                ToolbarItem(placement: .keyboard) {
+                    Button("Done") { labelFieldFocused = false }
                 }
             }
         }
@@ -156,7 +167,10 @@ struct ImageEditView: View {
             guard previewToken > 0 else { return }
             await updatePreview()
         }
-        .onChange(of: mode) { _, _ in
+        .onChange(of: mode) { _, newMode in
+            if newMode != .text {
+                labelFieldFocused = false
+            }
             invalidatePreview()
         }
         .onChange(of: drawingTool) { _, _ in
@@ -167,9 +181,10 @@ struct ImageEditView: View {
         }
         .onChange(of: drawingColor) { _, newColor in
             drawingToolToken += 1
-            guard mode == .text else { return }
-            history.recordContinuousChange(key: "labelColor") { _ in }
-            history.session.label.apply(newColor)
+            guard mode == .text, let id = selectedLabelID,
+                  let index = history.session.labels.firstIndex(where: { $0.id == id }) else { return }
+            history.recordContinuousChange(key: "labelColor-\(id.uuidString)") { _ in }
+            history.session.labels[index].apply(newColor)
         }
         .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
     }
@@ -216,14 +231,14 @@ struct ImageEditView: View {
             redactionStylePicker
             brushSizeSlider
         case .text:
-            TextField("Label", text: $history.session.label.text)
+            TextField("Label", text: labelText)
                 .textFieldStyle(.roundedBorder)
+                .focused($labelFieldFocused)
+                .submitLabel(.done)
+                .onSubmit { labelFieldFocused = false }
                 .padding(.horizontal, 16)
-                .onChange(of: history.session.label.text) { old, new in
-                    guard old != new else { return }
-                    history.recordContinuousChange(key: "labelText") { $0.label.text = old }
-                    history.session.label.apply(drawingColor)
-                }
+            Button("Add label", systemImage: "plus", action: addLabel)
+                .padding(.horizontal, 16)
             DrawingToolbar(
                 tool: $drawingTool,
                 color: $drawingColor,
@@ -468,8 +483,17 @@ struct ImageEditView: View {
                         .accessibilityHidden(true)
                 }
 
-                if history.session.label.isVisible {
-                    photoLabel(in: fitted)
+                if mode == .text {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { labelFieldFocused = false }
+                        .accessibilityHidden(true)
+                }
+
+                ForEach(history.session.labels) { label in
+                    if label.isVisible || (mode == .text && label.id == selectedLabelID) {
+                        photoLabel(label, in: fitted)
+                    }
                 }
 
                 if mode == .crop {
@@ -521,26 +545,33 @@ struct ImageEditView: View {
         .accessibilityAction(named: "Move crop right") { moveCrop(dx: 0.02, dy: 0) }
     }
 
-    private func photoLabel(in fitted: CGRect) -> some View {
-        let frame = labelFrame(in: fitted)
+    private func photoLabel(_ label: PhotoLabel, in fitted: CGRect) -> some View {
+        let frame = labelFrame(label, in: fitted)
         let center = CGPoint(x: frame.midX, y: frame.midY)
-        let label = history.session.label
+        let isSelected = mode == .text && selectedLabelID == label.id
+        let number = (history.session.labels.firstIndex { $0.id == label.id } ?? 0) + 1
         return ZStack {
             Text(label.text)
                 .font(Font(PhotoLabelMetrics.uiFont(text: label.text, in: fitted.size, scale: label.scale)))
                 .foregroundStyle(label.color)
                 .position(center)
+                .onTapGesture {
+                    guard mode == .text else { return }
+                    selectedLabelID = label.id
+                    labelFieldFocused = true
+                }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Label")
+                .accessibilityLabel("Label \(number)")
                 .accessibilityValue(label.text)
-                .accessibilityAction(named: "Move up") { nudgeLabel(dx: 0, dy: -0.02) }
-                .accessibilityAction(named: "Move down") { nudgeLabel(dx: 0, dy: 0.02) }
-                .accessibilityAction(named: "Move left") { nudgeLabel(dx: -0.02, dy: 0) }
-                .accessibilityAction(named: "Move right") { nudgeLabel(dx: 0.02, dy: 0) }
-                .accessibilityAction(named: "Increase text size") { resizeLabel(by: 1.15) }
-                .accessibilityAction(named: "Decrease text size") { resizeLabel(by: 1 / 1.15) }
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityAction(named: "Move up") { nudgeLabel(label.id, dx: 0, dy: -0.02) }
+                .accessibilityAction(named: "Move down") { nudgeLabel(label.id, dx: 0, dy: 0.02) }
+                .accessibilityAction(named: "Move left") { nudgeLabel(label.id, dx: -0.02, dy: 0) }
+                .accessibilityAction(named: "Move right") { nudgeLabel(label.id, dx: 0.02, dy: 0) }
+                .accessibilityAction(named: "Increase text size") { resizeLabel(label.id, by: 1.15) }
+                .accessibilityAction(named: "Decrease text size") { resizeLabel(label.id, by: 1 / 1.15) }
 
-            if mode == .text {
+            if isSelected {
                 RoundedRectangle(cornerRadius: 6)
                     .stroke(theme.vaultAccent, lineWidth: 1.5)
                     .frame(width: frame.width, height: frame.height)
@@ -552,18 +583,27 @@ struct ImageEditView: View {
                     .frame(width: frame.width, height: frame.height)
                     .contentShape(Rectangle())
                     .position(center)
-                    .gesture(labelDrag(fitted: fitted))
-                    .simultaneousGesture(labelMagnify())
+                    .onTapGesture {
+                        selectedLabelID = label.id
+                        labelFieldFocused = false
+                    }
+                    .gesture(labelDrag(label.id, fitted: fitted))
+                    .simultaneousGesture(labelMagnify(label.id))
 
                 ForEach(CropHandleCorner.allCases) { corner in
-                    textHandle(corner, frame: frame, fitted: fitted)
+                    textHandle(corner, labelID: label.id, frame: frame, fitted: fitted)
                 }
             }
         }
         .allowsHitTesting(mode == .text)
     }
 
-    private func textHandle(_ corner: CropHandleCorner, frame: CGRect, fitted: CGRect) -> some View {
+    private func textHandle(
+        _ corner: CropHandleCorner,
+        labelID: UUID,
+        frame: CGRect,
+        fitted: CGRect
+    ) -> some View {
         Circle()
             .fill(.white)
             .frame(width: 18, height: 18)
@@ -573,12 +613,12 @@ struct ImageEditView: View {
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
             .position(corner.point(in: frame))
-            .highPriorityGesture(labelResize(fitted: fitted))
+            .highPriorityGesture(labelResize(labelID, fitted: fitted))
             .accessibilityElement()
             .accessibilityLabel("\(corner.title) text handle")
             .accessibilityValue("Adjusts the text size")
             .accessibilityAdjustableAction { direction in
-                resizeLabel(by: direction == .increment ? 1.1 : 0.9)
+                resizeLabel(labelID, by: direction == .increment ? 1.1 : 0.9)
             }
     }
 
@@ -749,21 +789,78 @@ struct ImageEditView: View {
         Haptics.keyTap()
     }
 
-    private func nudgeLabel(dx: CGFloat, dy: CGFloat) {
+    private var labelText: Binding<String> {
+        Binding(
+            get: {
+                guard let selectedLabelID,
+                      let label = history.session.labels.first(where: { $0.id == selectedLabelID }) else {
+                    return ""
+                }
+                return label.text
+            },
+            set: { newValue in
+                if let id = selectedLabelID,
+                   let index = history.session.labels.firstIndex(where: { $0.id == id }) {
+                    let old = history.session.labels[index].text
+                    guard old != newValue else { return }
+                    history.recordContinuousChange(key: "labelText-\(id.uuidString)") { session in
+                        guard let priorIndex = session.labels.firstIndex(where: { $0.id == id }) else { return }
+                        session.labels[priorIndex].text = old
+                    }
+                    history.session.labels[index].text = newValue
+                    history.session.labels[index].apply(drawingColor)
+                    return
+                }
+                history.recordContinuousChange(key: "labelText-create") { _ in }
+                var label = makeLabel(offset: history.session.labels.count)
+                label.text = newValue
+                label.apply(drawingColor)
+                history.session.labels.append(label)
+                selectedLabelID = label.id
+            }
+        )
+    }
+
+    private func addLabel() {
+        if let selectedLabelID,
+           let label = history.session.labels.first(where: { $0.id == selectedLabelID }),
+           !label.isVisible {
+            labelFieldFocused = true
+            return
+        }
         history.pushDiscrete()
-        var center = history.session.label.center
+        let label = makeLabel(offset: history.session.labels.count)
+        history.session.labels.append(label)
+        selectedLabelID = label.id
+        labelFieldFocused = true
+    }
+
+    private func makeLabel(offset: Int) -> PhotoLabel {
+        var label = PhotoLabel()
+        label.apply(drawingColor)
+        let step = 0.08 * CGFloat(offset)
+        label.center = CGPoint(x: min(0.5 + step, 0.82), y: min(0.5 + step, 0.82))
+        return label
+    }
+
+    private func nudgeLabel(_ id: UUID, dx: CGFloat, dy: CGFloat) {
+        guard let index = history.session.labels.firstIndex(where: { $0.id == id }) else { return }
+        selectedLabelID = id
+        history.pushDiscrete()
+        var center = history.session.labels[index].center
         center.x = clamp(center.x + dx, min: 0, max: 1)
         center.y = clamp(center.y + dy, min: 0, max: 1)
-        history.session.label.center = center
+        history.session.labels[index].center = center
         history.discardUnchangedUndo()
     }
 
-    private func labelFrame(in fitted: CGRect) -> CGRect {
-        let label = history.session.label
-        let textSize = PhotoLabelMetrics.textSize(text: label.text, in: fitted.size, scale: label.scale)
+    private func labelFrame(_ label: PhotoLabel, in fitted: CGRect) -> CGRect {
+        let textSize = label.isVisible
+            ? PhotoLabelMetrics.textSize(text: label.text, in: fitted.size, scale: label.scale)
+            : CGSize(width: 44, height: 28)
         let padding: CGFloat = 10
-        let size = CGSize(width: textSize.width + padding * 2, height: textSize.height + padding * 2)
-        let center = labelCenter(in: fitted)
+        let size = CGSize(width: max(textSize.width, 24) + padding * 2, height: max(textSize.height, 18) + padding * 2)
+        let center = labelCenter(label, in: fitted)
         return CGRect(
             x: center.x - size.width / 2,
             y: center.y - size.height / 2,
@@ -772,10 +869,10 @@ struct ImageEditView: View {
         )
     }
 
-    private func labelCenter(in fitted: CGRect) -> CGPoint {
+    private func labelCenter(_ label: PhotoLabel, in fitted: CGRect) -> CGPoint {
         CGPoint(
-            x: fitted.minX + history.session.label.center.x * fitted.width,
-            y: fitted.minY + history.session.label.center.y * fitted.height
+            x: fitted.minX + label.center.x * fitted.width,
+            y: fitted.minY + label.center.y * fitted.height
         )
     }
 
@@ -783,23 +880,27 @@ struct ImageEditView: View {
         min(max(scale, PhotoLabel.minimumScale), PhotoLabel.maximumScale)
     }
 
-    private func resizeLabel(by factor: Double) {
+    private func resizeLabel(_ id: UUID, by factor: Double) {
+        guard let index = history.session.labels.firstIndex(where: { $0.id == id }) else { return }
+        selectedLabelID = id
         history.pushDiscrete()
-        history.session.label.scale = clampedLabelScale(history.session.label.scale * factor)
+        history.session.labels[index].scale = clampedLabelScale(history.session.labels[index].scale * factor)
         history.discardUnchangedUndo()
     }
 
-    private func labelDrag(fitted: CGRect) -> some Gesture {
+    private func labelDrag(_ id: UUID, fitted: CGRect) -> some Gesture {
         DragGesture(minimumDistance: 2)
             .onChanged { value in
-                guard mode == .text, labelGesture != .scale else { return }
+                guard mode == .text, labelGesture != .scale,
+                      let index = history.session.labels.firstIndex(where: { $0.id == id }) else { return }
+                selectedLabelID = id
                 if labelGesture != .move {
                     history.pushDiscrete()
-                    labelDragStart = history.session.label.center
+                    labelDragStart = history.session.labels[index].center
                     labelGesture = .move
                 }
                 guard let start = labelDragStart else { return }
-                history.session.label.center = CGPoint(
+                history.session.labels[index].center = CGPoint(
                     x: clamp(start.x + value.translation.width / max(fitted.width, 1), min: 0, max: 1),
                     y: clamp(start.y + value.translation.height / max(fitted.height, 1), min: 0, max: 1)
                 )
@@ -812,17 +913,19 @@ struct ImageEditView: View {
             }
     }
 
-    private func labelMagnify() -> some Gesture {
+    private func labelMagnify(_ id: UUID) -> some Gesture {
         MagnifyGesture()
             .onChanged { value in
-                guard mode == .text, labelGesture != .move else { return }
+                guard mode == .text, labelGesture != .move,
+                      let index = history.session.labels.firstIndex(where: { $0.id == id }) else { return }
+                selectedLabelID = id
                 if labelGesture != .scale {
                     history.pushDiscrete()
-                    labelScaleStart = history.session.label.scale
+                    labelScaleStart = history.session.labels[index].scale
                     labelGesture = .scale
                 }
                 guard let start = labelScaleStart else { return }
-                history.session.label.scale = clampedLabelScale(start * Double(value.magnification))
+                history.session.labels[index].scale = clampedLabelScale(start * Double(value.magnification))
             }
             .onEnded { _ in
                 guard labelGesture == .scale else { return }
@@ -832,11 +935,13 @@ struct ImageEditView: View {
             }
     }
 
-    private func labelResize(fitted: CGRect) -> some Gesture {
+    private func labelResize(_ id: UUID, fitted: CGRect) -> some Gesture {
         DragGesture(minimumDistance: 1)
             .onChanged { value in
-                guard mode == .text, labelGesture != .move else { return }
-                let center = labelCenter(in: fitted)
+                guard mode == .text, labelGesture != .move,
+                      let index = history.session.labels.firstIndex(where: { $0.id == id }) else { return }
+                selectedLabelID = id
+                let center = labelCenter(history.session.labels[index], in: fitted)
                 let startDistance = max(
                     hypot(value.startLocation.x - center.x, value.startLocation.y - center.y),
                     1
@@ -844,11 +949,11 @@ struct ImageEditView: View {
                 let distance = max(hypot(value.location.x - center.x, value.location.y - center.y), 1)
                 if labelGesture != .scale {
                     history.pushDiscrete()
-                    labelScaleStart = history.session.label.scale
+                    labelScaleStart = history.session.labels[index].scale
                     labelGesture = .scale
                 }
                 guard let start = labelScaleStart else { return }
-                history.session.label.scale = clampedLabelScale(start * Double(distance / startDistance))
+                history.session.labels[index].scale = clampedLabelScale(start * Double(distance / startDistance))
             }
             .onEnded { _ in
                 guard labelGesture == .scale else { return }

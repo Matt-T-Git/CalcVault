@@ -85,6 +85,30 @@ struct MediaMetadataDraft: Equatable, Sendable {
         String(format: "%+08.4f%+09.4f/", latitude, longitude)
     }
 
+    static func parseCoordinate(_ text: String) -> Double? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed != "-", trimmed != ".", trimmed != "-." else { return nil }
+        return Double(trimmed.replacingOccurrences(of: ",", with: "."))
+    }
+
+    static func coordinatePair(from text: String) -> (latitude: Double, longitude: Double)? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let iso = coordinates(fromISO6709: trimmed),
+           (-90...90).contains(iso.0),
+           (-180...180).contains(iso.1) {
+            return (latitude: iso.0, longitude: iso.1)
+        }
+        let parts = trimmed.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard parts.count == 2,
+              let latitude = parseCoordinate(String(parts[0])),
+              let longitude = parseCoordinate(String(parts[1])),
+              (-90...90).contains(latitude),
+              (-180...180).contains(longitude) else {
+            return nil
+        }
+        return (latitude, longitude)
+    }
+
     static func coordinates(fromISO6709 raw: String) -> (Double, Double)? {
         let pattern = #"^([+-]\d+\.?\d*)([+-]\d+\.?\d*)"#
         guard let regex = try? NSRegularExpression(pattern: pattern),

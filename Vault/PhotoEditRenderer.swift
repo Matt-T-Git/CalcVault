@@ -42,7 +42,7 @@ enum PhotoEditRenderer {
         )
         let extent = oriented.extent.size
         let ink = includeInk ? rasterizeInk(session.ink, size: extent) : nil
-        let label = includeLabel ? rasterizeLabel(session.label, size: extent) : nil
+        let label = includeLabel ? rasterizeLabels(session.labels, size: extent) : nil
         return PhotoRenderPackage(
             source: source,
             quarterTurns: session.quarterTurns,
@@ -106,27 +106,30 @@ enum PhotoEditRenderer {
     }
 
     @MainActor
-    private static func rasterizeLabel(_ label: PhotoLabel, size: CGSize) -> CGImage? {
-        guard label.isVisible, size.width > 1, size.height > 1 else { return nil }
+    private static func rasterizeLabels(_ labels: [PhotoLabel], size: CGSize) -> CGImage? {
+        let visible = labels.filter(\.isVisible)
+        guard !visible.isEmpty, size.width > 1, size.height > 1 else { return nil }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = false
-        let font = PhotoLabelMetrics.uiFont(text: label.text, in: size, scale: label.scale)
-        let color = UIColor(red: label.red, green: label.green, blue: label.blue, alpha: label.alpha)
-        let textSize = (label.text as NSString).size(withAttributes: [.font: font])
-        let origin = CGPoint(
-            x: label.center.x * size.width - textSize.width / 2,
-            y: label.center.y * size.height - textSize.height / 2
-        )
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
         let image = renderer.image { _ in
-            (label.text as NSString).draw(
-                at: origin,
-                withAttributes: [
-                    .font: font,
-                    .foregroundColor: color
-                ]
-            )
+            for label in visible {
+                let font = PhotoLabelMetrics.uiFont(text: label.text, in: size, scale: label.scale)
+                let color = UIColor(red: label.red, green: label.green, blue: label.blue, alpha: label.alpha)
+                let textSize = (label.text as NSString).size(withAttributes: [.font: font])
+                let origin = CGPoint(
+                    x: label.center.x * size.width - textSize.width / 2,
+                    y: label.center.y * size.height - textSize.height / 2
+                )
+                (label.text as NSString).draw(
+                    at: origin,
+                    withAttributes: [
+                        .font: font,
+                        .foregroundColor: color
+                    ]
+                )
+            }
         }
         return image.cgImage
     }

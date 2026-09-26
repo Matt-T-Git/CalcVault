@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 import PDFKit
 import UniformTypeIdentifiers
 
@@ -45,6 +46,10 @@ struct ImageInfoView: View {
 
                         ForEach(sections) { section in
                             Section(section.title) {
+                                if section.title == String(localized: "Location"),
+                                   let coordinate = locationCoordinate(in: section) {
+                                    locationMap(coordinate)
+                                }
                                 ForEach(section.fields) { field in
                                     LabeledContent(field.label, value: field.value)
                                 }
@@ -74,6 +79,32 @@ struct ImageInfoView: View {
                 await load()
             }
         }
+    }
+
+    private func locationCoordinate(in section: ImageMetadataSection) -> CLLocationCoordinate2D? {
+        for field in section.fields {
+            guard let pair = MediaMetadataDraft.coordinatePair(from: field.value) else { continue }
+            return CLLocationCoordinate2D(latitude: pair.latitude, longitude: pair.longitude)
+        }
+        return nil
+    }
+
+    private func locationMap(_ coordinate: CLLocationCoordinate2D) -> some View {
+        let position = MapCameraPosition.region(
+            MKCoordinateRegion(
+                center: coordinate,
+                span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
+            )
+        )
+        return Map(initialPosition: position) {
+            Marker("Location", coordinate: coordinate)
+        }
+        .frame(height: 200)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Location map")
+        .accessibilityValue(String(format: "%.5f, %.5f", coordinate.latitude, coordinate.longitude))
+        .id("\(coordinate.latitude),\(coordinate.longitude)")
     }
 
     private var canEditDetails: Bool {

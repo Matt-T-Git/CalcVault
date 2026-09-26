@@ -71,10 +71,11 @@ struct RedactionStroke: Equatable, Sendable {
     }
 }
 
-struct PhotoLabel: Equatable, Sendable {
+struct PhotoLabel: Equatable, Identifiable, Sendable {
     static let minimumScale = 0.4
     static let maximumScale = 6.0
 
+    var id = UUID()
     var text: String = ""
     var center = CGPoint(x: 0.5, y: 0.5)
     /// Multiplier on the default label size. 1 is the original size.
@@ -139,7 +140,7 @@ struct PhotoEditSession: Equatable {
     var exposure: Double = 0
     var ink = PKDrawing()
     var redactions: [RedactionStroke] = []
-    var label = PhotoLabel()
+    var labels: [PhotoLabel] = []
     var crop = PhotoEditSession.defaultCrop
     var aspect: AspectPreset = .free
 
@@ -157,7 +158,7 @@ struct PhotoEditSession: Equatable {
             && lhs.contrast == rhs.contrast
             && lhs.exposure == rhs.exposure
             && lhs.redactions == rhs.redactions
-            && lhs.label == rhs.label
+            && lhs.labels == rhs.labels
             && lhs.crop == rhs.crop
             && lhs.aspect == rhs.aspect
             && lhs.ink.dataRepresentation() == rhs.ink.dataRepresentation()
@@ -198,7 +199,11 @@ struct PhotoEditSession: Equatable {
         let widthScale = before.width / max(before.height, 1)
         quarterTurns = (quarterTurns + (clockwise ? 1 : 3)) % 4
         crop = Self.rotateCrop(crop, clockwise: clockwise)
-        label.center = Self.rotateUnitPoint(label.center, clockwise: clockwise)
+        labels = labels.map { label in
+            var label = label
+            label.center = Self.rotateUnitPoint(label.center, clockwise: clockwise)
+            return label
+        }
         let transform = clockwise ? Self.clockwiseUnitTransform : Self.counterClockwiseUnitTransform
         ink = ink.transformed(using: transform)
         redactions = redactions.map { $0.rotated(clockwise: clockwise, widthScale: widthScale) }
@@ -207,7 +212,11 @@ struct PhotoEditSession: Equatable {
     mutating func flipHorizontally() {
         flipHorizontal.toggle()
         crop = CGRect(x: 1 - crop.maxX, y: crop.minY, width: crop.width, height: crop.height)
-        label.center.x = 1 - label.center.x
+        labels = labels.map { label in
+            var label = label
+            label.center.x = 1 - label.center.x
+            return label
+        }
         ink = ink.transformed(using: Self.horizontalFlipTransform)
         redactions = redactions.map { $0.flippedHorizontally() }
     }
@@ -215,7 +224,11 @@ struct PhotoEditSession: Equatable {
     mutating func flipVertically() {
         flipVertical.toggle()
         crop = CGRect(x: crop.minX, y: 1 - crop.maxY, width: crop.width, height: crop.height)
-        label.center.y = 1 - label.center.y
+        labels = labels.map { label in
+            var label = label
+            label.center.y = 1 - label.center.y
+            return label
+        }
         ink = ink.transformed(using: Self.verticalFlipTransform)
         redactions = redactions.map { $0.flippedVertically() }
     }

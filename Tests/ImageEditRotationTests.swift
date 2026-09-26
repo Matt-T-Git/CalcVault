@@ -73,10 +73,11 @@ final class ImageEditRotationTests: XCTestCase {
         XCTAssertGreaterThan(larger, base)
 
         var history = PhotoEditHistory()
+        history.session.labels = [PhotoLabel(text: "Hello")]
         history.pushDiscrete()
-        history.session.label.scale = 2
+        history.session.labels[0].scale = 2
         history.undo()
-        XCTAssertEqual(history.session.label.scale, 1)
+        XCTAssertEqual(history.session.labels[0].scale, 1)
     }
 
     func testUndoRestoresSessionBeforeLastChange() {

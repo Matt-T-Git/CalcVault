@@ -16,6 +16,8 @@ struct MetadataEditView: View {
     @State private var isLoading = true
     @State private var isSaving = false
     @State private var didLoad = false
+    @State private var latitudeText = ""
+    @State private var longitudeText = ""
     @State private var errorText: String?
 
     var body: some View {
@@ -103,10 +105,14 @@ struct MetadataEditView: View {
         Section {
             Toggle("Include location", isOn: $draft.includeLocation)
             if draft.includeLocation {
-                TextField("Latitude", value: $draft.latitude, format: .number)
-                    .keyboardType(.decimalPad)
-                TextField("Longitude", value: $draft.longitude, format: .number)
-                    .keyboardType(.decimalPad)
+                TextField("Latitude", text: $latitudeText)
+                    .keyboardType(.numbersAndPunctuation)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                TextField("Longitude", text: $longitudeText)
+                    .keyboardType(.numbersAndPunctuation)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
             }
         } header: {
             Text("Location")
@@ -140,6 +146,8 @@ struct MetadataEditView: View {
             }
             includeDate = draft.takenAt != nil
             takenAt = draft.takenAt ?? Date()
+            latitudeText = Self.coordinateText(draft.latitude)
+            longitudeText = Self.coordinateText(draft.longitude)
             didLoad = true
         } catch {
             errorText = error.localizedDescription
@@ -155,6 +163,10 @@ struct MetadataEditView: View {
         errorText = nil
         defer { isSaving = false }
         draft.takenAt = includeDate ? takenAt : nil
+        if draft.includeLocation {
+            draft.latitude = MediaMetadataDraft.parseCoordinate(latitudeText)
+            draft.longitude = MediaMetadataDraft.parseCoordinate(longitudeText)
+        }
         do {
             _ = try draft.validatedLocation()
             switch item.mediaType {
@@ -174,6 +186,18 @@ struct MetadataEditView: View {
             Haptics.error()
             errorText = error.localizedDescription
         }
+    }
+
+    private static func coordinateText(_ value: Double?) -> String {
+        guard let value else { return "" }
+        var text = String(format: "%.6f", value)
+        while text.contains("."), text.hasSuffix("0") {
+            text.removeLast()
+        }
+        if text.hasSuffix(".") {
+            text.removeLast()
+        }
+        return text
     }
 
     private func saveImage() async throws {

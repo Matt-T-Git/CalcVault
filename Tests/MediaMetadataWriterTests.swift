@@ -39,6 +39,21 @@ final class MediaMetadataWriterTests: XCTestCase {
         XCTAssertFalse(ImageMetadataReader.sections(from: stripped).contains { $0.title == String(localized: "Location") })
     }
 
+    func testOrientationDescriptionIsReadable() {
+        XCTAssertEqual(ImageMetadataReader.orientationDescription(for: 1), String(localized: "Normal"))
+        XCTAssertEqual(ImageMetadataReader.orientationDescription(for: 6), String(localized: "Rotated right"))
+        XCTAssertEqual(ImageMetadataReader.orientationDescription(for: 8), String(localized: "Rotated left"))
+        XCTAssertNil(ImageMetadataReader.orientationDescription(for: 0))
+    }
+
+    func testCoordinatePairParsesSignedDecimals() {
+        let pair = MediaMetadataDraft.coordinatePair(from: "37.77490, -122.41940")
+        XCTAssertEqual(pair?.latitude ?? 0, 37.7749, accuracy: 0.00001)
+        XCTAssertEqual(pair?.longitude ?? 0, -122.4194, accuracy: 0.00001)
+        XCTAssertEqual(MediaMetadataDraft.parseCoordinate("-0.1278") ?? 0, -0.1278, accuracy: 0.00001)
+        XCTAssertNil(MediaMetadataDraft.parseCoordinate("-"))
+    }
+
     func testISO6709RoundTripsCoordinates() {
         let encoded = MediaMetadataDraft.iso6709(latitude: 51.5074, longitude: -0.1278)
         let decoded = MediaMetadataDraft.coordinates(fromISO6709: encoded)
