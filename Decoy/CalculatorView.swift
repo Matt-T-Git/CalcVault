@@ -77,7 +77,6 @@ struct IPhoneCalculatorView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(reduceMotion ? nil : CalcTheme.softSpring, value: showMemoryEntry)
         .onAppear { checkBiometrics() }
     }
 
@@ -607,7 +606,8 @@ struct IPhoneCalculatorView: View {
     }
 
     private func dismissMemorySheet() {
-        withAnimation(reduceMotion ? nil : CalcTheme.softSpring) {
+        memoryCodeFocused = false
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
             showMemoryEntry = false
             sheetDragOffset = 0
         }
