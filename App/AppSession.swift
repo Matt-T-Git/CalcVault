@@ -49,6 +49,8 @@ final class AppSession {
     var isBusy = false
     /// True while the app is not foreground-active, used to obscure content in snapshots.
     var isObscured = false
+    /// Picture in Picture's open and close both look like leaving. Don't cover or lock for that.
+    private var suppressPictureInPictureLock = false
 
     private let primarySession = VaultCryptoSession(kind: .primary)
     private let decoySession = VaultCryptoSession(kind: .decoy)
@@ -501,6 +503,7 @@ final class AppSession {
 
     func lockNow() async {
         guard !isLocking else { return }
+        VaultPictureInPictureController.log.info("lockNow presence=\(String(describing: VaultPictureInPictureController.presence))")
         isLocking = true
         isBusy = true
         defer {
@@ -585,19 +588,33 @@ final class AppSession {
     }
 
     func handleScenePhase(_ phase: ScenePhase) {
-        isObscured = VaultVideoOutput.shouldConcealVault(
-            scenePhaseIsActive: phase == .active,
-            pictureInPicturePresence: VaultPictureInPictureController.presence
+        let pictureInPicture = VaultPictureInPictureController.shared
+        VaultPictureInPictureController.log.info(
+            "scenePhase=\(String(describing: phase)) appState=\(UIApplication.shared.applicationState.rawValue) presence=\(String(describing: VaultPictureInPictureController.presence)) holds=\(pictureInPicture.holdsPlayback) wantsRestore=\(pictureInPicture.wantsInlineRestore) suppress=\(self.suppressPictureInPictureLock)"
         )
+        let keepVisible = UIApplication.shared.applicationState == .active
+            || pictureInPicture.holdsPlayback
+            || pictureInPicture.wantsInlineRestore
+            || suppressPictureInPictureLock
+        if keepVisible {
+            isObscured = false
+            if UIApplication.shared.applicationState == .active {
+                SnapshotShield.shared.hide()
+            }
+        } else {
+            isObscured = VaultVideoOutput.shouldConcealVault(
+                scenePhaseIsActive: phase == .active,
+                pictureInPicturePresence: VaultPictureInPictureController.presence
+            )
+        }
 
         switch phase {
         case .inactive:
-            // Transient: system sheets, Face ID prompts, Control Center, incoming calls.
-            // Locking here would tear down the vault mid-flow.
             break
 
         case .background:
-            if VaultPictureInPictureController.shared.holdsPlayback {
+            if pictureInPicture.holdsPlayback || suppressPictureInPictureLock {
+                scheduleLockIfStillLeftBehind()
                 break
             }
             SecurePasteboard.clear()
@@ -606,17 +623,22 @@ final class AppSession {
                 break
             }
             if systemInteractionDepth > 0 {
-                // The Photos picker can push us to background; remember when so we can
-                // enforce the auto-lock window once we come back.
                 backgroundedAt = Date()
                 let keep = VaultPictureInPictureController.filesToKeep
                 Task { await VaultTemporaryFiles.shared.removeAll(keeping: keep) }
             } else {
-                Task { await lockNow() }
+                Task { await lockIfStillInBackground() }
             }
 
         case .active:
-            VaultPictureInPictureController.shared.noteSceneActive()
+            pictureInPicture.noteSceneActive()
+            isObscured = false
+            SnapshotShield.shared.hide()
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(700))
+                guard UIApplication.shared.applicationState == .active else { return }
+                suppressPictureInPictureLock = false
+            }
             if let left = backgroundedAt {
                 backgroundedAt = nil
                 if isUnlocked, Date().timeIntervalSince(left) > Double(autoLockSeconds) {
@@ -627,6 +649,32 @@ final class AppSession {
         @unknown default:
             break
         }
+    }
+
+    /// Picture in Picture reports a background transition when the window opens or closes.
+    /// Lock only if the app is still gone after that transition.
+    func suppressLockForPictureInPictureReturn() {
+        suppressPictureInPictureLock = true
+        isObscured = false
+        SnapshotShield.shared.hide()
+    }
+
+    private func scheduleLockIfStillLeftBehind() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            await lockIfStillInBackground()
+        }
+    }
+
+    private func lockIfStillInBackground() async {
+        guard UIApplication.shared.applicationState == .background else {
+            isObscured = false
+            SnapshotShield.shared.hide()
+            return
+        }
+        guard !VaultPictureInPictureController.shared.holdsPlayback else { return }
+        guard isUnlocked, systemInteractionDepth == 0 else { return }
+        await lockNow()
     }
 
     func updateAutoLockSeconds(_ seconds: Int) throws {

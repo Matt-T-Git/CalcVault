@@ -48,10 +48,18 @@ final class SnapshotShield {
             observe(UIApplication.willResignActiveNotification) { [weak self] in self?.refreshCover() },
             observe(UIScene.willDeactivateNotification) { [weak self] in self?.refreshCover() },
             observe(UIApplication.didEnterBackgroundNotification) { [weak self] in
-                self?.show(forced: true)
+                self?.show(forced: true, reason: "app didEnterBackground")
                 self?.purgeCachedSnapshots()
             },
-            observe(UIScene.didEnterBackgroundNotification) { [weak self] in self?.show(forced: true) },
+            observe(UIScene.didEnterBackgroundNotification) { [weak self] in
+                // Posted during the Picture in Picture return while the app stays active.
+                // A real leave also posts the app-level notification above.
+                guard UIApplication.shared.applicationState != .active else {
+                    self?.refreshCover()
+                    return
+                }
+                self?.show(forced: true, reason: "scene didEnterBackground")
+            },
             observe(UIApplication.willEnterForegroundNotification) { [weak self] in self?.show() },
             observe(UIApplication.didBecomeActiveNotification) { [weak self] in
                 self?.purgeCachedSnapshots()
@@ -71,7 +79,7 @@ final class SnapshotShield {
             didShowSensitiveContent = true
             prepareCoverWindow()
             attachTouchObserver()
-            if UIApplication.shared.applicationState != .active { show(forced: true) }
+            if UIApplication.shared.applicationState != .active { show(forced: true, reason: "setArmed") }
         } else if UIApplication.shared.applicationState == .active {
             // Disarming while backgrounded (the auto-lock on entering background does exactly
             // this) must not uncover us: SwiftUI has not necessarily swapped the vault out yet,
@@ -170,7 +178,7 @@ final class SnapshotShield {
         )
     }
 
-    private func show(forced: Bool = false) {
+    private func show(forced: Bool = false, reason: String = "policy") {
         if forced {
             guard isArmed else { return }
         } else {
@@ -178,6 +186,15 @@ final class SnapshotShield {
         }
         prepareCoverWindow()
         guard let window = coverWindow, window.isHidden else { return }
+        VaultPictureInPictureController.log.info(
+            "SnapshotShield.show forced=\(forced) reason=\(reason) appState=\(UIApplication.shared.applicationState.rawValue) presence=\(String(describing: VaultPictureInPictureController.presence))"
+        )
+        if forced, UIApplication.shared.applicationState == .active {
+            // A forced cover while still active is a leave that may not happen, such as the
+            // Picture in Picture return. didBecomeActive never fires in that case, so the
+            // cover has to drop on its own once it is clear the app stayed.
+            scheduleHideIfStillActive()
+        }
 
         // Re-measured every time: the window was built once, but the media viewer and slideshow
         // rotate to landscape, and a stale portrait frame would leave the content exposed
@@ -194,8 +211,17 @@ final class SnapshotShield {
         CATransaction.flush()
     }
 
-    private func hide() {
+    func hide() {
         coverWindow?.isHidden = true
+    }
+
+    private func scheduleHideIfStillActive() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard UIApplication.shared.applicationState == .active else { return }
+            guard !isCoveredByGesture else { return }
+            hide()
+        }
     }
 
     /// The app-switcher card is composited *during* the home/switcher swipe, which is before iOS
@@ -242,7 +268,7 @@ final class SnapshotShield {
         isCoveredByGesture = true
         // The switcher snapshot is taken during this swipe, before background.
         // Picture in Picture does not make that frame safe to capture.
-        show(forced: true)
+        show(forced: true, reason: "edge swipe")
     }
 
     private func edgeTouchEnded() {

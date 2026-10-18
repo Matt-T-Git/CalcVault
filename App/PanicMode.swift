@@ -4,6 +4,7 @@ import CoreMotion
 
 extension Notification.Name {
     static let vaultDidLock = Notification.Name("Calc.vaultDidLock")
+    static let vaultShouldUncover = Notification.Name("Calc.vaultShouldUncover")
 }
 
 enum PanicTrigger: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {

@@ -271,6 +271,16 @@ struct MediaPageView: View {
     }
 
     private func loadPlayer() async throws {
+        if item.id == pictureInPicture?.browsingItemID,
+           let existing = pictureInPicture?.playerForRestore() {
+            videoURL = pictureInPicture?.restoreFileURL
+            player = existing
+            if isActive {
+                play(existing)
+            }
+            publishActivePlayer()
+            return
+        }
         let url = try await VaultTempExport.decryptToTempFile(item, store: store)
         try Task.checkCancellation()
         videoURL = url

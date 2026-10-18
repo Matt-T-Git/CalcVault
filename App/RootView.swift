@@ -50,6 +50,7 @@ struct RootView: View {
             // The vault survives transient interruptions now, so hide its contents from
             // app-switcher snapshots instead of relying on an immediate lock.
             if session.isObscured, session.route == .vault {
+                let _ = VaultPictureInPictureController.log.info("RootView lock overlay shown")
                 theme.vaultBackground
                     .ignoresSafeArea()
                     .overlay {
@@ -77,6 +78,12 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, newPhase in
             session.handleScenePhase(newPhase)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            session.handleScenePhase(.active)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultShouldUncover)) { _ in
+            session.suppressLockForPictureInPictureReturn()
         }
         .task {
             SnapshotShield.shared.start()

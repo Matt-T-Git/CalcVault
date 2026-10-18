@@ -138,14 +138,14 @@ final class VaultVideoOutputTests: XCTestCase {
         )
     }
 
-    func testActivePictureInPictureStillCoversWhenLeaving() {
-        XCTAssertTrue(
+    func testActivePictureInPictureDoesNotCoverTheReturnTransition() {
+        XCTAssertFalse(
             VaultVideoOutput.shouldConcealVault(
                 scenePhaseIsActive: false,
                 pictureInPicturePresence: .activeInApp
             )
         )
-        XCTAssertTrue(
+        XCTAssertFalse(
             VaultVideoOutput.shouldShowSnapshotCover(
                 armed: true,
                 applicationIsActive: false,

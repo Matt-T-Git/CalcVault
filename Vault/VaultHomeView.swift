@@ -233,6 +233,14 @@ struct VaultHomeView: View {
             }
         }
         .fullScreenCover(item: $model.selectedItem, content: mediaViewer)
+        .onChange(of: VaultPictureInPictureController.shared.wantsInlineRestore) { _, wants in
+            guard wants else { return }
+            let controller = VaultPictureInPictureController.shared
+            controller.wantsInlineRestore = false
+            guard let id = controller.browsingItemID,
+                  let item = model.items.first(where: { $0.id == id }) else { return }
+            model.selectedItem = item
+        }
         .sheet(item: $model.infoItem, content: infoSheet)
         .sheet(item: $model.pendingMoveItem, content: moveItemSheet)
         .sheet(item: $folderAwaitingDestination, content: moveFolderSheet)

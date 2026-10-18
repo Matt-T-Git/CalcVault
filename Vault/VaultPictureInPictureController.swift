@@ -1,6 +1,7 @@
 import AVFoundation
 import AVKit
 import Observation
+import OSLog
 import UIKit
 
 /// Owns the system Picture in Picture controller for the active video layer.
@@ -13,6 +14,7 @@ import UIKit
 final class VaultPictureInPictureController: NSObject, AVPictureInPictureControllerDelegate {
     static let shared = VaultPictureInPictureController()
     static let isSupported = AVPictureInPictureController.isPictureInPictureSupported()
+    nonisolated static let log = Logger(subsystem: "com.filesafe.calc", category: "pip")
 
     @MainActor private(set) static var presence: VaultVideoOutput.PictureInPicturePresence = .inactive
     /// Plaintext files Picture in Picture is still reading. Lock wipes every other temp file.
@@ -31,6 +33,10 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     @MainActor private(set) var isActive = false
     /// Set when Picture in Picture stops without restoring the inline video.
     @MainActor private(set) var shouldPauseInline = false
+    /// Item that was on screen when Picture in Picture took over, so returning can reopen it.
+    @MainActor private(set) var browsingItemID: UUID?
+    /// The vault should present `browsingItemID` again. The player is still the retained one.
+    @MainActor var wantsInlineRestore = false
 
     @MainActor private var controller: AVPictureInPictureController?
     @MainActor private weak var attachedLayer: AVPlayerLayer?
@@ -41,6 +47,7 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     @MainActor private var retainedPlayer: AVPlayer?
     @MainActor private var retainedTempURL: URL?
     @MainActor private var hostWindow: UIWindow?
+    @MainActor private var possibleObservation: NSKeyValueObservation?
 
     private override init() {
         super.init()
@@ -62,6 +69,21 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     }
 
     @MainActor
+    func rememberBrowsingItem(_ id: UUID) {
+        browsingItemID = id
+    }
+
+    /// The player Picture in Picture is using, so a reopened viewer does not start a second one.
+    @MainActor
+    func playerForRestore() -> AVPlayer? {
+        retainedPlayer ?? (attachedView?.layer as? AVPlayerLayer)?.player
+    }
+
+    var restoreFileURL: URL? {
+        retainedTempURL
+    }
+
+    @MainActor
     func attach(to layer: AVPlayerLayer, hostedBy view: UIView, autoStartEnabled: Bool) {
         self.autoStartEnabled = autoStartEnabled
         guard Self.isSupported else { return }
@@ -72,6 +94,14 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         }
 
         if attachedLayer != nil {
+            let incomingIsRetained = retainedPlayer != nil && layer.player === retainedPlayer
+            if holdsPlayback || isRestoringInline || incomingIsRetained {
+                attachedView = view
+                if attachedLayer !== layer {
+                    replaceController(for: layer, hostedBy: view)
+                }
+                return
+            }
             let previous = controller
             releaseRetainedPlayback()
             previous?.stopPictureInPicture()
@@ -109,12 +139,49 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
 
     @MainActor
     func toggle() {
-        guard let controller else { return }
-        if controller.isPictureInPictureActive {
-            controller.stopPictureInPicture()
-        } else if controller.isPictureInPicturePossible {
+        if controller?.isPictureInPictureActive == true {
+            controller?.stopPictureInPicture()
+            return
+        }
+        guard let controller else {
+            Self.log.error("toggle: no controller")
+            return
+        }
+        let layer = attachedLayer
+        Self.log.info(
+            "toggle: possible=\(controller.isPictureInPicturePossible) layerBounds=\(String(describing: layer?.bounds)) ready=\(layer?.isReadyForDisplay ?? false) inWindow=\(self.attachedView?.window != nil) orientation=\(self.attachedView?.window?.windowScene?.interfaceOrientation.rawValue ?? -1)"
+        )
+        if controller.isPictureInPicturePossible {
             beginInAppStart()
             controller.startPictureInPicture()
+            return
+        }
+        startWhenPossible(controller)
+    }
+
+    /// A controller is not startable the instant it is created or re-laid out. It becomes
+    /// startable asynchronously, so wait for that rather than giving up on the tap.
+    @MainActor
+    private func startWhenPossible(_ controller: AVPictureInPictureController) {
+        attachedView?.layoutIfNeeded()
+        possibleObservation?.invalidate()
+        possibleObservation = controller.observe(\.isPictureInPicturePossible, options: [.new]) { [weak self] _, change in
+            guard change.newValue == true else { return }
+            Task { @MainActor in
+                guard let self, let controller = self.controller else { return }
+                self.possibleObservation?.invalidate()
+                self.possibleObservation = nil
+                Self.log.info("toggle: became possible, starting")
+                self.beginInAppStart()
+                controller.startPictureInPicture()
+            }
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            guard self.possibleObservation != nil else { return }
+            self.possibleObservation?.invalidate()
+            self.possibleObservation = nil
+            Self.log.error("toggle: never became possible. layerBounds=\(String(describing: self.attachedLayer?.bounds)) ready=\(self.attachedLayer?.isReadyForDisplay ?? false)")
         }
     }
 
@@ -156,7 +223,11 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
             park(view)
             retainedView = view
         }
-        if Self.presence != .heldOutsideViewer {
+        if isActive || Self.presence == .startingInApp || Self.presence == .activeInApp {
+            if Self.presence == .startingInApp {
+                Self.presence = .activeInApp
+            }
+        } else if Self.presence != .heldOutsideViewer {
             Self.presence = .heldOutsideViewer
         }
         return true
@@ -203,12 +274,13 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         _ pictureInPictureController: AVPictureInPictureController,
         restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
     ) {
-        let viewerIsStillUp = MainActor.assumeIsolated { () -> Bool in
-            let viewerIsStillUp = retainedView == nil && attachedView != nil
-            isRestoringInline = viewerIsStillUp
-            return viewerIsStillUp
+        Task { @MainActor in
+            Self.log.info("restoreUserInterface presence=\(String(describing: Self.presence))")
+            self.isRestoringInline = true
+            self.wantsInlineRestore = true
+            NotificationCenter.default.post(name: .vaultShouldUncover, object: nil)
         }
-        completionHandler(viewerIsStillUp)
+        completionHandler(true)
     }
 
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(
@@ -223,6 +295,7 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     /// `MainActor.assumeIsolated` traps there the moment Picture in Picture starts.
     @MainActor
     private func noteWillStart() {
+        Self.log.info("willStart presence=\(String(describing: Self.presence))")
         if Self.presence == .inactive {
             beginInAppStart()
         }
@@ -231,16 +304,22 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
 
     @MainActor
     private func noteDidStart() {
+        Self.log.info("didStart presence=\(String(describing: Self.presence)) appState=\(UIApplication.shared.applicationState.rawValue)")
         isActive = true
         shouldPauseInline = false
         if Self.presence == .startingInApp || Self.presence == .inactive {
             Self.presence = .activeInApp
         }
         resumeAttachedPlayer()
+        if let view = attachedView ?? retainedView {
+            retainedView = view
+            park(view)
+        }
     }
 
     @MainActor
     private func noteFailedToStart() {
+        Self.log.error("failedToStart presence=\(String(describing: Self.presence))")
         isActive = false
         isRestoringInline = false
         if retainedView == nil {
@@ -254,13 +333,18 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
 
     @MainActor
     private func noteDidStop() {
+        Self.log.info("didStop restoring=\(self.isRestoringInline) presence=\(String(describing: Self.presence)) appState=\(UIApplication.shared.applicationState.rawValue)")
+        NotificationCenter.default.post(name: .vaultShouldUncover, object: nil)
         isActive = false
         let restoring = isRestoringInline
         isRestoringInline = false
         if restoring {
-            Self.presence = .inactive
-            clearPresence()
             resumeAttachedPlayer()
+            if UIApplication.shared.applicationState == .active {
+                clearPresence(keepingBrowsingItem: true)
+            } else {
+                Self.presence = .activeInApp
+            }
             return
         }
         if retainedView != nil {
@@ -274,8 +358,13 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     /// The scene is active again, so the start pulse is over. Later interruptions may cover Memory.
     @MainActor
     func noteSceneActive() {
-        guard isActive, Self.presence == .startingInApp else { return }
-        Self.presence = .activeInApp
+        if !isActive {
+            clearPresence(keepingBrowsingItem: wantsInlineRestore)
+            return
+        }
+        if Self.presence == .startingInApp {
+            Self.presence = .activeInApp
+        }
     }
 
     @MainActor
@@ -323,11 +412,26 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     }
 
     @MainActor
-    private func clearPresence() {
+    private func clearPresence(keepingBrowsingItem: Bool = false) {
         Self.presence = .inactive
         Self.retainedFileURLs = []
         Self.inlineFileURL = nil
         retainedTempURL = nil
+        if !keepingBrowsingItem {
+            browsingItemID = nil
+        }
+    }
+
+    private func replaceController(for layer: AVPlayerLayer, hostedBy view: UIView) {
+        controller?.delegate = nil
+        controller = nil
+        let source = AVPictureInPictureController.ContentSource(playerLayer: layer)
+        let controller = AVPictureInPictureController(contentSource: source)
+        controller.delegate = self
+        controller.canStartPictureInPictureAutomaticallyFromInline = autoStartEnabled
+        self.controller = controller
+        attachedLayer = layer
+        attachedView = view
     }
 
     @MainActor

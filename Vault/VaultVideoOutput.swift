@@ -35,9 +35,9 @@ enum VaultVideoOutput {
         if applicationIsBackground { return true }
         if systemPromptIsActive { return false }
         switch pictureInPicturePresence {
-        case .startingInApp:
+        case .startingInApp, .activeInApp:
             return false
-        case .inactive, .activeInApp, .heldOutsideViewer:
+        case .inactive, .heldOutsideViewer:
             return true
         }
     }
@@ -50,9 +50,9 @@ enum VaultVideoOutput {
     ) -> Bool {
         if scenePhaseIsActive { return false }
         switch pictureInPicturePresence {
-        case .startingInApp:
+        case .startingInApp, .activeInApp:
             return false
-        case .inactive, .activeInApp, .heldOutsideViewer:
+        case .inactive, .heldOutsideViewer:
             return true
         }
     }

@@ -315,6 +315,11 @@ struct MediaViewer: View {
                 UIScreen.main.brightness = systemBrightness
             }
         }
+        .onChange(of: pictureInPicture.isActive) { _, active in
+            guard active else { return }
+            pictureInPicture.rememberBrowsingItem(currentItem.id)
+            dismiss()
+        }
         .onChange(of: session.isObscured) { _, obscured in
             if obscured {
                 if pictureInPicture.continuePlaybackWhenObscured() {
