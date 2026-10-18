@@ -26,7 +26,7 @@ struct MediaViewer: View {
     @State private var isImmersive = false
     @State private var reloadToken = UUID()
     @State private var activePlayer: AVPlayer?
-    @State private var isVideoPlaying = false
+    @State private var transport: PlaybackTransport?
     @State private var volume: Float = 1
     @State private var showVolume = false
     @State private var brightness: Float = 1
@@ -105,6 +105,17 @@ struct MediaViewer: View {
         currentItem.mediaType == .audio
     }
 
+    /// Nil for the update between a player change and its transport task restarting, so the
+    /// chrome never drives a player that has already left.
+    private var activeTransport: PlaybackTransport? {
+        guard let transport, transport.player === activePlayer else { return nil }
+        return transport
+    }
+
+    private var isVideoPlaying: Bool {
+        activeTransport?.isPlaying ?? false
+    }
+
     @ViewBuilder
     private var brightnessOverlay: some View {
         if showBrightness, activePlayer != nil, !isImmersive, !isPlayingAudio {
@@ -169,16 +180,14 @@ struct MediaViewer: View {
             }
         }
         .overlay {
-            if let activePlayer, !isImmersive {
+            if let activeTransport, !isImmersive {
                 VideoPlaybackControls(
-                    player: activePlayer,
-                    isPlaying: $isVideoPlaying,
+                    transport: activeTransport,
                     onInteraction: { chromeInteractionToken = UUID() },
                     isLandscape: isLandscape,
                     accessories: playbackAccessories,
                     showsAirPlay: showsAirPlayButton
                 )
-                .id(ObjectIdentifier(activePlayer))
                 .ignoresSafeArea()
                 .transition(.opacity)
             }
@@ -212,6 +221,17 @@ struct MediaViewer: View {
         }
         .accessibilityAction(named: isImmersive ? "Show controls" : "Hide controls") {
             toggleImmersive()
+        }
+        // Changing player or leaving the viewer cancels the task, and cancellation removes
+        // the transport's observers.
+        .task(id: activePlayer.map(ObjectIdentifier.init)) {
+            guard let activePlayer else {
+                transport = nil
+                return
+            }
+            let next = PlaybackTransport(player: activePlayer)
+            transport = next
+            await next.run()
         }
         .task(
             id: AutoHideKey(
@@ -278,10 +298,8 @@ struct MediaViewer: View {
                     VaultForegroundAudioSession.activate(forVideo: true)
                 }
                 player.playImmediately(atRate: 1)
-                isVideoPlaying = true
             } else if !pictureInPicture.holdsPlayback {
                 pictureInPicture.stop()
-                isVideoPlaying = false
             }
         }
         .onChange(of: brightness) { _, level in
@@ -561,14 +579,12 @@ struct MediaViewer: View {
         pictureInPicture.stop()
         activePlayer?.pause()
         activePlayer?.replaceCurrentItem(with: nil)
-        isVideoPlaying = false
         VaultForegroundAudioSession.deactivate()
     }
 
     private func stopForegroundAudio() {
         VaultPictureInPictureController.log.info("MediaViewer.stopForegroundAudio obscured=\(session.isObscured)")
         activePlayer?.pause()
-        isVideoPlaying = false
         VaultForegroundAudioSession.deactivate()
     }
 
@@ -580,7 +596,6 @@ struct MediaViewer: View {
         switch type {
         case .began:
             activePlayer?.pause()
-            isVideoPlaying = false
         case .ended:
             let optionsValue = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
             let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
@@ -590,7 +605,6 @@ struct MediaViewer: View {
                   !session.isObscured else { return }
             VaultForegroundAudioSession.activate()
             activePlayer?.play()
-            isVideoPlaying = true
         @unknown default:
             break
         }

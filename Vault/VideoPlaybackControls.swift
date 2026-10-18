@@ -23,16 +23,10 @@ struct PlaybackAccessory: Identifiable {
 /// on the bottom edge. Dragging the timeline seeks live. Playback is suspended for the drag
 /// and resumes afterwards only if it was already running.
 struct VideoPlaybackControls: View {
-    /// The skip glyphs below spell out this interval, so the two must change together.
-    private static let skipInterval: Double = 10
     private static let transportSpacing: CGFloat = 40
     private static let landscapeMaxWidth: CGFloat = 680
-    private static let skipFeedbackDelay: Duration = .milliseconds(750)
-    private static let skipFeedbackFadeDuration = 0.35
 
-    let player: AVPlayer
-    /// Reported upward so the viewer can auto-hide chrome only while playback is actually running.
-    @Binding var isPlaying: Bool
+    let transport: PlaybackTransport
     /// Lets the viewer restart its auto-hide countdown for actions that leave playback state
     /// untouched. Skipping would otherwise let the chrome disappear mid-tap.
     var onInteraction: (() -> Void)?
@@ -48,20 +42,6 @@ struct VideoPlaybackControls: View {
     @ScaledMetric(relativeTo: .title2) private var skipSymbol = 40
     @ScaledMetric(relativeTo: .largeTitle) private var playSide = 108
     @ScaledMetric(relativeTo: .title2) private var skipSide = 88
-
-    @State private var duration: Double = 0
-    @State private var displayTime: Double = 0
-    @State private var isScrubbing = false
-    @State private var wasPlayingBeforeScrub = false
-    @State private var timeObserver: Any?
-    @State private var skipFeedbackTotal = 0
-    @State private var skipFeedbackForward = true
-    @State private var skipFeedbackIsActive = false
-    @State private var skipFeedbackIsVisible = false
-    @State private var skipFeedbackRevision = 0
-    /// A time observer may only be removed from the player that created it, and SwiftUI can hand
-    /// this view a new player while reusing its state, so the owner is tracked alongside it.
-    @State private var observedPlayer: AVPlayer?
 
     var body: some View {
         Color.clear
@@ -82,16 +62,6 @@ struct VideoPlaybackControls: View {
                 .frame(maxWidth: isLandscape ? Self.landscapeMaxWidth : .infinity)
                 .safeAreaPadding(.horizontal)
                 .safeAreaPadding(.bottom)
-            }
-            .onChange(of: displayTime) { _, newValue in
-                guard isScrubbing else { return }
-                seek(to: newValue, precise: false)
-            }
-            .onAppear(perform: attachObserver)
-            .onChange(of: player) { _, _ in attachObserver() }
-            .onDisappear(perform: detachObserver)
-            .task(id: skipFeedbackRevision) {
-                await dismissSkipFeedback(afterRevision: skipFeedbackRevision)
             }
     }
 
@@ -139,12 +109,16 @@ struct VideoPlaybackControls: View {
 
     private var transportCluster: some View {
         HStack(spacing: Self.transportSpacing) {
-            skipButton(forward: false)
+            skipButton(.back)
             playPauseButton
-            skipButton(forward: true)
+            skipButton(.forward)
         }
         .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
         .overlay { skipFeedbackBadge }
+        .animation(
+            reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.24, dampingFraction: 0.76),
+            value: transport.skipBurst
+        )
     }
 
     private var accessoryRow: some View {
@@ -169,11 +143,11 @@ struct VideoPlaybackControls: View {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(timeLabel(displayTime))
+                        Text(timeLabel(transport.position))
                             .monospacedDigit()
                             .accessibilityHidden(true)
                         Spacer()
-                        Text(timeLabel(duration))
+                        Text(timeLabel(transport.duration))
                             .monospacedDigit()
                             .accessibilityHidden(true)
                     }
@@ -181,17 +155,17 @@ struct VideoPlaybackControls: View {
                 }
             } else {
                 HStack(spacing: 8) {
-                    Text(timeLabel(displayTime))
+                    Text(timeLabel(transport.position))
                         .font(.caption.weight(.semibold))
                         .contentTransition(reduceMotion ? .identity : .interpolate)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: displayTime)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: transport.position)
                         .monospacedDigit()
                         .foregroundStyle(.white)
                         .accessibilityHidden(true)
 
                     playbackSlider
 
-                    Text(timeLabel(duration))
+                    Text(timeLabel(transport.duration))
                         .font(.caption.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
@@ -204,20 +178,20 @@ struct VideoPlaybackControls: View {
 
     private var playbackSlider: some View {
         Slider(
-            value: $displayTime,
-            in: 0...max(duration, 0.1),
+            value: Binding(get: { transport.position }, set: { transport.scrub(to: $0) }),
+            in: 0...max(transport.duration, 0.1),
             onEditingChanged: { editing in
                 if editing {
-                    beginScrub()
+                    transport.beginScrub()
                 } else {
-                    endScrub()
+                    transport.endScrub()
                 }
             }
         )
         .frame(minHeight: 44)
         .tint(.white)
         .accessibilityLabel("Playback position")
-        .accessibilityValue("\(timeLabel(displayTime)) of \(timeLabel(duration))")
+        .accessibilityValue("\(timeLabel(transport.position)) of \(timeLabel(transport.duration))")
         .accessibilityHint("Adjusts the current playback position.")
         .accessibilityIdentifier("media.playbackPosition")
     }
@@ -248,10 +222,10 @@ struct VideoPlaybackControls: View {
 
     private var playPauseButton: some View {
         Button(
-            isPlaying ? String(localized: "Pause") : String(localized: "Play"),
-            systemImage: isPlaying ? "pause.fill" : "play.fill"
+            transport.isPlaying ? String(localized: "Pause") : String(localized: "Play"),
+            systemImage: transport.isPlaying ? "pause.fill" : "play.fill"
         ) {
-            togglePlayback()
+            transport.togglePlayback()
         }
         .labelStyle(.iconOnly)
         .font(.system(size: playSymbol, weight: .medium))
@@ -263,12 +237,10 @@ struct VideoPlaybackControls: View {
 
     @ViewBuilder
     private var skipFeedbackBadge: some View {
-        if skipFeedbackIsActive {
-            let forward = skipFeedbackForward
+        if let burst = transport.skipBurst {
             let buttonCentre = playSide / 2 + Self.transportSpacing + skipSide / 2
-            let travel: CGFloat = reduceMotion || skipFeedbackIsVisible ? 0 : 18
 
-            Text(skipFeedbackText)
+            Text(skipFeedbackText(burst.totalSeconds))
                 .font(.headline.bold())
                 .monospacedDigit()
                 .foregroundStyle(.white)
@@ -279,176 +251,50 @@ struct VideoPlaybackControls: View {
                     Capsule()
                         .stroke(.white.opacity(0.18), lineWidth: 1)
                 }
-                .contentTransition(.numericText(value: Double(skipFeedbackTotal)))
-                .opacity(skipFeedbackIsVisible ? 1 : 0)
-                .scaleEffect(reduceMotion ? 1 : (skipFeedbackIsVisible ? 1 : 0.82))
+                .contentTransition(.numericText(value: Double(burst.totalSeconds)))
                 .offset(
-                    x: skipBadgeX(forward: forward, buttonCentre: buttonCentre, travel: travel),
-                    y: -(playSide / 2) - 20 - travel
+                    x: skipBadgeX(forward: burst.direction == .forward, buttonCentre: buttonCentre),
+                    y: -(playSide / 2) - 20
+                )
+                .transition(
+                    reduceMotion
+                        ? .opacity
+                        : .opacity.combined(with: .scale(scale: 0.82)).combined(with: .offset(y: 18))
                 )
                 .accessibilityHidden(true)
         }
     }
 
-    private func skipBadgeX(forward: Bool, buttonCentre: CGFloat, travel: CGFloat) -> CGFloat {
-        let ltr = forward ? buttonCentre + travel : -buttonCentre - travel
+    private func skipBadgeX(forward: Bool, buttonCentre: CGFloat) -> CGFloat {
+        let ltr = forward ? buttonCentre : -buttonCentre
         return layoutDirection == .rightToLeft ? -ltr : ltr
     }
 
-    private func skipButton(forward: Bool) -> some View {
-        let seconds = Int(Self.skipInterval.rounded())
-        let title = forward
+    private func skipButton(_ direction: SkipDirection) -> some View {
+        let seconds = PlaybackTransport.skipInterval.rawValue
+        let title = direction == .forward
             ? String(localized: "Skip forward \(seconds) seconds")
             : String(localized: "Skip back \(seconds) seconds")
-        let symbol = forward
-            ? "10.arrow.trianglehead.clockwise"
-            : "10.arrow.trianglehead.counterclockwise"
-        return Button(title, systemImage: symbol) {
-            skip(by: forward ? Self.skipInterval : -Self.skipInterval)
+        return Button(title, systemImage: PlaybackTransport.skipInterval.symbol(direction)) {
+            onInteraction?()
+            transport.skip(direction)
         }
         .labelStyle(.iconOnly)
         .font(.system(size: skipSymbol, weight: .medium))
         .foregroundStyle(.white)
         .frame(width: skipSide, height: skipSide)
         .contentShape(Rectangle())
-        .accessibilityIdentifier(forward ? "media.skipForward" : "media.skipBack")
+        .accessibilityIdentifier(direction == .forward ? "media.skipForward" : "media.skipBack")
     }
 
-    private func togglePlayback() {
-        if player.rate > 0 {
-            player.pause()
-            isPlaying = false
-        } else {
-            // Restart from the beginning when resuming a finished item.
-            if duration > 0, player.currentTime().seconds >= duration - 0.05 {
-                player.seek(to: .zero)
-            }
-            player.play()
-            isPlaying = true
+    private func skipFeedbackText(_ total: Int) -> String {
+        if total > 0 {
+            return "+\(total)s"
         }
-    }
-
-    /// Seeking does not touch the rate, so playback continues across a skip. The slider is moved
-    /// up front rather than waiting on the periodic observer, which can be up to 0.2s away.
-    private func skip(by seconds: Double) {
-        onInteraction?()
-        // AVPlayer seeks asynchronously, so use the displayed target during a rapid sequence.
-        // Reading currentTime() for every tap can otherwise repeatedly seek from a stale value.
-        let current = isScrubbing || skipFeedbackIsActive
-            ? displayTime
-            : player.currentTime().seconds
-        guard current.isFinite else { return }
-        var target = max(current + seconds, 0)
-        if duration > 0 {
-            target = min(target, duration)
-        }
-        displayTime = target
-        seek(to: target, precise: true)
-        showSkipFeedback(for: seconds)
-    }
-
-    private var skipFeedbackText: String {
-        if skipFeedbackTotal > 0 {
-            return "+\(skipFeedbackTotal)s"
-        }
-        if skipFeedbackTotal < 0 {
-            return "−\(abs(skipFeedbackTotal))s"
+        if total < 0 {
+            return "−\(abs(total))s"
         }
         return "0s"
-    }
-
-    private func showSkipFeedback(for seconds: Double) {
-        let increment = Int(seconds.rounded())
-        let animation: Animation? = reduceMotion
-            ? .easeOut(duration: 0.12)
-            : .spring(response: 0.24, dampingFraction: 0.76)
-
-        withAnimation(animation) {
-            skipFeedbackTotal += increment
-            skipFeedbackForward = seconds > 0
-            skipFeedbackIsActive = true
-            skipFeedbackIsVisible = true
-            skipFeedbackRevision &+= 1
-        }
-    }
-
-    private func dismissSkipFeedback(afterRevision revision: Int) async {
-        guard skipFeedbackIsActive else { return }
-        try? await Task.sleep(for: Self.skipFeedbackDelay)
-        guard !Task.isCancelled, revision == skipFeedbackRevision else { return }
-
-        withAnimation(.easeOut(duration: Self.skipFeedbackFadeDuration)) {
-            skipFeedbackIsVisible = false
-        }
-
-        try? await Task.sleep(for: .seconds(Self.skipFeedbackFadeDuration))
-        guard !Task.isCancelled, revision == skipFeedbackRevision else { return }
-        skipFeedbackIsActive = false
-        skipFeedbackTotal = 0
-    }
-
-    private func beginScrub() {
-        wasPlayingBeforeScrub = player.rate > 0
-        isScrubbing = true
-        player.pause()
-        isPlaying = false
-    }
-
-    private func endScrub() {
-        isScrubbing = false
-        seek(to: displayTime, precise: true)
-        if wasPlayingBeforeScrub {
-            player.play()
-            isPlaying = true
-        }
-    }
-
-    /// Coarse tolerance while dragging keeps the preview responsive; the final seek is exact.
-    private func seek(to seconds: Double, precise: Bool) {
-        let target = CMTime(seconds: seconds, preferredTimescale: 600)
-        if precise {
-            player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
-        } else {
-            let tolerance = CMTime(seconds: 0.15, preferredTimescale: 600)
-            player.seek(to: target, toleranceBefore: tolerance, toleranceAfter: tolerance)
-        }
-    }
-
-    private func attachObserver() {
-        guard observedPlayer !== player || timeObserver == nil else { return }
-        detachObserver()
-
-        let target = player
-        isScrubbing = false
-        duration = 0
-        displayTime = 0
-        isPlaying = target.rate > 0
-
-        let interval = CMTime(seconds: 0.2, preferredTimescale: 600)
-        timeObserver = target.addPeriodicTimeObserver(
-            forInterval: interval,
-            queue: .main
-        ) { time in
-            MainActor.assumeIsolated {
-                if let itemDuration = target.currentItem?.duration.seconds,
-                   itemDuration.isFinite,
-                   itemDuration > 0 {
-                    duration = itemDuration
-                }
-                guard !isScrubbing else { return }
-                displayTime = time.seconds
-                isPlaying = target.rate > 0
-            }
-        }
-        observedPlayer = target
-    }
-
-    private func detachObserver() {
-        if let timeObserver, let observedPlayer {
-            observedPlayer.removeTimeObserver(timeObserver)
-        }
-        timeObserver = nil
-        observedPlayer = nil
     }
 
     private func timeLabel(_ seconds: Double) -> String {
@@ -465,7 +311,7 @@ struct VideoPlaybackControls: View {
 
 #if DEBUG
 private struct VideoPlaybackControlsPreview: View {
-    @State private var isPlaying = false
+    @State private var transport = PlaybackTransport(player: Self.previewPlayer)
 
     var body: some View {
         ZStack {
@@ -477,8 +323,7 @@ private struct VideoPlaybackControlsPreview: View {
             .ignoresSafeArea()
 
             VideoPlaybackControls(
-                player: Self.previewPlayer,
-                isPlaying: $isPlaying,
+                transport: transport,
                 accessories: [
                     PlaybackAccessory(
                         id: "media.volume",
@@ -500,6 +345,7 @@ private struct VideoPlaybackControlsPreview: View {
                 showsAirPlay: false
             )
         }
+        .task { await transport.run() }
     }
 
     /// The sample clip is `Resources/sample-video.mp4`, copied into the app bundle.
