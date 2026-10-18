@@ -18,7 +18,9 @@
 "Adds advanced scientific functions to the calculator. It is off by default." = "Ajoute des fonctions scientifiques avancées à la calculatrice. Désactivé par défaut.";
 "Adjusts the current playback position." = "Règle la position de lecture actuelle.";
 "After panic" = "Après la panique";
+"AirPlay" = "AirPlay";
 "All" = "Tout";
+"All stay off until you turn them on. Picture in Picture plays the current video in a floating window from the button in the player. Automatic Picture in Picture also starts that window when you leave the app. AirPlay sends the video to another device. That video is no longer hidden from screenshots. Locking Memory stops it." = "Tous restent désactivés tant que vous ne les activez pas. Image dans l’image lit la vidéo en cours dans une fenêtre flottante depuis le bouton du lecteur. Image dans l’image automatique ouvre aussi cette fenêtre lorsque vous quittez l’app. AirPlay envoie la vidéo vers un autre appareil. Cette vidéo n’est plus masquée dans les captures d’écran. Verrouiller Mémoire l’arrête.";
 "Altitude" = "Altitude";
 "Aperture" = "Ouverture";
 "App Color" = "Couleur de l’app";
@@ -35,6 +37,7 @@
 "Auto-lock" = "Verrouillage auto";
 "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings." = "Le verrouillage auto, le coffre leurre, le mode panique et la protection contre la capture sont dans Réglages.";
 "Auto-lock, screen capture protection, and Face ID stay in this section. You can also change your code." = "Le verrouillage auto, la protection contre la capture et Face ID restent dans cette section. Vous pouvez aussi changer votre code.";
+"Automatic Picture in Picture" = "Image dans l’image automatique";
 "Back" = "Retour";
 "Back to calculator" = "Retour à la calculatrice";
 "Backspace" = "Retour arrière";
@@ -94,6 +97,7 @@
 "Could not save panic settings: %@" = "Impossible d’enregistrer les réglages du mode panique : %@";
 "Could not save screen capture protection: %@" = "Impossible d’enregistrer la protection contre la capture d’écran : %@";
 "Could not save slideshow settings: %@" = "Impossible d’enregistrer les réglages du diaporama : %@";
+"Could not save video player settings: %@" = "Impossible d’enregistrer les réglages du lecteur vidéo : %@";
 "Couldn't import the selected files. Try again." = "Impossible d’importer les fichiers sélectionnés. Réessayez.";
 "Couldn't import the selected items. Try again." = "Impossible d’importer les éléments sélectionnés. Réessayez.";
 "Couldn’t change the Home Screen icon. Try again." = "Impossible de changer l’icône de l’écran d’accueil. Réessayez.";
@@ -300,6 +304,7 @@
 "Photos, videos, and audio play from this button." = "Les photos, vidéos et l’audio se lancent depuis ce bouton.";
 "Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "Photos, vidéos, audio et fichiers depuis le menu plus.\n\nIls apparaissent dans l’onglet correspondant.";
 "Pick a destination" = "Choisir une destination";
+"Picture in Picture" = "Image dans l’image";
 "Pink" = "Rose";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Placez l’écran face contre le support et gardez-le ainsi environ 1,5 seconde.";
 "Play" = "Lecture";
@@ -438,6 +443,7 @@
 "Vault temporarily hidden" = "Coffre temporairement masqué";
 "Vault tour" = "Visite du coffre";
 "Video" = "Vidéo";
+"Video Player" = "Lecteur vidéo";
 "Video bitrate" = "Débit vidéo";
 "Video saved to Memory." = "Vidéo enregistrée dans Mémoire.";
 "Video speed" = "Vitesse vidéo";

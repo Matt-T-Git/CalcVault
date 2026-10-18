@@ -36,6 +36,7 @@ struct MediaViewer: View {
     @State private var chromeInteractionToken = UUID()
     @State private var isLandscape = false
     @State private var isPageZoomed = false
+    @State private var pictureInPicture = VaultPictureInPictureController()
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -125,7 +126,8 @@ struct MediaViewer: View {
             onDismiss: { dismiss() },
             videoFillsScreen: videoFillsScreen,
             activePlayer: $activePlayer,
-            isZoomed: $isPageZoomed
+            isZoomed: $isPageZoomed,
+            pictureInPicture: pictureInPicture
         )
     }
 
@@ -172,7 +174,11 @@ struct MediaViewer: View {
                     videoFillsScreen: $videoFillsScreen,
                     onInteraction: { chromeInteractionToken = UUID() },
                     isLandscape: isLandscape,
-                    includesVideoChrome: !isPlayingAudio
+                    includesVideoChrome: !isPlayingAudio,
+                    showsPictureInPicture: showsPictureInPictureButton,
+                    isPictureInPictureActive: pictureInPicture.isActive,
+                    onTogglePictureInPicture: { pictureInPicture.toggle() },
+                    showsAirPlay: showsAirPlayButton
                 )
                 .id(ObjectIdentifier(activePlayer))
                 .padding(.bottom, 10)
@@ -248,9 +254,11 @@ struct MediaViewer: View {
         }
         .onChange(of: currentIndex) { _, _ in
             isPageZoomed = false
-            if !isPlayingAudio {
+            if currentItem.mediaType != .audio, !videoLeavesTheApp {
                 showBrightness = false
                 VaultForegroundAudioSession.deactivate()
+            } else if !isPlayingAudio {
+                showBrightness = false
             }
             // Each new item starts with its chrome visible, otherwise the previous item's
             // auto-hide carries over and the new video appears to have no controls at all.
@@ -268,9 +276,13 @@ struct MediaViewer: View {
             // A page that finishes decrypting after it became the current one publishes its
             // player late, so starting playback here covers that ordering too.
             if let player {
+                if videoLeavesTheApp {
+                    VaultForegroundAudioSession.activate(forVideo: true)
+                }
                 player.playImmediately(atRate: 1)
                 isVideoPlaying = true
             } else {
+                pictureInPicture.stop()
                 isVideoPlaying = false
             }
         }
@@ -301,18 +313,28 @@ struct MediaViewer: View {
         }
         .onDisappear {
             OrientationLock.lockPortrait()
-            stopForegroundAudio()
+            stopExternalPlayback()
             if let systemBrightness {
                 UIScreen.main.brightness = systemBrightness
             }
         }
         .onChange(of: session.isObscured) { _, obscured in
             if obscured {
+                if pictureInPicture.continuePlaybackWhenObscured() {
+                    return
+                }
+                stopForegroundAudio()
+            }
+        }
+        .onChange(of: pictureInPicture.shouldPauseInline) { _, shouldPause in
+            guard shouldPause else { return }
+            pictureInPicture.clearPauseRequest()
+            if session.isObscured {
                 stopForegroundAudio()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .vaultDidLock)) { _ in
-            stopForegroundAudio()
+            stopExternalPlayback()
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
             handleAudioInterruption(notification)
@@ -425,6 +447,32 @@ struct MediaViewer: View {
             config.videoVolume = level
             try? config.save(to: paths)
         }
+    }
+
+    private var showsPictureInPictureButton: Bool {
+        session.pictureInPictureEnabled
+            && !isPlayingAudio
+            && currentItem.mediaType == .video
+            && VaultPictureInPictureController.isSupported
+    }
+
+    private var showsAirPlayButton: Bool {
+        session.airPlayEnabled && !isPlayingAudio && currentItem.mediaType == .video
+    }
+
+    /// Video with Picture in Picture or AirPlay needs a movie playback session so it can
+    /// continue outside the app. Other video stays on the default session.
+    private var videoLeavesTheApp: Bool {
+        currentItem.mediaType == .video
+            && (session.pictureInPictureEnabled || session.airPlayEnabled)
+    }
+
+    private func stopExternalPlayback() {
+        pictureInPicture.stop()
+        activePlayer?.pause()
+        activePlayer?.replaceCurrentItem(with: nil)
+        isVideoPlaying = false
+        VaultForegroundAudioSession.deactivate()
     }
 
     private func stopForegroundAudio() {

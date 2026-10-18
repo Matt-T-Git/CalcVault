@@ -18,7 +18,9 @@ struct MediaPageView: View {
     @Binding var activePlayer: AVPlayer?
     /// True while this page’s media is pinched or double-tap zoomed; disables paging and dismiss.
     @Binding var isZoomed: Bool
+    var pictureInPicture: VaultPictureInPictureController?
 
+    @Environment(AppSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
     @State private var artwork: UIImage?
@@ -116,7 +118,9 @@ struct MediaPageView: View {
             ) {
                 ProtectedVideoLayerView(
                     player: player,
-                    videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect
+                    videoGravity: videoFillsScreen ? .resizeAspectFill : .resizeAspect,
+                    allowsPictureInPicture: isActive && session.pictureInPictureEnabled,
+                    pictureInPicture: pictureInPicture
                 )
             }
             .transition(.opacity)
@@ -266,6 +270,10 @@ struct MediaPageView: View {
         try Task.checkCancellation()
         videoURL = url
         let newPlayer = AVPlayer(url: url)
+        VaultVideoOutput.apply(
+            to: newPlayer,
+            airPlayEnabled: item.mediaType == .video && session.airPlayEnabled
+        )
         newPlayer.volume = VaultConfig.load(from: paths).videoVolume
         player = newPlayer
         if isActive {
@@ -279,6 +287,8 @@ struct MediaPageView: View {
     private func play(_ player: AVPlayer) {
         if item.mediaType == .audio {
             VaultForegroundAudioSession.activate()
+        } else if item.mediaType == .video, session.pictureInPictureEnabled || session.airPlayEnabled {
+            VaultForegroundAudioSession.activate(forVideo: true)
         }
         if let duration = player.currentItem?.duration.seconds,
            duration.isFinite,
@@ -305,6 +315,7 @@ struct MediaPageView: View {
             activePlayer = nil
         }
         player?.pause()
+        player?.replaceCurrentItem(with: nil)
         player = nil
         if let videoURL {
             VaultTempExport.removeTempFile(videoURL)

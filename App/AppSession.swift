@@ -20,6 +20,9 @@ final class AppSession {
     var biometricsEnabled = false
     var autoLockSeconds = 30
     var screenCaptureProtectionEnabled = true
+    var pictureInPictureEnabled = false
+    var autoPictureInPictureEnabled = false
+    var airPlayEnabled = false
     var biometryType: LABiometryType = .none
     var biometricUnavailableReason: String?
     var photoSlideshowSeconds: Double = 5
@@ -92,6 +95,9 @@ final class AppSession {
         biometricsEnabled = config.biometricsEnabled
         autoLockSeconds = config.autoLockSeconds
         screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
+        pictureInPictureEnabled = config.pictureInPictureEnabled
+        autoPictureInPictureEnabled = config.autoPictureInPictureEnabled
+        airPlayEnabled = config.airPlayEnabled
         photoSlideshowSeconds = config.photoSlideshowSeconds
         videoPlaybackRate = config.videoPlaybackRate
         clipboardClearSeconds = config.clipboardClearSeconds

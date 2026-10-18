@@ -94,6 +94,10 @@
 		814AB8F8E4E6A939A23C0DAD /* PanicMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81CF64D513AC2178A858CBF /* PanicMode.swift */; };
 		A11C0517C3E8000100000021 /* TiltHide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000020 /* TiltHide.swift */; };
 		A11C0517C3E8000100000023 /* TiltHideTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000022 /* TiltHideTests.swift */; };
+		A11C0517C3E8000100000031 /* VaultVideoOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000030 /* VaultVideoOutput.swift */; };
+		A11C0517C3E8000100000033 /* VaultPictureInPictureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000032 /* VaultPictureInPictureController.swift */; };
+		A11C0517C3E8000100000035 /* AirPlayRouteButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000034 /* AirPlayRouteButton.swift */; };
+		A11C0517C3E8000100000037 /* VaultVideoOutputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0517C3E8000100000036 /* VaultVideoOutputTests.swift */; };
 		83114CA9730BEE33BE1143ED /* BlobPartSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0CC2ED1046A81E05E0EC7BD /* BlobPartSplitter.swift */; };
 		84EF13959BE92F60F6AFB432 /* FileChunkReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03415FB6C36CB2FE3BA03C99 /* FileChunkReader.swift */; };
 		850EC1F9551C0C3392DC2881 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC66E5BD2136226FD03F0C8B /* Haptics.swift */; };
@@ -300,6 +304,10 @@
 		A81CF64D513AC2178A858CBF /* PanicMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicMode.swift; sourceTree = "<group>"; };
 		A11C0517C3E8000100000020 /* TiltHide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltHide.swift; sourceTree = "<group>"; };
 		A11C0517C3E8000100000022 /* TiltHideTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltHideTests.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000030 /* VaultVideoOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultVideoOutput.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000032 /* VaultPictureInPictureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultPictureInPictureController.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000034 /* AirPlayRouteButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayRouteButton.swift; sourceTree = "<group>"; };
+		A11C0517C3E8000100000036 /* VaultVideoOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultVideoOutputTests.swift; sourceTree = "<group>"; };
 		A95077BD77623FCB50D723A6 /* VaultTipGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultTipGuide.swift; sourceTree = "<group>"; };
 		ABCDB58CC4E6832876291B59 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = de; path = de.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		ACEA03F048C1C78CFD0B2B9B /* CloudBackupStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupStatus.swift; sourceTree = "<group>"; };
@@ -391,6 +399,7 @@
 				3D2EAB2056C09A213B85ED61 /* MediaMetadataWriterTests.swift */,
 				98484F3394DAD15DC4210756 /* PanicModeTests.swift */,
 				A11C0517C3E8000100000022 /* TiltHideTests.swift */,
+				A11C0517C3E8000100000036 /* VaultVideoOutputTests.swift */,
 				FE616F1DB4F4A381F9100FDE /* RecoveryKeyTests.swift */,
 				B485704EE4F3D7CD6A41F2DD /* TransferProtocolTests.swift */,
 				E5F1154712D737D488F5E751 /* VaultArchiveTests.swift */,
@@ -548,6 +557,7 @@
 			isa = PBXGroup;
 			children = (
 				54F4CBC155A7DCFFA5159D4E /* ActivityShareSheet.swift */,
+				A11C0517C3E8000100000034 /* AirPlayRouteButton.swift */,
 				1EDB61E0ED0251F93C98235F /* CameraCaptureView.swift */,
 				6529F2EC5685DC099ACCBC8E /* DocumentPreviewView.swift */,
 				0B4E20FFA189486288A72645 /* DrawingCanvasView.swift */,
@@ -569,6 +579,8 @@
 				991B435961648968F3E87556 /* SettingsView.swift */,
 				EDE16734EF4A2BF2914998B9 /* SlideshowSettingsSheet.swift */,
 				B68E7B136515B6850DE6A8B3 /* VaultForegroundAudioSession.swift */,
+				A11C0517C3E8000100000032 /* VaultPictureInPictureController.swift */,
+				A11C0517C3E8000100000030 /* VaultVideoOutput.swift */,
 				4CA6C430F11273CC39869B07 /* VaultHomeView.swift */,
 				044E7F0D670B1CC22E060603 /* VaultIntroAddScene.swift */,
 				4F8A91C2D3E4051627384A5B /* VaultIntroAppearanceScene.swift */,
@@ -770,6 +782,7 @@
 				E2F19A352C9E74093635C217 /* MediaMetadataWriterTests.swift in Sources */,
 				A0221D087316A40914E9B8D8 /* PanicModeTests.swift in Sources */,
 				A11C0517C3E8000100000023 /* TiltHideTests.swift in Sources */,
+				A11C0517C3E8000100000037 /* VaultVideoOutputTests.swift in Sources */,
 				475ACAA9DB53C930E9D288B3 /* RecoveryKeyTests.swift in Sources */,
 				C4F87D67F7691AB8355EB52A /* TransferProtocolTests.swift in Sources */,
 				5691D196CF95EDBEBCDA515C /* VaultArchiveTests.swift in Sources */,
@@ -885,6 +898,9 @@
 				E473536CE9E1BEEB8B386E85 /* VaultConfig.swift in Sources */,
 				F3C940C0728B8974454EAA08 /* VaultCryptoSession.swift in Sources */,
 				C9982092CB98115F8C75A383 /* VaultForegroundAudioSession.swift in Sources */,
+				A11C0517C3E8000100000033 /* VaultPictureInPictureController.swift in Sources */,
+				A11C0517C3E8000100000031 /* VaultVideoOutput.swift in Sources */,
+				A11C0517C3E8000100000035 /* AirPlayRouteButton.swift in Sources */,
 				E6A8063A7C4A3DAC6768556F /* VaultHomeView.swift in Sources */,
 				970FB7DC666497903D852A08 /* VaultIntroAddScene.swift in Sources */,
 				4F8A91C2D3E4051627384A5C /* VaultIntroAppearanceScene.swift in Sources */,

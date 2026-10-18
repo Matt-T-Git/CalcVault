@@ -99,18 +99,29 @@ private struct SecureImageRepresentable: UIViewRepresentable {
 }
 
 /// Bare `AVPlayerLayer` host that can use the same non-capturable secure canvas.
+///
+/// Picture in Picture reads the layer, which the secure canvas blocks, so that canvas is
+/// skipped only while Picture in Picture is allowed for this video.
 struct ProtectedVideoLayerView: View {
     @Environment(AppSession.self) private var session
     let player: AVPlayer
     var videoGravity: AVLayerVideoGravity = .resizeAspect
+    var allowsPictureInPicture = false
+    var pictureInPicture: VaultPictureInPictureController?
+
+    private var protectsCanvas: Bool {
+        session.screenCaptureProtectionEnabled && !allowsPictureInPicture
+    }
 
     var body: some View {
         VideoLayerRepresentable(
             player: player,
-            protected: session.screenCaptureProtectionEnabled,
-            videoGravity: videoGravity
+            protected: protectsCanvas,
+            videoGravity: videoGravity,
+            pictureInPicture: allowsPictureInPicture ? pictureInPicture : nil,
+            autoStartPictureInPicture: allowsPictureInPicture && session.autoPictureInPictureEnabled
         )
-        .id(session.screenCaptureProtectionEnabled)
+        .id(protectsCanvas)
     }
 }
 
@@ -118,15 +129,39 @@ private struct VideoLayerRepresentable: UIViewRepresentable {
     let player: AVPlayer
     let protected: Bool
     let videoGravity: AVLayerVideoGravity
+    let pictureInPicture: VaultPictureInPictureController?
+    let autoStartPictureInPicture: Bool
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
 
     func makeUIView(context: Context) -> UIView {
         makeHost(protected: protected)
     }
 
     func updateUIView(_ view: UIView, context: Context) {
-        let layer = playerHost(in: view)?.playerLayer
+        let host = playerHost(in: view)
+        let layer = host?.playerLayer
         layer?.player = player
         layer?.videoGravity = videoGravity
+        syncPictureInPicture(layer: layer, context: context)
+    }
+
+    static func dismantleUIView(_ view: UIView, coordinator: Coordinator) {
+        MainActor.assumeIsolated {
+            coordinator.releasePictureInPicture()
+        }
+    }
+
+    private func syncPictureInPicture(layer: AVPlayerLayer?, context: Context) {
+        guard let pictureInPicture, let layer else {
+            context.coordinator.releasePictureInPicture()
+            return
+        }
+        context.coordinator.pictureInPicture = pictureInPicture
+        context.coordinator.layer = layer
+        pictureInPicture.attach(to: layer, autoStartEnabled: autoStartPictureInPicture)
     }
 
     private func makeHost(protected: Bool) -> UIView {
@@ -146,6 +181,20 @@ private struct VideoLayerRepresentable: UIViewRepresentable {
             return playerView
         }
         return (view as? SecureCanvasView<PlayerLayerHostView>)?.content
+    }
+
+    final class Coordinator {
+        var pictureInPicture: VaultPictureInPictureController?
+        weak var layer: AVPlayerLayer?
+
+        @MainActor
+        func releasePictureInPicture() {
+            if let pictureInPicture, let layer {
+                pictureInPicture.detach(from: layer)
+            }
+            pictureInPicture = nil
+            layer = nil
+        }
     }
 }
 

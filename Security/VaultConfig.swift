@@ -12,6 +12,12 @@ struct VaultConfig: Codable, Sendable {
     var clipboardClearSeconds: Int
     /// Hides decrypted media from screenshots and blanks Memory during recording/mirroring.
     var screenCaptureProtectionEnabled: Bool
+    /// Shows a Picture in Picture button for vault video. Off leaves video inside Memory.
+    var pictureInPictureEnabled: Bool
+    /// Starts Picture in Picture when leaving the app. Ignored while Picture in Picture is off.
+    var autoPictureInPictureEnabled: Bool
+    /// Sends vault video to an AirPlay device. Off keeps playback on this device.
+    var airPlayEnabled: Bool
     /// Sweeps a cover across Memory when the phone tilts sideways. Does not lock the vault.
     var tiltHideEnabled: Bool
     var tiltHideStyle: TiltHideStyle
@@ -40,6 +46,9 @@ struct VaultConfig: Codable, Sendable {
         videoVolume: Float = 1,
         clipboardClearSeconds: Int = 60,
         screenCaptureProtectionEnabled: Bool = true,
+        pictureInPictureEnabled: Bool = false,
+        autoPictureInPictureEnabled: Bool = false,
+        airPlayEnabled: Bool = false,
         tiltHideEnabled: Bool = false,
         tiltHideStyle: TiltHideStyle = .gradientBlur,
         panicModeEnabled: Bool = false,
@@ -61,6 +70,9 @@ struct VaultConfig: Codable, Sendable {
         self.videoVolume = videoVolume
         self.clipboardClearSeconds = clipboardClearSeconds
         self.screenCaptureProtectionEnabled = screenCaptureProtectionEnabled
+        self.pictureInPictureEnabled = pictureInPictureEnabled
+        self.autoPictureInPictureEnabled = pictureInPictureEnabled && autoPictureInPictureEnabled
+        self.airPlayEnabled = airPlayEnabled
         self.tiltHideEnabled = tiltHideEnabled
         self.tiltHideStyle = tiltHideStyle
         self.panicModeEnabled = panicModeEnabled
@@ -84,6 +96,9 @@ struct VaultConfig: Codable, Sendable {
         videoVolume: 1,
         clipboardClearSeconds: 60,
         screenCaptureProtectionEnabled: true,
+        pictureInPictureEnabled: false,
+        autoPictureInPictureEnabled: false,
+        airPlayEnabled: false,
         tiltHideEnabled: false,
         tiltHideStyle: .gradientBlur,
         panicModeEnabled: false,
@@ -118,6 +133,9 @@ struct VaultConfig: Codable, Sendable {
         case videoVolume
         case clipboardClearSeconds
         case screenCaptureProtectionEnabled
+        case pictureInPictureEnabled
+        case autoPictureInPictureEnabled
+        case airPlayEnabled
         case tiltHideEnabled
         case tiltHideStyle
         case panicModeEnabled
@@ -146,6 +164,16 @@ struct VaultConfig: Codable, Sendable {
             Bool.self,
             forKey: .screenCaptureProtectionEnabled
         ) ?? true
+        pictureInPictureEnabled = try values.decodeIfPresent(
+            Bool.self,
+            forKey: .pictureInPictureEnabled
+        ) ?? false
+        let storedAutoPictureInPicture = try values.decodeIfPresent(
+            Bool.self,
+            forKey: .autoPictureInPictureEnabled
+        ) ?? false
+        autoPictureInPictureEnabled = pictureInPictureEnabled && storedAutoPictureInPicture
+        airPlayEnabled = try values.decodeIfPresent(Bool.self, forKey: .airPlayEnabled) ?? false
         tiltHideEnabled = try values.decodeIfPresent(Bool.self, forKey: .tiltHideEnabled) ?? false
         tiltHideStyle = try values.decodeIfPresent(TiltHideStyle.self, forKey: .tiltHideStyle) ?? .gradientBlur
         panicModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .panicModeEnabled) ?? false

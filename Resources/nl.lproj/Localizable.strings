@@ -18,7 +18,9 @@
 "Adds advanced scientific functions to the calculator. It is off by default." = "Voegt geavanceerde wetenschappelijke functies toe aan de rekenmachine. Standaard uit.";
 "Adjusts the current playback position." = "Past de huidige afspeelpositie aan.";
 "After panic" = "Na paniek";
+"AirPlay" = "AirPlay";
 "All" = "Alles";
+"All stay off until you turn them on. Picture in Picture plays the current video in a floating window from the button in the player. Automatic Picture in Picture also starts that window when you leave the app. AirPlay sends the video to another device. That video is no longer hidden from screenshots. Locking Memory stops it." = "Alles blijft uit tot je het inschakelt. Beeld in beeld speelt de huidige video af in een zwevend venster via de knop in de speler. Automatisch beeld in beeld start dat venster ook wanneer je de app verlaat. AirPlay stuurt de video naar een ander apparaat. Die video wordt niet meer verborgen op schermafbeeldingen. Geheugen vergrendelen stopt het afspelen.";
 "Altitude" = "Hoogte";
 "Aperture" = "Diafragma";
 "App Color" = "Appkleur";
@@ -35,6 +37,7 @@
 "Auto-lock" = "Automatisch vergrendelen";
 "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings." = "Automatisch vergrendelen, lokkluis, Paniekmodus en schermopname staan in Instellingen.";
 "Auto-lock, screen capture protection, and Face ID stay in this section. You can also change your code." = "Automatisch vergrendelen, bescherming tegen schermopname en Face ID staan in dit gedeelte. Je kunt hier ook je code wijzigen.";
+"Automatic Picture in Picture" = "Automatisch beeld in beeld";
 "Back" = "Terug";
 "Back to calculator" = "Terug naar rekenmachine";
 "Backspace" = "Backspace";
@@ -94,6 +97,7 @@
 "Could not save panic settings: %@" = "Paniekinstellingen konden niet worden bewaard: %@";
 "Could not save screen capture protection: %@" = "Bescherming tegen schermopname kon niet worden bewaard: %@";
 "Could not save slideshow settings: %@" = "Diavoorstelling-instellingen konden niet worden bewaard: %@";
+"Could not save video player settings: %@" = "Videospeler-instellingen konden niet worden bewaard: %@";
 "Couldn't import the selected files. Try again." = "De geselecteerde bestanden konden niet worden geïmporteerd. Probeer opnieuw.";
 "Couldn't import the selected items. Try again." = "De geselecteerde items konden niet worden geïmporteerd. Probeer opnieuw.";
 "Couldn’t change the Home Screen icon. Try again." = "Het beginschermicoon kon niet worden gewijzigd. Probeer het opnieuw.";
@@ -300,6 +304,7 @@
 "Photos, videos, and audio play from this button." = "Foto’s, video’s en audio starten via deze knop.";
 "Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "Foto’s, video’s, audio en bestanden via het plusmenu.\n\nZe verschijnen in de bijbehorende tab.";
 "Pick a destination" = "Kies een bestemming";
+"Picture in Picture" = "Beeld in beeld";
 "Pink" = "Roze";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Leg het scherm naar beneden en houd het ongeveer 1,5 seconde zo.";
 "Play" = "Speel af";
@@ -438,6 +443,7 @@
 "Vault temporarily hidden" = "Kluis tijdelijk verborgen";
 "Vault tour" = "Kluisrondleiding";
 "Video" = "Video";
+"Video Player" = "Videospeler";
 "Video bitrate" = "Videobitrate";
 "Video saved to Memory." = "Video bewaard in Geheugen.";
 "Video speed" = "Videosnelheid";

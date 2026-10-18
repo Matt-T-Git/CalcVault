@@ -18,7 +18,9 @@
 "Adds advanced scientific functions to the calculator. It is off by default." = "Adds advanced scientific functions to the calculator. It is off by default.";
 "Adjusts the current playback position." = "Adjusts the current playback position.";
 "After panic" = "After panic";
+"AirPlay" = "AirPlay";
 "All" = "All";
+"All stay off until you turn them on. Picture in Picture plays the current video in a floating window from the button in the player. Automatic Picture in Picture also starts that window when you leave the app. AirPlay sends the video to another device. That video is no longer hidden from screenshots. Locking Memory stops it." = "All stay off until you turn them on. Picture in Picture plays the current video in a floating window from the button in the player. Automatic Picture in Picture also starts that window when you leave the app. AirPlay sends the video to another device. That video is no longer hidden from screenshots. Locking Memory stops it.";
 "Altitude" = "Altitude";
 "Aperture" = "Aperture";
 "App Color" = "App Color";
@@ -35,6 +37,7 @@
 "Auto-lock" = "Auto-lock";
 "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings." = "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings.";
 "Auto-lock, screen capture protection, and Face ID stay in this section. You can also change your code." = "Auto-lock, screen capture protection, and Face ID stay in this section. You can also change your code.";
+"Automatic Picture in Picture" = "Automatic Picture in Picture";
 "Back" = "Back";
 "Back to calculator" = "Back to calculator";
 "Backspace" = "Backspace";
@@ -94,6 +97,7 @@
 "Could not save panic settings: %@" = "Could not save panic settings: %@";
 "Could not save screen capture protection: %@" = "Could not save screen capture protection: %@";
 "Could not save slideshow settings: %@" = "Could not save slideshow settings: %@";
+"Could not save video player settings: %@" = "Could not save video player settings: %@";
 "Couldn't import the selected files. Try again." = "Couldn't import the selected files. Try again.";
 "Couldn't import the selected items. Try again." = "Couldn't import the selected items. Try again.";
 "Couldn’t change the Home Screen icon. Try again." = "Couldn’t change the Home Screen icon. Try again.";
@@ -300,6 +304,7 @@
 "Photos, videos, and audio play from this button." = "Photos, videos, and audio play from this button.";
 "Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab.";
 "Pick a destination" = "Pick a destination";
+"Picture in Picture" = "Picture in Picture";
 "Pink" = "Pink";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "Place the screen face-down and keep it there for about 1.5 seconds.";
 "Play" = "Play";
@@ -438,6 +443,7 @@
 "Vault temporarily hidden" = "Vault temporarily hidden";
 "Vault tour" = "Vault tour";
 "Video" = "Video";
+"Video Player" = "Video Player";
 "Video bitrate" = "Video bitrate";
 "Video saved to Memory." = "Video saved to Memory.";
 "Video speed" = "Video speed";

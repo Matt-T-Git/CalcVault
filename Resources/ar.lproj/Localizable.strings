@@ -18,7 +18,9 @@
 "Adds advanced scientific functions to the calculator. It is off by default." = "يضيف دوالًا علمية متقدمة إلى الآلة الحاسبة. يكون متوقفًا افتراضيًا.";
 "Adjusts the current playback position." = "يضبط موضع التشغيل الحالي.";
 "After panic" = "بعد الذعر";
+"AirPlay" = "AirPlay";
 "All" = "الكل";
+"All stay off until you turn them on. Picture in Picture plays the current video in a floating window from the button in the player. Automatic Picture in Picture also starts that window when you leave the app. AirPlay sends the video to another device. That video is no longer hidden from screenshots. Locking Memory stops it." = "تبقى كلها متوقفة حتى تفعّلها. تعرض صورة داخل صورة الفيديو الحالي في نافذة عائمة من الزر في المشغّل. وتبدأ صورة داخل صورة التلقائية تلك النافذة أيضًا عند مغادرة التطبيق. يرسل AirPlay الفيديو إلى جهاز آخر. لم يعد هذا الفيديو مخفيًا في لقطات الشاشة. قفل الذاكرة يوقفه.";
 "Altitude" = "الارتفاع عن سطح البحر";
 "Aperture" = "فتحة العدسة";
 "App Color" = "لون التطبيق";
@@ -35,6 +37,7 @@
 "Auto-lock" = "قفل تلقائي";
 "Auto-lock, a decoy vault, Panic Mode, and screen capture live in Settings." = "القفل التلقائي والخزنة التمويهية ووضع الذعر وحماية الالتقاط في الإعدادات.";
 "Auto-lock, screen capture protection, and Face ID stay in this section. You can also change your code." = "القفل التلقائي وحماية الالتقاط وFace ID في هذا القسم. يمكنك أيضًا تغيير رمزك.";
+"Automatic Picture in Picture" = "صورة داخل صورة تلقائية";
 "Back" = "رجوع";
 "Back to calculator" = "العودة إلى الآلة الحاسبة";
 "Backspace" = "مسافة للخلف";
@@ -94,6 +97,7 @@
 "Could not save panic settings: %@" = "تعذّر حفظ إعدادات الذعر: %@";
 "Could not save screen capture protection: %@" = "تعذّر حفظ حماية التقاط الشاشة: %@";
 "Could not save slideshow settings: %@" = "تعذّر حفظ إعدادات العرض: %@";
+"Could not save video player settings: %@" = "تعذّر حفظ إعدادات مشغّل الفيديو: %@";
 "Couldn't import the selected files. Try again." = "تعذّر استيراد الملفات المحددة. أعد المحاولة.";
 "Couldn't import the selected items. Try again." = "تعذّر استيراد العناصر المحددة. أعد المحاولة.";
 "Couldn’t change the Home Screen icon. Try again." = "تعذّر تغيير أيقونة الشاشة الرئيسية. حاول مرة أخرى.";
@@ -300,6 +304,7 @@
 "Photos, videos, and audio play from this button." = "تُشغَّل الصور والفيديو والصوت من هذا الزر.";
 "Photos, videos, audio, and files from the plus menu.\n\nThey appear in the matching tab." = "صور وفيديو وصوت وملفات من قائمة الزائد.\n\nتظهر في علامة التبويب المناسبة.";
 "Pick a destination" = "اختر وجهة";
+"Picture in Picture" = "صورة داخل صورة";
 "Pink" = "وردي";
 "Place the screen face-down and keep it there for about 1.5 seconds." = "ضع الشاشة للأسفل وأبقها كذلك نحو ١٫٥ ثانية.";
 "Play" = "تشغيل";
@@ -438,6 +443,7 @@
 "Vault temporarily hidden" = "الخزنة مخفية مؤقتًا";
 "Vault tour" = "جولة الخزنة";
 "Video" = "فيديو";
+"Video Player" = "مشغّل الفيديو";
 "Video bitrate" = "معدل بت الفيديو";
 "Video saved to Memory." = "حُفظ الفيديو في الذاكرة.";
 "Video speed" = "سرعة الفيديو";

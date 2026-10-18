@@ -21,6 +21,9 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
     var videoVolume: Float
     var clipboardClearSeconds: Int
     var screenCaptureProtectionEnabled: Bool
+    var pictureInPictureEnabled: Bool
+    var autoPictureInPictureEnabled: Bool
+    var airPlayEnabled: Bool
     var tiltHideEnabled: Bool
     var tiltHideStyle: TiltHideStyle
     var panicModeEnabled: Bool
@@ -36,6 +39,9 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         videoVolume = config.videoVolume
         clipboardClearSeconds = config.clipboardClearSeconds
         screenCaptureProtectionEnabled = config.screenCaptureProtectionEnabled
+        pictureInPictureEnabled = config.pictureInPictureEnabled
+        autoPictureInPictureEnabled = config.autoPictureInPictureEnabled
+        airPlayEnabled = config.airPlayEnabled
         tiltHideEnabled = config.tiltHideEnabled
         tiltHideStyle = config.tiltHideStyle
         panicModeEnabled = config.panicModeEnabled
@@ -48,6 +54,7 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case autoLockSeconds, photoSlideshowSeconds, videoPlaybackRate, videoVolume
         case clipboardClearSeconds, screenCaptureProtectionEnabled
+        case pictureInPictureEnabled, autoPictureInPictureEnabled, airPlayEnabled
         case tiltHideEnabled, tiltHideStyle
         case panicModeEnabled, panicTriggers, panicDestination
         case scientificModeEnabled, decoyModeEnabled
@@ -61,6 +68,12 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         videoVolume = try values.decode(Float.self, forKey: .videoVolume)
         clipboardClearSeconds = try values.decode(Int.self, forKey: .clipboardClearSeconds)
         screenCaptureProtectionEnabled = try values.decode(Bool.self, forKey: .screenCaptureProtectionEnabled)
+        pictureInPictureEnabled = try values.decodeIfPresent(Bool.self, forKey: .pictureInPictureEnabled) ?? false
+        autoPictureInPictureEnabled = try values.decodeIfPresent(
+            Bool.self,
+            forKey: .autoPictureInPictureEnabled
+        ) ?? false
+        airPlayEnabled = try values.decodeIfPresent(Bool.self, forKey: .airPlayEnabled) ?? false
         tiltHideEnabled = try values.decodeIfPresent(Bool.self, forKey: .tiltHideEnabled) ?? false
         tiltHideStyle = try values.decodeIfPresent(TiltHideStyle.self, forKey: .tiltHideStyle) ?? .gradientBlur
         panicModeEnabled = try values.decode(Bool.self, forKey: .panicModeEnabled)
@@ -78,6 +91,9 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         try values.encode(videoVolume, forKey: .videoVolume)
         try values.encode(clipboardClearSeconds, forKey: .clipboardClearSeconds)
         try values.encode(screenCaptureProtectionEnabled, forKey: .screenCaptureProtectionEnabled)
+        try values.encode(pictureInPictureEnabled, forKey: .pictureInPictureEnabled)
+        try values.encode(autoPictureInPictureEnabled, forKey: .autoPictureInPictureEnabled)
+        try values.encode(airPlayEnabled, forKey: .airPlayEnabled)
         try values.encode(tiltHideEnabled, forKey: .tiltHideEnabled)
         try values.encode(tiltHideStyle, forKey: .tiltHideStyle)
         try values.encode(panicModeEnabled, forKey: .panicModeEnabled)
@@ -96,6 +112,9 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         config.videoVolume = videoVolume
         config.clipboardClearSeconds = clipboardClearSeconds
         config.screenCaptureProtectionEnabled = screenCaptureProtectionEnabled
+        config.pictureInPictureEnabled = pictureInPictureEnabled
+        config.autoPictureInPictureEnabled = pictureInPictureEnabled && autoPictureInPictureEnabled
+        config.airPlayEnabled = airPlayEnabled
         config.tiltHideEnabled = tiltHideEnabled
         config.tiltHideStyle = tiltHideStyle
         config.panicModeEnabled = panicModeEnabled

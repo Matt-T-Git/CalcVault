@@ -341,6 +341,7 @@ struct VaultSlideshowView: View {
                     artwork = decoded
                 }
                 let newPlayer = AVPlayer(url: url)
+                VaultVideoOutput.apply(to: newPlayer, airPlayEnabled: false)
                 newPlayer.volume = VaultConfig.load(from: paths).videoVolume
                 player = newPlayer
                 if currentItem.mediaType == .audio {
@@ -368,6 +369,7 @@ struct VaultSlideshowView: View {
     @MainActor
     private func cleanUpVideo() {
         player?.pause()
+        player?.replaceCurrentItem(with: nil)
         player = nil
         VaultForegroundAudioSession.deactivate()
         if let videoURL {

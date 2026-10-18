@@ -8,6 +8,9 @@ struct SettingsFormState {
     var biometricsEnabled: Bool
     var autoLockSeconds: Int
     var screenCaptureProtectionEnabled: Bool
+    var pictureInPictureEnabled: Bool
+    var autoPictureInPictureEnabled: Bool
+    var airPlayEnabled: Bool
     var tiltHideEnabled: Bool
     var tiltHideStyle: TiltHideStyle
     var panicModeEnabled: Bool
@@ -26,6 +29,9 @@ struct SettingsFormState {
         biometricsEnabled = session.biometricsEnabled
         autoLockSeconds = session.autoLockSeconds
         screenCaptureProtectionEnabled = session.screenCaptureProtectionEnabled
+        pictureInPictureEnabled = session.pictureInPictureEnabled
+        autoPictureInPictureEnabled = session.autoPictureInPictureEnabled
+        airPlayEnabled = session.airPlayEnabled
         tiltHideEnabled = session.tiltHideEnabled
         tiltHideStyle = session.tiltHideStyle
         panicModeEnabled = session.panicModeEnabled
@@ -64,6 +70,9 @@ struct SettingsView: View {
     @State private var videoPlaybackRate: Float
     @State private var clipboardClearSeconds: Int
     @State private var screenCaptureProtectionEnabled: Bool
+    @State private var pictureInPictureEnabled: Bool
+    @State private var autoPictureInPictureEnabled: Bool
+    @State private var airPlayEnabled: Bool
     @State private var tiltHideEnabled: Bool
     @State private var tiltHideStyle: TiltHideStyle
     @State private var panicModeEnabled: Bool
@@ -86,6 +95,9 @@ struct SettingsView: View {
         _videoPlaybackRate = State(initialValue: form.videoPlaybackRate)
         _clipboardClearSeconds = State(initialValue: form.clipboardClearSeconds)
         _screenCaptureProtectionEnabled = State(initialValue: form.screenCaptureProtectionEnabled)
+        _pictureInPictureEnabled = State(initialValue: form.pictureInPictureEnabled)
+        _autoPictureInPictureEnabled = State(initialValue: form.autoPictureInPictureEnabled)
+        _airPlayEnabled = State(initialValue: form.airPlayEnabled)
         _tiltHideEnabled = State(initialValue: form.tiltHideEnabled)
         _tiltHideStyle = State(initialValue: form.tiltHideStyle)
         _panicModeEnabled = State(initialValue: form.panicModeEnabled)
@@ -199,6 +211,53 @@ struct SettingsView: View {
                     }
                     Text("When enabled, screenshots hide decrypted photos and videos, and screen recording or AirPlay hides all of Memory. The app-switcher cover stays on either way.")
                     Text("This reduces casual capture. It can’t stop someone filming your screen, and protection may change with iOS updates. Lock Memory when you’re done.")
+                }
+                .listRowBackground(theme.vaultCard)
+
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { pictureInPictureEnabled },
+                        set: { enabled in
+                            pictureInPictureEnabled = enabled
+                            if !enabled {
+                                autoPictureInPictureEnabled = false
+                            }
+                            saveVideoPlayerSettings()
+                        }
+                    )) {
+                        Label("Picture in Picture", systemImage: "pip")
+                    }
+                    .tint(theme.vaultAccent)
+                    .accessibilityIdentifier("settings.pictureInPicture")
+
+                    Toggle(isOn: Binding(
+                        get: { autoPictureInPictureEnabled },
+                        set: { enabled in
+                            autoPictureInPictureEnabled = enabled
+                            saveVideoPlayerSettings()
+                        }
+                    )) {
+                        Label("Automatic Picture in Picture", systemImage: "pip.enter")
+                    }
+                    .tint(theme.vaultAccent)
+                    .disabled(!pictureInPictureEnabled)
+                    .accessibilityIdentifier("settings.autoPictureInPicture")
+
+                    Toggle(isOn: Binding(
+                        get: { airPlayEnabled },
+                        set: { enabled in
+                            airPlayEnabled = enabled
+                            saveVideoPlayerSettings()
+                        }
+                    )) {
+                        Label("AirPlay", systemImage: "airplay.video")
+                    }
+                    .tint(theme.vaultAccent)
+                    .accessibilityIdentifier("settings.airPlay")
+                } header: {
+                    Text("Video Player")
+                } footer: {
+                    Text("All stay off until you turn them on. Picture in Picture plays the current video in a floating window from the button in the player. Automatic Picture in Picture also starts that window when you leave the app. AirPlay sends the video to another device. That video is no longer hidden from screenshots. Locking Memory stops it.")
                 }
                 .listRowBackground(theme.vaultCard)
 
@@ -742,6 +801,23 @@ struct SettingsView: View {
                 : String(localized: "Clipboard will clear after \(VaultConfig.clipboardTTLOptions.first { $0.seconds == clipboardClearSeconds }?.label.lowercased() ?? "\(clipboardClearSeconds)s").")
         } catch {
             message = String(localized: "Could not save clipboard settings: \(error.localizedDescription)")
+        }
+    }
+
+    private func saveVideoPlayerSettings() {
+        do {
+            var config = VaultConfig.load(from: session.activePaths)
+            config.pictureInPictureEnabled = pictureInPictureEnabled
+            config.autoPictureInPictureEnabled = pictureInPictureEnabled && autoPictureInPictureEnabled
+            config.airPlayEnabled = airPlayEnabled
+            try config.save(to: session.activePaths)
+            session.refreshConfig()
+            autoPictureInPictureEnabled = session.autoPictureInPictureEnabled
+        } catch {
+            pictureInPictureEnabled = session.pictureInPictureEnabled
+            autoPictureInPictureEnabled = session.autoPictureInPictureEnabled
+            airPlayEnabled = session.airPlayEnabled
+            message = String(localized: "Could not save video player settings: \(error.localizedDescription)")
         }
     }
 

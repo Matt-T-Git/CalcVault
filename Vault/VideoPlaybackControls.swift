@@ -33,6 +33,10 @@ struct VideoPlaybackControls: View {
     var isLandscape = false
     /// Audio keeps play/pause, skip, timeline, and volume — brightness and fit/fill are video-only.
     var includesVideoChrome = true
+    var showsPictureInPicture = false
+    var isPictureInPictureActive = false
+    var onTogglePictureInPicture: (() -> Void)?
+    var showsAirPlay = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -61,6 +65,9 @@ struct VideoPlaybackControls: View {
             timelineRow
                 .padding(.horizontal, 8)
                 .padding(.top, 8)
+            if showsPictureInPicture || showsAirPlay {
+                externalPlaybackRow
+            }
             transportRow
                 .padding(.bottom, 8)
         }
@@ -145,6 +152,34 @@ struct VideoPlaybackControls: View {
         .accessibilityValue("\(timeLabel(displayTime)) of \(timeLabel(duration))")
         .accessibilityHint("Adjusts the current playback position.")
         .accessibilityIdentifier("media.playbackPosition")
+    }
+
+    private var externalPlaybackRow: some View {
+        HStack(spacing: 16) {
+            if showsPictureInPicture {
+                pictureInPictureButton
+            }
+            if showsAirPlay {
+                AirPlayRouteButton(activeTint: theme.vaultAccent)
+                    .frame(width: 44, height: 44)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 4)
+    }
+
+    private var pictureInPictureButton: some View {
+        Button(action: togglePictureInPicture) {
+            circularIcon(
+                isPictureInPictureActive ? "pip.exit" : "pip.enter",
+                isActive: isPictureInPictureActive,
+                diameter: 44
+            )
+        }
+        .frame(minWidth: 44, minHeight: 44)
+        .accessibilityLabel("Picture in Picture")
+        .accessibilityValue(isPictureInPictureActive ? "On" : "Off")
+        .accessibilityIdentifier("media.pictureInPicture")
     }
 
     private var transportRow: some View {
@@ -324,6 +359,11 @@ struct VideoPlaybackControls: View {
         if volume < 0.34 { return "speaker.wave.1.fill" }
         if volume < 0.67 { return "speaker.wave.2.fill" }
         return "speaker.wave.3.fill"
+    }
+
+    private func togglePictureInPicture() {
+        onInteraction?()
+        onTogglePictureInPicture?()
     }
 
     private func togglePlayback() {
@@ -540,7 +580,9 @@ private struct VideoPlaybackControlsPreview: View {
         let url = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("filesafe-preview.mov")
         guard FileManager.default.fileExists(atPath: url.path) else { return AVPlayer() }
-        return AVPlayer(url: url)
+        let player = AVPlayer(url: url)
+        VaultVideoOutput.apply(to: player, airPlayEnabled: false)
+        return player
     }
 }
 

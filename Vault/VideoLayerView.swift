@@ -1,11 +1,11 @@
 import SwiftUI
 import AVFoundation
 
-/// Bare `AVPlayerLayer` host used instead of `AVPlayerViewController`.
+/// Bare `AVPlayerLayer` host.
 ///
-/// AVKit brings its own gesture and control layer, which competes with tap-to-hide-chrome and
-/// with paging between items. Owning the layer keeps every gesture ours, and makes Picture in
-/// Picture impossible rather than merely disabled — vault video can never leave the app.
+/// The media viewer uses `ProtectedVideoLayerView` instead. Picture in Picture attaches there
+/// when the setting is on. AVKit's player controller is avoided because its gestures compete
+/// with tap-to-hide chrome and paging between items.
 struct VideoLayerView: UIViewRepresentable {
     let player: AVPlayer
 
