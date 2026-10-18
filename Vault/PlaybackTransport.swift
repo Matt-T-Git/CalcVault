@@ -1,7 +1,6 @@
 import AVFoundation
 import Observation
 
-/// Skip lengths that have a matching SF Symbol, so the glyph can never disagree with the seek.
 enum SkipInterval: Int {
     case five = 5
     case ten = 10
@@ -21,21 +20,12 @@ enum SkipDirection: Hashable {
     case forward
 }
 
-/// A run of skips coalesced into one badge, such as "+30s" after three taps forward.
-/// `direction` is the latest tap, so the badge sits on the button last pressed.
 struct SkipBurst: Equatable {
     let direction: SkipDirection
     let totalSeconds: Int
 }
 
-/// Time, scrubbing, and skipping for one `AVPlayer`.
-///
-/// `isPlaying` is read from the player, never written by views. The player's rate has several
-/// writers: these controls, `MediaViewer`'s interruption and lock handling, the Picture in
-/// Picture window, and the system. The player is the merge point, and this model observes it.
-///
-/// The model lives as long as one `run()`. It does not depend on the chrome being on screen, so
-/// the timeline reappears at the right time instead of starting from 0:00.
+/// `isPlaying` is read from the player, never written by views.
 @MainActor @Observable
 final class PlaybackTransport {
     static let skipInterval: SkipInterval = .ten
@@ -44,12 +34,9 @@ final class PlaybackTransport {
     let player: AVPlayer
     private(set) var isPlaying: Bool
     private(set) var duration: Double = 0
-    /// What the timeline shows: the player's time, or the target of a seek still in flight.
     private(set) var position: Double = 0
     private(set) var isScrubbing = false
-    /// Non-nil while a skip badge should be on screen.
     private(set) var skipBurst: SkipBurst?
-    /// Counts taps per direction, for per-tap symbol effects and haptics.
     private(set) var skipTaps: [SkipDirection: Int] = [:]
 
     @ObservationIgnored private var wasPlayingBeforeScrub = false
@@ -62,8 +49,6 @@ final class PlaybackTransport {
         isPlaying = player.rate > 0
     }
 
-    /// Observes the player until the calling task is cancelled, then removes its observers.
-    /// A second call while one is running returns at once.
     func run() async {
         guard !isRunning else { return }
         isRunning = true
@@ -92,7 +77,6 @@ final class PlaybackTransport {
         isRunning = false
     }
 
-    /// Restarts from the beginning when resuming a finished item.
     func togglePlayback() {
         if player.rate > 0 {
             player.pause()
@@ -131,7 +115,6 @@ final class PlaybackTransport {
         }
     }
 
-    /// Pauses for the drag and remembers whether playback was running.
     func beginScrub() {
         guard !isScrubbing else { return }
         wasPlayingBeforeScrub = player.rate > 0
@@ -140,8 +123,6 @@ final class PlaybackTransport {
         refresh()
     }
 
-    /// Coarse while dragging, to keep the preview responsive. Exact outside a drag, which is
-    /// how VoiceOver adjusts the timeline.
     func scrub(to seconds: Double) {
         var target = max(seconds, 0)
         if duration > 0 {
@@ -150,7 +131,6 @@ final class PlaybackTransport {
         seek(to: target, precise: !isScrubbing)
     }
 
-    /// Exact seek to the last target. Resumes only if playback was running before the drag.
     func endScrub() {
         guard isScrubbing else { return }
         isScrubbing = false

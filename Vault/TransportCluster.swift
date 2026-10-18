@@ -1,10 +1,5 @@
 import SwiftUI
 
-/// Skip back, play or pause, and skip forward as three glass circles on the picture.
-///
-/// The skip badge is an overlay on the button that caused it, so it follows that button
-/// through right-to-left layouts and Dynamic Type without a computed offset. `MediaChrome`
-/// is the only intended host.
 struct TransportCluster: View {
     private static let playBase: CGFloat = 84
     private static let skipBase: CGFloat = 64
@@ -32,7 +27,6 @@ struct TransportCluster: View {
         .sensoryFeedback(.impact(weight: .light), trigger: transport.skipTaps)
     }
 
-    /// Capped so accessibility sizes do not push the skip buttons off a portrait screen.
     private var playDiameter: CGFloat { min(playSide, Self.playBase * 1.4) }
     private var skipDiameter: CGFloat { min(skipSide, Self.skipBase * 1.4) }
 

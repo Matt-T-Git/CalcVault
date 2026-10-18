@@ -1,11 +1,8 @@
 import SwiftUI
 
-/// Elapsed time, the seek track, and the total on one glass capsule.
-///
 /// The track is drawn by hand: thin, no thumb, thicker while dragging. The accessibility
 /// element is a real `Slider` through `accessibilityRepresentation`, so VoiceOver, Voice
-/// Control, and Full Keyboard Access keep system slider behaviour. `MediaChrome` is the only
-/// intended host.
+/// Control, and Full Keyboard Access keep system slider behaviour.
 struct TimelinePill: View {
     let transport: PlaybackTransport
     let onInteraction: () -> Void

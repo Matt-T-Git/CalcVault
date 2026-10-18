@@ -6,8 +6,6 @@ import AVFoundation
 /// Hidden chrome is removed from the hierarchy, so VoiceOver and hit testing see nothing while
 /// the picture is immersive. The root does not take touches. Only the glass controls do, and a
 /// tap on the picture reaches the page underneath.
-///
-/// `ZoneMap` is the only place a slot becomes a screen position.
 struct MediaChrome: View {
     struct Header {
         let title: String
@@ -17,7 +15,6 @@ struct MediaChrome: View {
     let isVisible: Bool
     let header: Header
     let controls: [ChromeControl]
-    /// Present for video and audio. Nil for images, which keep the top bar only.
     let transport: PlaybackTransport?
     var isLandscape = false
     var onInteraction: () -> Void = {}
@@ -95,7 +92,6 @@ struct MediaChrome: View {
     }
 }
 
-/// Where each slot is drawn. This is the only slot-to-position map.
 private enum ZoneMap {
     static let topLeading: [ChromeSlot] = [.dismiss, .output]
     static let topTrailing: [ChromeSlot] = [.item]
@@ -103,7 +99,6 @@ private enum ZoneMap {
     static let bottomOnTrailingEdge = true
 }
 
-/// Show, hide, and panel motion. Reduce Motion is already applied.
 struct ChromeMotion {
     enum Edge {
         case top, bottom, leading, trailing
@@ -170,8 +165,6 @@ private struct TopBar: View {
     }
 }
 
-/// Neighbouring slots share one glass group. The container spacing stays under the visual gap
-/// so the circles do not lens into each other.
 private struct SlotCluster: View {
     let slots: [ChromeSlot]
     let manifest: ChromeManifest
@@ -477,7 +470,6 @@ private struct ChromeControlButton: View {
     }
 }
 
-/// Skips the identifier when the control's own UIKit view already owns it.
 private struct ControlIdentifier: ViewModifier {
     let rawValue: String?
 

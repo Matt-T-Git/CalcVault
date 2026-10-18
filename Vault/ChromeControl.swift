@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Accessibility identifiers for the media chrome, and the identity of each `ChromeControl`.
-/// The constants keep the `media.*` identifiers in one place. A new control can still use
-/// `init(rawValue:)`.
 struct PlaybackControlID: RawRepresentable, Hashable, Sendable {
     let rawValue: String
 
@@ -23,29 +20,18 @@ struct PlaybackControlID: RawRepresentable, Hashable, Sendable {
     }
 }
 
-/// Where a control belongs, named by meaning. `MediaChrome` is the only place that maps a slot
-/// to a screen position, so rearranging the chrome is one change there and no caller changes.
 enum ChromeSlot: Hashable {
-    /// Leaves the viewer.
     case dismiss
-    /// Sends the picture elsewhere: Picture in Picture, AirPlay.
     case output
-    /// Acts on the file rather than on playback: the options menu.
     case item
-    /// Changes how playback looks or sounds: brightness, volume, fit or fill.
     case adjustments
 }
 
-/// One button in the media chrome. Built only through the factories, so each kind carries
-/// exactly the data it needs, every toggle has an accessibility value, and AirPlay's identifier
-/// cannot be mistyped.
 struct ChromeControl: Identifiable {
     let id: PlaybackControlID
     let slot: ChromeSlot
     let title: String
     let systemImage: String
-    /// False while the action cannot succeed yet. The control stays visible and dimmed so its
-    /// group keeps its shape.
     let isEnabled: Bool
     let kind: Kind
 
@@ -61,7 +47,6 @@ struct ChromeControl: Identifiable {
     struct ToggleState {
         let isOn: Bool
         let accessibilityValue: String
-        /// A side panel shown while `isOn`. Derived from `isOn`, never tracked separately.
         let reveals: LevelPanel?
         let action: () -> Void
     }
@@ -136,7 +121,6 @@ struct ChromeControl: Identifiable {
     }
 }
 
-/// "3 of 12". Absent for a single item, where a counter would only repeat itself.
 struct ItemPosition: Equatable, Sendable {
     let index: Int
     let count: Int
@@ -152,7 +136,6 @@ struct ItemPosition: Equatable, Sendable {
     }
 }
 
-/// A vertical level slider revealed by a toggle.
 struct LevelPanel {
     let edge: HorizontalEdge
     let value: Binding<Float>
@@ -161,7 +144,6 @@ struct LevelPanel {
     var onCommit: () -> Void = {}
 }
 
-/// Menu content as values, so a menu can be folded or nested without the chrome holding views.
 struct ChromeMenuSection {
     let entries: [ChromeMenuEntry]
 }
@@ -215,11 +197,6 @@ struct ChromeManifest {
     }
 }
 
-/// Splits a slot's controls into those drawn inline and those folded into a trailing "More"
-/// menu, given room for `capacity` buttons including that menu.
-///
-/// Order is kept and route pickers always stay inline. The menu never holds a single control,
-/// because one control in a menu takes the same room as the control itself.
 func foldChromeControls(
     _ controls: [ChromeControl],
     capacity: Int

@@ -1,21 +1,11 @@
 import SwiftUI
 
-/// How strongly a glass surface reads. `selected` is the monochrome "on" state: a near-white
-/// fill with a dark glyph, as the system player draws an active toggle.
 enum VaultGlassProminence {
     case regular
     case selected
 }
 
 extension View {
-    /// A frosted surface with a thin rim behind the view, in `shape`. Also sets the glyph colour
-    /// for the prominence: white on regular glass, black on selected.
-    ///
-    /// iOS 26 and later draw system Liquid Glass, which owns refraction, the press response,
-    /// Reduce Transparency, and Increase Contrast. Earlier versions draw a thin material with a
-    /// 0.75pt rim and a faint top highlight, an opaque fill under Reduce Transparency, and a
-    /// heavier rim under Increase Contrast.
-    ///
     /// Chrome never calls `glassEffect`, a material, or `#available(iOS 26, *)` itself. Everything
     /// goes through this file so the two paths cannot drift.
     func vaultGlass<S: InsettableShape>(
@@ -26,8 +16,6 @@ extension View {
         modifier(VaultGlassSurface(shape: shape, prominence: prominence, interactive: interactive))
     }
 
-    /// Ties a surface to a morph identity so a slot that gains a control can move from a circle
-    /// to a capsule. iOS 26 only. Earlier systems animate the frame instead.
     func vaultGlassID(_ id: some Hashable & Sendable, in namespace: Namespace.ID) -> some View {
         modifier(VaultGlassIdentityGate(id: id, namespace: namespace))
     }
@@ -59,8 +47,6 @@ private struct VaultGlassIdentity<ID: Hashable & Sendable>: ViewModifier {
     }
 }
 
-/// Groups nearby glass surfaces so they sample the backdrop together.
-///
 /// Keep `spacing` well below the visual gap between members. At equal values, iOS 26 glass
 /// shapes lens into each other and read as one blob at rest.
 struct VaultGlassGroup<Content: View>: View {
@@ -79,15 +65,6 @@ struct VaultGlassGroup<Content: View>: View {
     }
 }
 
-/// Press, disabled, and selected feedback for chrome buttons.
-///
-/// `standalone` owns a glass circle that fills the button's frame. `member` sits inside a
-/// capsule that owns the glass, so only the glyph reacts, and a selected member draws a white
-/// disc behind a dark glyph.
-///
-/// Pressing scales to 0.9 on a short spring. Under Reduce Motion it dims instead. On iOS 26 a
-/// standalone circle leaves the press to interactive glass and only dims its glyph. Disabled
-/// buttons drop the glyph to 40% and keep the surface, so a group never changes shape.
 struct VaultGlassButtonStyle: ButtonStyle {
     enum Role {
         case standalone
@@ -231,8 +208,6 @@ private struct VaultGlassSurface<S: InsettableShape>: ViewModifier {
 }
 
 private extension EnvironmentValues {
-    /// Lets previews show the iOS 18 surface on a newer simulator, where the system glass
-    /// would otherwise always win.
     @Entry var vaultGlassForcesMaterial = false
 }
 
@@ -258,7 +233,6 @@ private struct VaultGlassPreviewBackdrop: View {
     }
 }
 
-/// Each sample appears twice: system glass on top, the iOS 18 material underneath.
 private struct VaultGlassPreview<Sample: View>: View {
     @ViewBuilder var sample: Sample
 

@@ -147,7 +147,6 @@ struct MediaViewer: View {
             .scrollDisabled(isPageZoomed)
             .ignoresSafeArea()
         }
-        // Read as a background so tracking the orientation cannot affect the layout below.
         .background {
             GeometryReader { proxy in
                 Color.clear
