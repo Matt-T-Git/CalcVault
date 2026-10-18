@@ -307,8 +307,8 @@ struct MediaViewer: View {
             })
         }
         .onDisappear {
-            OrientationLock.lockPortrait()
-            if !pictureInPicture.adoptIfHolding(player: activePlayer, fileURL: activeVideoURL) {
+            if !pictureInPicture.holdsPlayback {
+                OrientationLock.lockPortrait()
                 stopExternalPlayback()
             }
             if let systemBrightness {

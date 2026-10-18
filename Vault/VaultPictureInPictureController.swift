@@ -223,29 +223,20 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     /// `MainActor.assumeIsolated` traps there the moment Picture in Picture starts.
     @MainActor
     private func noteWillStart() {
-        if SnapshotShield.shared.isCoverVisible
-            || UIApplication.shared.applicationState == .background {
-            if Self.presence == .inactive {
-                Self.presence = .startingInApp
-            }
-            return
-        }
         if Self.presence == .inactive {
             beginInAppStart()
         }
+        resumeAttachedPlayer()
     }
 
     @MainActor
     private func noteDidStart() {
         isActive = true
         shouldPauseInline = false
-        if SnapshotShield.shared.isCoverVisible
-            || UIApplication.shared.applicationState == .background {
-            return
-        }
-        if UIApplication.shared.applicationState == .active {
+        if Self.presence == .startingInApp || Self.presence == .inactive {
             Self.presence = .activeInApp
         }
+        resumeAttachedPlayer()
     }
 
     @MainActor
@@ -264,15 +255,19 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     @MainActor
     private func noteDidStop() {
         isActive = false
+        let restoring = isRestoringInline
+        isRestoringInline = false
+        if restoring {
+            Self.presence = .inactive
+            clearPresence()
+            resumeAttachedPlayer()
+            return
+        }
         if retainedView != nil {
             releaseRetainedPlayback()
             return
         }
         clearPresence()
-        if isRestoringInline {
-            isRestoringInline = false
-            return
-        }
         shouldPauseInline = true
     }
 
@@ -290,8 +285,17 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
             retainedTempURL = inlineFileURL
             Self.retainedFileURLs = [inlineFileURL]
         }
+        resumeAttachedPlayer()
         SnapshotShield.shared.refreshCover()
         armStartTimeout()
+    }
+
+    /// AVPlayer pauses itself when the scene resigns during the Picture in Picture handoff.
+    @MainActor
+    private func resumeAttachedPlayer() {
+        let player = retainedPlayer ?? (attachedView?.layer as? AVPlayerLayer)?.player
+        guard let player, player.rate == 0 else { return }
+        player.play()
     }
 
     /// A start that never calls back must not leave the lock cover off or the plaintext file exempt.

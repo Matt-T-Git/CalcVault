@@ -597,6 +597,9 @@ final class AppSession {
             break
 
         case .background:
+            if VaultPictureInPictureController.shared.holdsPlayback {
+                break
+            }
             SecurePasteboard.clear()
             guard isUnlocked else {
                 Task { await VaultTemporaryFiles.shared.removeAll() }
