@@ -24,6 +24,11 @@ final class SnapshotShield {
     /// Start of a touch that began inside the bottom edge band, if any.
     private var edgeTouchStart: CGPoint?
     private var isCoveredByGesture = false
+    private var systemPromptIsActive = false
+
+    var isCoverVisible: Bool {
+        coverWindow?.isHidden == false
+    }
 
     private init() {}
 
@@ -40,13 +45,13 @@ final class SnapshotShield {
         // Both the app- and scene-level notifications are observed: this is a scene-based app,
         // and the scene callbacks are the ones guaranteed to fire per scene.
         observers = [
-            observe(UIApplication.willResignActiveNotification) { [weak self] in self?.show() },
-            observe(UIScene.willDeactivateNotification) { [weak self] in self?.show() },
+            observe(UIApplication.willResignActiveNotification) { [weak self] in self?.refreshCover() },
+            observe(UIScene.willDeactivateNotification) { [weak self] in self?.refreshCover() },
             observe(UIApplication.didEnterBackgroundNotification) { [weak self] in
-                self?.show()
+                self?.show(forced: true)
                 self?.purgeCachedSnapshots()
             },
-            observe(UIScene.didEnterBackgroundNotification) { [weak self] in self?.show() },
+            observe(UIScene.didEnterBackgroundNotification) { [weak self] in self?.show(forced: true) },
             observe(UIApplication.willEnterForegroundNotification) { [weak self] in self?.show() },
             observe(UIApplication.didBecomeActiveNotification) { [weak self] in
                 self?.purgeCachedSnapshots()
@@ -66,7 +71,7 @@ final class SnapshotShield {
             didShowSensitiveContent = true
             prepareCoverWindow()
             attachTouchObserver()
-            if UIApplication.shared.applicationState != .active { show() }
+            if UIApplication.shared.applicationState != .active { show(forced: true) }
         } else if UIApplication.shared.applicationState == .active {
             // Disarming while backgrounded (the auto-lock on entering background does exactly
             // this) must not uncover us: SwiftUI has not necessarily swapped the vault out yet,
@@ -136,8 +141,41 @@ final class SnapshotShield {
         coverGlyph?.tintColor = UIColor(theme.vaultSecondary)
     }
 
-    private func show() {
-        guard isArmed else { return }
+    /// Picture in Picture and the Photos deletion confirmation both resign active without
+    /// the user leaving. The cover stays up once the app is actually in the background.
+    func setSystemPromptActive(_ active: Bool) {
+        systemPromptIsActive = active
+        refreshCover()
+    }
+
+    func refreshCover() {
+        guard shouldShowCover else {
+            if VaultPictureInPictureController.presence == .startingInApp
+                || VaultPictureInPictureController.presence == .activeInApp
+                || systemPromptIsActive {
+                hide()
+            }
+            return
+        }
+        show()
+    }
+
+    private var shouldShowCover: Bool {
+        VaultVideoOutput.shouldShowSnapshotCover(
+            armed: isArmed,
+            applicationIsActive: UIApplication.shared.applicationState == .active,
+            applicationIsBackground: UIApplication.shared.applicationState == .background,
+            pictureInPicturePresence: VaultPictureInPictureController.presence,
+            systemPromptIsActive: systemPromptIsActive
+        )
+    }
+
+    private func show(forced: Bool = false) {
+        if forced {
+            guard isArmed else { return }
+        } else {
+            guard shouldShowCover else { return }
+        }
         prepareCoverWindow()
         guard let window = coverWindow, window.isHidden else { return }
 
@@ -202,7 +240,9 @@ final class SnapshotShield {
         // vertical drag would miss it.
         guard start.y - point.y >= 12 else { return }
         isCoveredByGesture = true
-        show()
+        // The switcher snapshot is taken during this swipe, before background.
+        // Picture in Picture does not make that frame safe to capture.
+        show(forced: true)
     }
 
     private func edgeTouchEnded() {

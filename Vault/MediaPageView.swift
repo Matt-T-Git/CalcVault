@@ -16,6 +16,8 @@ struct MediaPageView: View {
     /// Surfaced to the viewer so playback controls can live outside the paging container,
     /// where they respect the safe area.
     @Binding var activePlayer: AVPlayer?
+    /// Plaintext file for the active video. Picture in Picture keeps this file when Memory locks.
+    @Binding var activeVideoURL: URL?
     /// True while this page’s media is pinched or double-tap zoomed; disables paging and dismiss.
     @Binding var isZoomed: Bool
     var pictureInPicture: VaultPictureInPictureController?
@@ -74,8 +76,11 @@ struct MediaPageView: View {
 
             if let player {
                 if active {
+                    if item.mediaType == .video, let videoURL {
+                        pictureInPicture?.noteInlineFile(videoURL)
+                    }
                     play(player)
-                } else {
+                } else if pictureInPicture?.owns(player) != true {
                     player.pause()
                 }
             } else if active, needsReload {
@@ -276,6 +281,9 @@ struct MediaPageView: View {
         )
         newPlayer.volume = VaultConfig.load(from: paths).videoVolume
         player = newPlayer
+        if item.mediaType == .video, isActive {
+            pictureInPicture?.noteInlineFile(url)
+        }
         if isActive {
             play(newPlayer)
         }
@@ -304,8 +312,10 @@ struct MediaPageView: View {
     private func publishActivePlayer() {
         if isActive {
             activePlayer = player
+            activeVideoURL = item.mediaType == .video ? videoURL : nil
         } else if activePlayer === player {
             activePlayer = nil
+            activeVideoURL = nil
         }
     }
 
@@ -313,7 +323,14 @@ struct MediaPageView: View {
     private func cleanUp() {
         if activePlayer === player {
             activePlayer = nil
+            activeVideoURL = nil
         }
+        if pictureInPicture?.adoptIfHolding(player: player, fileURL: videoURL) == true {
+            player = nil
+            videoURL = nil
+            return
+        }
+        pictureInPicture?.noteInlineFile(nil)
         player?.pause()
         player?.replaceCurrentItem(with: nil)
         player = nil

@@ -1,50 +1,49 @@
 import SwiftUI
 import AVFoundation
 
-/// Play/pause and a seekable timeline for vault video playback.
+/// One extra control in the row under the system-style transport.
 ///
-/// Dragging the timeline seeks the main video live rather than waiting for release. Playback is
-/// suspended for the duration of the drag so it cannot fight the scrub position, and resumes
-/// afterwards only if it was already running.
+/// The row scrolls, so adding a button is another value here. AirPlay is not one of these.
+/// The system route picker has to stay a real `AVRoutePickerView`.
+struct PlaybackAccessory: Identifiable {
+    var id: String
+    var title: String
+    var systemImage: String
+    var isOn: Bool
+    var accessibilityValue: String
+    var action: () -> Void
+}
+
+/// Play, skip, and a seekable timeline for vault video, laid out like the system player.
+///
+/// The skip and play controls sit on the picture. The timeline and the accessory row sit
+/// on the bottom edge. Dragging the timeline seeks live. Playback is suspended for the drag
+/// and resumes afterwards only if it was already running.
 struct VideoPlaybackControls: View {
     /// The skip glyphs below spell out this interval, so the two must change together.
     private static let skipInterval: Double = 10
-    private static let transportSpacing: CGFloat = 12
-    private static let transportSpacingLandscape: CGFloat = 28
+    private static let transportSpacing: CGFloat = 28
     private static let landscapeMaxWidth: CGFloat = 680
     private static let skipFeedbackDelay: Duration = .milliseconds(750)
     private static let skipFeedbackFadeDuration = 0.35
-    /// How far the running-total badge floats above the bar so it clears the scrubber row.
-    private static let skipFeedbackLift: CGFloat = 44
 
     let player: AVPlayer
     /// Reported upward so the viewer can auto-hide chrome only while playback is actually running.
     @Binding var isPlaying: Bool
-    /// Owned by the viewer so the vertical sliders can sit outside this bar.
-    @Binding var volume: Float
-    @Binding var showVolume: Bool
-    @Binding var showBrightness: Bool
-    @Binding var videoFillsScreen: Bool
     /// Lets the viewer restart its auto-hide countdown for actions that leave playback state
-    /// untouched — skipping would otherwise let the chrome disappear mid-tap.
+    /// untouched. Skipping would otherwise let the chrome disappear mid-tap.
     var onInteraction: (() -> Void)?
-    /// Landscape gives the bar far more width than the transport needs, so the cluster is
-    /// opened up rather than left looking cramped in the middle of a wide capsule.
     var isLandscape = false
-    /// Audio keeps play/pause, skip, timeline, and volume — brightness and fit/fill are video-only.
-    var includesVideoChrome = true
-    var showsPictureInPicture = false
-    var isPictureInPictureActive = false
-    var onTogglePictureInPicture: (() -> Void)?
+    var accessories: [PlaybackAccessory] = []
     var showsAirPlay = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.calcTheme) private var theme
-    @ScaledMetric(relativeTo: .body) private var scaledPlayPauseDiameter = 60.0
-    @ScaledMetric(relativeTo: .body) private var scaledSkipDiameter = 44.0
-    @ScaledMetric(relativeTo: .caption) private var scaledToggleDiameter = 34.0
+    @ScaledMetric(relativeTo: .largeTitle) private var playSide = 64
+    @ScaledMetric(relativeTo: .title2) private var skipSide = 52
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
@@ -57,44 +56,89 @@ struct VideoPlaybackControls: View {
     @State private var skipFeedbackIsVisible = false
     @State private var skipFeedbackRevision = 0
     /// A time observer may only be removed from the player that created it, and SwiftUI can hand
-    /// this view a new player while reusing its state — so the owner is tracked alongside it.
+    /// this view a new player while reusing its state, so the owner is tracked alongside it.
     @State private var observedPlayer: AVPlayer?
 
+    private var placesTransportOnPicture: Bool {
+        verticalSizeClass != .compact
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            timelineRow
-                .padding(.horizontal, 8)
-                .padding(.top, 8)
-            if showsPictureInPicture || showsAirPlay {
-                externalPlaybackRow
+        Color.clear
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .allowsHitTesting(false)
+            .background { scrim }
+            .overlay {
+                if placesTransportOnPicture {
+                    transportCluster
+                }
             }
-            transportRow
-                .padding(.bottom, 8)
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(.white)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 8)
-        .frame(maxWidth: isLandscape ? Self.landscapeMaxWidth : .infinity)
-        .background {
-            if reduceTransparency {
-                Capsule().fill(Color.black.opacity(0.92))
-            } else {
-                Capsule().fill(.ultraThinMaterial)
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 2) {
+                    if !placesTransportOnPicture {
+                        transportCluster
+                    }
+                    if !accessories.isEmpty || showsAirPlay {
+                        accessoryRow
+                    }
+                    timelineRow
+                        .padding(.horizontal, 8)
+                        .padding(.bottom, 8)
+                }
+                .frame(maxWidth: isLandscape ? Self.landscapeMaxWidth : .infinity)
             }
+            .onChange(of: displayTime) { _, newValue in
+                guard isScrubbing else { return }
+                seek(to: newValue, precise: false)
+            }
+            .onAppear(perform: attachObserver)
+            .onChange(of: player) { _, _ in attachObserver() }
+            .onDisappear(perform: detachObserver)
+            .task(id: skipFeedbackRevision) {
+                await dismissSkipFeedback(afterRevision: skipFeedbackRevision)
+            }
+    }
+
+    private var scrim: some View {
+        LinearGradient(
+            colors: [
+                .black.opacity(reduceTransparency ? 0.35 : 0.2),
+                .clear,
+                .black.opacity(reduceTransparency ? 0.92 : 0.55)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .allowsHitTesting(false)
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    private var transportCluster: some View {
+        HStack(spacing: Self.transportSpacing) {
+            skipButton(forward: false)
+            playPauseButton
+            skipButton(forward: true)
         }
-        .overlay(alignment: .top) { skipFeedbackBadge }
-        .padding(.horizontal, 16)
-        .onChange(of: displayTime) { _, newValue in
-            guard isScrubbing else { return }
-            seek(to: newValue, precise: false)
+        .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
+        .overlay { skipFeedbackBadge }
+    }
+
+    private var accessoryRow: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 4) {
+                ForEach(accessories) { accessory in
+                    accessoryButton(accessory)
+                }
+                if showsAirPlay {
+                    AirPlayRouteButton(activeTint: theme.vaultAccent)
+                        .frame(width: 44, height: 44)
+                }
+            }
+            .padding(.horizontal, 12)
         }
-        .onAppear(perform: attachObserver)
-        .onChange(of: player) { _, _ in attachObserver() }
-        .onDisappear(perform: detachObserver)
-        .task(id: skipFeedbackRevision) {
-            await dismissSkipFeedback(afterRevision: skipFeedbackRevision)
-        }
+        .scrollIndicators(.automatic)
+        .frame(height: 48)
     }
 
     private var timelineRow: some View {
@@ -111,27 +155,28 @@ struct VideoPlaybackControls: View {
                             .accessibilityHidden(true)
                     }
                     playbackSlider
-                    volumeButton
                 }
             } else {
                 HStack(spacing: 8) {
                     Text(timeLabel(displayTime))
+                        .font(.caption.weight(.semibold))
                         .contentTransition(reduceMotion ? .identity : .interpolate)
                         .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: displayTime)
                         .monospacedDigit()
+                        .foregroundStyle(.white)
                         .accessibilityHidden(true)
 
                     playbackSlider
 
                     Text(timeLabel(duration))
+                        .font(.caption.weight(.semibold))
                         .monospacedDigit()
+                        .foregroundStyle(.white)
                         .accessibilityHidden(true)
-
-                    /// Volume rides with the scrubber so the transport row keeps one toggle per side, which lets the transport sit dead centre with even gaps either side of it.
-                    volumeButton
                 }
             }
         }
+        .foregroundStyle(.white)
     }
 
     private var playbackSlider: some View {
@@ -147,97 +192,55 @@ struct VideoPlaybackControls: View {
             }
         )
         .frame(minHeight: 44)
-        .tint(theme.vaultAccent)
+        .tint(.white)
         .accessibilityLabel("Playback position")
         .accessibilityValue("\(timeLabel(displayTime)) of \(timeLabel(duration))")
         .accessibilityHint("Adjusts the current playback position.")
         .accessibilityIdentifier("media.playbackPosition")
     }
 
-    private var externalPlaybackRow: some View {
-        HStack(spacing: 16) {
-            if showsPictureInPicture {
-                pictureInPictureButton
-            }
-            if showsAirPlay {
-                AirPlayRouteButton(activeTint: theme.vaultAccent)
-                    .frame(width: 44, height: 44)
-            }
+    private func accessoryButton(_ accessory: PlaybackAccessory) -> some View {
+        Button(accessory.title, systemImage: accessory.systemImage) {
+            onInteraction?()
+            accessory.action()
         }
-        .frame(maxWidth: .infinity)
-        .padding(.bottom, 4)
-    }
-
-    private var pictureInPictureButton: some View {
-        Button(action: togglePictureInPicture) {
-            circularIcon(
-                isPictureInPictureActive ? "pip.exit" : "pip.enter",
-                isActive: isPictureInPictureActive,
-                diameter: 44
-            )
-        }
+        .labelStyle(.iconOnly)
+        .font(.body.weight(.semibold))
+        .foregroundStyle(accessory.isOn ? theme.vaultAccent : .white)
         .frame(minWidth: 44, minHeight: 44)
-        .accessibilityLabel("Picture in Picture")
-        .accessibilityValue(isPictureInPictureActive ? "On" : "Off")
-        .accessibilityIdentifier("media.pictureInPicture")
-    }
-
-    private var transportRow: some View {
-        HStack(spacing: 0) {
-            Group {
-                if includesVideoChrome {
-                    brightnessButton
-                } else {
-                    Color.clear
-                        .frame(width: 48, height: 48)
-                        .accessibilityHidden(true)
-                }
+        .background {
+            if accessory.isOn {
+                Circle()
+                    .strokeBorder(.white.opacity(0.9), lineWidth: 1.5)
+                    .frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            HStack(spacing: isLandscape ? Self.transportSpacingLandscape : Self.transportSpacing) {
-                skipButton(forward: false)
-                playPauseButton
-                skipButton(forward: true)
-            }
-
-            Group {
-                if includesVideoChrome {
-                    fitFillButton
-                } else {
-                    Color.clear
-                        .frame(width: 48, height: 48)
-                        .accessibilityHidden(true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
         }
+        .accessibilityValue(accessory.accessibilityValue)
+        .accessibilityIdentifier(accessory.id)
+        .accessibilityAddTraits(accessory.isOn ? .isSelected : [])
     }
 
     private var playPauseButton: some View {
-        Button {
+        Button(
+            isPlaying ? String(localized: "Pause") : String(localized: "Play"),
+            systemImage: isPlaying ? "pause.fill" : "play.fill"
+        ) {
             togglePlayback()
-        } label: {
-            circularIcon(
-                isPlaying ? "pause.fill" : "play.fill",
-                isActive: false,
-                size: 28,
-                diameter: scaledPlayPauseDiameter
-            )
         }
-        .frame(width: scaledPlayPauseDiameter, height: scaledPlayPauseDiameter)
-        .accessibilityLabel(isPlaying ? "Pause" : "Play")
+        .labelStyle(.iconOnly)
+        .font(.largeTitle.weight(.medium))
+        .foregroundStyle(.white)
+        .frame(width: playSide, height: playSide)
+        .contentShape(Rectangle())
         .accessibilityIdentifier("media.playPause")
     }
 
-    /// Floats above the bar, horizontally centred on whichever skip button was tapped, so the
-    /// running total reads as coming from that button without covering the scrubber.
     @ViewBuilder
     private var skipFeedbackBadge: some View {
         if skipFeedbackIsActive {
             let forward = skipFeedbackForward
-            let spacing = isLandscape ? Self.transportSpacingLandscape : Self.transportSpacing
-            let buttonCentre = scaledPlayPauseDiameter / 2 + spacing + scaledSkipDiameter / 2
+            let buttonCentre = playSide / 2 + Self.transportSpacing + skipSide / 2
             let travel: CGFloat = reduceMotion || skipFeedbackIsVisible ? 0 : 18
 
             Text(skipFeedbackText)
@@ -256,7 +259,7 @@ struct VideoPlaybackControls: View {
                 .scaleEffect(reduceMotion ? 1 : (skipFeedbackIsVisible ? 1 : 0.82))
                 .offset(
                     x: skipBadgeX(forward: forward, buttonCentre: buttonCentre, travel: travel),
-                    y: -Self.skipFeedbackLift - travel
+                    y: -36 - travel
                 )
                 .accessibilityHidden(true)
         }
@@ -269,101 +272,21 @@ struct VideoPlaybackControls: View {
 
     private func skipButton(forward: Bool) -> some View {
         let seconds = Int(Self.skipInterval.rounded())
-        return Button {
+        let title = forward
+            ? String(localized: "Skip forward \(seconds) seconds")
+            : String(localized: "Skip back \(seconds) seconds")
+        let symbol = forward
+            ? "10.arrow.trianglehead.clockwise"
+            : "10.arrow.trianglehead.counterclockwise"
+        return Button(title, systemImage: symbol) {
             skip(by: forward ? Self.skipInterval : -Self.skipInterval)
-        } label: {
-            circularIcon(
-                forward ? "10.arrow.trianglehead.clockwise" : "10.arrow.trianglehead.counterclockwise",
-                isActive: false,
-                size: 19,
-                diameter: scaledSkipDiameter
-            )
         }
-        .frame(width: scaledSkipDiameter, height: scaledSkipDiameter)
-        .accessibilityLabel(
-            forward
-                ? String(localized: "Skip forward \(seconds) seconds")
-                : String(localized: "Skip back \(seconds) seconds")
-        )
+        .labelStyle(.iconOnly)
+        .font(.title2.weight(.medium))
+        .foregroundStyle(.white)
+        .frame(width: skipSide, height: skipSide)
+        .contentShape(Rectangle())
         .accessibilityIdentifier(forward ? "media.skipForward" : "media.skipBack")
-    }
-
-    private var brightnessButton: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                showBrightness.toggle()
-            }
-        } label: {
-            circularIcon("sun.max.fill", isActive: showBrightness, size: 13)
-        }
-        .frame(width: 48, height: 48)
-        .accessibilityLabel("Brightness")
-        .accessibilityValue(showBrightness ? "Shown" : "Hidden")
-        .accessibilityIdentifier("media.brightness")
-    }
-
-    private var volumeButton: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                showVolume.toggle()
-            }
-        } label: {
-            circularIcon(volumeIcon, isActive: showVolume, size: 13)
-        }
-        .frame(width: 48, height: 48)
-        .accessibilityLabel("Volume")
-        .accessibilityValue("\(Int(volume * 100)) percent")
-        .accessibilityIdentifier("media.volume")
-    }
-
-    private var fitFillButton: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.25)) {
-                videoFillsScreen.toggle()
-            }
-        } label: {
-            circularIcon(
-                videoFillsScreen
-                    ? "arrow.down.right.and.arrow.up.left"
-                    : "arrow.up.left.and.arrow.down.right",
-                isActive: videoFillsScreen,
-                size: 13
-            )
-        }
-        .frame(width: 48, height: 48)
-        .accessibilityLabel(videoFillsScreen ? "Fit Video to Screen" : "Fill Screen")
-        .accessibilityIdentifier("media.fitFill")
-    }
-
-    /// A filled circle makes it obvious these are buttons rather than status glyphs.
-    private func circularIcon(
-        _ systemName: String,
-        isActive: Bool,
-        size _: CGFloat = 13,
-        diameter: CGFloat? = nil
-    ) -> some View {
-        let resolvedDiameter = diameter ?? scaledToggleDiameter
-        return Image(systemName: systemName)
-            .font(.body.weight(.bold))
-            .minimumScaleFactor(0.5)
-            .foregroundStyle(isActive ? .black : .white)
-            .frame(width: resolvedDiameter, height: resolvedDiameter)
-            .background(
-                Circle().fill(isActive ? theme.vaultAccent : Color.white.opacity(0.18))
-            )
-            .contentShape(Circle())
-    }
-
-    private var volumeIcon: String {
-        if volume <= 0.001 { return "speaker.slash.fill" }
-        if volume < 0.34 { return "speaker.wave.1.fill" }
-        if volume < 0.67 { return "speaker.wave.2.fill" }
-        return "speaker.wave.3.fill"
-    }
-
-    private func togglePictureInPicture() {
-        onInteraction?()
-        onTogglePictureInPicture?()
     }
 
     private func togglePlayback() {
@@ -516,27 +439,11 @@ struct VideoPlaybackControls: View {
 }
 
 #if DEBUG
-/// Owns the bindings the control bar writes back to, so the toggles behave as they do in the viewer.
 private struct VideoPlaybackControlsPreview: View {
-    var volume: Float = 0.6
-    var expandedSlider: Slider?
-    var fillsScreen = false
-
-    enum Slider {
-        case volume
-        case brightness
-    }
-
     @State private var isPlaying = false
-    @State private var currentVolume: Float = 0
-    @State private var showVolume = false
-    @State private var showBrightness = false
-    @State private var videoFillsScreen = false
-    @State private var isLandscape = false
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Stands in for video, so the material background has something to sample.
+        ZStack {
             LinearGradient(
                 colors: [Color(red: 0.15, green: 0.18, blue: 0.28), .black],
                 startPoint: .topLeading,
@@ -547,35 +454,31 @@ private struct VideoPlaybackControlsPreview: View {
             VideoPlaybackControls(
                 player: Self.previewPlayer,
                 isPlaying: $isPlaying,
-                volume: $currentVolume,
-                showVolume: $showVolume,
-                showBrightness: $showBrightness,
-                videoFillsScreen: $videoFillsScreen,
-                isLandscape: isLandscape
+                accessories: [
+                    PlaybackAccessory(
+                        id: "media.volume",
+                        title: "Volume",
+                        systemImage: "speaker.wave.2.fill",
+                        isOn: false,
+                        accessibilityValue: "60 percent",
+                        action: {}
+                    ),
+                    PlaybackAccessory(
+                        id: "media.pictureInPicture",
+                        title: "Picture in Picture",
+                        systemImage: "pip.enter",
+                        isOn: false,
+                        accessibilityValue: "Off",
+                        action: {}
+                    )
+                ],
+                showsAirPlay: false
             )
-            .padding(.bottom, 40)
-        }
-        // Mirrors how MediaViewer derives the flag, so the preview exercises that path too.
-        .background {
-            GeometryReader { proxy in
-                Color.clear
-                    .onAppear { isLandscape = proxy.size.width > proxy.size.height }
-                    .onChange(of: proxy.size) { _, size in
-                        isLandscape = size.width > size.height
-                    }
-            }
-        }
-        .onAppear {
-            currentVolume = volume
-            showVolume = expandedSlider == .volume
-            showBrightness = expandedSlider == .brightness
-            videoFillsScreen = fillsScreen
         }
     }
 
     /// Previews have no vault media to play. Drop a short clip at this path to exercise the
-    /// timeline, duration labels, and the play/pause glyph — which follows the player's real
-    /// rate, so it stays on Play while no item is loaded.
+    /// timeline, duration labels, and the play/pause glyph, which follows the player's real rate.
     private static var previewPlayer: AVPlayer {
         let url = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("filesafe-preview.mov")
@@ -588,14 +491,6 @@ private struct VideoPlaybackControlsPreview: View {
 
 #Preview("Playback Controls") {
     VideoPlaybackControlsPreview()
-}
-
-#Preview("Playback Controls — Volume Open, Muted") {
-    VideoPlaybackControlsPreview(volume: 0, expandedSlider: .volume)
-}
-
-#Preview("Playback Controls — Filling Screen") {
-    VideoPlaybackControlsPreview(fillsScreen: true)
 }
 
 #Preview("Playback Controls — Landscape", traits: .landscapeLeft) {

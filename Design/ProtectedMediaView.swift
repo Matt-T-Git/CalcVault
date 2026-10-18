@@ -145,7 +145,7 @@ private struct VideoLayerRepresentable: UIViewRepresentable {
         let layer = host?.playerLayer
         layer?.player = player
         layer?.videoGravity = videoGravity
-        syncPictureInPicture(layer: layer, context: context)
+        syncPictureInPicture(view: host ?? view, layer: layer, context: context)
     }
 
     static func dismantleUIView(_ view: UIView, coordinator: Coordinator) {
@@ -154,14 +154,15 @@ private struct VideoLayerRepresentable: UIViewRepresentable {
         }
     }
 
-    private func syncPictureInPicture(layer: AVPlayerLayer?, context: Context) {
+    private func syncPictureInPicture(view: UIView, layer: AVPlayerLayer?, context: Context) {
         guard let pictureInPicture, let layer else {
             context.coordinator.releasePictureInPicture()
             return
         }
+        let host = playerHost(in: view) ?? view
         context.coordinator.pictureInPicture = pictureInPicture
         context.coordinator.layer = layer
-        pictureInPicture.attach(to: layer, autoStartEnabled: autoStartPictureInPicture)
+        pictureInPicture.attach(to: layer, hostedBy: host, autoStartEnabled: autoStartPictureInPicture)
     }
 
     private func makeHost(protected: Bool) -> UIView {

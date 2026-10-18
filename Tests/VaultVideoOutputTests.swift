@@ -1,4 +1,5 @@
 import AVFoundation
+import Photos
 import XCTest
 @testable import Calc
 
@@ -89,33 +90,150 @@ final class VaultVideoOutputTests: XCTestCase {
     }
 
     func testBackgroundPlaybackFollowsAutomaticPictureInPicture() {
-        XCTAssertFalse(
-            VaultVideoOutput.continuesWhenObscured(
-                isPictureInPictureActive: false,
+        XCTAssertTrue(
+            VaultVideoOutput.shouldPauseWhenObscured(
+                pictureInPicturePresence: .inactive,
                 autoPictureInPictureEnabled: false,
                 canStartPictureInPicture: true
             )
         )
-        XCTAssertTrue(
-            VaultVideoOutput.continuesWhenObscured(
-                isPictureInPictureActive: true,
+        XCTAssertFalse(
+            VaultVideoOutput.shouldPauseWhenObscured(
+                pictureInPicturePresence: .activeInApp,
                 autoPictureInPictureEnabled: false,
                 canStartPictureInPicture: false
             )
         )
-        XCTAssertTrue(
-            VaultVideoOutput.continuesWhenObscured(
-                isPictureInPictureActive: false,
+        XCTAssertFalse(
+            VaultVideoOutput.shouldPauseWhenObscured(
+                pictureInPicturePresence: .inactive,
                 autoPictureInPictureEnabled: true,
                 canStartPictureInPicture: true
             )
         )
-        XCTAssertFalse(
-            VaultVideoOutput.continuesWhenObscured(
-                isPictureInPictureActive: false,
+        XCTAssertTrue(
+            VaultVideoOutput.shouldPauseWhenObscured(
+                pictureInPicturePresence: .inactive,
                 autoPictureInPictureEnabled: true,
                 canStartPictureInPicture: false
             )
         )
+    }
+
+    func testInAppStartPulseDoesNotLookLikeALock() {
+        XCTAssertFalse(
+            VaultVideoOutput.shouldConcealVault(
+                scenePhaseIsActive: false,
+                pictureInPicturePresence: .startingInApp
+            )
+        )
+        XCTAssertFalse(
+            VaultVideoOutput.shouldShowSnapshotCover(
+                armed: true,
+                applicationIsActive: false,
+                applicationIsBackground: false,
+                pictureInPicturePresence: .startingInApp,
+                systemPromptIsActive: false
+            )
+        )
+    }
+
+    func testActivePictureInPictureStillCoversWhenLeaving() {
+        XCTAssertTrue(
+            VaultVideoOutput.shouldConcealVault(
+                scenePhaseIsActive: false,
+                pictureInPicturePresence: .activeInApp
+            )
+        )
+        XCTAssertTrue(
+            VaultVideoOutput.shouldShowSnapshotCover(
+                armed: true,
+                applicationIsActive: false,
+                applicationIsBackground: false,
+                pictureInPicturePresence: .activeInApp,
+                systemPromptIsActive: false
+            )
+        )
+        XCTAssertFalse(
+            VaultVideoOutput.shouldShowSnapshotCover(
+                armed: true,
+                applicationIsActive: true,
+                applicationIsBackground: false,
+                pictureInPicturePresence: .activeInApp,
+                systemPromptIsActive: false
+            )
+        )
+    }
+
+    func testLeavingTheAppStillCoversTheVaultDuringPictureInPicture() {
+        XCTAssertTrue(
+            VaultVideoOutput.shouldShowSnapshotCover(
+                armed: true,
+                applicationIsActive: false,
+                applicationIsBackground: true,
+                pictureInPicturePresence: .activeInApp,
+                systemPromptIsActive: false
+            )
+        )
+        XCTAssertTrue(
+            VaultVideoOutput.shouldShowSnapshotCover(
+                armed: true,
+                applicationIsActive: false,
+                applicationIsBackground: true,
+                pictureInPicturePresence: .heldOutsideViewer,
+                systemPromptIsActive: false
+            )
+        )
+        XCTAssertTrue(
+            VaultVideoOutput.shouldPreservePlayback(pictureInPicturePresence: .startingInApp)
+        )
+        XCTAssertTrue(
+            VaultVideoOutput.shouldPreservePlayback(pictureInPicturePresence: .activeInApp)
+        )
+        XCTAssertFalse(
+            VaultVideoOutput.shouldPreservePlayback(pictureInPicturePresence: .inactive)
+        )
+    }
+
+    func testPhotoDeletionPromptDoesNotCoverItself() {
+        XCTAssertFalse(
+            VaultVideoOutput.shouldShowSnapshotCover(
+                armed: true,
+                applicationIsActive: false,
+                applicationIsBackground: false,
+                pictureInPicturePresence: .inactive,
+                systemPromptIsActive: true
+            )
+        )
+        XCTAssertTrue(
+            VaultVideoOutput.shouldShowSnapshotCover(
+                armed: true,
+                applicationIsActive: false,
+                applicationIsBackground: true,
+                pictureInPicturePresence: .inactive,
+                systemPromptIsActive: true
+            )
+        )
+    }
+
+    func testDeletingOriginalsRequiresFullPhotoAccess() {
+        XCTAssertTrue(PhotoLibraryDeleter.canDeleteOriginals(.authorized))
+        XCTAssertFalse(PhotoLibraryDeleter.canDeleteOriginals(.limited))
+        XCTAssertFalse(PhotoLibraryDeleter.canDeleteOriginals(.denied))
+        XCTAssertFalse(PhotoLibraryDeleter.canDeleteOriginals(.restricted))
+        XCTAssertFalse(PhotoLibraryDeleter.canDeleteOriginals(.notDetermined))
+    }
+
+    func testLockWipeKeepsThePictureInPictureFile() async throws {
+        let kept = try await VaultTemporaryFiles.shared.makeURL(filename: "keep.mov")
+        try Data("keep".utf8).write(to: kept)
+        let dropped = try await VaultTemporaryFiles.shared.makeURL(filename: "drop.mov")
+        try Data("drop".utf8).write(to: dropped)
+
+        await VaultTemporaryFiles.shared.removeAll(keeping: [kept])
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dropped.path))
+        await VaultTemporaryFiles.shared.removeAll()
     }
 }

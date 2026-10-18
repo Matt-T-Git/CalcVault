@@ -86,8 +86,20 @@ actor VaultTemporaryFiles {
         try? FileManager.default.removeItem(at: container)
     }
 
-    func removeAll() {
-        try? FileManager.default.removeItem(at: Self.root)
+    func removeAll(keeping fileURLs: Set<URL> = []) {
+        let manager = FileManager.default
+        guard !fileURLs.isEmpty else {
+            try? manager.removeItem(at: Self.root)
+            return
+        }
+        let keep = Set(fileURLs.map { $0.deletingLastPathComponent().standardizedFileURL })
+        guard let contents = try? manager.contentsOfDirectory(
+            at: Self.root,
+            includingPropertiesForKeys: nil
+        ) else { return }
+        for url in contents where !keep.contains(url.standardizedFileURL) {
+            try? manager.removeItem(at: url)
+        }
     }
 
     nonisolated private static func ensureDirectorySync() throws {

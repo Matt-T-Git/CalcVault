@@ -532,7 +532,15 @@ final class AppSession {
 
         await primarySession.lock()
         await decoySession.lock()
-        await VaultTemporaryFiles.shared.removeAll()
+        let preserve = VaultVideoOutput.shouldPreservePlayback(
+            pictureInPicturePresence: VaultPictureInPictureController.presence
+        )
+        if !preserve {
+            VaultPictureInPictureController.stopForSecurity()
+        }
+        await VaultTemporaryFiles.shared.removeAll(
+            keeping: preserve ? VaultPictureInPictureController.filesToKeep : []
+        )
     }
 
     func activatePanicMode() {
@@ -540,6 +548,7 @@ final class AppSession {
 
         let destination = panicDestination
         Task { @MainActor in
+            VaultPictureInPictureController.stopForSecurity()
             await lockNow()
             // Do not open another app until the VMK and plaintext temporary files are gone.
             destination.openOrFallback()
@@ -549,7 +558,10 @@ final class AppSession {
     /// Exercises the visible panic response without launching an external app.
     func testPanicMode() {
         guard isUnlocked, route == .vault else { return }
-        Task { await lockNow() }
+        Task {
+            VaultPictureInPictureController.stopForSecurity()
+            await lockNow()
+        }
     }
 
     /// Backup and restore read `FileProtectionType.complete` files. If the
@@ -573,7 +585,10 @@ final class AppSession {
     }
 
     func handleScenePhase(_ phase: ScenePhase) {
-        isObscured = phase != .active
+        isObscured = VaultVideoOutput.shouldConcealVault(
+            scenePhaseIsActive: phase == .active,
+            pictureInPicturePresence: VaultPictureInPictureController.presence
+        )
 
         switch phase {
         case .inactive:
@@ -583,17 +598,22 @@ final class AppSession {
 
         case .background:
             SecurePasteboard.clear()
-            Task { await VaultTemporaryFiles.shared.removeAll() }
-            guard isUnlocked else { break }
+            guard isUnlocked else {
+                Task { await VaultTemporaryFiles.shared.removeAll() }
+                break
+            }
             if systemInteractionDepth > 0 {
                 // The Photos picker can push us to background; remember when so we can
                 // enforce the auto-lock window once we come back.
                 backgroundedAt = Date()
+                let keep = VaultPictureInPictureController.filesToKeep
+                Task { await VaultTemporaryFiles.shared.removeAll(keeping: keep) }
             } else {
                 Task { await lockNow() }
             }
 
         case .active:
+            VaultPictureInPictureController.shared.noteSceneActive()
             if let left = backgroundedAt {
                 backgroundedAt = nil
                 if isUnlocked, Date().timeIntervalSince(left) > Double(autoLockSeconds) {

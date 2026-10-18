@@ -412,16 +412,18 @@ final class VaultViewModel {
         }
 
         if failureCount == 0 {
-            if !importedIDs.isEmpty {
+            let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            if !importedIDs.isEmpty, status == .authorized || status == .notDetermined {
                 pendingDeleteIdentifiers = importedIDs
                 showDeleteOriginals = true
-            } else if PHPhotoLibrary.authorizationStatus(for: .readWrite) != .authorized {
+            } else if !PhotoLibraryDeleter.canDeleteOriginals(status) {
                 notice = String(localized: "Imported. To also remove the originals, allow full photo library access for this app in Settings.")
             }
             Haptics.success()
         } else if successCount > 0 {
             notice = String(localized: "Imported \(successCount) items. Some selected items could not be imported.")
-            if !importedIDs.isEmpty {
+            let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            if !importedIDs.isEmpty, status == .authorized || status == .notDetermined {
                 pendingDeleteIdentifiers = importedIDs
                 showDeleteOriginals = true
             }

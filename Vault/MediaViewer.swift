@@ -36,7 +36,8 @@ struct MediaViewer: View {
     @State private var chromeInteractionToken = UUID()
     @State private var isLandscape = false
     @State private var isPageZoomed = false
-    @State private var pictureInPicture = VaultPictureInPictureController()
+    @State private var activeVideoURL: URL?
+    private var pictureInPicture: VaultPictureInPictureController { .shared }
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -126,6 +127,7 @@ struct MediaViewer: View {
             onDismiss: { dismiss() },
             videoFillsScreen: videoFillsScreen,
             activePlayer: $activePlayer,
+            activeVideoURL: $activeVideoURL,
             isZoomed: $isPageZoomed,
             pictureInPicture: pictureInPicture
         )
@@ -163,25 +165,17 @@ struct MediaViewer: View {
                 topBar.transition(.opacity)
             }
         }
-        .overlay(alignment: .bottom) {
+        .overlay {
             if let activePlayer, !isImmersive {
                 VideoPlaybackControls(
                     player: activePlayer,
                     isPlaying: $isVideoPlaying,
-                    volume: $volume,
-                    showVolume: $showVolume,
-                    showBrightness: $showBrightness,
-                    videoFillsScreen: $videoFillsScreen,
                     onInteraction: { chromeInteractionToken = UUID() },
                     isLandscape: isLandscape,
-                    includesVideoChrome: !isPlayingAudio,
-                    showsPictureInPicture: showsPictureInPictureButton,
-                    isPictureInPictureActive: pictureInPicture.isActive,
-                    onTogglePictureInPicture: { pictureInPicture.toggle() },
+                    accessories: playbackAccessories,
                     showsAirPlay: showsAirPlayButton
                 )
                 .id(ObjectIdentifier(activePlayer))
-                .padding(.bottom, 10)
                 .transition(.opacity)
             }
         }
@@ -281,7 +275,7 @@ struct MediaViewer: View {
                 }
                 player.playImmediately(atRate: 1)
                 isVideoPlaying = true
-            } else {
+            } else if !pictureInPicture.holdsPlayback {
                 pictureInPicture.stop()
                 isVideoPlaying = false
             }
@@ -313,7 +307,9 @@ struct MediaViewer: View {
         }
         .onDisappear {
             OrientationLock.lockPortrait()
-            stopExternalPlayback()
+            if !pictureInPicture.adoptIfHolding(player: activePlayer, fileURL: activeVideoURL) {
+                stopExternalPlayback()
+            }
             if let systemBrightness {
                 UIScreen.main.brightness = systemBrightness
             }
@@ -334,7 +330,9 @@ struct MediaViewer: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .vaultDidLock)) { _ in
-            stopExternalPlayback()
+            if !pictureInPicture.adoptIfHolding(player: activePlayer, fileURL: activeVideoURL) {
+                stopExternalPlayback()
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
             handleAudioInterruption(notification)
@@ -458,6 +456,88 @@ struct MediaViewer: View {
 
     private var showsAirPlayButton: Bool {
         session.airPlayEnabled && !isPlayingAudio && currentItem.mediaType == .video
+    }
+
+    /// Extra controls sit in their own row so another button is one more entry.
+    /// AirPlay stays beside them because the system route picker is not a button.
+    private var playbackAccessories: [PlaybackAccessory] {
+        var items: [PlaybackAccessory] = []
+        if !isPlayingAudio {
+            items.append(
+                PlaybackAccessory(
+                    id: "media.brightness",
+                    title: String(localized: "Brightness"),
+                    systemImage: "sun.max.fill",
+                    isOn: showBrightness,
+                    accessibilityValue: showBrightness
+                        ? String(localized: "Shown")
+                        : String(localized: "Hidden"),
+                    action: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            showBrightness.toggle()
+                        }
+                    }
+                )
+            )
+        }
+        items.append(
+            PlaybackAccessory(
+                id: "media.volume",
+                title: String(localized: "Volume"),
+                systemImage: volumeIcon,
+                isOn: showVolume,
+                accessibilityValue: String(localized: "\(Int(volume * 100)) percent"),
+                action: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showVolume.toggle()
+                    }
+                }
+            )
+        )
+        if !isPlayingAudio {
+            items.append(
+                PlaybackAccessory(
+                    id: "media.fitFill",
+                    title: videoFillsScreen
+                        ? String(localized: "Fit Video to Screen")
+                        : String(localized: "Fill Screen"),
+                    systemImage: videoFillsScreen
+                        ? "arrow.down.right.and.arrow.up.left"
+                        : "arrow.up.left.and.arrow.down.right",
+                    isOn: videoFillsScreen,
+                    accessibilityValue: videoFillsScreen
+                        ? String(localized: "Fill")
+                        : String(localized: "Fit"),
+                    action: {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            videoFillsScreen.toggle()
+                        }
+                    }
+                )
+            )
+        }
+        if showsPictureInPictureButton {
+            items.append(
+                PlaybackAccessory(
+                    id: "media.pictureInPicture",
+                    title: String(localized: "Picture in Picture"),
+                    systemImage: pictureInPicture.isActive ? "pip.exit" : "pip.enter",
+                    isOn: pictureInPicture.isActive,
+                    accessibilityValue: pictureInPicture.isActive
+                        ? String(localized: "On")
+                        : String(localized: "Off"),
+                    action: { pictureInPicture.toggle() }
+                )
+            )
+        }
+        return items
+    }
+
+    private var volumeIcon: String {
+        if volume <= 0.001 { return "speaker.slash.fill" }
+        if volume < 0.34 { return "speaker.wave.1.fill" }
+        if volume < 0.67 { return "speaker.wave.2.fill" }
+        return "speaker.wave.3.fill"
     }
 
     /// Video with Picture in Picture or AirPlay needs a movie playback session so it can
