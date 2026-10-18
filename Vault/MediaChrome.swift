@@ -18,6 +18,8 @@ struct MediaChrome: View {
     let transport: PlaybackTransport?
     var isLandscape = false
     var onInteraction: () -> Void = {}
+    /// Fired when a chrome `Menu` (options or overflow) opens or closes, so auto-hide can wait.
+    var onMenuPresentationChange: (Bool) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var glassNamespace
@@ -39,6 +41,7 @@ struct MediaChrome: View {
                     TopBar(
                         manifest: manifest,
                         header: header,
+                        isLandscape: isLandscape,
                         onInteraction: onInteraction,
                         namespace: glassNamespace
                     )
@@ -84,6 +87,7 @@ struct MediaChrome: View {
             .animation(motion.chrome, value: isVisible)
             .animation(motion.panel, value: manifest.openEdges)
             .environment(\.colorScheme, .dark)
+            .environment(\.reportChromeMenuPresentation, onMenuPresentationChange)
     }
 
     private var manifest: ChromeManifest {
@@ -141,31 +145,57 @@ struct ChromeMotion {
 private struct TopBar: View {
     let manifest: ChromeManifest
     let header: MediaChrome.Header
+    let isLandscape: Bool
     let onInteraction: () -> Void
     let namespace: Namespace.ID
 
     var body: some View {
-        HStack(alignment: .center, spacing: 0) {
-            SlotCluster(
-                slots: ZoneMap.topLeading,
-                manifest: manifest,
-                onInteraction: onInteraction,
-                namespace: namespace
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HeaderView(header: header)
-                .layoutPriority(1)
-            SlotCluster(
-                slots: ZoneMap.topTrailing,
-                manifest: manifest,
-                onInteraction: onInteraction,
-                namespace: namespace
-            )
-            .frame(maxWidth: .infinity, alignment: .trailing)
+        Group {
+            if isLandscape {
+                HStack(alignment: .center, spacing: 0) {
+                    leadingCluster
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HeaderView(header: header)
+                        .layoutPriority(1)
+                    trailingCluster
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            } else {
+                // Portrait: keep the glass buttons on one row and put the title underneath so
+                // long names never squeeze Close or Options.
+                VStack(spacing: 6) {
+                    HStack(alignment: .center, spacing: 0) {
+                        leadingCluster
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        trailingCluster
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    HeaderView(header: header)
+                        .frame(maxWidth: .infinity)
+                }
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .safeAreaPadding(.top)
+    }
+
+    private var leadingCluster: some View {
+        SlotCluster(
+            slots: ZoneMap.topLeading,
+            manifest: manifest,
+            onInteraction: onInteraction,
+            namespace: namespace
+        )
+    }
+
+    private var trailingCluster: some View {
+        SlotCluster(
+            slots: ZoneMap.topTrailing,
+            manifest: manifest,
+            onInteraction: onInteraction,
+            namespace: namespace
+        )
     }
 }
 
@@ -445,6 +475,7 @@ private struct ChromeControlButton: View {
                 .accessibilityAddTraits(state.isOn ? .isSelected : [])
             case .menu(let sections):
                 Menu {
+                    MenuPresentationProbe()
                     ChromeMenuContent(sections: sections, onInteraction: onInteraction)
                 } label: {
                     Image(systemName: control.systemImage)
@@ -508,6 +539,7 @@ private struct MoreMenu: View {
 
     var body: some View {
         Menu {
+            MenuPresentationProbe()
             ForEach(controls) { control in
                 foldedControl(control)
             }
@@ -542,6 +574,7 @@ private struct MoreMenu: View {
             .accessibilityAddTraits(state.isOn ? .isSelected : [])
         case .menu(let sections):
             Menu(control.title, systemImage: control.systemImage) {
+                MenuPresentationProbe()
                 ChromeMenuContent(sections: sections, onInteraction: onInteraction)
             }
         case .routePicker:
@@ -566,6 +599,31 @@ private struct ChromeMenuContent: View {
                 }
             }
         }
+    }
+}
+
+private enum ChromeMenuPresentationKey: EnvironmentKey {
+    // No-op default; real reporter is installed by MediaChrome for the viewer session.
+    nonisolated(unsafe) static let defaultValue: (Bool) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+    fileprivate var reportChromeMenuPresentation: (Bool) -> Void {
+        get { self[ChromeMenuPresentationKey.self] }
+        set { self[ChromeMenuPresentationKey.self] = newValue }
+    }
+}
+
+/// Lives inside `Menu` content so appear / disappear tracks when the system menu is open.
+private struct MenuPresentationProbe: View {
+    @Environment(\.reportChromeMenuPresentation) private var report
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
+            .onAppear { report(true) }
+            .onDisappear { report(false) }
     }
 }
 

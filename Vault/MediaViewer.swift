@@ -36,7 +36,13 @@ struct MediaViewer: View {
     @State private var isLandscape = false
     @State private var isPageZoomed = false
     @State private var activeVideoURL: URL?
+    /// Nested chrome menus bump this; auto-hide waits until it returns to zero.
+    @State private var openChromeMenuCount = 0
     private var pictureInPicture: VaultPictureInPictureController { .shared }
+
+    private var isChromeMenuPresented: Bool {
+        openChromeMenuCount > 0
+    }
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -44,6 +50,7 @@ struct MediaViewer: View {
         let isImmersive: Bool
         let isVideoPlaying: Bool
         let slidersOpen: Bool
+        let menuPresented: Bool
         /// Bumped by controls that change none of the above, such as skipping.
         let interactionToken: UUID
     }
@@ -54,6 +61,7 @@ struct MediaViewer: View {
         let showBrightness: Bool
         let volume: Float
         let brightness: Float
+        let menuPresented: Bool
     }
 
     init(
@@ -180,7 +188,14 @@ struct MediaViewer: View {
                 controls: chromeControls,
                 transport: activeTransport,
                 isLandscape: isLandscape,
-                onInteraction: { chromeInteractionToken = UUID() }
+                onInteraction: { chromeInteractionToken = UUID() },
+                onMenuPresentationChange: { presented in
+                    if presented {
+                        openChromeMenuCount += 1
+                    } else {
+                        openChromeMenuCount = max(0, openChromeMenuCount - 1)
+                    }
+                }
             )
         }
         // VoiceOver's escape gesture stands in for the swipe-down dismissal, which is not
@@ -213,10 +228,12 @@ struct MediaViewer: View {
                 isImmersive: isImmersive,
                 isVideoPlaying: isVideoPlaying,
                 slidersOpen: showVolume || showBrightness,
+                menuPresented: isChromeMenuPresented,
                 interactionToken: chromeInteractionToken
             )
         ) {
             guard !isImmersive, isVideoPlaying, !showVolume, !showBrightness,
+                  !isChromeMenuPresented,
                   !UIAccessibility.isVoiceOverRunning else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
@@ -229,10 +246,11 @@ struct MediaViewer: View {
                 showVolume: showVolume,
                 showBrightness: showBrightness,
                 volume: volume,
-                brightness: brightness
+                brightness: brightness,
+                menuPresented: isChromeMenuPresented
             )
         ) {
-            guard showVolume || showBrightness else { return }
+            guard showVolume || showBrightness, !isChromeMenuPresented else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             // The idle period counts for the whole chrome, so everything leaves together rather
@@ -247,6 +265,7 @@ struct MediaViewer: View {
         }
         .onChange(of: currentIndex) { _, _ in
             isPageZoomed = false
+            openChromeMenuCount = 0
             if currentItem.mediaType != .audio, !videoLeavesTheApp {
                 showBrightness = false
                 VaultForegroundAudioSession.deactivate()
