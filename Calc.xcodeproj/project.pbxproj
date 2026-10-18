@@ -77,6 +77,7 @@
 		75766F7FB243F848A2CE960D /* ImageEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB740F6A0D3E909582B70BD /* ImageEditView.swift */; };
 		7673AC5B5FE7A73B40296C79 /* CalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23471D70DEA26E06CDE75D3B /* CalculatorView.swift */; };
 		7B235B783084EAEA00999E59 /* sample-video.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 7B235B773084EAEA00999E59 /* sample-video.mp4 */; };
+		7B99E7DB30852F0500173695 /* VaultGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B99E7DA30852F0500173695 /* VaultGlass.swift */; };
 		7BC61A2F305EA43F009C8B62 /* CurrentDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */; };
 		7BC61A31305EA441009C8B62 /* TransferStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A30305EA441009C8B62 /* TransferStorage.swift */; };
 		7BC61A33305EA442009C8B62 /* TransferStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC61A32305EA442009C8B62 /* TransferStorageTests.swift */; };
@@ -263,6 +264,7 @@
 		77745BE61E40212717BD86CF /* VaultIntroSecurityScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultIntroSecurityScene.swift; sourceTree = "<group>"; };
 		7958882ADDFD12A13D18E0B8 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		7B235B773084EAEA00999E59 /* sample-video.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sample-video.mp4"; sourceTree = "<group>"; };
+		7B99E7DA30852F0500173695 /* VaultGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultGlass.swift; sourceTree = "<group>"; };
 		7BC61A2E305EA43F009C8B62 /* CurrentDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentDevice.swift; sourceTree = "<group>"; };
 		7BC61A30305EA441009C8B62 /* TransferStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferStorage.swift; sourceTree = "<group>"; };
 		7BC61A32305EA442009C8B62 /* TransferStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferStorageTests.swift; sourceTree = "<group>"; };
@@ -463,6 +465,7 @@
 				0149F6D5AE12F534CA6B4DDC /* VaultCodeField.swift */,
 				AF9804CD209DAEE594BF2C9B /* VaultCodeStrength.swift */,
 				2C1689D8D646E12EEB07686B /* VaultCodeStrengthMeter.swift */,
+				7B99E7DA30852F0500173695 /* VaultGlass.swift */,
 			);
 			path = Design;
 			sourceTree = "<group>";
@@ -873,6 +876,7 @@
 				5B9F87CBC033890CB0094D47 /* QRCaptureSession.swift in Sources */,
 				EF805EC418B8412F496DF59F /* QRCodeImage.swift in Sources */,
 				8CB6CEE5DCEC861C07905B96 /* QRScannerView.swift in Sources */,
+				7B99E7DB30852F0500173695 /* VaultGlass.swift in Sources */,
 				2E0A9A80CEEC19E206212CA4 /* QuickLookPreview.swift in Sources */,
 				E43EE75B5474F44C34024F26 /* RecoveryKey.swift in Sources */,
 				3EFB2143D0D4CCD4AF71C5A8 /* RecoveryKeySheet.swift in Sources */,
