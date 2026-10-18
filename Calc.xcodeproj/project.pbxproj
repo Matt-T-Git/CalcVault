@@ -78,6 +78,7 @@
 		7B235B783084EAEA00999E59 /* sample-video.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 7B235B773084EAEA00999E59 /* sample-video.mp4 */; };
 		7B99E7DB30852F0500173695 /* VaultGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B99E7DA30852F0500173695 /* VaultGlass.swift */; };
 		7B99E7DD30852F6C00173695 /* PlaybackTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B99E7DC30852F6C00173695 /* PlaybackTransport.swift */; };
+		A1B2C3D430852F6C001736A2 /* SystemVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D430852F6C001736A1 /* SystemVolume.swift */; };
 		7B99E7DF30852F6E00173695 /* PlaybackTransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B99E7DE30852F6E00173695 /* PlaybackTransportTests.swift */; };
 		7B99E7E13085310E00173695 /* ChromeControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B99E7E03085310E00173695 /* ChromeControl.swift */; };
 		7B99E7E33085310F00173695 /* MediaChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B99E7E23085310F00173695 /* MediaChrome.swift */; };
@@ -272,6 +273,7 @@
 		7B235B773084EAEA00999E59 /* sample-video.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sample-video.mp4"; sourceTree = "<group>"; };
 		7B99E7DA30852F0500173695 /* VaultGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultGlass.swift; sourceTree = "<group>"; };
 		7B99E7DC30852F6C00173695 /* PlaybackTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackTransport.swift; sourceTree = "<group>"; };
+		A1B2C3D430852F6C001736A1 /* SystemVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemVolume.swift; sourceTree = "<group>"; };
 		7B99E7DE30852F6E00173695 /* PlaybackTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackTransportTests.swift; sourceTree = "<group>"; };
 		7B99E7E03085310E00173695 /* ChromeControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChromeControl.swift; sourceTree = "<group>"; };
 		7B99E7E23085310F00173695 /* MediaChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaChrome.swift; sourceTree = "<group>"; };
@@ -631,6 +633,7 @@
 				A0617029ED7A1C2AAAB647E1 /* ZoomableContentView.swift */,
 				DE7DB1D1DAF9303DE5F47399 /* ZoomableImageView.swift */,
 				7B99E7DC30852F6C00173695 /* PlaybackTransport.swift */,
+				A1B2C3D430852F6C001736A1 /* SystemVolume.swift */,
 				7B99E7E03085310E00173695 /* ChromeControl.swift */,
 				7B99E7E23085310F00173695 /* MediaChrome.swift */,
 				7B99E7E43085311100173695 /* TransportCluster.swift */,
@@ -964,6 +967,7 @@
 				C4EEC98D975A33273224780C /* VideoMetadata.swift in Sources */,
 				556327273FC92C10F4991F74 /* VideoMetadataWriter.swift in Sources */,
 				7B99E7DD30852F6C00173695 /* PlaybackTransport.swift in Sources */,
+				A1B2C3D430852F6C001736A2 /* SystemVolume.swift in Sources */,
 				B07981CC2F4A9C53A339E329 /* WiFiAwareTransport.swift in Sources */,
 				10A6935D9A76CA184E3BF8DA /* ZoomableContentView.swift in Sources */,
 				E0DA91B3ED6114FEFBA67254 /* ZoomableImageView.swift in Sources */,

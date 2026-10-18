@@ -63,17 +63,21 @@ struct MediaChrome: View {
                     .transition(motion.slide(.bottom))
                 }
             }
-            .overlay(alignment: .leading) {
+            .overlay(alignment: .bottomLeading) {
                 if isVisible, let open = manifest.panels[.leading] {
                     LevelPanelView(title: open.title, panel: open.panel)
                         .padding(.leading, 18)
+                        .padding(.bottom, isLandscape ? 88 : 96)
+                        .modifier(PortraitBottomSafeArea(enabled: !isLandscape))
                         .transition(motion.slide(.leading))
                 }
             }
-            .overlay(alignment: .trailing) {
+            .overlay(alignment: .bottomTrailing) {
                 if isVisible, let open = manifest.panels[.trailing] {
                     LevelPanelView(title: open.title, panel: open.panel)
                         .padding(.trailing, 18)
+                        .padding(.bottom, isLandscape ? 88 : 96)
+                        .modifier(PortraitBottomSafeArea(enabled: !isLandscape))
                         .transition(motion.slide(.trailing))
                 }
             }
@@ -242,10 +246,24 @@ private struct BottomZone: View {
             )
             TimelinePill(transport: transport, onInteraction: onInteraction)
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, 16)
         .frame(maxWidth: isLandscape ? 680 : .infinity)
         .safeAreaPadding(.horizontal)
-        .safeAreaPadding(.bottom)
+        // Portrait keeps the home-indicator pad. Landscape uses the fixed inset above so the
+        // seek bar can sit on the physical bottom edge once system overlays are hidden.
+        .modifier(PortraitBottomSafeArea(enabled: !isLandscape))
+    }
+}
+
+private struct PortraitBottomSafeArea: ViewModifier {
+    var enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.safeAreaPadding(.bottom)
+        } else {
+            content
+        }
     }
 }
 

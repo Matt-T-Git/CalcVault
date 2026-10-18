@@ -133,29 +133,41 @@ struct MediaViewer: View {
     }
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        // Page TabView keeps a residual safe-area inset on its UIScrollView even when SwiftUI
+        // ignores the safe area (a few points under the island / above the home indicator).
+        // Size to the window, wrap in a horizontal ScrollView (layout break for that bug),
+        // and zero the scroll view's content-inset adjustment.
+        GeometryReader { proxy in
+            let size = proxy.size
+            ZStack {
+                Color.black
 
-            TabView(selection: $currentIndex) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    mediaPage(item: item, index: index)
-                    .tag(index)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            // Pan-while-zoomed would otherwise steal horizontal page swipes.
-            .scrollDisabled(isPageZoomed)
-            .ignoresSafeArea()
-        }
-        .background {
-            GeometryReader { proxy in
-                Color.clear
-                    .onAppear { isLandscape = proxy.size.width > proxy.size.height }
-                    .onChange(of: proxy.size) { _, size in
-                        isLandscape = size.width > size.height
+                ScrollView(.horizontal) {
+                    TabView(selection: $currentIndex) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            mediaPage(item: item, index: index)
+                                .frame(width: size.width, height: size.height)
+                                .tag(index)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    // Pan-while-zoomed would otherwise steal horizontal page swipes.
+                    .scrollDisabled(isPageZoomed)
+                    .contentMargins(.zero, for: .scrollContent)
+                    .frame(width: size.width, height: size.height)
+                }
+                .scrollDisabled(true)
+                .scrollIndicators(.hidden)
+                .frame(width: size.width, height: size.height)
+                .background(PageTabSafeAreaFix())
+            }
+            .frame(width: size.width, height: size.height)
+            .onAppear { isLandscape = size.width > size.height }
+            .onChange(of: size) { _, newSize in
+                isLandscape = newSize.width > newSize.height
             }
         }
+        .ignoresSafeArea()
         // Chrome is drawn rather than using a navigation bar: hiding a real bar changes the safe
         // area, which resized the video mid-animation.
         .overlay {
@@ -250,10 +262,12 @@ struct MediaViewer: View {
             }
         }
         .onChange(of: volume) { _, level in
-            activePlayer?.volume = level
+            // Keep the player at full level so the slider is the hardware volume, not a second attenuator.
+            activePlayer?.volume = 1
+            SystemVolume.setLevel(level)
         }
         .onChange(of: activePlayer) { _, player in
-            player?.volume = volume
+            player?.volume = 1
             // A page that finishes decrypting after it became the current one publishes its
             // player late, so starting playback here covers that ordering too.
             if let player {
@@ -268,15 +282,24 @@ struct MediaViewer: View {
         .onChange(of: brightness) { _, level in
             UIScreen.main.brightness = CGFloat(level)
         }
-        .statusBarHidden(isImmersive)
-        .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
+        // Own chrome replaces the status bar and home indicator, so the video can use the full
+        // landscape width instead of leaving bars beside the island and the dock edge.
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
         .onAppear {
             OrientationLock.allowLandscape()
-            volume = VaultConfig.load(from: paths).videoVolume
+            volume = SystemVolume.level
             // Brightness is a device-wide setting, so the original level is put back on exit.
             let current = UIScreen.main.brightness
             systemBrightness = current
             brightness = Float(current)
+        }
+        .onReceive(
+            AVAudioSession.sharedInstance().publisher(for: \.outputVolume)
+        ) { level in
+            if abs(level - volume) > 0.004 {
+                volume = level
+            }
         }
         .sheet(isPresented: $showInfo) {
             ImageInfoView(item: currentItem, store: store)
@@ -384,8 +407,7 @@ struct MediaViewer: View {
                     edge: .trailing,
                     value: $volume,
                     icon: "speaker.wave.2.fill",
-                    zeroIcon: "speaker.slash.fill",
-                    onCommit: persistVolume
+                    zeroIcon: "speaker.slash.fill"
                 )
             ) {
                 showVolume.toggle()
@@ -519,15 +541,6 @@ struct MediaViewer: View {
         ]
     }
 
-    private func persistVolume() {
-        let level = volume
-        Task {
-            var config = VaultConfig.load(from: paths)
-            config.videoVolume = level
-            try? config.save(to: paths)
-        }
-    }
-
     private var showsPictureInPictureButton: Bool {
         session.pictureInPictureEnabled
             && !isPlayingAudio
@@ -621,5 +634,58 @@ struct MediaViewer: View {
         let item = currentItem
         await onToggleHidden?(item)
         items[currentIndex].isHiddenFromLibrary.toggle()
+    }
+}
+
+/// Page `TabView` hosts a `UIScrollView` that keeps applying safe-area content insets even
+/// when SwiftUI has ignored them. Zero that adjustment on the nearby scroll views so the
+/// media layer can sit flush with the screen edges.
+private struct PageTabSafeAreaFix: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = ProbeView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        (uiView as? ProbeView)?.stripInsets()
+    }
+
+    private final class ProbeView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            stripInsets()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            stripInsets()
+        }
+
+        func stripInsets() {
+            // Background probes sit beside the pager, so climb to a shared ancestor and
+            // then walk down to the page TabView's UIScrollView. Stop before the window so
+            // unrelated scroll views elsewhere in the scene are left alone.
+            var ancestor: UIView? = self
+            for _ in 0..<10 {
+                guard let current = ancestor?.superview, !(current is UIWindow) else { return }
+                ancestor = current
+                strip(in: current, depth: 0)
+            }
+        }
+
+        private func strip(in view: UIView, depth: Int) {
+            guard depth < 8 else { return }
+            if let scrollView = view as? UIScrollView {
+                scrollView.contentInsetAdjustmentBehavior = .never
+                if scrollView.contentInset != .zero {
+                    scrollView.contentInset = .zero
+                }
+            }
+            for child in view.subviews {
+                strip(in: child, depth: depth + 1)
+            }
+        }
     }
 }

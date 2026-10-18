@@ -87,6 +87,8 @@ struct ZoomableContentView<Content: View>: View {
                     onPrevious: onPrevious
                 ))
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
     }
 
     /// Leading and trailing bands page the slideshow. A zoomed item, and the center band, keep the tap.

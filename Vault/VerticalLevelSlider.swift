@@ -21,15 +21,18 @@ struct VerticalLevelSlider: View {
         ZStack(alignment: .bottom) {
             Capsule()
                 .fill(.white)
-                .frame(height: max(trackHeight * CGFloat(clamped), 0))
+                .frame(width: trackWidth, height: fillHeight, alignment: .bottom)
+                // Parent chrome animations would otherwise retarget the height from the center.
+                .transaction { $0.animation = nil }
 
             Image(systemName: displayIcon)
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.5), radius: 2)
                 .padding(.bottom, 12)
+                .transaction { $0.animation = nil }
         }
-        .frame(width: trackWidth, height: trackHeight)
+        .frame(width: trackWidth, height: trackHeight, alignment: .bottom)
         .vaultGlass(Capsule())
         .contentShape(Capsule())
         .gesture(
@@ -58,6 +61,10 @@ struct VerticalLevelSlider: View {
 
     private var clamped: Float {
         min(max(value, 0), 1)
+    }
+
+    private var fillHeight: CGFloat {
+        max(trackHeight * CGFloat(clamped), 0)
     }
 
     private var displayIcon: String {
