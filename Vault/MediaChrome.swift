@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 /// Every piece of on-screen chrome for the media viewer.
 ///
@@ -436,6 +437,9 @@ private struct ChromeControlButton: View {
                     ChromeMenuContent(sections: sections, onInteraction: onInteraction)
                 } label: {
                     Image(systemName: control.systemImage)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(VaultGlassButtonStyle(role: role))
                 .accessibilityLabel(control.title)
@@ -499,7 +503,9 @@ private struct MoreMenu: View {
             }
         } label: {
             Image(systemName: "ellipsis")
+                .foregroundStyle(.white)
                 .frame(width: diameter, height: diameter)
+                .contentShape(Circle())
         }
         .buttonStyle(VaultGlassButtonStyle(role: .member))
         .accessibilityLabel("More")
@@ -611,39 +617,86 @@ private struct LevelPanelView: View {
 }
 
 #if DEBUG
+private struct MediaChromePreview: View {
+    @State private var transport = PlaybackTransport(player: AVPlayer())
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.95, green: 0.62, blue: 0.28),
+                    Color(red: 0.42, green: 0.25, blue: 0.62),
+                    .teal
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+
+            MediaChrome(
+                isVisible: true,
+                header: MediaChrome.Header(
+                    title: "Hijack",
+                    position: ItemPosition(index: 2, count: 12)
+                ),
+                controls: [
+                    .action(id: .close, slot: .dismiss, title: "Close", systemImage: "xmark") {},
+                    .toggle(
+                        id: .pictureInPicture,
+                        slot: .output,
+                        title: "Picture in Picture",
+                        systemImage: "pip.enter",
+                        isOn: false,
+                        isEnabled: false,
+                        accessibilityValue: "Off"
+                    ) {},
+                    .airPlay(),
+                    .menu(
+                        id: .options,
+                        slot: .item,
+                        title: "Item options",
+                        systemImage: "ellipsis",
+                        sections: []
+                    ),
+                    .toggle(
+                        id: .brightness,
+                        slot: .adjustments,
+                        title: "Brightness",
+                        systemImage: "sun.max.fill",
+                        isOn: false,
+                        accessibilityValue: "Hidden"
+                    ) {},
+                    .toggle(
+                        id: .volume,
+                        slot: .adjustments,
+                        title: "Volume",
+                        systemImage: "speaker.wave.2.fill",
+                        isOn: true,
+                        accessibilityValue: "80 percent"
+                    ) {},
+                    .toggle(
+                        id: .fitFill,
+                        slot: .adjustments,
+                        title: "Fill Screen",
+                        systemImage: "arrow.up.left.and.arrow.down.right",
+                        isOn: false,
+                        accessibilityValue: "Fit"
+                    ) {}
+                ],
+                transport: transport
+            )
+        }
+        .task {
+            await transport.run()
+        }
+    }
+}
+
 #Preview("Playback chrome") {
-    MediaChrome(
-        isVisible: true,
-        header: MediaChrome.Header(title: "Hijack", position: ItemPosition(index: 2, count: 12)),
-        controls: [
-            .action(id: .close, slot: .dismiss, title: "Close", systemImage: "xmark") {},
-            .menu(
-                id: .options,
-                slot: .item,
-                title: "Item options",
-                systemImage: "ellipsis",
-                sections: []
-            ),
-            .toggle(
-                id: .brightness,
-                slot: .adjustments,
-                title: "Brightness",
-                systemImage: "sun.max.fill",
-                isOn: false,
-                accessibilityValue: "Hidden"
-            ) {},
-            .toggle(
-                id: .volume,
-                slot: .adjustments,
-                title: "Volume",
-                systemImage: "speaker.wave.2.fill",
-                isOn: true,
-                accessibilityValue: "80 percent"
-            ) {},
-            .airPlay()
-        ],
-        transport: nil
-    )
-    .background(Color(white: 0.2))
+    MediaChromePreview()
+}
+
+#Preview("Playback chrome — Landscape", traits: .landscapeLeft) {
+    MediaChromePreview()
 }
 #endif
