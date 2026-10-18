@@ -96,6 +96,12 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         retainedTempURL
     }
 
+    /// True from the return tap until the viewer has the player back on screen.
+    @MainActor
+    var isReturningInline: Bool {
+        isRestoringInline
+    }
+
     /// The layer host Picture in Picture has been playing from, if it belongs to `player`.
     /// A reopened viewer shows this view instead of a new layer: it already has frames, and
     /// it is the frame AVKit animates the window back into.

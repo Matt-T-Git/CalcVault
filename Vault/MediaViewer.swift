@@ -88,6 +88,9 @@ struct MediaViewer: View {
         _favoriteIDs = State(
             initialValue: Set(items.filter(\.isFavorite).map(\.id))
         )
+        // Coming back from Picture in Picture continues a video that was already playing
+        // unattended, so it lands without chrome, as it was before the window opened.
+        _isImmersive = State(initialValue: VaultPictureInPictureController.shared.isReturningInline)
     }
 
     private var currentItem: VaultItem {
