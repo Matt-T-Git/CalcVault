@@ -36,7 +36,7 @@ final class PlaybackTransportTests: XCTestCase {
         let transport = PlaybackTransport(player: try makePlayer())
 
         transport.skip(.forward)
-        try await Task.sleep(for: .milliseconds(1_000))
+        try await Task.sleep(for: .milliseconds(1_700))
 
         XCTAssertNil(transport.skipBurst)
     }

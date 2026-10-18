@@ -29,7 +29,7 @@ struct SkipBurst: Equatable {
 @MainActor @Observable
 final class PlaybackTransport {
     static let skipInterval: SkipInterval = .ten
-    private static let burstLifetime: Duration = .milliseconds(750)
+    private static let burstLifetime: Duration = .milliseconds(1_400)
 
     let player: AVPlayer
     private(set) var isPlaying: Bool

@@ -69,7 +69,7 @@ struct TransportCluster: View {
             transport.skip(direction)
         }
         .font(.system(size: skipDiameter * 0.42, weight: .semibold))
-        .symbolEffect(rotation, value: transport.skipTaps[direction, default: 0])
+        .symbolEffect(rotation, options: .speed(4.5), value: transport.skipTaps[direction, default: 0])
         .symbolEffectsRemoved(reduceMotion)
         .buttonStyle(VaultGlassButtonStyle(role: .standalone))
         .frame(width: skipDiameter, height: skipDiameter)
