@@ -94,14 +94,12 @@ struct MediaChrome: View {
     }
 }
 
-/// Where each slot is drawn. Stage 3 matches the viewer as it works today.
+/// Where each slot is drawn. This is the only slot-to-position map.
 private enum ZoneMap {
-    static let topLeading = ChromeSlot.item
-    static let topTrailing = ChromeSlot.dismiss
-    /// Done is a word, so the trailing slot draws a text capsule instead of an icon.
-    static let topTrailingShowsTitle = true
-    /// Adjustments, then output, along the bottom above the timeline.
-    static let bottomOrder: [ChromeSlot] = [.adjustments, .output]
+    static let topLeading: [ChromeSlot] = [.dismiss, .output]
+    static let topTrailing: [ChromeSlot] = [.item]
+    static let bottomSlots: [ChromeSlot] = [.adjustments]
+    static let bottomOnTrailingEdge = true
 }
 
 /// Show, hide, and panel motion. Reduce Motion is already applied.
@@ -148,32 +146,57 @@ private struct TopBar: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
-            slot(ZoneMap.topLeading, showsTitle: false)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            SlotCluster(
+                slots: ZoneMap.topLeading,
+                manifest: manifest,
+                onInteraction: onInteraction,
+                namespace: namespace
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
             HeaderView(header: header)
                 .layoutPriority(1)
-            slot(ZoneMap.topTrailing, showsTitle: ZoneMap.topTrailingShowsTitle)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            SlotCluster(
+                slots: ZoneMap.topTrailing,
+                manifest: manifest,
+                onInteraction: onInteraction,
+                namespace: namespace
+            )
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .safeAreaPadding(.top)
     }
+}
 
-    @ViewBuilder
-    private func slot(_ slot: ChromeSlot, showsTitle: Bool) -> some View {
-        let group = manifest.controls(in: slot)
-        if showsTitle, let control = group.first, group.count == 1 {
-            TitleCapsule(control: control, onInteraction: onInteraction)
-                .vaultGlassID(slot, in: namespace)
-        } else if !group.isEmpty {
-            SlotGroup(
-                slot: slot,
-                controls: group,
-                capacity: group.count,
-                onInteraction: onInteraction,
-                namespace: namespace
-            )
+/// Neighbouring slots share one glass group. The container spacing stays under the visual gap
+/// so the circles do not lens into each other.
+private struct SlotCluster: View {
+    let slots: [ChromeSlot]
+    let manifest: ChromeManifest
+    let onInteraction: () -> Void
+    let namespace: Namespace.ID
+
+    var body: some View {
+        let groups = slots.compactMap { slot -> (ChromeSlot, [ChromeControl])? in
+            let controls = manifest.controls(in: slot)
+            return controls.isEmpty ? nil : (slot, controls)
+        }
+        if !groups.isEmpty {
+            VaultGlassGroup(spacing: 8) {
+                HStack(spacing: 16) {
+                    ForEach(groups, id: \.0) { slot, controls in
+                        SlotGroup(
+                            slot: slot,
+                            controls: controls,
+                            capacity: controls.count,
+                            onInteraction: onInteraction,
+                            namespace: namespace,
+                            containsGlassGroup: false
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -209,27 +232,6 @@ private struct HeaderView: View {
     }
 }
 
-private struct TitleCapsule: View {
-    let control: ChromeControl
-    let onInteraction: () -> Void
-
-    var body: some View {
-        Button(control.title) {
-            onInteraction()
-            if case .action(let perform) = control.kind {
-                perform()
-            }
-        }
-        .font(.body.weight(.semibold))
-        .padding(.horizontal, 16)
-        .frame(minHeight: 44)
-        .vaultGlass(Capsule(), interactive: true)
-        .disabled(!control.isEnabled)
-        .accessibilityIdentifier(control.id.rawValue)
-        .accessibilityShowsLargeContentViewer()
-    }
-}
-
 private struct BottomZone: View {
     let manifest: ChromeManifest
     let transport: PlaybackTransport
@@ -253,8 +255,8 @@ private struct BottomZone: View {
     }
 }
 
-/// Bottom slots in `ZoneMap.bottomOrder`. Width decides when a slot without a route picker folds.
-/// The route picker is never measured with `ViewThatFits`, which would build a second
+/// Bottom slots. Width decides when a slot without a route picker folds.
+/// A route picker is never measured with `ViewThatFits`, which would build a second
 /// `AVRoutePickerView` for every candidate.
 private struct AccessoryRow: View {
     let manifest: ChromeManifest
@@ -267,9 +269,12 @@ private struct AccessoryRow: View {
     private var diameter: CGFloat { min(max(side, 44), 44 * 1.4) }
 
     var body: some View {
-        let groups = ZoneMap.bottomOrder.map { ($0, manifest.controls(in: $0)) }.filter { !$0.1.isEmpty }
+        let groups = ZoneMap.bottomSlots.map { ($0, manifest.controls(in: $0)) }.filter { !$0.1.isEmpty }
         if !groups.isEmpty {
             HStack(spacing: 16) {
+                if ZoneMap.bottomOnTrailingEdge {
+                    Spacer(minLength: 0)
+                }
                 ForEach(groups, id: \.0) { slot, controls in
                     SlotGroup(
                         slot: slot,
@@ -279,7 +284,9 @@ private struct AccessoryRow: View {
                         namespace: namespace
                     )
                 }
-                Spacer(minLength: 0)
+                if !ZoneMap.bottomOnTrailingEdge {
+                    Spacer(minLength: 0)
+                }
             }
             .background {
                 GeometryReader { proxy in
@@ -327,6 +334,7 @@ private struct SlotGroup: View {
     let capacity: Int
     let onInteraction: () -> Void
     let namespace: Namespace.ID
+    var containsGlassGroup = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 44
@@ -335,15 +343,20 @@ private struct SlotGroup: View {
 
     var body: some View {
         let split = foldChromeControls(controls, capacity: capacity)
-        VaultGlassGroup(spacing: 8) {
-            SlotFace(
-                slot: slot,
-                inline: split.inline,
-                folded: split.folded,
-                diameter: diameter,
-                onInteraction: onInteraction
-            )
-            .vaultGlassID(slot, in: namespace)
+        let face = SlotFace(
+            slot: slot,
+            inline: split.inline,
+            folded: split.folded,
+            diameter: diameter,
+            onInteraction: onInteraction
+        )
+        .vaultGlassID(slot, in: namespace)
+        Group {
+            if containsGlassGroup {
+                VaultGlassGroup(spacing: 8) { face }
+            } else {
+                face
+            }
         }
         .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.82), value: split.folded.count)
     }
@@ -404,16 +417,14 @@ private struct ChromeControlButton: View {
         Group {
             switch control.kind {
             case .action(let perform):
-                glyphButton(systemImage: control.systemImage, prominence: .regular, ring: false) {
+                glyphButton(systemImage: control.systemImage, prominence: .regular) {
                     onInteraction()
                     perform()
                 }
             case .toggle(let state):
                 glyphButton(
                     systemImage: control.systemImage,
-                    prominence: .regular,
-                    ring: state.isOn,
-                    tint: state.isOn ? theme.vaultAccent : .white
+                    prominence: state.isOn ? .selected : .regular
                 ) {
                     onInteraction()
                     state.action()
@@ -451,21 +462,10 @@ private struct ChromeControlButton: View {
     private func glyphButton(
         systemImage: String,
         prominence: VaultGlassProminence,
-        ring: Bool,
-        tint: Color = .white,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .foregroundStyle(tint)
-                .background {
-                    if ring {
-                        Circle()
-                            .strokeBorder(.white.opacity(0.9), lineWidth: 1.5)
-                            .padding(4)
-                            .accessibilityHidden(true)
-                    }
-                }
         }
         .buttonStyle(VaultGlassButtonStyle(role: role, prominence: prominence))
         .accessibilityLabel(control.title)
@@ -611,12 +611,12 @@ private struct LevelPanelView: View {
 }
 
 #if DEBUG
-#Preview("Today's chrome") {
+#Preview("Playback chrome") {
     MediaChrome(
         isVisible: true,
         header: MediaChrome.Header(title: "Hijack", position: ItemPosition(index: 2, count: 12)),
         controls: [
-            .action(id: .close, slot: .dismiss, title: "Done", systemImage: "xmark") {},
+            .action(id: .close, slot: .dismiss, title: "Close", systemImage: "xmark") {},
             .menu(
                 id: .options,
                 slot: .item,

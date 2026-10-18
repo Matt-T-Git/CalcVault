@@ -336,7 +336,7 @@ struct MediaViewer: View {
             .action(
                 id: .close,
                 slot: .dismiss,
-                title: String(localized: "Done"),
+                title: String(localized: "Close"),
                 systemImage: "xmark"
             ) {
                 dismiss()

@@ -67,8 +67,13 @@ struct TimelinePill: View {
     }
 
     private var trailingLabel: some View {
-        Text(Self.timeLabel(transport.duration))
+        Text("−" + Self.timeLabel(remaining))
             .opacity(transport.isScrubbing ? 1 : 0.85)
+    }
+
+    private var remaining: Double {
+        guard transport.duration > 0 else { return 0 }
+        return max(transport.duration - transport.position, 0)
     }
 
     private var fraction: Double {

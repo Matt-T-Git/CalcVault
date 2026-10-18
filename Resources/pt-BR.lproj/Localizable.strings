@@ -69,6 +69,7 @@
 "Clipboard" = "Área de transferência";
 "Clipboard auto-clear off. Copies still clear when Memory locks." = "Limpeza automática da área de transferência desativada. As cópias ainda são limpas quando a Memória é bloqueada.";
 "Clipboard will clear after %@." = "A área de transferência será limpa após %@.";
+"Close" = "Fechar";
 "Close slideshow" = "Fechar apresentação";
 "Closes the Memory guide and shows the calculator." = "Fecha o guia da Memória e mostra a calculadora.";
 "Closes the tour and opens Vault." = "Fecha o tour e abre o Cofre.";
