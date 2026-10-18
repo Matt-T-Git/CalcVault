@@ -10,6 +10,9 @@ struct PlaybackAccessory: Identifiable {
     var title: String
     var systemImage: String
     var isOn: Bool
+    /// False while the action cannot succeed yet, such as Picture in Picture before the
+    /// player layer is ready. The button stays visible so the row does not jump.
+    var isEnabled = true
     var accessibilityValue: String
     var action: () -> Void
 }
@@ -227,6 +230,8 @@ struct VideoPlaybackControls: View {
         .labelStyle(.iconOnly)
         .font(.body.weight(.semibold))
         .foregroundStyle(accessory.isOn ? theme.vaultAccent : .white)
+        .opacity(accessory.isEnabled ? 1 : 0.4)
+        .disabled(!accessory.isEnabled)
         .frame(minWidth: 44, minHeight: 44)
         .background {
             if accessory.isOn {

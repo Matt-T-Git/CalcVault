@@ -35,10 +35,49 @@ struct MediaPageView: View {
     @State private var pageZoomed = false
     /// Bumped to restart a load that was cancelled mid-decrypt, which a fast swipe can do.
     @State private var loadAttempt = 0
+    /// True until the first load has adopted the player Picture in Picture handed back.
+    /// That load must not tear the player down the way a reload would.
+    @State private var isSeededFromPictureInPicture = false
 
     private struct LoadKey: Hashable {
         let reloadToken: UUID
         let attempt: Int
+    }
+
+    init(
+        item: VaultItem,
+        store: VaultStore,
+        paths: VaultPaths,
+        isActive: Bool,
+        reloadToken: UUID,
+        onTap: @escaping () -> Void,
+        onDismiss: @escaping () -> Void,
+        videoFillsScreen: Bool,
+        activePlayer: Binding<AVPlayer?>,
+        activeVideoURL: Binding<URL?>,
+        isZoomed: Binding<Bool>,
+        pictureInPicture: VaultPictureInPictureController? = nil
+    ) {
+        self.item = item
+        self.store = store
+        self.paths = paths
+        self.isActive = isActive
+        self.reloadToken = reloadToken
+        self.onTap = onTap
+        self.onDismiss = onDismiss
+        self.videoFillsScreen = videoFillsScreen
+        _activePlayer = activePlayer
+        _activeVideoURL = activeVideoURL
+        _isZoomed = isZoomed
+        self.pictureInPicture = pictureInPicture
+        // Returning from Picture in Picture reopens this page. Starting with the player it is
+        // already using means the first frame is the video, not a spinner on black.
+        if item.id == pictureInPicture?.browsingItemID,
+           let restored = pictureInPicture?.playerForRestore() {
+            _player = State(initialValue: restored)
+            _videoURL = State(initialValue: pictureInPicture?.restoreFileURL)
+            _isSeededFromPictureInPicture = State(initialValue: true)
+        }
     }
 
     var body: some View {
@@ -221,6 +260,19 @@ struct MediaPageView: View {
         image = nil
         artwork = nil
         pageZoomed = false
+
+        if isSeededFromPictureInPicture, let player {
+            isSeededFromPictureInPicture = false
+            VaultPictureInPictureController.log.info(
+                "MediaPageView.load adopting restored player=\(String(describing: ObjectIdentifier(player))) item=\(player.currentItem != nil)"
+            )
+            if isActive {
+                play(player)
+            }
+            publishActivePlayer()
+            isLoading = false
+            return
+        }
         cleanUp()
 
         guard item.mediaType != .file else {
@@ -271,20 +323,13 @@ struct MediaPageView: View {
     }
 
     private func loadPlayer() async throws {
-        if item.id == pictureInPicture?.browsingItemID,
-           let existing = pictureInPicture?.playerForRestore() {
-            videoURL = pictureInPicture?.restoreFileURL
-            player = existing
-            if isActive {
-                play(existing)
-            }
-            publishActivePlayer()
-            return
-        }
         let url = try await VaultTempExport.decryptToTempFile(item, store: store)
         try Task.checkCancellation()
         videoURL = url
         let newPlayer = AVPlayer(url: url)
+        VaultPictureInPictureController.log.info(
+            "MediaPageView.loadPlayer new player=\(String(describing: ObjectIdentifier(newPlayer))) active=\(isActive) item=\(item.id)"
+        )
         VaultVideoOutput.apply(
             to: newPlayer,
             airPlayEnabled: item.mediaType == .video && session.airPlayEnabled
@@ -341,6 +386,9 @@ struct MediaPageView: View {
             return
         }
         pictureInPicture?.noteInlineFile(nil)
+        if player != nil {
+            VaultPictureInPictureController.log.info("MediaPageView.cleanUp tearing down player active=\(isActive) item=\(item.id)")
+        }
         player?.pause()
         player?.replaceCurrentItem(with: nil)
         player = nil

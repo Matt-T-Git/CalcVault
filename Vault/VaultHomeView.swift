@@ -239,7 +239,13 @@ struct VaultHomeView: View {
             controller.wantsInlineRestore = false
             guard let id = controller.browsingItemID,
                   let item = model.items.first(where: { $0.id == id }) else { return }
-            model.selectedItem = item
+            // The Picture in Picture window animates into the viewer. The viewer should
+            // already be in place when that happens, not sliding up underneath it.
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                model.selectedItem = item
+            }
         }
         .sheet(item: $model.infoItem, content: infoSheet)
         .sheet(item: $model.pendingMoveItem, content: moveItemSheet)

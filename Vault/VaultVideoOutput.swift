@@ -67,9 +67,7 @@ enum VaultVideoOutput {
         if pictureInPicturePresence != .inactive { return false }
         if autoPictureInPictureEnabled && canStartPictureInPicture { return false }
         return true
-    }
-
-    /// Lock may tear the viewer down only when Picture in Picture has not claimed the player.
+    }    /// Lock may tear the viewer down only when Picture in Picture has not claimed the player.
     static func shouldPreservePlayback(
         pictureInPicturePresence: PictureInPicturePresence
     ) -> Bool {

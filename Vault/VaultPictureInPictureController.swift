@@ -30,7 +30,12 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         return urls
     }
 
+    /// Mirrors `AVPictureInPictureController.isPictureInPictureActive` on the current
+    /// controller. Delegate callbacks set it too, but the observation is what keeps the
+    /// transport button honest when a callback is missed.
     @MainActor private(set) var isActive = false
+    /// Mirrors `isPictureInPicturePossible`. The transport button is disabled until this is true.
+    @MainActor private(set) var canStart = false
     /// Set when Picture in Picture stops without restoring the inline video.
     @MainActor private(set) var shouldPauseInline = false
     /// Item that was on screen when Picture in Picture took over, so returning can reopen it.
@@ -48,6 +53,11 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     @MainActor private var retainedTempURL: URL?
     @MainActor private var hostWindow: UIWindow?
     @MainActor private var possibleObservation: NSKeyValueObservation?
+    @MainActor private var stateObservations: [NSKeyValueObservation] = []
+    /// AVKit's restore completion, held until the viewer is back on screen so the window
+    /// animates into the real player frame rather than the parked one.
+    @MainActor private var pendingRestoreCompletion: ((Bool) -> Void)?
+    private static let restoreTimeout: Duration = .milliseconds(1500)
 
     private override init() {
         super.init()
@@ -74,19 +84,41 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     }
 
     /// The player Picture in Picture is using, so a reopened viewer does not start a second one.
+    /// Nil once the viewer owns playback again: handing out the player after that would
+    /// resurrect one the viewer has since torn down.
     @MainActor
     func playerForRestore() -> AVPlayer? {
-        retainedPlayer ?? (attachedView?.layer as? AVPlayerLayer)?.player
+        guard isRestoringInline || holdsPlayback else { return nil }
+        return retainedPlayer ?? (attachedView?.layer as? AVPlayerLayer)?.player
     }
 
     var restoreFileURL: URL? {
         retainedTempURL
     }
 
+    /// The layer host Picture in Picture has been playing from, if it belongs to `player`.
+    /// A reopened viewer shows this view instead of a new layer: it already has frames, and
+    /// it is the frame AVKit animates the window back into.
+    @MainActor
+    func retainedView(for player: AVPlayer) -> UIView? {
+        guard let retainedView, retainedPlayer === player else { return nil }
+        return retainedView
+    }
+
+    /// The viewer now owns `view`. The parking window is empty, so it hides.
+    @MainActor
+    func claimRetainedView(_ view: UIView) {
+        guard retainedView === view else { return }
+        retainedView = nil
+        view.removeFromSuperview()
+        hostWindow?.isHidden = true
+    }
+
     @MainActor
     func attach(to layer: AVPlayerLayer, hostedBy view: UIView, autoStartEnabled: Bool) {
         self.autoStartEnabled = autoStartEnabled
         guard Self.isSupported else { return }
+        defer { finishInlineRestoreIfNeeded(layer: layer, view: view) }
         if attachedLayer === layer, let controller {
             attachedView = view
             controller.canStartPictureInPictureAutomaticallyFromInline = autoStartEnabled
@@ -107,6 +139,13 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
             previous?.stopPictureInPicture()
         }
 
+        installController(for: layer, hostedBy: view)
+    }
+
+    /// Every controller goes through here so the state mirrors always follow the live one.
+    @MainActor
+    private func installController(for layer: AVPlayerLayer, hostedBy view: UIView) {
+        dropController()
         let source = AVPictureInPictureController.ContentSource(playerLayer: layer)
         let controller = AVPictureInPictureController(contentSource: source)
         controller.delegate = self
@@ -114,6 +153,48 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         self.controller = controller
         attachedLayer = layer
         attachedView = view
+        // KVO fires on AVKit's queue. Only plain values cross to the main actor; the
+        // controller's identity is enough to reject a stale observation.
+        let identity = ObjectIdentifier(controller)
+        stateObservations = [
+            controller.observe(\.isPictureInPictureActive, options: [.initial, .new]) { [weak self] controller, _ in
+                let active = controller.isPictureInPictureActive
+                Task { @MainActor in self?.syncState(active: active, from: identity) }
+            },
+            controller.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { [weak self] controller, _ in
+                let possible = controller.isPictureInPicturePossible
+                Task { @MainActor in self?.syncState(possible: possible, from: identity) }
+            }
+        ]
+    }
+
+    @MainActor
+    private func dropController() {
+        stateObservations.removeAll()
+        possibleObservation?.invalidate()
+        possibleObservation = nil
+        controller?.delegate = nil
+        controller = nil
+        isActive = false
+        canStart = false
+    }
+
+    /// Only the current controller may drive the mirrors. A stale observation from a
+    /// replaced controller would otherwise flip the button after the fact.
+    @MainActor
+    private func syncState(
+        active: Bool? = nil,
+        possible: Bool? = nil,
+        from source: ObjectIdentifier
+    ) {
+        guard let controller, ObjectIdentifier(controller) == source else { return }
+        if let active, active != isActive {
+            Self.log.info("observed isPictureInPictureActive=\(active)")
+            isActive = active
+        }
+        if let possible, possible != canStart {
+            canStart = possible
+        }
     }
 
     /// Detaches only when this controller is still bound to `layer`, and only when Picture
@@ -129,22 +210,23 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
             return
         }
         controller?.stopPictureInPicture()
-        controller?.delegate = nil
-        controller = nil
+        dropController()
         attachedLayer = nil
         attachedView = nil
-        isActive = false
+        retainedPlayer = nil
         clearPresence()
     }
 
+    /// The transport button. Acts on what AVKit reports right now, not on a remembered state.
     @MainActor
     func toggle() {
-        if controller?.isPictureInPictureActive == true {
-            controller?.stopPictureInPicture()
-            return
-        }
         guard let controller else {
             Self.log.error("toggle: no controller")
+            return
+        }
+        if controller.isPictureInPictureActive {
+            Self.log.info("toggle: stopping")
+            controller.stopPictureInPicture()
             return
         }
         let layer = attachedLayer
@@ -216,8 +298,12 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
             retainedTempURL = fileURL
             Self.retainedFileURLs = [fileURL]
         }
-        if retainedPlayer == nil {
-            retainedPlayer = player ?? (attachedView?.layer as? AVPlayerLayer)?.player
+        // Always the player being adopted now. A value left over from an earlier session
+        // would be handed back to the viewer on the next return.
+        if let player {
+            retainedPlayer = player
+        } else if retainedPlayer == nil {
+            retainedPlayer = (attachedView?.layer as? AVPlayerLayer)?.player
         }
         if retainedView == nil, let view = attachedView {
             park(view)
@@ -266,7 +352,7 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         failedToStartPictureInPictureWithError error: Error
     ) {
         Task { @MainActor in
-            self.noteFailedToStart()
+            self.noteFailedToStart(error)
         }
     }
 
@@ -274,13 +360,12 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         _ pictureInPictureController: AVPictureInPictureController,
         restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
     ) {
+        // AVKit's handler may be called from any thread, once. It is only ever invoked from the
+        // main actor below, after this callback has returned.
+        nonisolated(unsafe) let completion = completionHandler
         Task { @MainActor in
-            Self.log.info("restoreUserInterface presence=\(String(describing: Self.presence))")
-            self.isRestoringInline = true
-            self.wantsInlineRestore = true
-            NotificationCenter.default.post(name: .vaultShouldUncover, object: nil)
+            self.beginInlineRestore(completion)
         }
-        completionHandler(true)
     }
 
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(
@@ -288,6 +373,42 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     ) {
         Task { @MainActor in
             self.noteDidStop()
+        }
+    }
+
+    @MainActor
+    private func beginInlineRestore(_ completion: @escaping (Bool) -> Void) {
+        Self.log.info("restoreUserInterface presence=\(String(describing: Self.presence))")
+        pendingRestoreCompletion?(true)
+        pendingRestoreCompletion = completion
+        isRestoringInline = true
+        wantsInlineRestore = true
+        NotificationCenter.default.post(name: .vaultShouldUncover, object: nil)
+
+        // The viewer may never come back, such as when the item has been deleted. AVKit
+        // still needs an answer, otherwise the window hangs.
+        Task { @MainActor in
+            try? await Task.sleep(for: Self.restoreTimeout)
+            guard let pending = self.pendingRestoreCompletion else { return }
+            Self.log.error("restoreUserInterface: viewer did not return in time")
+            self.pendingRestoreCompletion = nil
+            pending(true)
+        }
+    }
+
+    /// The viewer has the restored layer on screen. AVKit may now animate the window into it.
+    @MainActor
+    private func finishInlineRestoreIfNeeded(layer: AVPlayerLayer, view: UIView) {
+        guard isRestoringInline, pendingRestoreCompletion != nil else { return }
+        guard let retainedPlayer, layer.player === retainedPlayer else { return }
+        view.window?.layoutIfNeeded()
+        Task { @MainActor in
+            // One pass so the frame SwiftUI just assigned has been committed.
+            await Task.yield()
+            guard let pending = self.pendingRestoreCompletion else { return }
+            self.pendingRestoreCompletion = nil
+            Self.log.info("restoreUserInterface: viewer ready, frame=\(String(describing: view.frame))")
+            pending(true)
         }
     }
 
@@ -318,8 +439,10 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     }
 
     @MainActor
-    private func noteFailedToStart() {
-        Self.log.error("failedToStart presence=\(String(describing: Self.presence))")
+    private func noteFailedToStart(_ error: any Error) {
+        Self.log.error(
+            "failedToStart presence=\(String(describing: Self.presence)) error=\(String(describing: error))"
+        )
         isActive = false
         isRestoringInline = false
         if retainedView == nil {
@@ -334,6 +457,12 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     @MainActor
     private func noteDidStop() {
         Self.log.info("didStop restoring=\(self.isRestoringInline) presence=\(String(describing: Self.presence)) appState=\(UIApplication.shared.applicationState.rawValue)")
+        logPlayerState("didStop")
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1))
+            self.logPlayerState("didStop+1s")
+        }
+        flushPendingRestore()
         NotificationCenter.default.post(name: .vaultShouldUncover, object: nil)
         isActive = false
         let restoring = isRestoringInline
@@ -341,6 +470,7 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         if restoring {
             resumeAttachedPlayer()
             if UIApplication.shared.applicationState == .active {
+                handPlaybackBackToViewer()
                 clearPresence(keepingBrowsingItem: true)
             } else {
                 Self.presence = .activeInApp
@@ -401,7 +531,38 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     }
 
     @MainActor
+    private func logPlayerState(_ label: String) {
+        let player = retainedPlayer ?? (attachedLayer?.player)
+        let layerPlayer = attachedLayer?.player
+        let item = player?.currentItem
+        let url = (item?.asset as? AVURLAsset)?.url
+        let exists = url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        Self.log.info(
+            "\(label): player=\(player.map { String(describing: ObjectIdentifier($0)) } ?? "nil") layerPlayerSame=\(layerPlayer === player) item=\(item != nil) status=\(item?.status.rawValue ?? -1) error=\(String(describing: item?.error)) rate=\(player?.rate ?? -1) duration=\(item?.duration.seconds ?? -1) fileExists=\(exists) layerReady=\(self.attachedLayer?.isReadyForDisplay ?? false) layerInWindow=\(self.attachedView?.window != nil) layerBounds=\(String(describing: self.attachedLayer?.bounds))"
+        )
+    }
+
+    /// The viewer is showing the restored player again and owns its lifetime from here,
+    /// including the plaintext file. Nothing is retained for a session that has ended.
+    @MainActor
+    private func handPlaybackBackToViewer() {
+        retainedPlayer = nil
+        retainedView?.removeFromSuperview()
+        retainedView = nil
+        hostWindow?.isHidden = true
+    }
+
+    /// Picture in Picture ended without the viewer coming back. AVKit still gets its answer.
+    @MainActor
+    private func flushPendingRestore() {
+        guard let pending = pendingRestoreCompletion else { return }
+        pendingRestoreCompletion = nil
+        pending(true)
+    }
+
+    @MainActor
     private func stopForSecurity() {
+        flushPendingRestore()
         let activeController = controller
         clearPresence()
         isActive = false
@@ -423,15 +584,11 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     }
 
     private func replaceController(for layer: AVPlayerLayer, hostedBy view: UIView) {
-        controller?.delegate = nil
-        controller = nil
-        let source = AVPictureInPictureController.ContentSource(playerLayer: layer)
-        let controller = AVPictureInPictureController(contentSource: source)
-        controller.delegate = self
-        controller.canStartPictureInPictureAutomaticallyFromInline = autoStartEnabled
-        self.controller = controller
-        attachedLayer = layer
-        attachedView = view
+        if controller?.isPictureInPictureActive == true {
+            // The window belongs to the controller being dropped. Its stop will not reach us.
+            Self.log.error("replaceController while Picture in Picture is active")
+        }
+        installController(for: layer, hostedBy: view)
     }
 
     @MainActor
@@ -467,6 +624,7 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
 
     @MainActor
     private func releaseRetainedPlayback() {
+        Self.log.info("releaseRetainedPlayback presence=\(String(describing: Self.presence)) hadPlayer=\(self.retainedPlayer != nil)")
         retainedPlayer?.pause()
         retainedPlayer?.replaceCurrentItem(with: nil)
         let url = retainedTempURL
@@ -474,11 +632,9 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         retainedView?.removeFromSuperview()
         retainedView = nil
         hostWindow?.isHidden = true
-        controller?.delegate = nil
-        controller = nil
+        dropController()
         attachedLayer = nil
         attachedView = nil
-        isActive = false
         clearPresence()
         if let url {
             Task { await VaultTemporaryFiles.shared.remove(url) }

@@ -1,5 +1,5 @@
 ---
-description: Always load this project's SwiftUI, concurrency, security, accessibility, and interface-writing skills
+description: Always load this project's SwiftUI, concurrency, security, accessibility, interface-writing, and AVKit skills
 alwaysApply: true
 ---
 
@@ -21,5 +21,8 @@ Read each skill's `SKILL.md` at the start of work and follow it for the rest of 
 
 5. **writing-for-interfaces** — `.agents/skills/writing-for-interfaces/SKILL.md`  
    Use for every user-visible string: buttons, alerts, empty states, settings, errors, accessibility labels.
+
+6. **avkit** — `.cursor/skills/avkit/SKILL.md`  
+   Use for every AVKit/AVFoundation playback change: AVPlayer, AVPlayerLayer, Picture in Picture, AirPlay, audio session, transport controls, and the PiP delegate lifecycle. Load `references/avkit-patterns.md` for custom player, PiP, and error-handling patterns.
 
 Do not skip these because the request looks small. If a skill conflicts with an explicit user instruction, follow the user.

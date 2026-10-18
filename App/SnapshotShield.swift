@@ -229,8 +229,8 @@ final class SnapshotShield {
     /// race for a slow or diagonal swipe, and iOS keeps the uncovered frame it grabbed. Watching
     /// the touches directly is the only way to be covered before the capture happens.
     ///
-    /// This relies on `defersSystemGestures(on: .bottom)`: with deferral on, the first bottom-edge
-    /// swipe is delivered to us as ordinary touches.
+    /// The home gesture delivers its first touches to the app before iOS claims them, which
+    /// is enough to see where the swipe began.
     private func attachTouchObserver() {
         guard let scene = activeWindowScene() else { return }
         let candidates = scene.windows.filter { $0 !== coverWindow }
@@ -267,7 +267,8 @@ final class SnapshotShield {
         guard start.y - point.y >= 12 else { return }
         isCoveredByGesture = true
         // The switcher snapshot is taken during this swipe, before background.
-        // Picture in Picture does not make that frame safe to capture.
+        // Picture in Picture does not make that frame safe to capture, and automatic
+        // Picture in Picture still starts from under this cover once the scene resigns.
         show(forced: true, reason: "edge swipe")
     }
 

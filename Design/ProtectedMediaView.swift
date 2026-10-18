@@ -137,7 +137,17 @@ private struct VideoLayerRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UIView {
-        makeHost(protected: protected)
+        // Returning from Picture in Picture: the layer it has been playing from already has
+        // frames, and it is the frame AVKit animates the window back into. A new layer would
+        // show black until its first frame, with the window shrinking into the parked view.
+        if !protected,
+           let pictureInPicture,
+           let reused = pictureInPicture.retainedView(for: player) as? PlayerLayerHostView {
+            pictureInPicture.claimRetainedView(reused)
+            reused.playerLayer.videoGravity = videoGravity
+            return reused
+        }
+        return makeHost(protected: protected)
     }
 
     func updateUIView(_ view: UIView, context: Context) {

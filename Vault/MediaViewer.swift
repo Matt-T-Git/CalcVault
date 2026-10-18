@@ -529,6 +529,7 @@ struct MediaViewer: View {
                     title: String(localized: "Picture in Picture"),
                     systemImage: pictureInPicture.isActive ? "pip.exit" : "pip.enter",
                     isOn: pictureInPicture.isActive,
+                    isEnabled: pictureInPicture.isActive || pictureInPicture.canStart,
                     accessibilityValue: pictureInPicture.isActive
                         ? String(localized: "On")
                         : String(localized: "Off"),
@@ -552,8 +553,8 @@ struct MediaViewer: View {
         currentItem.mediaType == .video
             && (session.pictureInPictureEnabled || session.airPlayEnabled)
     }
-
     private func stopExternalPlayback() {
+        VaultPictureInPictureController.log.info("MediaViewer.stopExternalPlayback presence=\(String(describing: VaultPictureInPictureController.presence))")
         pictureInPicture.stop()
         activePlayer?.pause()
         activePlayer?.replaceCurrentItem(with: nil)
@@ -562,6 +563,7 @@ struct MediaViewer: View {
     }
 
     private func stopForegroundAudio() {
+        VaultPictureInPictureController.log.info("MediaViewer.stopForegroundAudio obscured=\(session.isObscured)")
         activePlayer?.pause()
         isVideoPlaying = false
         VaultForegroundAudioSession.deactivate()
