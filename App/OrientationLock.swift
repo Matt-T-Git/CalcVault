@@ -22,9 +22,16 @@ enum OrientationLock {
             .compactMap({ $0 as? UIWindowScene })
             .first else { return }
 
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+        scene.requestGeometryUpdate(
+            .iOS(interfaceOrientations: .portrait),
+            errorHandler: ignoreGeometryUpdateError
+        )
         refreshSupportedOrientations()
     }
+
+    /// UIKit invokes this on a background queue when Picture in Picture rejects the
+    /// portrait request. A closure formed in `lockPortrait` is main-actor isolated and traps.
+    private nonisolated static func ignoreGeometryUpdateError(_ error: Error?) {}
 
     private static func refreshSupportedOrientations() {
         UIApplication.shared.connectedScenes

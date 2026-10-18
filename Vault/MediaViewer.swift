@@ -176,6 +176,7 @@ struct MediaViewer: View {
                     showsAirPlay: showsAirPlayButton
                 )
                 .id(ObjectIdentifier(activePlayer))
+                .ignoresSafeArea()
                 .transition(.opacity)
             }
         }

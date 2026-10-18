@@ -177,35 +177,16 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     nonisolated func pictureInPictureControllerWillStartPictureInPicture(
         _ pictureInPictureController: AVPictureInPictureController
     ) {
-        MainActor.assumeIsolated {
-            // A cover that is already up means the user is leaving. Keep it up.
-            // Hiding it here would put Memory back into the app-switcher snapshot.
-            if SnapshotShield.shared.isCoverVisible
-                || UIApplication.shared.applicationState == .background {
-                if Self.presence == .inactive {
-                    Self.presence = .startingInApp
-                }
-                return
-            }
-            if Self.presence == .inactive {
-                beginInAppStart()
-            }
+        Task { @MainActor in
+            self.noteWillStart()
         }
     }
 
     nonisolated func pictureInPictureControllerDidStartPictureInPicture(
         _ pictureInPictureController: AVPictureInPictureController
     ) {
-        MainActor.assumeIsolated {
-            isActive = true
-            shouldPauseInline = false
-            if SnapshotShield.shared.isCoverVisible
-                || UIApplication.shared.applicationState == .background {
-                return
-            }
-            if UIApplication.shared.applicationState == .active {
-                Self.presence = .activeInApp
-            }
+        Task { @MainActor in
+            self.noteDidStart()
         }
     }
 
@@ -213,17 +194,8 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
         _ pictureInPictureController: AVPictureInPictureController,
         failedToStartPictureInPictureWithError error: Error
     ) {
-        _ = error
-        MainActor.assumeIsolated {
-            isActive = false
-            isRestoringInline = false
-            if retainedView == nil {
-                clearPresence()
-                shouldPauseInline = false
-            } else {
-                releaseRetainedPlayback()
-            }
-            SnapshotShield.shared.refreshCover()
+        Task { @MainActor in
+            self.noteFailedToStart()
         }
     }
 
@@ -242,19 +214,66 @@ final class VaultPictureInPictureController: NSObject, AVPictureInPictureControl
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(
         _ pictureInPictureController: AVPictureInPictureController
     ) {
-        MainActor.assumeIsolated {
-            isActive = false
-            if retainedView != nil {
-                releaseRetainedPlayback()
-                return
-            }
-            clearPresence()
-            if isRestoringInline {
-                isRestoringInline = false
-                return
-            }
-            shouldPauseInline = true
+        Task { @MainActor in
+            self.noteDidStop()
         }
+    }
+
+    /// AVKit delivers these callbacks on a queue that is not the main actor.
+    /// `MainActor.assumeIsolated` traps there the moment Picture in Picture starts.
+    @MainActor
+    private func noteWillStart() {
+        if SnapshotShield.shared.isCoverVisible
+            || UIApplication.shared.applicationState == .background {
+            if Self.presence == .inactive {
+                Self.presence = .startingInApp
+            }
+            return
+        }
+        if Self.presence == .inactive {
+            beginInAppStart()
+        }
+    }
+
+    @MainActor
+    private func noteDidStart() {
+        isActive = true
+        shouldPauseInline = false
+        if SnapshotShield.shared.isCoverVisible
+            || UIApplication.shared.applicationState == .background {
+            return
+        }
+        if UIApplication.shared.applicationState == .active {
+            Self.presence = .activeInApp
+        }
+    }
+
+    @MainActor
+    private func noteFailedToStart() {
+        isActive = false
+        isRestoringInline = false
+        if retainedView == nil {
+            clearPresence()
+            shouldPauseInline = false
+        } else {
+            releaseRetainedPlayback()
+        }
+        SnapshotShield.shared.refreshCover()
+    }
+
+    @MainActor
+    private func noteDidStop() {
+        isActive = false
+        if retainedView != nil {
+            releaseRetainedPlayback()
+            return
+        }
+        clearPresence()
+        if isRestoringInline {
+            isRestoringInline = false
+            return
+        }
+        shouldPauseInline = true
     }
 
     /// The scene is active again, so the start pulse is over. Later interruptions may cover Memory.

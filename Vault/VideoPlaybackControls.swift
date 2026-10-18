@@ -22,7 +22,7 @@ struct PlaybackAccessory: Identifiable {
 struct VideoPlaybackControls: View {
     /// The skip glyphs below spell out this interval, so the two must change together.
     private static let skipInterval: Double = 10
-    private static let transportSpacing: CGFloat = 28
+    private static let transportSpacing: CGFloat = 40
     private static let landscapeMaxWidth: CGFloat = 680
     private static let skipFeedbackDelay: Duration = .milliseconds(750)
     private static let skipFeedbackFadeDuration = 0.35
@@ -40,10 +40,11 @@ struct VideoPlaybackControls: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var layoutDirection
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.calcTheme) private var theme
-    @ScaledMetric(relativeTo: .largeTitle) private var playSide = 64
-    @ScaledMetric(relativeTo: .title2) private var skipSide = 52
+    @ScaledMetric(relativeTo: .largeTitle) private var playSymbol = 56
+    @ScaledMetric(relativeTo: .title2) private var skipSymbol = 40
+    @ScaledMetric(relativeTo: .largeTitle) private var playSide = 108
+    @ScaledMetric(relativeTo: .title2) private var skipSide = 88
 
     @State private var duration: Double = 0
     @State private var displayTime: Double = 0
@@ -59,25 +60,15 @@ struct VideoPlaybackControls: View {
     /// this view a new player while reusing its state, so the owner is tracked alongside it.
     @State private var observedPlayer: AVPlayer?
 
-    private var placesTransportOnPicture: Bool {
-        verticalSizeClass != .compact
-    }
-
     var body: some View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea()
             .allowsHitTesting(false)
             .background { scrim }
-            .overlay {
-                if placesTransportOnPicture {
-                    transportCluster
-                }
-            }
+            .overlay { transportCluster }
             .overlay(alignment: .bottom) {
                 VStack(spacing: 2) {
-                    if !placesTransportOnPicture {
-                        transportCluster
-                    }
                     if !accessories.isEmpty || showsAirPlay {
                         accessoryRow
                     }
@@ -86,6 +77,8 @@ struct VideoPlaybackControls: View {
                         .padding(.bottom, 8)
                 }
                 .frame(maxWidth: isLandscape ? Self.landscapeMaxWidth : .infinity)
+                .safeAreaPadding(.horizontal)
+                .safeAreaPadding(.bottom)
             }
             .onChange(of: displayTime) { _, newValue in
                 guard isScrubbing else { return }
@@ -99,19 +92,46 @@ struct VideoPlaybackControls: View {
             }
     }
 
+    /// The system video player keeps the picture clear and only feathers the top and bottom,
+    /// where the chrome sits. A full-screen material hides the frame.
     private var scrim: some View {
+        ZStack {
+            if !reduceTransparency {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .mask { scrimFade }
+            }
+            LinearGradient(stops: darkeningStops, startPoint: .top, endPoint: .bottom)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var scrimFade: some View {
         LinearGradient(
-            colors: [
-                .black.opacity(reduceTransparency ? 0.35 : 0.2),
-                .clear,
-                .black.opacity(reduceTransparency ? 0.92 : 0.55)
+            stops: [
+                .init(color: .white, location: 0),
+                .init(color: .white.opacity(0.45), location: 0.12),
+                .init(color: .clear, location: 0.28),
+                .init(color: .clear, location: 0.62),
+                .init(color: .white.opacity(0.55), location: 0.78),
+                .init(color: .white, location: 1)
             ],
             startPoint: .top,
             endPoint: .bottom
         )
-        .allowsHitTesting(false)
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
+    }
+
+    private var darkeningStops: [Gradient.Stop] {
+        let top = reduceTransparency ? 0.62 : 0.42
+        let bottom = reduceTransparency ? 0.75 : 0.5
+        return [
+            .init(color: .black.opacity(top), location: 0),
+            .init(color: .clear, location: 0.26),
+            .init(color: .clear, location: 0.64),
+            .init(color: .black.opacity(bottom), location: 1)
+        ]
     }
 
     private var transportCluster: some View {
@@ -229,7 +249,7 @@ struct VideoPlaybackControls: View {
             togglePlayback()
         }
         .labelStyle(.iconOnly)
-        .font(.largeTitle.weight(.medium))
+        .font(.system(size: playSymbol, weight: .medium))
         .foregroundStyle(.white)
         .frame(width: playSide, height: playSide)
         .contentShape(Rectangle())
@@ -259,7 +279,7 @@ struct VideoPlaybackControls: View {
                 .scaleEffect(reduceMotion ? 1 : (skipFeedbackIsVisible ? 1 : 0.82))
                 .offset(
                     x: skipBadgeX(forward: forward, buttonCentre: buttonCentre, travel: travel),
-                    y: -36 - travel
+                    y: -(playSide / 2) - 20 - travel
                 )
                 .accessibilityHidden(true)
         }
@@ -282,7 +302,7 @@ struct VideoPlaybackControls: View {
             skip(by: forward ? Self.skipInterval : -Self.skipInterval)
         }
         .labelStyle(.iconOnly)
-        .font(.title2.weight(.medium))
+        .font(.system(size: skipSymbol, weight: .medium))
         .foregroundStyle(.white)
         .frame(width: skipSide, height: skipSide)
         .contentShape(Rectangle())
@@ -477,12 +497,12 @@ private struct VideoPlaybackControlsPreview: View {
         }
     }
 
-    /// Previews have no vault media to play. Drop a short clip at this path to exercise the
-    /// timeline, duration labels, and the play/pause glyph, which follows the player's real rate.
+    /// The sample clip is `Resources/sample-video.mp4`, copied into the app bundle.
+    /// The temporary directory is a different folder, so a path there never sees this file.
     private static var previewPlayer: AVPlayer {
-        let url = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("filesafe-preview.mov")
-        guard FileManager.default.fileExists(atPath: url.path) else { return AVPlayer() }
+        guard let url = Bundle.main.url(forResource: "sample-video", withExtension: "mp4") else {
+            return AVPlayer()
+        }
         let player = AVPlayer(url: url)
         VaultVideoOutput.apply(to: player, airPlayEnabled: false)
         return player
