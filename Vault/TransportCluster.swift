@@ -3,6 +3,10 @@ import SwiftUI
 struct TransportCluster: View {
     private static let playBase: CGFloat = 84
     private static let skipBase: CGFloat = 64
+    /// Gap between the skip circle's top edge and the badge's bottom edge.
+    private static let skipBadgeGap: CGFloat = 12
+    /// Approximate half-height of `SkipBadge` (font + vertical padding + glass).
+    private static let skipBadgeHalfHeight: CGFloat = 18
 
     let transport: PlaybackTransport
     let onInteraction: () -> Void
@@ -29,6 +33,12 @@ struct TransportCluster: View {
 
     private var playDiameter: CGFloat { min(playSide, Self.playBase * 1.4) }
     private var skipDiameter: CGFloat { min(skipSide, Self.skipBase * 1.4) }
+
+    /// Centers the badge above the skip circle with a clear gap. A top-aligned overlay alone
+    /// leaves half the pill hanging into the button.
+    private var skipBadgeOffset: CGFloat {
+        -(skipDiameter / 2 + Self.skipBadgeHalfHeight + Self.skipBadgeGap)
+    }
 
     private var playButton: some View {
         Button(
@@ -63,11 +73,15 @@ struct TransportCluster: View {
         .symbolEffectsRemoved(reduceMotion)
         .buttonStyle(VaultGlassButtonStyle(role: .standalone))
         .frame(width: skipDiameter, height: skipDiameter)
-        .overlay(alignment: .top) {
+        .overlay {
             if let burst = transport.skipBurst, burst.direction == direction {
                 SkipBadge(totalSeconds: burst.totalSeconds)
-                    .alignmentGuide(.top) { $0[.bottom] + 10 }
-                    .transition(reduceMotion ? .opacity : .offset(y: 14).combined(with: .opacity))
+                    .offset(y: skipBadgeOffset)
+                    .transition(
+                        reduceMotion
+                            ? .opacity
+                            : .offset(y: 10).combined(with: .opacity)
+                    )
             }
         }
         .accessibilityIdentifier(
