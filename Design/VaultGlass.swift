@@ -25,6 +25,38 @@ extension View {
     ) -> some View {
         modifier(VaultGlassSurface(shape: shape, prominence: prominence, interactive: interactive))
     }
+
+    /// Ties a surface to a morph identity so a slot that gains a control can move from a circle
+    /// to a capsule. iOS 26 only. Earlier systems animate the frame instead.
+    func vaultGlassID(_ id: some Hashable & Sendable, in namespace: Namespace.ID) -> some View {
+        modifier(VaultGlassIdentityGate(id: id, namespace: namespace))
+    }
+}
+
+private struct VaultGlassIdentityGate<ID: Hashable & Sendable>: ViewModifier {
+    let id: ID
+    let namespace: Namespace.ID
+    @Environment(\.vaultGlassForcesMaterial) private var forcesMaterial
+
+    func body(content: Content) -> some View {
+        if forcesMaterial {
+            content
+        } else if #available(iOS 26, *) {
+            content.modifier(VaultGlassIdentity(id: id, namespace: namespace))
+        } else {
+            content
+        }
+    }
+}
+
+@available(iOS 26, *)
+private struct VaultGlassIdentity<ID: Hashable & Sendable>: ViewModifier {
+    let id: ID
+    let namespace: Namespace.ID
+
+    func body(content: Content) -> some View {
+        content.glassEffectID(id, in: namespace)
+    }
 }
 
 /// Groups nearby glass surfaces so they sample the backdrop together.
