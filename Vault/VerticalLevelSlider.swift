@@ -13,7 +13,6 @@ struct VerticalLevelSlider: View {
     var accessibilityTitle: String
     /// Called when a drag finishes, so the level is only written to disk once per adjustment.
     var onCommit: () -> Void = {}
-    @Environment(\.calcTheme) private var theme
 
     private let trackWidth: CGFloat = 44
     private let trackHeight: CGFloat = 190
@@ -21,23 +20,20 @@ struct VerticalLevelSlider: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Capsule()
-                .fill(.ultraThinMaterial)
-
-            Capsule()
-                .fill(theme.vaultAccent)
-                .frame(height: max(trackHeight * CGFloat(clamped), 0))
+                .fill(.white)
+                .frame(width: trackWidth, height: fillHeight, alignment: .bottom)
+                // Parent chrome animations would otherwise retarget the height from the center.
+                .transaction { $0.animation = nil }
 
             Image(systemName: displayIcon)
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.5), radius: 2)
                 .padding(.bottom, 12)
+                .transaction { $0.animation = nil }
         }
-        .frame(width: trackWidth, height: trackHeight)
-        .clipShape(Capsule())
-        .overlay(
-            Capsule().stroke(.white.opacity(0.12), lineWidth: 1)
-        )
+        .frame(width: trackWidth, height: trackHeight, alignment: .bottom)
+        .vaultGlass(Capsule())
         .contentShape(Capsule())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -65,6 +61,10 @@ struct VerticalLevelSlider: View {
 
     private var clamped: Float {
         min(max(value, 0), 1)
+    }
+
+    private var fillHeight: CGFloat {
+        max(trackHeight * CGFloat(clamped), 0)
     }
 
     private var displayIcon: String {

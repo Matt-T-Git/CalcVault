@@ -69,6 +69,7 @@
 "Clipboard" = "Zwischenablage";
 "Clipboard auto-clear off. Copies still clear when Memory locks." = "Autom. Löschen der Zwischenablage aus. Kopien werden trotzdem gelöscht, wenn Speicher gesperrt wird.";
 "Clipboard will clear after %@." = "Die Zwischenablage wird nach %@ gelöscht.";
+"Close" = "Schließen";
 "Close slideshow" = "Diaschau schließen";
 "Closes the Memory guide and shows the calculator." = "Schließt die Speicher-Anleitung und zeigt den Taschenrechner.";
 "Closes the tour and opens Vault." = "Schließt die Tour und öffnet Tresor.";

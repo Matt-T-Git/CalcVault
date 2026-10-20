@@ -154,6 +154,7 @@ def build() -> None:
 def common() -> None:
     add("Cancel", "Dismisses the current sheet or dialog.", es="Cancelar", fr="Annuler", de="Abbrechen", pt="Cancelar", nl="Annuleer", ar="إلغاء")
     add("Done", "Closes a finished screen.", es="Listo", fr="OK", de="Fertig", pt="OK", nl="Gereed", ar="تم")
+    add("Close", "Leaves the media viewer.", es="Cerrar", fr="Fermer", de="Schließen", pt="Fechar", nl="Sluit", ar="إغلاق")
     add("Save", "Commits the current change.", es="Guardar", fr="Enregistrer", de="Sichern", pt="Salvar", nl="Bewaar", ar="حفظ")
     add("Create", "Creates a folder or vault item.", es="Crear", fr="Créer", de="Erstellen", pt="Criar", nl="Maak", ar="إنشاء")
     add("Delete", "Permanently removes the selection.", es="Eliminar", fr="Supprimer", de="Löschen", pt="Apagar", nl="Verwijder", ar="حذف")

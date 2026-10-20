@@ -69,6 +69,7 @@
 "Clipboard" = "Klembord";
 "Clipboard auto-clear off. Copies still clear when Memory locks." = "Automatisch wissen van het klembord staat uit. Kopieën verdwijnen nog steeds wanneer Geheugen vergrendelt.";
 "Clipboard will clear after %@." = "Het klembord wordt na %@ gewist.";
+"Close" = "Sluit";
 "Close slideshow" = "Sluit diavoorstelling";
 "Closes the Memory guide and shows the calculator." = "Sluit de Geheugen-gids en toont de rekenmachine.";
 "Closes the tour and opens Vault." = "Sluit de rondleiding en opent Kluis.";

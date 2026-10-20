@@ -271,7 +271,16 @@ actor VaultStore {
         )
         try FileManager.default.moveItem(at: stagedBlobURL, to: blobURL)
 
-        if let thumb = await makeThumbnail(from: sourceURL, type: uti.vaultMediaType, uti: uti) {
+        let mediaType = uti.vaultMediaType
+        var durationSeconds: Double?
+        if mediaType == .video {
+            let (thumb, duration) = await videoThumbnailAndDuration(at: sourceURL)
+            durationSeconds = duration
+            if let thumb {
+                let encryptedThumb = try await session.encryptPayload(thumb, fileID: id)
+                try VaultPaths.writeProtected(encryptedThumb, to: paths.thumbURL(for: id))
+            }
+        } else if let thumb = await makeThumbnail(from: sourceURL, type: mediaType, uti: uti) {
             let encryptedThumb = try await session.encryptPayload(thumb, fileID: id)
             try VaultPaths.writeProtected(encryptedThumb, to: paths.thumbURL(for: id))
         }
@@ -279,12 +288,13 @@ actor VaultStore {
         let item = VaultItem(
             id: id,
             displayName: displayName,
-            mediaType: uti.vaultMediaType,
+            mediaType: mediaType,
             byteSize: size,
             uti: uti.identifier,
             isLarge: isLarge,
             sourceLocalIdentifier: sourceLocalIdentifier,
-            folderID: folderID
+            folderID: folderID,
+            durationSeconds: durationSeconds
         )
 
         try await mutateManifest { manifest in
@@ -426,6 +436,9 @@ actor VaultStore {
         var updated = item
         updated.byteSize = size
         updated.isLarge = isLarge
+        if item.mediaType == .video {
+            updated.durationSeconds = await videoDuration(at: url)
+        }
 
         try await mutateManifest { manifest in
             if let index = manifest.items.firstIndex(where: { $0.id == item.id }) {
@@ -435,6 +448,29 @@ actor VaultStore {
             }
         }
         return updated
+    }
+
+    /// Reads and persists duration for videos imported before durations were stored.
+    @discardableResult
+    func resolveVideoDuration(for item: VaultItem) async throws -> Double? {
+        guard item.mediaType == .video else { return nil }
+        if let existing = item.durationSeconds, existing > 0 { return existing }
+
+        let fileExtension = (item.displayName as NSString).pathExtension
+        let temp = try await VaultTemporaryFiles.shared.makeURL(
+            filename: "\(item.id.uuidString)-duration.\(fileExtension.isEmpty ? "mp4" : fileExtension)"
+        )
+        defer { Task { await VaultTemporaryFiles.shared.remove(temp) } }
+        try await decryptItem(item, to: temp)
+        guard let seconds = await videoDuration(at: temp) else { return nil }
+
+        try await mutateManifest { manifest in
+            guard let index = manifest.items.firstIndex(where: { $0.id == item.id }) else {
+                throw SecurityError.fileNotFound
+            }
+            manifest.items[index].durationSeconds = seconds
+        }
+        return seconds
     }
 
     func decryptItemData(_ item: VaultItem) async throws -> Data {
@@ -485,13 +521,36 @@ actor VaultStore {
     }
 
     private func videoThumbnail(at url: URL) async -> Data? {
+        await videoThumbnailAndDuration(at: url).0
+    }
+
+    private func videoThumbnailAndDuration(at url: URL) async -> (Data?, Double?) {
         let asset = AVURLAsset(url: url)
+        async let duration = videoDuration(asset: asset)
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 400, height: 400)
+        let thumb: Data?
         do {
             let cgImage = try await generator.image(at: .zero).image
-            return UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.7)
+            thumb = UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.7)
+        } catch {
+            thumb = nil
+        }
+        return (thumb, await duration)
+    }
+
+    private func videoDuration(at url: URL) async -> Double? {
+        await videoDuration(asset: AVURLAsset(url: url))
+    }
+
+    private func videoDuration(asset: AVURLAsset) async -> Double? {
+        do {
+            let duration = try await asset.load(.duration)
+            guard duration.isNumeric, !duration.isIndefinite else { return nil }
+            let seconds = duration.seconds
+            guard seconds.isFinite, seconds > 0 else { return nil }
+            return seconds
         } catch {
             return nil
         }

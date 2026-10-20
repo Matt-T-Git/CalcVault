@@ -142,7 +142,9 @@ enum VideoMetadataReader {
         return nil
     }
 
-    private static func formatDuration(_ seconds: Double) -> String {
+    /// Compact playback length for metadata and grid badges (`1:05`, `1:02:03`).
+    static func formatDuration(_ seconds: Double) -> String {
+        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
         let total = max(0, Int(seconds.rounded()))
         let h = total / 3600
         let m = (total % 3600) / 60
