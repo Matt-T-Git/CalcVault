@@ -41,6 +41,8 @@ final class VaultViewModel {
     private let store: VaultStore
     private let paths: VaultPaths
     private var stateGeneration = 0
+    /// Avoids decrypting the same video repeatedly while its duration is being resolved.
+    private var durationBackfillIDs: Set<UUID> = []
 
     init(store: VaultStore = .shared, paths: VaultPaths = VaultPaths()) {
         self.store = store
@@ -298,6 +300,7 @@ final class VaultViewModel {
         items = []
         folders = []
         thumbnailCache.removeAll()
+        durationBackfillIDs.removeAll()
         selectedItem = nil
         infoItem = nil
         editItem = nil
@@ -702,6 +705,23 @@ final class VaultViewModel {
                 if let image {
                     thumbnailCache[id] = image
                 }
+            }
+        }
+        for item in items where item.mediaType == .video && item.durationSeconds == nil {
+            backfillVideoDurationIfNeeded(item, generation: generation)
+        }
+    }
+
+    private func backfillVideoDurationIfNeeded(_ item: VaultItem, generation: Int) {
+        guard item.mediaType == .video, item.durationSeconds == nil else { return }
+        guard !durationBackfillIDs.contains(item.id) else { return }
+        durationBackfillIDs.insert(item.id)
+        Task {
+            defer { durationBackfillIDs.remove(item.id) }
+            guard let seconds = try? await store.resolveVideoDuration(for: item) else { return }
+            guard generation == stateGeneration else { return }
+            if let index = items.firstIndex(where: { $0.id == item.id }) {
+                items[index].durationSeconds = seconds
             }
         }
     }

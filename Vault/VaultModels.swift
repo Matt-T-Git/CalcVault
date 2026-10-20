@@ -64,6 +64,9 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
     var isThumbnailBlurred: Bool
     /// `nil` = unfiled (visible under All).
     var folderID: UUID?
+    /// Playback length for videos, in seconds. `nil` for non-videos and older vault entries
+    /// that have not been backfilled yet.
+    var durationSeconds: Double?
 
     init(
         id: UUID = UUID(),
@@ -77,7 +80,8 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         isFavorite: Bool = false,
         isHiddenFromLibrary: Bool = false,
         isThumbnailBlurred: Bool = false,
-        folderID: UUID? = nil
+        folderID: UUID? = nil,
+        durationSeconds: Double? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -91,11 +95,13 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         self.isHiddenFromLibrary = isHiddenFromLibrary
         self.isThumbnailBlurred = isThumbnailBlurred
         self.folderID = folderID
+        self.durationSeconds = durationSeconds
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, displayName, mediaType, byteSize, createdAt, uti, isLarge
         case sourceLocalIdentifier, isFavorite, isHiddenFromLibrary, isThumbnailBlurred, folderID
+        case durationSeconds
     }
 
     init(from decoder: Decoder) throws {
@@ -112,6 +118,7 @@ struct VaultItem: Identifiable, Codable, Sendable, Hashable {
         isHiddenFromLibrary = try values.decodeIfPresent(Bool.self, forKey: .isHiddenFromLibrary) ?? false
         isThumbnailBlurred = try values.decodeIfPresent(Bool.self, forKey: .isThumbnailBlurred) ?? false
         folderID = try values.decodeIfPresent(UUID.self, forKey: .folderID)
+        durationSeconds = try values.decodeIfPresent(Double.self, forKey: .durationSeconds)
     }
 }
 
