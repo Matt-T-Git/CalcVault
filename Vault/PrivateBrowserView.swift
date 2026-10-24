@@ -672,31 +672,23 @@ private struct BrowserSurface: UIViewRepresentable {
             return nil
         }
 
+        @MainActor
         func webView(
             _ webView: WKWebView,
-            contextMenuConfigurationForElement elementInfo: WKContextMenuElementInfo,
-            completionHandler: @escaping (UIContextMenuConfiguration?) -> Void
-        ) {
-            webView.evaluateJavaScript("window.__calcVaultLastURL || ''") { [weak self] result, _ in
-                let scriptURL = (result as? String).flatMap(URL.init(string:))
-                let url = Self.saveURL(link: elementInfo.linkURL, touched: scriptURL)
-                let configuration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-                    guard let url, let self else { return UIMenu(children: []) }
-                    let save = UIAction(
-                        title: String(localized: "Save to Memory"),
-                        image: UIImage(systemName: "square.and.arrow.down")
-                    ) { _ in
-                        self.onSave(url)
-                    }
-                    return UIMenu(children: [save])
+            contextMenuConfigurationFor elementInfo: WKContextMenuElementInfo
+        ) async -> UIContextMenuConfiguration? {
+            let result = try? await webView.evaluateJavaScript("window.__calcVaultLastURL || ''")
+            let scriptURL = (result as? String).flatMap(URL.init(string:))
+            let url = Self.saveURL(link: elementInfo.linkURL, touched: scriptURL)
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+                guard let url, let self else { return UIMenu(children: []) }
+                let save = UIAction(
+                    title: String(localized: "Save to Memory"),
+                    image: UIImage(systemName: "square.and.arrow.down")
+                ) { _ in
+                    self.onSave(url)
                 }
-                if Thread.isMainThread {
-                    completionHandler(configuration)
-                } else {
-                    DispatchQueue.main.async {
-                        completionHandler(configuration)
-                    }
-                }
+                return UIMenu(children: [save])
             }
         }
 
