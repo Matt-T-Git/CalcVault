@@ -677,7 +677,7 @@ private struct BrowserSurface: UIViewRepresentable {
             contextMenuConfigurationForElement elementInfo: WKContextMenuElementInfo,
             completionHandler: @escaping (UIContextMenuConfiguration?) -> Void
         ) {
-            webView.evaluateJavaScript("window.__calcVaultLastURL || ''") { result, _ in
+            webView.evaluateJavaScript("window.__calcVaultLastURL || ''") { [weak self] result, _ in
                 let scriptURL = (result as? String).flatMap(URL.init(string:))
                 let url = Self.saveURL(link: elementInfo.linkURL, touched: scriptURL)
                 let configuration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
