@@ -17,7 +17,6 @@ struct MediaViewer: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSession.self) private var session
-    @Environment(\.calcTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var items: [VaultItem]
     @State private var currentIndex: Int
@@ -27,7 +26,7 @@ struct MediaViewer: View {
     @State private var isImmersive = false
     @State private var reloadToken = UUID()
     @State private var activePlayer: AVPlayer?
-    @State private var isVideoPlaying = false
+    @State private var transport: PlaybackTransport?
     @State private var volume: Float = 1
     @State private var showVolume = false
     @State private var brightness: Float = 1
@@ -38,9 +37,15 @@ struct MediaViewer: View {
     @State private var isLandscape = false
     @State private var isPageZoomed = false
     @State private var activeVideoURL: URL?
+    /// Nested chrome menus bump this; auto-hide waits until it returns to zero.
+    @State private var openChromeMenuCount = 0
     @State private var documentEdits = DocumentEditGate()
     @State private var showDiscardEdits = false
     private var pictureInPicture: VaultPictureInPictureController { .shared }
+
+    private var isChromeMenuPresented: Bool {
+        openChromeMenuCount > 0
+    }
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
     /// opening a level slider or revealing the chrome all change one of them.
@@ -48,6 +53,7 @@ struct MediaViewer: View {
         let isImmersive: Bool
         let isVideoPlaying: Bool
         let slidersOpen: Bool
+        let menuPresented: Bool
         /// Bumped by controls that change none of the above, such as skipping.
         let interactionToken: UUID
     }
@@ -58,6 +64,7 @@ struct MediaViewer: View {
         let showBrightness: Bool
         let volume: Float
         let brightness: Float
+        let menuPresented: Bool
     }
 
     init(
@@ -110,18 +117,15 @@ struct MediaViewer: View {
         currentItem.mediaType == .audio
     }
 
-    @ViewBuilder
-    private var brightnessOverlay: some View {
-        if showBrightness, activePlayer != nil, !isImmersive, !isPlayingAudio {
-            VerticalLevelSlider(
-                value: $brightness,
-                icon: "sun.max.fill",
-                zeroIcon: "sun.min.fill",
-                accessibilityTitle: "Brightness"
-            )
-            .padding(.leading, 18)
-            .transition(.move(edge: .leading).combined(with: .opacity))
-        }
+    /// Nil for the update between a player change and its transport task restarting, so the
+    /// chrome never drives a player that has already left.
+    private var activeTransport: PlaybackTransport? {
+        guard let transport, transport.player === activePlayer else { return nil }
+        return transport
+    }
+
+    private var isVideoPlaying: Bool {
+        activeTransport?.isPlaying ?? false
     }
 
     private func mediaPage(item: VaultItem, index: Int) -> some View {
@@ -143,67 +147,62 @@ struct MediaViewer: View {
     }
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        // Page TabView keeps a residual safe-area inset on its UIScrollView even when SwiftUI
+        // ignores the safe area (a few points under the island / above the home indicator).
+        // Size to the window, wrap in a horizontal ScrollView (layout break for that bug),
+        // and zero the scroll view's content-inset adjustment.
+        GeometryReader { proxy in
+            let size = proxy.size
+            ZStack {
+                Color.black
 
-            TabView(selection: $currentIndex) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    mediaPage(item: item, index: index)
-                    .tag(index)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            // Pan-while-zoomed would otherwise steal horizontal page swipes.
-            .scrollDisabled(isPageZoomed)
-            .ignoresSafeArea()
-        }
-        // Read as a background so tracking the orientation cannot affect the layout below.
-        .background {
-            GeometryReader { proxy in
-                Color.clear
-                    .onAppear { isLandscape = proxy.size.width > proxy.size.height }
-                    .onChange(of: proxy.size) { _, size in
-                        isLandscape = size.width > size.height
+                ScrollView(.horizontal) {
+                    TabView(selection: $currentIndex) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            mediaPage(item: item, index: index)
+                                .frame(width: size.width, height: size.height)
+                                .tag(index)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    // Pan-while-zoomed would otherwise steal horizontal page swipes.
+                    .scrollDisabled(isPageZoomed)
+                    .contentMargins(.zero, for: .scrollContent)
+                    .frame(width: size.width, height: size.height)
+                }
+                .scrollDisabled(true)
+                .scrollIndicators(.hidden)
+                .frame(width: size.width, height: size.height)
+                .background(PageTabSafeAreaFix())
+            }
+            .frame(width: size.width, height: size.height)
+            .onAppear { isLandscape = size.width > size.height }
+            .onChange(of: size) { _, newSize in
+                isLandscape = newSize.width > newSize.height
             }
         }
+        .ignoresSafeArea()
         // Chrome is drawn rather than using a navigation bar: hiding a real bar changes the safe
-        // area, which resized the video mid-animation. Fading overlays leaves layout untouched.
-        .overlay(alignment: .top) {
-            if !isImmersive {
-                topBar.transition(.opacity)
-            }
-        }
+        // area, which resized the video mid-animation.
         .overlay {
-            if let activePlayer, !isImmersive {
-                VideoPlaybackControls(
-                    player: activePlayer,
-                    isPlaying: $isVideoPlaying,
-                    onInteraction: { chromeInteractionToken = UUID() },
-                    isLandscape: isLandscape,
-                    accessories: playbackAccessories,
-                    showsAirPlay: showsAirPlayButton
-                )
-                .id(ObjectIdentifier(activePlayer))
-                .ignoresSafeArea()
-                .transition(.opacity)
-            }
-        }
-        .overlay(alignment: .trailing) {
-            if showVolume, activePlayer != nil, !isImmersive {
-                VerticalLevelSlider(
-                    value: $volume,
-                    icon: "speaker.wave.2.fill",
-                    zeroIcon: "speaker.slash.fill",
-                    accessibilityTitle: "Volume",
-                    onCommit: persistVolume
-                )
-                .padding(.trailing, 18)
-                .transition(.move(edge: .trailing).combined(with: .opacity))
-            }
-        }
-        .overlay(alignment: .leading) {
-            brightnessOverlay
+            MediaChrome(
+                isVisible: !isImmersive,
+                header: MediaChrome.Header(
+                    title: currentItem.displayName,
+                    position: ItemPosition(index: currentIndex, count: items.count)
+                ),
+                controls: chromeControls,
+                transport: activeTransport,
+                isLandscape: isLandscape,
+                onInteraction: { chromeInteractionToken = UUID() },
+                onMenuPresentationChange: { presented in
+                    if presented {
+                        openChromeMenuCount += 1
+                    } else {
+                        openChromeMenuCount = max(0, openChromeMenuCount - 1)
+                    }
+                }
+            )
         }
         // VoiceOver's escape gesture stands in for the swipe-down dismissal, which is not
         // reachable when direct manipulation is routed to the screen reader.
@@ -219,15 +218,28 @@ struct MediaViewer: View {
         .accessibilityAction(named: isImmersive ? "Show controls" : "Hide controls") {
             toggleImmersive()
         }
+        // Changing player or leaving the viewer cancels the task, and cancellation removes
+        // the transport's observers.
+        .task(id: activePlayer.map(ObjectIdentifier.init)) {
+            guard let activePlayer else {
+                transport = nil
+                return
+            }
+            let next = PlaybackTransport(player: activePlayer)
+            transport = next
+            await next.run()
+        }
         .task(
             id: AutoHideKey(
                 isImmersive: isImmersive,
                 isVideoPlaying: isVideoPlaying,
                 slidersOpen: showVolume || showBrightness,
+                menuPresented: isChromeMenuPresented,
                 interactionToken: chromeInteractionToken
             )
         ) {
             guard !isImmersive, isVideoPlaying, !showVolume, !showBrightness,
+                  !isChromeMenuPresented,
                   !UIAccessibility.isVoiceOverRunning else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
@@ -240,10 +252,11 @@ struct MediaViewer: View {
                 showVolume: showVolume,
                 showBrightness: showBrightness,
                 volume: volume,
-                brightness: brightness
+                brightness: brightness,
+                menuPresented: isChromeMenuPresented
             )
         ) {
-            guard showVolume || showBrightness else { return }
+            guard showVolume || showBrightness, !isChromeMenuPresented else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             // The idle period counts for the whole chrome, so everything leaves together rather
@@ -258,6 +271,7 @@ struct MediaViewer: View {
         }
         .onChange(of: currentIndex) { _, _ in
             isPageZoomed = false
+            openChromeMenuCount = 0
             if currentItem.mediaType != .audio, !videoLeavesTheApp {
                 showBrightness = false
                 VaultForegroundAudioSession.deactivate()
@@ -273,10 +287,12 @@ struct MediaViewer: View {
             }
         }
         .onChange(of: volume) { _, level in
-            activePlayer?.volume = level
+            // Keep the player at full level so the slider is the hardware volume, not a second attenuator.
+            activePlayer?.volume = 1
+            SystemVolume.setLevel(level)
         }
         .onChange(of: activePlayer) { _, player in
-            player?.volume = volume
+            player?.volume = 1
             // A page that finishes decrypting after it became the current one publishes its
             // player late, so starting playback here covers that ordering too.
             if let player {
@@ -284,24 +300,31 @@ struct MediaViewer: View {
                     VaultForegroundAudioSession.activate(forVideo: true)
                 }
                 player.playImmediately(atRate: 1)
-                isVideoPlaying = true
             } else if !pictureInPicture.holdsPlayback {
                 pictureInPicture.stop()
-                isVideoPlaying = false
             }
         }
         .onChange(of: brightness) { _, level in
             UIScreen.main.brightness = CGFloat(level)
         }
-        .statusBarHidden(isImmersive)
-        .persistentSystemOverlays(isImmersive ? .hidden : .automatic)
+        // Own chrome replaces the status bar and home indicator, so the video can use the full
+        // landscape width instead of leaving bars beside the island and the dock edge.
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
         .onAppear {
             OrientationLock.allowLandscape()
-            volume = VaultConfig.load(from: paths).videoVolume
+            volume = SystemVolume.level
             // Brightness is a device-wide setting, so the original level is put back on exit.
             let current = UIScreen.main.brightness
             systemBrightness = current
             brightness = Float(current)
+        }
+        .onReceive(
+            AVAudioSession.sharedInstance().publisher(for: \.outputVolume)
+        ) { level in
+            if abs(level - volume) > 0.004 {
+                volume = level
+            }
         }
         .sheet(isPresented: $showInfo) {
             ImageInfoView(item: currentItem, store: store)
@@ -381,111 +404,192 @@ struct MediaViewer: View {
         }
     }
 
-    private var topBar: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Menu {
-                Button {
-                    Task { await toggleFavorite() }
-                } label: {
-                    Label(
-                        isCurrentFavorite ? "Unfavourite" : "Favourite",
-                        systemImage: isCurrentFavorite ? "star.slash" : "star"
-                    )
-                }
-                Button { onRename?(currentItem) } label: {
-                    Label("Rename", systemImage: "pencil")
-                }
-                Button { onMove?(currentItem) } label: {
-                    Label("Move to…", systemImage: "folder")
-                }
-                if currentItem.folderID != nil {
-                    Button {
-                        Task { await toggleHidden() }
-                    } label: {
-                        Label(
-                            currentItem.isHiddenFromLibrary ? "Show in All" : "Hide from All",
-                            systemImage: currentItem.isHiddenFromLibrary ? "eye" : "eye.slash"
-                        )
-                    }
-                }
-                Divider()
-                Button { onShare?(currentItem) } label: {
-                    Label("Share…", systemImage: "square.and.arrow.up")
-                }
-                if currentItem.mediaType.supportsPhotos {
-                    Button { onSaveToPhotos?(currentItem) } label: {
-                        Label("Save to Photos", systemImage: "square.and.arrow.down")
-                    }
-                }
-                if currentItem.mediaType == .image {
-                    Button {
-                        let item = currentItem
-                        Task { await onCopy?(item) }
-                    } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
-                    }
-                }
-                Divider()
-                Button { showInfo = true } label: {
-                    Label("Info", systemImage: "info.circle")
-                }
-                if currentItem.mediaType == .image {
-                    Button { showEdit = true } label: {
-                        Label("Edit", systemImage: "crop.rotate")
-                    }
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .background(.ultraThinMaterial, in: Circle())
-            }
-            .accessibilityLabel("Item options")
-
-            Spacer(minLength: 8)
-
-            VStack(spacing: 1) {
-                Text(currentItem.displayName)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .truncationMode(.middle)
-                if items.count > 1 {
-                    Text("\(currentIndex + 1) of \(items.count)")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(theme.vaultSecondary)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Current item")
-            .accessibilityValue("\(currentItem.displayName), \(currentIndex + 1) of \(items.count)")
-
-            Spacer(minLength: 8)
-
-            Button {
+    private var chromeControls: [ChromeControl] {
+        var controls: [ChromeControl] = [
+            .action(
+                id: .close,
+                slot: .dismiss,
+                title: String(localized: "Close"),
+                systemImage: "xmark"
+            ) {
                 requestClose()
-            } label: {
-                Text("Done")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .background(.ultraThinMaterial, in: Capsule())
-            }
+            },
+            .menu(
+                id: .options,
+                slot: .item,
+                title: String(localized: "Item options"),
+                systemImage: "ellipsis",
+                sections: itemMenuSections
+            ),
+        ]
+        guard activeTransport != nil else { return controls }
+
+        if !isPlayingAudio {
+            controls.append(
+                .toggle(
+                    id: .brightness,
+                    slot: .adjustments,
+                    title: String(localized: "Brightness"),
+                    systemImage: "sun.max.fill",
+                    isOn: showBrightness,
+                    accessibilityValue: showBrightness
+                        ? String(localized: "Shown")
+                        : String(localized: "Hidden"),
+                    reveals: LevelPanel(
+                        edge: .leading,
+                        value: $brightness,
+                        icon: "sun.max.fill",
+                        zeroIcon: "sun.min.fill"
+                    )
+                ) {
+                    showBrightness.toggle()
+                }
+            )
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
+        controls.append(
+            .toggle(
+                id: .volume,
+                slot: .adjustments,
+                title: String(localized: "Volume"),
+                systemImage: volumeIcon,
+                isOn: showVolume,
+                accessibilityValue: String(localized: "\(Int(volume * 100)) percent"),
+                reveals: LevelPanel(
+                    edge: .trailing,
+                    value: $volume,
+                    icon: "speaker.wave.2.fill",
+                    zeroIcon: "speaker.slash.fill"
+                )
+            ) {
+                showVolume.toggle()
+            }
+        )
+        if !isPlayingAudio {
+            controls.append(
+                .toggle(
+                    id: .fitFill,
+                    slot: .adjustments,
+                    title: videoFillsScreen
+                        ? String(localized: "Fit Video to Screen")
+                        : String(localized: "Fill Screen"),
+                    systemImage: videoFillsScreen
+                        ? "arrow.down.right.and.arrow.up.left"
+                        : "arrow.up.left.and.arrow.down.right",
+                    isOn: videoFillsScreen,
+                    accessibilityValue: videoFillsScreen
+                        ? String(localized: "Fill")
+                        : String(localized: "Fit")
+                ) {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        videoFillsScreen.toggle()
+                    }
+                }
+            )
+        }
+        if showsPictureInPictureButton {
+            controls.append(
+                .toggle(
+                    id: .pictureInPicture,
+                    slot: .output,
+                    title: String(localized: "Picture in Picture"),
+                    systemImage: pictureInPicture.isActive ? "pip.exit" : "pip.enter",
+                    isOn: pictureInPicture.isActive,
+                    isEnabled: pictureInPicture.isActive || pictureInPicture.canStart,
+                    accessibilityValue: pictureInPicture.isActive
+                        ? String(localized: "On")
+                        : String(localized: "Off")
+                ) {
+                    pictureInPicture.toggle()
+                }
+            )
+        }
+        if showsAirPlayButton {
+            controls.append(.airPlay())
+        }
+        return controls
     }
 
-    private func persistVolume() {
-        let level = volume
-        Task {
-            var config = VaultConfig.load(from: paths)
-            config.videoVolume = level
-            try? config.save(to: paths)
+    private var itemMenuSections: [ChromeMenuSection] {
+        var fileActions = [
+            ChromeMenuEntry(
+                title: isCurrentFavorite ? String(localized: "Unfavourite") : String(localized: "Favourite"),
+                systemImage: isCurrentFavorite ? "star.slash" : "star",
+                action: { Task { await toggleFavorite() } }
+            ),
+            ChromeMenuEntry(
+                title: String(localized: "Rename"),
+                systemImage: "pencil",
+                action: { onRename?(currentItem) }
+            ),
+            ChromeMenuEntry(
+                title: String(localized: "Move to…"),
+                systemImage: "folder",
+                action: { onMove?(currentItem) }
+            ),
+        ]
+        if currentItem.folderID != nil {
+            fileActions.append(
+                ChromeMenuEntry(
+                    title: currentItem.isHiddenFromLibrary
+                        ? String(localized: "Show in All")
+                        : String(localized: "Hide from All"),
+                    systemImage: currentItem.isHiddenFromLibrary ? "eye" : "eye.slash",
+                    action: { Task { await toggleHidden() } }
+                )
+            )
         }
+
+        var shareActions = [
+            ChromeMenuEntry(
+                title: String(localized: "Share…"),
+                systemImage: "square.and.arrow.up",
+                action: { onShare?(currentItem) }
+            ),
+        ]
+        if currentItem.mediaType.supportsPhotos {
+            shareActions.append(
+                ChromeMenuEntry(
+                    title: String(localized: "Save to Photos"),
+                    systemImage: "square.and.arrow.down",
+                    action: { onSaveToPhotos?(currentItem) }
+                )
+            )
+        }
+        if currentItem.mediaType == .image {
+            shareActions.append(
+                ChromeMenuEntry(
+                    title: String(localized: "Copy"),
+                    systemImage: "doc.on.doc",
+                    action: {
+                        let item = currentItem
+                        Task { await onCopy?(item) }
+                    }
+                )
+            )
+        }
+
+        var infoActions = [
+            ChromeMenuEntry(
+                title: String(localized: "Info"),
+                systemImage: "info.circle",
+                action: { showInfo = true }
+            ),
+        ]
+        if currentItem.mediaType == .image {
+            infoActions.append(
+                ChromeMenuEntry(
+                    title: String(localized: "Edit"),
+                    systemImage: "crop.rotate",
+                    action: { showEdit = true }
+                )
+            )
+        }
+
+        return [
+            ChromeMenuSection(entries: fileActions),
+            ChromeMenuSection(entries: shareActions),
+            ChromeMenuSection(entries: infoActions),
+        ]
     }
 
     private var showsPictureInPictureButton: Bool {
@@ -497,82 +601,6 @@ struct MediaViewer: View {
 
     private var showsAirPlayButton: Bool {
         session.airPlayEnabled && !isPlayingAudio && currentItem.mediaType == .video
-    }
-
-    /// Extra controls sit in their own row so another button is one more entry.
-    /// AirPlay stays beside them because the system route picker is not a button.
-    private var playbackAccessories: [PlaybackAccessory] {
-        var items: [PlaybackAccessory] = []
-        if !isPlayingAudio {
-            items.append(
-                PlaybackAccessory(
-                    id: "media.brightness",
-                    title: String(localized: "Brightness"),
-                    systemImage: "sun.max.fill",
-                    isOn: showBrightness,
-                    accessibilityValue: showBrightness
-                        ? String(localized: "Shown")
-                        : String(localized: "Hidden"),
-                    action: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            showBrightness.toggle()
-                        }
-                    }
-                )
-            )
-        }
-        items.append(
-            PlaybackAccessory(
-                id: "media.volume",
-                title: String(localized: "Volume"),
-                systemImage: volumeIcon,
-                isOn: showVolume,
-                accessibilityValue: String(localized: "\(Int(volume * 100)) percent"),
-                action: {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        showVolume.toggle()
-                    }
-                }
-            )
-        )
-        if !isPlayingAudio {
-            items.append(
-                PlaybackAccessory(
-                    id: "media.fitFill",
-                    title: videoFillsScreen
-                        ? String(localized: "Fit Video to Screen")
-                        : String(localized: "Fill Screen"),
-                    systemImage: videoFillsScreen
-                        ? "arrow.down.right.and.arrow.up.left"
-                        : "arrow.up.left.and.arrow.down.right",
-                    isOn: videoFillsScreen,
-                    accessibilityValue: videoFillsScreen
-                        ? String(localized: "Fill")
-                        : String(localized: "Fit"),
-                    action: {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            videoFillsScreen.toggle()
-                        }
-                    }
-                )
-            )
-        }
-        if showsPictureInPictureButton {
-            items.append(
-                PlaybackAccessory(
-                    id: "media.pictureInPicture",
-                    title: String(localized: "Picture in Picture"),
-                    systemImage: pictureInPicture.isActive ? "pip.exit" : "pip.enter",
-                    isOn: pictureInPicture.isActive,
-                    isEnabled: pictureInPicture.isActive || pictureInPicture.canStart,
-                    accessibilityValue: pictureInPicture.isActive
-                        ? String(localized: "On")
-                        : String(localized: "Off"),
-                    action: { pictureInPicture.toggle() }
-                )
-            )
-        }
-        return items
     }
 
     private var volumeIcon: String {
@@ -593,14 +621,12 @@ struct MediaViewer: View {
         pictureInPicture.stop()
         activePlayer?.pause()
         activePlayer?.replaceCurrentItem(with: nil)
-        isVideoPlaying = false
         VaultForegroundAudioSession.deactivate()
     }
 
     private func stopForegroundAudio() {
         VaultPictureInPictureController.log.info("MediaViewer.stopForegroundAudio obscured=\(session.isObscured)")
         activePlayer?.pause()
-        isVideoPlaying = false
         VaultForegroundAudioSession.deactivate()
     }
 
@@ -612,7 +638,6 @@ struct MediaViewer: View {
         switch type {
         case .began:
             activePlayer?.pause()
-            isVideoPlaying = false
         case .ended:
             let optionsValue = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
             let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
@@ -622,7 +647,6 @@ struct MediaViewer: View {
                   !session.isObscured else { return }
             VaultForegroundAudioSession.activate()
             activePlayer?.play()
-            isVideoPlaying = true
         @unknown default:
             break
         }
@@ -661,5 +685,58 @@ struct MediaViewer: View {
         let item = currentItem
         await onToggleHidden?(item)
         items[currentIndex].isHiddenFromLibrary.toggle()
+    }
+}
+
+/// Page `TabView` hosts a `UIScrollView` that keeps applying safe-area content insets even
+/// when SwiftUI has ignored them. Zero that adjustment on the nearby scroll views so the
+/// media layer can sit flush with the screen edges.
+private struct PageTabSafeAreaFix: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = ProbeView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        (uiView as? ProbeView)?.stripInsets()
+    }
+
+    private final class ProbeView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            stripInsets()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            stripInsets()
+        }
+
+        func stripInsets() {
+            // Background probes sit beside the pager, so climb to a shared ancestor and
+            // then walk down to the page TabView's UIScrollView. Stop before the window so
+            // unrelated scroll views elsewhere in the scene are left alone.
+            var ancestor: UIView? = self
+            for _ in 0..<10 {
+                guard let current = ancestor?.superview, !(current is UIWindow) else { return }
+                ancestor = current
+                strip(in: current, depth: 0)
+            }
+        }
+
+        private func strip(in view: UIView, depth: Int) {
+            guard depth < 8 else { return }
+            if let scrollView = view as? UIScrollView {
+                scrollView.contentInsetAdjustmentBehavior = .never
+                if scrollView.contentInset != .zero {
+                    scrollView.contentInset = .zero
+                }
+            }
+            for child in view.subviews {
+                strip(in: child, depth: depth + 1)
+            }
+        }
     }
 }

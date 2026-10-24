@@ -69,6 +69,7 @@
 "Clipboard" = "الحافظة";
 "Clipboard auto-clear off. Copies still clear when Memory locks." = "المسح التلقائي للحافظة متوقف. تُمسح النسخ عند قفل الذاكرة.";
 "Clipboard will clear after %@." = "ستُمسح الحافظة بعد %@.";
+"Close" = "إغلاق";
 "Close slideshow" = "إغلاق العرض";
 "Closes the Memory guide and shows the calculator." = "يغلق دليل الذاكرة ويُظهر الآلة الحاسبة.";
 "Closes the tour and opens Vault." = "يغلق الجولة ويفتح الخزنة.";

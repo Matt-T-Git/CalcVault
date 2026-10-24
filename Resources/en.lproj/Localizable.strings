@@ -69,6 +69,7 @@
 "Clipboard" = "Clipboard";
 "Clipboard auto-clear off. Copies still clear when Memory locks." = "Clipboard auto-clear off. Copies still clear when Memory locks.";
 "Clipboard will clear after %@." = "Clipboard will clear after %@.";
+"Close" = "Close";
 "Close slideshow" = "Close slideshow";
 "Closes the Memory guide and shows the calculator." = "Closes the Memory guide and shows the calculator.";
 "Closes the tour and opens Vault." = "Closes the tour and opens Vault.";

@@ -69,6 +69,7 @@
 "Clipboard" = "Portapapeles";
 "Clipboard auto-clear off. Copies still clear when Memory locks." = "Borrado automático del portapapeles desactivado. Las copias se borran igualmente al bloquear Memoria.";
 "Clipboard will clear after %@." = "El portapapeles se borrará después de %@.";
+"Close" = "Cerrar";
 "Close slideshow" = "Cerrar pase";
 "Closes the Memory guide and shows the calculator." = "Cierra la guía de Memoria y muestra la calculadora.";
 "Closes the tour and opens Vault." = "Cierra el recorrido y abre Bóveda.";

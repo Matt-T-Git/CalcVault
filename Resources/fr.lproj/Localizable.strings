@@ -69,6 +69,7 @@
 "Clipboard" = "Presse-papiers";
 "Clipboard auto-clear off. Copies still clear when Memory locks." = "Effacement automatique du presse-papiers désactivé. Les copies sont tout de même effacées lorsque Mémoire se verrouille.";
 "Clipboard will clear after %@." = "Le presse-papiers s’effacera après %@.";
+"Close" = "Fermer";
 "Close slideshow" = "Fermer le diaporama";
 "Closes the Memory guide and shows the calculator." = "Ferme le guide Mémoire et affiche la calculatrice.";
 "Closes the tour and opens Vault." = "Ferme la visite et ouvre Coffre.";

@@ -1884,6 +1884,11 @@ struct VaultHomeView: View {
         case .file: type = "File"
         case .password: type = "Password"
         }
+        if item.mediaType == .video,
+           let seconds = item.durationSeconds,
+           seconds > 0 {
+            return "\(type), \(item.displayName), \(VideoMetadataReader.formatDuration(seconds))"
+        }
         return "\(type), \(item.displayName)"
     }
 
@@ -2112,17 +2117,9 @@ struct VaultCell: View {
                         .foregroundStyle(theme.vaultSecondary)
                 }
             }
-            .overlay(alignment: .topTrailing) {
-                if isSelecting {
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.title2.weight(.semibold))
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(
-                            isSelected ? Color.black : Color.white,
-                            isSelected ? theme.vaultAccent : Color.black.opacity(0.55)
-                        )
-                        .padding(7)
-                } else if item.isFavorite || item.isHiddenFromLibrary || item.isThumbnailBlurred {
+            .overlay(alignment: .topLeading) {
+                if !isSelecting,
+                   item.isFavorite || item.isHiddenFromLibrary || item.isThumbnailBlurred {
                     HStack(spacing: 5) {
                         if item.isThumbnailBlurred {
                             Image(systemName: "camera.filters")
@@ -2144,12 +2141,30 @@ struct VaultCell: View {
                     .padding(6)
                 }
             }
+            .overlay(alignment: .topTrailing) {
+                if isSelecting {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title2.weight(.semibold))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(
+                            isSelected ? Color.black : Color.white,
+                            isSelected ? theme.vaultAccent : Color.black.opacity(0.55)
+                        )
+                        .padding(7)
+                }
+            }
             .overlay(alignment: .bottom) {
                 if item.mediaType == .video {
                     HStack {
                         Image(systemName: "play.fill")
-                            .font(.caption2)
+                            .font(.callout)
                         Spacer()
+                        if let seconds = item.durationSeconds, seconds > 0 {
+                            Text(VideoMetadataReader.formatDuration(seconds))
+                                .font(.caption.weight(.semibold))
+                                .monospacedDigit()
+                                .accessibilityHidden(true)
+                        }
                     }
                     .padding(8)
                     .foregroundStyle(.white)
@@ -2157,7 +2172,7 @@ struct VaultCell: View {
                 } else if item.mediaType == .audio {
                     HStack {
                         Image(systemName: "waveform")
-                            .font(.caption2)
+                            .font(.callout)
                         Spacer()
                         if image == nil {
                             Text(item.displayName)

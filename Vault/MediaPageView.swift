@@ -85,7 +85,7 @@ struct MediaPageView: View {
 
     var body: some View {
         ZStack {
-            Color.black
+            Color.black.ignoresSafeArea()
 
             if item.mediaType == .file {
                 // Quick Look scrolls vertically, so a dismiss drag would fight its own gestures.
@@ -97,6 +97,7 @@ struct MediaPageView: View {
                     // Filling the page makes the letterboxed area either side of the media
                     // draggable too, rather than only the media itself.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .ignoresSafeArea()
                     .contentShape(Rectangle())
                     .scaleEffect(dismissScale)
                     .offset(y: dismissDrag)
@@ -105,6 +106,8 @@ struct MediaPageView: View {
                     .simultaneousGesture(swipeToDismiss)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: image != nil)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: player != nil)
         .contentShape(Rectangle())
@@ -343,7 +346,8 @@ struct MediaPageView: View {
             to: newPlayer,
             airPlayEnabled: item.mediaType == .video && session.airPlayEnabled
         )
-        newPlayer.volume = VaultConfig.load(from: paths).videoVolume
+        // Hardware volume is controlled from MediaViewer; keep the player unattenuated.
+        newPlayer.volume = 1
         player = newPlayer
         if item.mediaType == .video, isActive {
             pictureInPicture?.noteInlineFile(url)
