@@ -2,13 +2,24 @@ import SwiftUI
 import UniformTypeIdentifiers
 import QuickLook
 
+/// Tracks unsaved document edits so the viewer can confirm before closing.
+@MainActor
+@Observable
+final class DocumentEditGate {
+    var hasUnsavedChanges = false
+}
+
 struct DocumentPreviewView: View {
     let item: VaultItem
     let isActive: Bool
     let store: VaultStore
+    var onSaved: (() async -> Void)? = nil
 
     @Environment(\.calcTheme) private var theme
+    @Environment(DocumentEditGate.self) private var documentEdits
     @State private var text: String?
+    @State private var draft = ""
+    @State private var isSaving = false
     @State private var previewURL: URL?
     @State private var isLoading = false
     @State private var errorText: String?
@@ -35,9 +46,13 @@ struct DocumentPreviewView: View {
         ZStack {
             Color.black
 
-            if let text {
-                ProtectedTextView(text: text, scrollToken: scrollToken)
-                    .accessibilityLabel("Text document, \(item.displayName)")
+            if text != nil {
+                ProtectedTextView(text: draft, scrollToken: scrollToken, isEditable: true) { updated in
+                    draft = updated
+                    documentEdits.hasUnsavedChanges = isActive && updated != text
+                }
+                .accessibilityLabel("Text document, \(item.displayName)")
+                .accessibilityHint(documentEdits.hasUnsavedChanges ? "Edited. Save to keep the changes." : "Editable text.")
             } else if let previewURL {
                 switch kind {
                 case .pdf:
@@ -109,9 +124,31 @@ struct DocumentPreviewView: View {
                 }
             }
         }
+        .overlay(alignment: .bottom) {
+            if text != nil, draft != text {
+                Button(isSaving ? "Saving" : "Save") {
+                    Task { await saveText() }
+                }
+                .disabled(isSaving)
+                .font(.body.weight(.semibold))
+                .padding(.horizontal, 22)
+                .frame(minHeight: 44)
+                .background(.ultraThinMaterial, in: Capsule())
+                .foregroundStyle(.white)
+                .padding(.bottom, 24)
+                .accessibilityIdentifier("document.save")
+            }
+        }
+        .onChange(of: isActive) { _, active in
+            documentEdits.hasUnsavedChanges = active && draft != (text ?? "")
+        }
         .task(id: isActive) {
             guard isActive else {
-                cleanUp()
+                if draft == (text ?? "") {
+                    cleanUp()
+                } else {
+                    documentEdits.hasUnsavedChanges = true
+                }
                 return
             }
             await prepareIfNeeded()
@@ -148,6 +185,8 @@ struct DocumentPreviewView: View {
                     throw SecurityError.previewUnavailable
                 }
                 text = decoded
+                draft = decoded
+                documentEdits.hasUnsavedChanges = false
             } catch is CancellationError {
                 return
             } catch {
@@ -203,10 +242,35 @@ struct DocumentPreviewView: View {
         return nil
     }
 
+    private func saveText() async {
+        guard let text, draft != text else { return }
+        isSaving = true
+        defer { isSaving = false }
+        let data = Data(draft.utf8)
+        let url: URL
+        do {
+            url = try await VaultTemporaryFiles.shared.makeURL(filename: item.displayName)
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
+            _ = try await store.replaceItemFile(from: url, for: item)
+            await VaultTemporaryFiles.shared.remove(url)
+        } catch {
+            errorText = error.localizedDescription
+            Haptics.error()
+            return
+        }
+        self.text = draft
+        documentEdits.hasUnsavedChanges = false
+        Haptics.success()
+        CalcAccessibility.announce(String(localized: "Document saved."))
+        await onSaved?()
+    }
+
     private func cleanUp() {
         VaultTempExport.removeTempFile(previewURL)
         previewURL = nil
         text = nil
+        draft = ""
+        documentEdits.hasUnsavedChanges = false
         errorText = nil
         scrollToken = nil
         showQuickLookWarning = false

@@ -39,6 +39,57 @@ enum ImageMetadataWriter {
         return output as Data
     }
 
+    /// Copies pixel data and drops location, camera make/model/lens/software, and capture dates.
+    @concurrent
+    static func strippingCaptureDetails(from data: Data) async throws -> Data {
+        try Task.checkCancellation()
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let type = CGImageSourceGetType(source) else {
+            throw SecurityError.invalidBlob
+        }
+        let count = CGImageSourceGetCount(source)
+        guard count > 0 else { throw SecurityError.invalidBlob }
+
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(output, type, count, nil) else {
+            throw SecurityError.invalidMetadata(String(localized: "Could not save details for this image."))
+        }
+
+        let imageOptions: [CFString: Any] = [
+            kCGImageSourceShouldCache: false
+        ]
+        for index in 0..<count {
+            let properties = (CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [String: Any]) ?? [:]
+            guard let image = CGImageSourceCreateImageAtIndex(source, index, imageOptions as CFDictionary) else {
+                throw SecurityError.invalidBlob
+            }
+            // Adding the CGImage, not the source, is what drops the capture dictionaries.
+            // A second JPEG pass uses the same quality as an in-app camera photo.
+            CGImageDestinationAddImage(destination, image, keptProperties(from: properties) as CFDictionary)
+        }
+
+        guard CGImageDestinationFinalize(destination) else {
+            throw SecurityError.invalidMetadata(String(localized: "Could not save details for this image."))
+        }
+        return output as Data
+    }
+
+    private static func keptProperties(from original: [String: Any]) -> [String: Any] {
+        var properties: [String: Any] = [
+            kCGImageDestinationLossyCompressionQuality as String: 0.92
+        ]
+        if let orientation = original[kCGImagePropertyOrientation as String] {
+            properties[kCGImagePropertyOrientation as String] = orientation
+        }
+        let exif = original[kCGImagePropertyExifDictionary as String] as? [String: Any] ?? [:]
+        if let comment = exif[kCGImagePropertyExifUserComment as String] {
+            properties[kCGImagePropertyExifDictionary as String] = [
+                kCGImagePropertyExifUserComment as String: comment
+            ]
+        }
+        return properties
+    }
+
     private static func mergedProperties(
         _ original: [String: Any],
         draft: MediaMetadataDraft

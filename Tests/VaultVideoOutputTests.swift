@@ -4,6 +4,25 @@ import XCTest
 @testable import Calc
 
 final class VaultVideoOutputTests: XCTestCase {
+    func testCaptureAndSlideshowPreferencesDefaultAndSurviveLegacyConfig() throws {
+        XCTAssertTrue(VaultConfig.default.omitCaptureDetails)
+        XCTAssertEqual(VaultConfig.default.photoSlideshowTransition, .cut)
+
+        var object = try XCTUnwrap(
+            try PropertyListSerialization.propertyList(
+                from: PropertyListEncoder().encode(VaultConfig.default),
+                options: [],
+                format: nil
+            ) as? [String: Any]
+        )
+        object.removeValue(forKey: "omitCaptureDetails")
+        object.removeValue(forKey: "photoSlideshowTransition")
+        let legacy = try PropertyListSerialization.data(fromPropertyList: object, format: .xml, options: 0)
+        let decoded = try PropertyListDecoder().decode(VaultConfig.self, from: legacy)
+        XCTAssertTrue(decoded.omitCaptureDetails)
+        XCTAssertEqual(decoded.photoSlideshowTransition, .cut)
+    }
+
     func testLegacyConfigLeavesVideoOutputOff() throws {
         XCTAssertFalse(VaultConfig.default.pictureInPictureEnabled)
         XCTAssertFalse(VaultConfig.default.autoPictureInPictureEnabled)

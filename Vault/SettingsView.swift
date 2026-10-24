@@ -17,6 +17,8 @@ struct SettingsFormState {
     var panicTriggers: Set<PanicTrigger>
     var panicDestination: PanicDestination
     var scientificModeEnabled: Bool
+    var omitCaptureDetails: Bool
+    var photoSlideshowTransition: PhotoSlideshowTransition
     var decoyModeEnabled: Bool
     var photoSlideshowSeconds: Double
     var videoPlaybackRate: Float
@@ -38,6 +40,8 @@ struct SettingsFormState {
         panicTriggers = session.panicTriggers
         panicDestination = session.panicDestination
         scientificModeEnabled = session.scientificModeEnabled
+        omitCaptureDetails = session.omitCaptureDetails
+        photoSlideshowTransition = session.photoSlideshowTransition
         decoyModeEnabled = session.decoyModeEnabled
         photoSlideshowSeconds = session.photoSlideshowSeconds
         videoPlaybackRate = session.videoPlaybackRate
@@ -79,7 +83,11 @@ struct SettingsView: View {
     @State private var panicTriggers: Set<PanicTrigger>
     @State private var panicDestination: PanicDestination
     @State private var scientificModeEnabled: Bool
+    @State private var omitCaptureDetails: Bool
+    @State private var photoSlideshowTransition: PhotoSlideshowTransition
     @State private var decoyModeEnabled: Bool
+    @State private var memoryBytes: Int64 = 0
+    @State private var availableBytes: Int64?
     @State private var showDecoySetup = false
     @State private var showDecoyWipeConfirm = false
     @State private var showVaultTour = false
@@ -104,6 +112,8 @@ struct SettingsView: View {
         _panicTriggers = State(initialValue: form.panicTriggers)
         _panicDestination = State(initialValue: form.panicDestination)
         _scientificModeEnabled = State(initialValue: form.scientificModeEnabled)
+        _omitCaptureDetails = State(initialValue: form.omitCaptureDetails)
+        _photoSlideshowTransition = State(initialValue: form.photoSlideshowTransition)
         _decoyModeEnabled = State(initialValue: form.decoyModeEnabled)
     }
 
@@ -496,6 +506,20 @@ struct SettingsView: View {
                 .listRowBackground(theme.vaultCard)
 
                 Section {
+                    Toggle("Omit capture details", isOn: $omitCaptureDetails)
+                        .tint(theme.vaultAccent)
+                        .onChange(of: omitCaptureDetails) { _, _ in
+                            saveCaptureDetails()
+                        }
+                        .accessibilityIdentifier("settings.omitCaptureDetails")
+                } header: {
+                    Text("Camera")
+                } footer: {
+                    Text("Photos and videos taken in Calc are saved without location, camera, and date details.")
+                }
+                .listRowBackground(theme.vaultCard)
+
+                Section {
                     Picker("Photo duration", selection: $photoSlideshowSeconds) {
                         ForEach([2.0, 3.0, 5.0, 8.0, 10.0], id: \.self) { seconds in
                             Text("\(Int(seconds)) seconds")
@@ -518,10 +542,21 @@ struct SettingsView: View {
                     .onChange(of: videoPlaybackRate) { _, _ in
                         saveSlideshowSettings()
                     }
+
+                    Picker("Photo transition", selection: $photoSlideshowTransition) {
+                        ForEach(PhotoSlideshowTransition.allCases) { transition in
+                            Text(transition.title).tag(transition)
+                        }
+                    }
+                    .settingsPickerChrome(theme)
+                    .onChange(of: photoSlideshowTransition) { _, _ in
+                        saveSlideshowSettings()
+                    }
+                    .accessibilityIdentifier("settings.photoTransition")
                 } header: {
                     Text("Slideshows")
                 } footer: {
-                    Text("Photo duration controls how long each image remains visible. Video speed changes playback rate.")
+                    Text("Photo duration controls how long each image remains visible. Photo transition is Cut, Fade, or Slow zoom. Video speed changes playback rate. Collage is chosen when a slideshow starts.")
                 }
                 .listRowBackground(theme.vaultCard)
 
@@ -542,6 +577,17 @@ struct SettingsView: View {
                     Text("Copied vault images are cleared from the pasteboard after this delay, and always when Memory locks.")
                 }
                 .listRowBackground(theme.vaultCard)
+
+                Section {
+                    LabeledContent("Memory", value: byteText(memoryBytes))
+                    LabeledContent("Available", value: availableBytes.map(byteText) ?? String(localized: "Unavailable"))
+                } header: {
+                    Text("Storage")
+                } footer: {
+                    Text("Memory is the encrypted space used by this vault. Available is the free space left on this \(CurrentDevice.name).")
+                }
+                .listRowBackground(theme.vaultCard)
+                .accessibilityIdentifier("settings.storage")
 
                 Section {
                     Button {
@@ -633,6 +679,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Copyright 2026 Dinky Apps")
             }
             .settingsListSurface(theme)
+            .task { await loadStorage() }
             .accessibilityHidden(showWipeConfirm || showDecoyWipeConfirm)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -783,11 +830,37 @@ struct SettingsView: View {
             var config = VaultConfig.load(from: session.activePaths)
             config.photoSlideshowSeconds = photoSlideshowSeconds
             config.videoPlaybackRate = videoPlaybackRate
+            config.photoSlideshowTransition = photoSlideshowTransition
             try config.save(to: session.activePaths)
             session.refreshConfig()
         } catch {
             message = String(localized: "Could not save slideshow settings: \(error.localizedDescription)")
         }
+    }
+
+    private func saveCaptureDetails() {
+        do {
+            var config = VaultConfig.load(from: session.activePaths)
+            config.omitCaptureDetails = omitCaptureDetails
+            try config.save(to: session.activePaths)
+            session.refreshConfig()
+        } catch {
+            omitCaptureDetails = session.omitCaptureDetails
+            message = String(localized: "Could not save camera settings: \(error.localizedDescription)")
+            CalcAccessibility.announce(message ?? String(localized: "Could not save camera settings."))
+        }
+    }
+
+    private func loadStorage() async {
+        let items = (try? await session.activeStore.listItems()) ?? []
+        memoryBytes = items.reduce(0) { $0 + $1.byteSize }
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        availableBytes = values?.volumeAvailableCapacityForImportantUsage
+    }
+
+    private func byteText(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 
     private func saveClipboardSettings() {

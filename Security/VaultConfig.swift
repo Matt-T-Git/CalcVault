@@ -25,6 +25,10 @@ struct VaultConfig: Codable, Sendable {
     var panicTriggers: Set<PanicTrigger>
     var panicDestination: PanicDestination
     var scientificModeEnabled: Bool
+    /// When on, photos and videos taken in the app are stored without location, camera, and date details.
+    var omitCaptureDetails: Bool
+    /// Transition used when a photo slideshow advances. Collage is a separate playback mode.
+    var photoSlideshowTransition: PhotoSlideshowTransition
     /// Stored in the primary configuration and controls whether the decoy credential is accepted.
     var decoyModeEnabled: Bool
     /// Whether encrypted backup to the user's iCloud account is switched on.
@@ -55,6 +59,8 @@ struct VaultConfig: Codable, Sendable {
         panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases),
         panicDestination: PanicDestination = .calculator,
         scientificModeEnabled: Bool = false,
+        omitCaptureDetails: Bool = true,
+        photoSlideshowTransition: PhotoSlideshowTransition = .cut,
         decoyModeEnabled: Bool = false,
         iCloudBackupEnabled: Bool = false,
         hasCompletedVaultIntro: Bool = false,
@@ -79,6 +85,8 @@ struct VaultConfig: Codable, Sendable {
         self.panicTriggers = panicTriggers
         self.panicDestination = panicDestination
         self.scientificModeEnabled = scientificModeEnabled
+        self.omitCaptureDetails = omitCaptureDetails
+        self.photoSlideshowTransition = photoSlideshowTransition
         self.decoyModeEnabled = decoyModeEnabled
         self.iCloudBackupEnabled = iCloudBackupEnabled
         self.hasCompletedVaultIntro = hasCompletedVaultIntro
@@ -105,6 +113,8 @@ struct VaultConfig: Codable, Sendable {
         panicTriggers: Set(PanicTrigger.allCases),
         panicDestination: .calculator,
         scientificModeEnabled: false,
+        omitCaptureDetails: true,
+        photoSlideshowTransition: .cut,
         decoyModeEnabled: false,
         iCloudBackupEnabled: false,
         hasCompletedVaultIntro: false,
@@ -142,6 +152,8 @@ struct VaultConfig: Codable, Sendable {
         case panicTriggers
         case panicDestination
         case scientificModeEnabled
+        case omitCaptureDetails
+        case photoSlideshowTransition
         case decoyModeEnabled
         case iCloudBackupEnabled
         case hasCompletedVaultIntro
@@ -186,6 +198,11 @@ struct VaultConfig: Codable, Sendable {
         panicDestination = try values.decodeIfPresent(PanicDestination.self, forKey: .panicDestination)
             ?? .calculator
         scientificModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .scientificModeEnabled) ?? false
+        omitCaptureDetails = try values.decodeIfPresent(Bool.self, forKey: .omitCaptureDetails) ?? true
+        photoSlideshowTransition = try values.decodeIfPresent(
+            PhotoSlideshowTransition.self,
+            forKey: .photoSlideshowTransition
+        ) ?? .cut
         decoyModeEnabled = try values.decodeIfPresent(Bool.self, forKey: .decoyModeEnabled) ?? false
         iCloudBackupEnabled = try values.decodeIfPresent(Bool.self, forKey: .iCloudBackupEnabled) ?? false
         hasCompletedVaultIntro = try values.decodeIfPresent(Bool.self, forKey: .hasCompletedVaultIntro) ?? false

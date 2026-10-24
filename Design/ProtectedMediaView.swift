@@ -284,12 +284,16 @@ struct ProtectedTextView: View {
     @Environment(AppSession.self) private var session
     let text: String
     var scrollToken: DocumentScrollToken? = nil
+    var isEditable = false
+    var onTextChange: ((String) -> Void)? = nil
 
     var body: some View {
         TextRepresentable(
             text: text,
             protected: session.screenCaptureProtectionEnabled,
-            scrollToken: scrollToken
+            scrollToken: scrollToken,
+            isEditable: isEditable,
+            onTextChange: onTextChange
         )
         .id(session.screenCaptureProtectionEnabled)
     }
@@ -299,30 +303,43 @@ private struct TextRepresentable: UIViewRepresentable {
     let text: String
     let protected: Bool
     let scrollToken: DocumentScrollToken?
+    var isEditable = false
+    var onTextChange: ((String) -> Void)?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(onTextChange: onTextChange)
     }
 
     func makeUIView(context: Context) -> UIView {
         let textView = UITextView()
-        textView.isEditable = false
+        textView.delegate = context.coordinator
+        textView.isEditable = isEditable
         textView.isSelectable = true
         textView.backgroundColor = .black
         textView.textColor = .white
-        textView.font = .monospacedSystemFont(ofSize: 15, weight: .regular)
-        textView.textContainerInset = UIEdgeInsets(top: 24, left: 18, bottom: 24, right: 18)
+        textView.adjustsFontForContentSizeCategory = true
+        textView.font = UIFont.monospacedSystemFont(
+            ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
+            weight: .regular
+        )
+        textView.textContainerInset = UIEdgeInsets(top: 24, left: 18, bottom: 96, right: 18)
         textView.text = text
+        context.coordinator.rendered = text
         return protected
             ? SecureCanvasView(content: textView, allowsInteraction: true)
             : textView
     }
 
     func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.onTextChange = onTextChange
         let textView = (view as? UITextView)
             ?? (view as? SecureCanvasView<UITextView>)?.content
-        if textView?.text != text {
+        textView?.isEditable = isEditable
+        if textView?.text != text, context.coordinator.rendered != text, textView?.isFirstResponder != true {
+            context.coordinator.isApplying = true
             textView?.text = text
+            context.coordinator.rendered = text
+            context.coordinator.isApplying = false
         }
         guard let textView, let scrollToken, scrollToken.id != context.coordinator.appliedScrollID else { return }
         textView.layoutIfNeeded()
@@ -332,8 +349,21 @@ private struct TextRepresentable: UIViewRepresentable {
         jump(textView, to: scrollToken.edge, animated: animated)
     }
 
-    final class Coordinator {
+    final class Coordinator: NSObject, UITextViewDelegate {
         var appliedScrollID: UUID?
+        var rendered: String?
+        var isApplying = false
+        var onTextChange: ((String) -> Void)?
+
+        init(onTextChange: ((String) -> Void)?) {
+            self.onTextChange = onTextChange
+        }
+
+        func textViewDidChange(_ textView: UITextView) {
+            guard !isApplying else { return }
+            rendered = textView.text
+            onTextChange?(textView.text)
+        }
     }
 }
 

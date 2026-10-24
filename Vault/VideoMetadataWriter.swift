@@ -61,6 +61,37 @@ enum VideoMetadataWriter {
         try await session.export(to: outputURL, as: fileType)
     }
 
+    /// Rewrites a video without location, camera make/model/lens/software, or capture dates.
+    static func strippingCaptureDetails(from inputURL: URL, to outputURL: URL, uti: UTType) async throws {
+        try Task.checkCancellation()
+        let asset = AVURLAsset(url: inputURL)
+        let existing = (try? await asset.load(.metadata)) ?? []
+        let metadata = existing.filter { !isCaptureDetail($0) }
+
+        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetPassthrough) else {
+            throw SecurityError.invalidMetadata(String(localized: "Could not save details for this file."))
+        }
+        session.metadata = metadata
+        session.shouldOptimizeForNetworkUse = false
+        if FileManager.default.fileExists(atPath: outputURL.path) {
+            try FileManager.default.removeItem(at: outputURL)
+        }
+        try await session.export(to: outputURL, as: avFileType(for: uti))
+    }
+
+    private static func isCaptureDetail(_ item: AVMetadataItem) -> Bool {
+        let identifier = item.identifier?.rawValue ?? ""
+        let common = item.commonKey?.rawValue ?? ""
+        let lowered = (identifier + " " + common).lowercased()
+        if lowered.contains("iso6709") || lowered.contains("location") { return true }
+        if lowered.contains("creationdate") || lowered.contains("creation_date") || lowered.contains("creation date") {
+            return true
+        }
+        if lowered.contains("lens") || lowered.contains("software") { return true }
+        if lowered.contains("make") || lowered.contains("model") { return true }
+        return false
+    }
+
     private static func mergedMetadata(
         existing: [AVMetadataItem],
         draft: MediaMetadataDraft

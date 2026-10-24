@@ -13,6 +13,7 @@ struct MediaViewer: View {
     var onShare: ((VaultItem) -> Void)? = nil
     var onSaveToPhotos: ((VaultItem) -> Void)? = nil
     var onCopy: ((VaultItem) async -> Void)? = nil
+    var onLibraryChanged: (() async -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSession.self) private var session
@@ -37,6 +38,8 @@ struct MediaViewer: View {
     @State private var isLandscape = false
     @State private var isPageZoomed = false
     @State private var activeVideoURL: URL?
+    @State private var documentEdits = DocumentEditGate()
+    @State private var showDiscardEdits = false
     private var pictureInPicture: VaultPictureInPictureController { .shared }
 
     /// Restarting the auto-hide countdown is driven entirely by these flags: pausing, scrubbing,
@@ -69,7 +72,8 @@ struct MediaViewer: View {
         onMove: ((VaultItem) -> Void)? = nil,
         onShare: ((VaultItem) -> Void)? = nil,
         onSaveToPhotos: ((VaultItem) -> Void)? = nil,
-        onCopy: ((VaultItem) async -> Void)? = nil
+        onCopy: ((VaultItem) async -> Void)? = nil,
+        onLibraryChanged: (() async -> Void)? = nil
     ) {
         self.store = store
         self.paths = paths
@@ -81,6 +85,7 @@ struct MediaViewer: View {
         self.onShare = onShare
         self.onSaveToPhotos = onSaveToPhotos
         self.onCopy = onCopy
+        self.onLibraryChanged = onLibraryChanged
         _items = State(initialValue: items)
         _currentIndex = State(
             initialValue: items.firstIndex(where: { $0.id == startItem.id }) ?? 0
@@ -127,12 +132,13 @@ struct MediaViewer: View {
             isActive: index == currentIndex,
             reloadToken: reloadToken,
             onTap: toggleImmersive,
-            onDismiss: { dismiss() },
+            onDismiss: { requestClose() },
             videoFillsScreen: videoFillsScreen,
             activePlayer: $activePlayer,
             activeVideoURL: $activeVideoURL,
             isZoomed: $isPageZoomed,
-            pictureInPicture: pictureInPicture
+            pictureInPicture: pictureInPicture,
+            onDocumentSaved: { await onLibraryChanged?() }
         )
     }
 
@@ -202,7 +208,7 @@ struct MediaViewer: View {
         // VoiceOver's escape gesture stands in for the swipe-down dismissal, which is not
         // reachable when direct manipulation is routed to the screen reader.
         .accessibilityAction(.escape) {
-            dismiss()
+            requestClose()
         }
         .accessibilityAction(named: "Previous item") {
             previousItem()
@@ -346,7 +352,33 @@ struct MediaViewer: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
             handleAudioInterruption(notification)
         }
+        .environment(documentEdits)
+        .overlay {
+            if showDiscardEdits {
+                ConfirmDialog(
+                    title: "Discard changes?",
+                    confirmTitle: "Discard",
+                    message: {
+                        Text("Your edits to this document won’t be saved.")
+                    },
+                    onCancel: { showDiscardEdits = false },
+                    onConfirm: {
+                        showDiscardEdits = false
+                        documentEdits.hasUnsavedChanges = false
+                        dismiss()
+                    }
+                )
+            }
+        }
         .protectFromScreenCapture(enabled: session.screenCaptureProtectionEnabled)
+    }
+
+    private func requestClose() {
+        if documentEdits.hasUnsavedChanges {
+            showDiscardEdits = true
+        } else {
+            dismiss()
+        }
     }
 
     private var topBar: some View {
@@ -433,7 +465,7 @@ struct MediaViewer: View {
             Spacer(minLength: 8)
 
             Button {
-                dismiss()
+                requestClose()
             } label: {
                 Text("Done")
                     .font(.body.weight(.semibold))

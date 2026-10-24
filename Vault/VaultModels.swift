@@ -6,12 +6,14 @@ enum VaultMediaType: String, Codable, Sendable {
     case video
     case audio
     case file
+    /// A password record. Shown only in the Passwords list, never in the media grid.
+    case password
 
     /// Photos Library save/restore is image and video only — audio stays a file share.
     var supportsPhotos: Bool {
         switch self {
         case .image, .video: true
-        case .audio, .file: false
+        case .audio, .file, .password: false
         }
     }
 
@@ -19,9 +21,13 @@ enum VaultMediaType: String, Codable, Sendable {
     var supportsThumbnailBlur: Bool {
         switch self {
         case .image, .video, .file: true
-        case .audio: false
+        case .audio, .password: false
         }
     }
+}
+
+enum VaultPasswordFormat {
+    static let utiIdentifier = "com.filesafe.calc.password"
 }
 
 struct VaultFolder: Identifiable, Codable, Sendable, Hashable {
@@ -154,6 +160,7 @@ extension UTType {
         if conforms(to: .movie) || conforms(to: .video) { return .video }
         if conforms(to: .image) { return .image }
         if conforms(to: .audio) || conforms(to: .mpeg4Audio) { return .audio }
+        if identifier == VaultPasswordFormat.utiIdentifier { return .password }
         return .file
     }
 }

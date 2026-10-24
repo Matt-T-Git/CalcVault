@@ -21,6 +21,7 @@ struct MediaPageView: View {
     /// True while this page’s media is pinched or double-tap zoomed; disables paging and dismiss.
     @Binding var isZoomed: Bool
     var pictureInPicture: VaultPictureInPictureController?
+    var onDocumentSaved: (() async -> Void)? = nil
 
     @Environment(AppSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -56,7 +57,8 @@ struct MediaPageView: View {
         activePlayer: Binding<AVPlayer?>,
         activeVideoURL: Binding<URL?>,
         isZoomed: Binding<Bool>,
-        pictureInPicture: VaultPictureInPictureController? = nil
+        pictureInPicture: VaultPictureInPictureController? = nil,
+        onDocumentSaved: (() async -> Void)? = nil
     ) {
         self.item = item
         self.store = store
@@ -70,6 +72,7 @@ struct MediaPageView: View {
         _activeVideoURL = activeVideoURL
         _isZoomed = isZoomed
         self.pictureInPicture = pictureInPicture
+        self.onDocumentSaved = onDocumentSaved
         // Returning from Picture in Picture reopens this page. Starting with the player it is
         // already using means the first frame is the video, not a spinner on black.
         if item.id == pictureInPicture?.browsingItemID,
@@ -86,8 +89,9 @@ struct MediaPageView: View {
 
             if item.mediaType == .file {
                 // Quick Look scrolls vertically, so a dismiss drag would fight its own gestures.
-                DocumentPreviewView(item: item, isActive: isActive, store: store)
-                    .onTapGesture(perform: onTap)
+                // Text documents stay free of that tap so the editor can place the cursor.
+                DocumentPreviewView(item: item, isActive: isActive, store: store, onSaved: onDocumentSaved)
+                    .modifier(DocumentTapModifier(enabled: !isEditableDocument, action: onTap))
             } else {
                 mediaContent
                     // Filling the page makes the letterboxed area either side of the media
@@ -244,6 +248,11 @@ struct MediaPageView: View {
             }
     }
 
+    private var isEditableDocument: Bool {
+        guard item.mediaType == .file, let type = UTType(item.uti) else { return false }
+        return type.conforms(to: .text) || type.conforms(to: .sourceCode)
+    }
+
     /// Presentation size when ready; otherwise `.zero` so double-tap falls back to ~2×.
     private func videoContentSize(for player: AVPlayer) -> CGSize {
         let size = player.currentItem?.presentationSize ?? .zero
@@ -275,7 +284,7 @@ struct MediaPageView: View {
         }
         cleanUp()
 
-        guard item.mediaType != .file else {
+        guard item.mediaType != .file, item.mediaType != .password else {
             isLoading = false
             return
         }
@@ -302,7 +311,7 @@ struct MediaPageView: View {
                     artwork = decoded
                 }
 
-            case .file:
+            case .file, .password:
                 break
             }
         } catch is CancellationError {
@@ -395,6 +404,20 @@ struct MediaPageView: View {
         if let videoURL {
             VaultTempExport.removeTempFile(videoURL)
             self.videoURL = nil
+        }
+    }
+}
+
+/// Applies a tap only for documents that are not being edited.
+private struct DocumentTapModifier: ViewModifier {
+    let enabled: Bool
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.onTapGesture(perform: action)
+        } else {
+            content
         }
     }
 }

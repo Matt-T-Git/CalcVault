@@ -23,6 +23,7 @@ final class VaultMediaTypeTests: XCTestCase {
         XCTAssertTrue(VaultMediaType.video.supportsPhotos)
         XCTAssertFalse(VaultMediaType.audio.supportsPhotos)
         XCTAssertFalse(VaultMediaType.file.supportsPhotos)
+        XCTAssertFalse(VaultMediaType.password.supportsPhotos)
     }
 
     func testManifestMigrationPromotesFileAudioByUTI() {

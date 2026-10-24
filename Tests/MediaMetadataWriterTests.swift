@@ -39,6 +39,31 @@ final class MediaMetadataWriterTests: XCTestCase {
         XCTAssertFalse(ImageMetadataReader.sections(from: stripped).contains { $0.title == String(localized: "Location") })
     }
 
+    func testStrippingCaptureDetailsRemovesLocationCameraAndDates() async throws {
+        let original = jpegData()
+        var draft = MediaMetadataDraft.fromImageData(original)
+        draft.make = "FileSafe"
+        draft.model = "Vault Camera"
+        draft.lens = "Test Lens"
+        draft.software = "Calc"
+        draft.userComment = "Keep this"
+        draft.takenAt = Date(timeIntervalSince1970: 1_700_000_000)
+        draft.includeLocation = true
+        draft.latitude = 37.7749
+        draft.longitude = -122.4194
+
+        let tagged = try await ImageMetadataWriter.applying(draft, to: original)
+        let stripped = try await ImageMetadataWriter.strippingCaptureDetails(from: tagged)
+        let loaded = MediaMetadataDraft.fromImageData(stripped)
+        XCTAssertFalse(loaded.includeLocation)
+        XCTAssertNil(loaded.takenAt)
+        XCTAssertEqual(loaded.make, "")
+        XCTAssertEqual(loaded.model, "")
+        XCTAssertEqual(loaded.lens, "")
+        XCTAssertEqual(loaded.software, "")
+        XCTAssertEqual(loaded.userComment, "Keep this")
+    }
+
     func testOrientationDescriptionIsReadable() {
         XCTAssertEqual(ImageMetadataReader.orientationDescription(for: 1), String(localized: "Normal"))
         XCTAssertEqual(ImageMetadataReader.orientationDescription(for: 6), String(localized: "Rotated right"))

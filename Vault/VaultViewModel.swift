@@ -199,7 +199,8 @@ final class VaultViewModel {
             let item = try await Self.importCapture(
                 capture,
                 store: store,
-                folderID: destinationFolder
+                folderID: destinationFolder,
+                paths: paths
             )
             guard generation == stateGeneration else { return }
             await refresh()
@@ -220,12 +221,14 @@ final class VaultViewModel {
     private static func importCapture(
         _ capture: CameraCapture,
         store: VaultStore,
-        folderID: UUID?
+        folderID: UUID?,
+        paths: VaultPaths
     ) async throws -> VaultItem {
         switch capture {
         case .photo(let data):
+            let photoData = try await preparedCapturePhoto(data, paths: paths)
             let url = try await VaultTemporaryFiles.shared.makeURL(filename: "Photo.jpg")
-            try data.write(to: url, options: [.atomic, .completeFileProtection])
+            try photoData.write(to: url, options: [.atomic, .completeFileProtection])
             do {
                 let name = "Photo \(Date().formatted(date: .abbreviated, time: .shortened))"
                 let item = try await store.importFile(
@@ -247,23 +250,129 @@ final class VaultViewModel {
             // tmp file is removed so nothing remains outside Memory.
             let imported = try await VaultTemporaryFiles.shared.copyImportedFile(from: cameraURL)
             defer { try? FileManager.default.removeItem(at: cameraURL) }
+            let strippedURL = try await strippedCaptureVideo(from: imported.url, uti: imported.contentType, paths: paths)
             do {
                 let name = "Video \(Date().formatted(date: .abbreviated, time: .shortened))"
                 let uti = imported.contentType.conforms(to: .movie) ? imported.contentType : .mpeg4Movie
+                let sourceURL = strippedURL ?? imported.url
                 let item = try await store.importFile(
-                    from: imported.url,
+                    from: sourceURL,
                     displayName: name,
                     uti: uti,
                     sourceLocalIdentifier: nil,
                     folderID: folderID
                 )
                 await VaultTemporaryFiles.shared.remove(imported.url)
+                if let strippedURL { await VaultTemporaryFiles.shared.remove(strippedURL) }
                 return item
             } catch {
                 await VaultTemporaryFiles.shared.remove(imported.url)
+                if let strippedURL { await VaultTemporaryFiles.shared.remove(strippedURL) }
                 throw error
             }
         }
+    }
+
+    /// Drops capture details from a camera JPEG when the setting is on. Pixel data is copied, not recompressed.
+    private static func preparedCapturePhoto(_ data: Data, paths: VaultPaths) async throws -> Data {
+        guard VaultConfig.load(from: paths).omitCaptureDetails else { return data }
+        return try await ImageMetadataWriter.strippingCaptureDetails(from: data)
+    }
+
+    /// Returns a rewritten video without capture details, or nil when the setting is off.
+    private static func strippedCaptureVideo(from url: URL, uti: UTType, paths: VaultPaths) async throws -> URL? {
+        guard VaultConfig.load(from: paths).omitCaptureDetails else { return nil }
+        let movieType = uti.conforms(to: .movie) ? uti : .mpeg4Movie
+        let output = try await VaultTemporaryFiles.shared.makeURL(filename: "Video-stripped.mov")
+        do {
+            try await VideoMetadataWriter.strippingCaptureDetails(from: url, to: output, uti: movieType)
+            return output
+        } catch {
+            await VaultTemporaryFiles.shared.remove(output)
+            throw error
+        }
+    }
+
+    func importPreparedFile(_ file: RemoteFileDownloader.File) async throws {
+        let folderID: UUID? = {
+            if case .folder(let id) = libraryFilter { return id }
+            return nil
+        }()
+        do {
+            let item = try await store.importFile(
+                from: file.url,
+                displayName: file.displayName,
+                uti: file.contentType,
+                sourceLocalIdentifier: nil,
+                folderID: folderID
+            )
+            await VaultTemporaryFiles.shared.remove(file.url)
+            await refresh()
+            notice = item.mediaType == .video
+                ? String(localized: "Video saved to Memory.")
+                : item.mediaType == .image
+                    ? String(localized: "Photo saved to Memory.")
+                    : String(localized: "Saved to Memory.")
+        } catch {
+            await VaultTemporaryFiles.shared.remove(file.url)
+            throw error
+        }
+    }
+
+    func createTextDocument(markdown: Bool) async {
+        let generation = stateGeneration
+        isLoading = true
+        defer { isLoading = false }
+        let folderID: UUID? = {
+            if case .folder(let id) = libraryFilter { return id }
+            return nil
+        }()
+        let ext = markdown ? "md" : "txt"
+        let base = markdown ? "Markdown" : "Text"
+        let name = uniqueDocumentName(base: base, ext: ext)
+        let uti = UTType(filenameExtension: ext) ?? .plainText
+        do {
+            let url = try await VaultTemporaryFiles.shared.makeURL(filename: name)
+            try Data().write(to: url, options: [.atomic, .completeFileProtection])
+            let item = try await store.importFile(
+                from: url,
+                displayName: name,
+                uti: uti,
+                sourceLocalIdentifier: nil,
+                folderID: folderID
+            )
+            await VaultTemporaryFiles.shared.remove(url)
+            guard generation == stateGeneration else { return }
+            await refresh()
+            guard generation == stateGeneration else { return }
+            selectedItem = item
+            notice = markdown
+                ? String(localized: "Markdown file created.")
+                : String(localized: "Text file created.")
+            Haptics.success()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == stateGeneration else { return }
+            errorText = error.localizedDescription
+            Haptics.error()
+        }
+    }
+
+    private func uniqueDocumentName(base: String, ext: String) -> String {
+        let existing = Set(items.map(\.displayName))
+        let first = "\(base).\(ext)"
+        if !existing.contains(first) { return first }
+        var number = 2
+        while existing.contains("\(base) \(number).\(ext)") {
+            number += 1
+        }
+        return "\(base) \(number).\(ext)"
+    }
+
+    var currentFolderID: UUID? {
+        if case .folder(let id) = libraryFilter { return id }
+        return nil
     }
 
     func refresh() async {
@@ -325,6 +434,7 @@ final class VaultViewModel {
 
     func displayedItems(mediaType: VaultMediaType?) -> [VaultItem] {
         let filtered = items.filter { item in
+            guard item.mediaType != .password else { return false }
             if let mediaType, item.mediaType != mediaType { return false }
             switch libraryFilter {
             case .all:
@@ -583,6 +693,7 @@ final class VaultViewModel {
         case .video: return "Video \(date)"
         case .audio: return "Audio \(date)"
         case .file: return "Item \(date)"
+        case .password: return "Password \(date)"
         }
     }
 

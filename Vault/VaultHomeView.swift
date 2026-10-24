@@ -78,6 +78,11 @@ struct VaultHomeView: View {
         let startIndex: Int
     }
 
+    private struct CollagePresentation: Identifiable {
+        let id = UUID()
+        let items: [VaultItem]
+    }
+
     private enum BulkConfirmation: Identifiable {
         case share([VaultItem])
         case saveToPhotos([VaultItem])
@@ -120,9 +125,14 @@ struct VaultHomeView: View {
     @State private var showPicker = false
     @State private var showFileImporter = false
     @State private var showCamera = false
+    @State private var showLinkImport = false
+    @State private var showPasswords = false
+    @State private var showBrowser = false
+    @State private var showSlideshowChoice = false
     @State private var showSettings = false
     @State private var pickerFlowActive = false
     @State private var slideshow: SlideshowPresentation?
+    @State private var collage: CollagePresentation?
     @State private var renameText = ""
     @State private var folderPendingDelete: VaultFolder?
     @State private var folderDeletePlan: FolderDeletePlan?
@@ -258,6 +268,34 @@ struct VaultHomeView: View {
         }
         .fullScreenCover(item: $model.editItem, content: editSheet)
         .fullScreenCover(item: $slideshow, content: slideshowView)
+        .fullScreenCover(item: $collage) { presentation in
+            VaultCollageView(items: presentation.items, store: store, paths: session.activePaths)
+        }
+        .sheet(isPresented: $showLinkImport) {
+            LinkImportSheet { file in
+                try await model.importPreparedFile(file)
+            }
+        }
+        .sheet(isPresented: $showPasswords) {
+            PasswordListView(store: store)
+                .onDisappear {
+                    Task { await model.refresh() }
+                }
+        }
+        .fullScreenCover(isPresented: $showBrowser) {
+            PrivateBrowserView(store: store, folderID: model.currentFolderID) {
+                await model.refresh()
+            }
+        }
+        .confirmationDialog("Play photos", isPresented: $showSlideshowChoice, titleVisibility: .visible) {
+            Button("Slideshow") { startSlideshow(from: nil) }
+            if !collageItems.isEmpty {
+                Button("Collage") { startCollage() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Slideshow plays one photo at a time. Collage shows four at a time.")
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView(form: SettingsFormState(session: session))
         }
@@ -287,8 +325,13 @@ struct VaultHomeView: View {
             showPicker = false
             showFileImporter = false
             showCamera = false
+            showLinkImport = false
+            showPasswords = false
+            showBrowser = false
+            showSlideshowChoice = false
             showSettings = false
             slideshow = nil
+            collage = nil
             session.dismissVaultIntroWithoutCompleting()
             endSelection()
             bulkConfirmation = nil
@@ -1215,7 +1258,16 @@ struct VaultHomeView: View {
     }
 
     private var vaultChromeBar: some View {
-        vaultChromeSingleRow
+        VStack(alignment: .leading, spacing: 8) {
+            vaultChromeSingleRow
+            if !isSelecting {
+                HStack(spacing: 10) {
+                    vaultPasswordsButton
+                    vaultBrowserButton
+                    Spacer(minLength: 8)
+                }
+            }
+        }
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 4)
@@ -1327,6 +1379,34 @@ struct VaultHomeView: View {
         }
     }
 
+    private var vaultPasswordsButton: some View {
+        Button {
+            showPasswords = true
+        } label: {
+            vaultChromeIcon("key.fill", tint: theme.vaultAccent)
+        }
+        .disabled(bulkActionRunning || model.isLoading)
+        .accessibilityLabel("Passwords")
+        .accessibilityShowsLargeContentViewer {
+            Label("Passwords", systemImage: "key.fill")
+        }
+        .accessibilityIdentifier("vault.passwords")
+    }
+
+    private var vaultBrowserButton: some View {
+        Button {
+            showBrowser = true
+        } label: {
+            vaultChromeIcon("safari", tint: theme.vaultAccent)
+        }
+        .disabled(bulkActionRunning || model.isLoading)
+        .accessibilityLabel("Browser")
+        .accessibilityShowsLargeContentViewer {
+            Label("Browser", systemImage: "safari")
+        }
+        .accessibilityIdentifier("vault.browser")
+    }
+
     private var vaultSelectButton: some View {
         Button(action: beginSelection) {
             vaultChromeIcon("checkmark.circle", tint: theme.vaultAccent)
@@ -1350,7 +1430,11 @@ struct VaultHomeView: View {
     private var vaultSlideshowButton: some View {
         if selectedSection != .files {
             Button {
-                startSlideshow(from: nil)
+                if selectedSection == .audio || selectedSection == .videos {
+                    startSlideshow(from: nil)
+                } else {
+                    showSlideshowChoice = true
+                }
             } label: {
                 vaultChromeIcon(
                     "play.rectangle.fill",
@@ -1410,6 +1494,24 @@ struct VaultHomeView: View {
             }
             Button {
                 tipGuide.completeHomeStep(.add)
+                showLinkImport = true
+            } label: {
+                Label("Add from Link", systemImage: "link")
+            }
+            Button {
+                tipGuide.completeHomeStep(.add)
+                Task { await model.createTextDocument(markdown: false) }
+            } label: {
+                Label("New Text", systemImage: "doc.text")
+            }
+            Button {
+                tipGuide.completeHomeStep(.add)
+                Task { await model.createTextDocument(markdown: true) }
+            } label: {
+                Label("New Markdown", systemImage: "doc.richtext")
+            }
+            Button {
+                tipGuide.completeHomeStep(.add)
                 presentNewFolder()
             } label: {
                 Label("New Folder", systemImage: "folder.badge.plus")
@@ -1427,7 +1529,7 @@ struct VaultHomeView: View {
             vaultChromeIcon("plus", tint: theme.vaultAccent)
         }
         .accessibilityLabel("Add to vault")
-        .accessibilityHint("Takes a photo or video, imports from Photos or Files, or creates a folder.")
+        .accessibilityHint("Takes a photo or video, imports from Photos, Files, or a link, creates a text file, or creates a folder.")
         .accessibilityInputLabels(["Add", "Import", "Plus"])
         .accessibilityShowsLargeContentViewer {
             Label("Add to vault", systemImage: "plus")
@@ -1468,6 +1570,17 @@ struct VaultHomeView: View {
 
     /// All / Photos / Videos stay photo+video so an audio track cannot stall a photo set.
     /// The Audio tab (or starting from an audio item) uses the audio-only set.
+    private var collageItems: [VaultItem] {
+        displayedItems.filter { $0.mediaType == .image }
+    }
+
+    private func startCollage() {
+        let photos = collageItems
+        guard !photos.isEmpty else { return }
+        tipGuide.completeHomeStep(.slideshow)
+        collage = CollagePresentation(items: photos)
+    }
+
     private var slideshowItems: [VaultItem] {
         if selectedSection == .audio {
             return displayedItems.filter { $0.mediaType == .audio }
@@ -1769,6 +1882,7 @@ struct VaultHomeView: View {
         case .video: type = "Video"
         case .audio: type = "Audio"
         case .file: type = "File"
+        case .password: type = "Password"
         }
         return "\(type), \(item.displayName)"
     }
@@ -1814,6 +1928,9 @@ struct VaultHomeView: View {
             },
             onCopy: { selectedItem in
                 await model.copyImageToPasteboard(selectedItem)
+            },
+            onLibraryChanged: {
+                await model.refresh()
             }
         ))
     }
@@ -1830,7 +1947,7 @@ struct VaultHomeView: View {
         switch startItem.mediaType {
         case .audio: mode = .audio
         case .video: mode = .videos
-        case .image, .file: mode = .photos
+        case .image, .file, .password: mode = .photos
         }
         tipGuide.completeHomeStep(.slideshow)
         slideshow = SlideshowPresentation(
@@ -2088,6 +2205,7 @@ struct VaultCell: View {
         case .image: return "photo"
         case .video: return "video"
         case .audio: return "waveform"
+        case .password: return "key.fill"
         case .file:
             guard let type = UTType(item.uti) else { return "doc.fill" }
             if type.conforms(to: .pdf) { return "doc.richtext.fill" }

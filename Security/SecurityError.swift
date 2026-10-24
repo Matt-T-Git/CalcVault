@@ -28,6 +28,9 @@ enum SecurityError: Error, LocalizedError, Sendable {
     case previewUnavailable
     case textPreviewTooLarge
     case invalidMetadata(String)
+    case linkNotMedia
+    case linkDownloadFailed
+    case passwordOptionsEmpty
 
     // Backup and transfer
     case invalidRecoveryKey
@@ -103,6 +106,12 @@ enum SecurityError: Error, LocalizedError, Sendable {
             String(localized: "This text file is too large to preview safely. You can still share or export it.")
         case .invalidMetadata(let reason):
             reason
+        case .linkNotMedia:
+            String(localized: "That link is not a photo or video.")
+        case .linkDownloadFailed:
+            String(localized: "That link couldn’t be downloaded.")
+        case .passwordOptionsEmpty:
+            String(localized: "Turn on at least one character type.")
         case .invalidRecoveryKey:
             String(localized: "That recovery key isn’t right. Check it and try again.")
         case .recoveryKeyMismatch:

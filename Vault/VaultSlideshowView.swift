@@ -48,6 +48,8 @@ struct VaultSlideshowView: View {
     /// A video that finishes while zoomed waits, then advances once it returns to fit.
     @State private var advanceAfterZoom = false
     @State private var videoContentSize: CGSize = .zero
+    /// Drives the slow-zoom transform. Reset for each photo.
+    @State private var kenBurns = false
 
     private var currentItem: VaultItem {
         items[currentIndex]
@@ -58,7 +60,7 @@ struct VaultSlideshowView: View {
         switch currentItem.mediaType {
         case .audio: return .audio
         case .video: return .videos
-        case .image, .file: return .photos
+        case .image, .file, .password: return .photos
         }
     }
 
@@ -94,8 +96,10 @@ struct VaultSlideshowView: View {
                         onPrevious: previous,
                         isZoomed: $isZoomed
                     )
+                    .scaleEffect(kenBurnsScale)
+                    .offset(kenBurnsOffset)
                     .id(currentItem.id)
-                    .transition(.opacity)
+                    .transition(photoChangeTransition)
                 } else if player != nil, currentItem.mediaType == .audio {
                     audioStage
                 } else if let player {
@@ -139,6 +143,7 @@ struct VaultSlideshowView: View {
         }
         .task(id: currentIndex) {
             await loadCurrentItem()
+            await startKenBurnsIfNeeded()
         }
         .task(
             id: AdvanceKey(
@@ -311,11 +316,58 @@ struct VaultSlideshowView: View {
         }
     }
 
+    private var usesAnimatedPhotoChange: Bool {
+        currentMode == .photos && photoSlideshowTransition == .fade && !reduceMotion
+    }
+
+    private var photoChangeTransition: AnyTransition {
+        usesAnimatedPhotoChange ? .opacity : .identity
+    }
+
+    private var photoSlideshowTransition: PhotoSlideshowTransition {
+        reduceMotion && VaultConfig.load(from: paths).photoSlideshowTransition == .fade
+            ? .cut
+            : VaultConfig.load(from: paths).photoSlideshowTransition
+    }
+
+    private var kenBurnsScale: CGFloat {
+        guard currentMode == .photos,
+              photoSlideshowTransition == .slowZoom,
+              !reduceMotion,
+              !isZoomed,
+              kenBurns else { return 1 }
+        return 1.1
+    }
+
+    private var kenBurnsOffset: CGSize {
+        guard kenBurnsScale > 1 else { return .zero }
+        let sign: CGFloat = currentIndex.isMultiple(of: 2) ? 1 : -1
+        return CGSize(width: 18 * sign, height: 12 * sign)
+    }
+
+    @MainActor
+    private func startKenBurnsIfNeeded() async {
+        kenBurns = false
+        guard currentMode == .photos,
+              VaultConfig.load(from: paths).photoSlideshowTransition == .slowZoom,
+              !reduceMotion,
+              image != nil else { return }
+        try? await Task.sleep(for: .milliseconds(40))
+        guard !Task.isCancelled else { return }
+        withAnimation(.linear(duration: VaultConfig.load(from: paths).photoSlideshowSeconds)) {
+            kenBurns = true
+        }
+    }
+
     @MainActor
     private func loadCurrentItem() async {
-        isLoading = true
+        let holdOutgoingPhoto = currentMode == .photos && photoSlideshowTransition != .cut && image != nil
+        isLoading = !holdOutgoingPhoto
         errorText = nil
-        image = nil
+        if !holdOutgoingPhoto {
+            image = nil
+        }
+        kenBurns = false
         artwork = nil
         videoContentSize = .zero
         advanceAfterZoom = false
@@ -351,7 +403,7 @@ struct VaultSlideshowView: View {
                     newPlayer.playImmediately(atRate: videoRate)
                 }
 
-            case .file:
+            case .file, .password:
                 errorText = "This item can’t play in the slideshow."
             }
         } catch is CancellationError {
@@ -427,7 +479,8 @@ struct VaultSlideshowView: View {
     private func advance() {
         advanceAfterZoom = false
         isZoomed = false
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+        let animation: Animation? = usesAnimatedPhotoChange ? .easeInOut(duration: 0.45) : nil
+        withAnimation(animation) {
             currentIndex = (currentIndex + 1) % items.count
         }
     }
@@ -435,7 +488,8 @@ struct VaultSlideshowView: View {
     private func previous() {
         advanceAfterZoom = false
         isZoomed = false
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+        let animation: Animation? = usesAnimatedPhotoChange ? .easeInOut(duration: 0.45) : nil
+        withAnimation(animation) {
             currentIndex = (currentIndex - 1 + items.count) % items.count
         }
     }

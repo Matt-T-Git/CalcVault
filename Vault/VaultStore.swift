@@ -417,7 +417,7 @@ actor VaultStore {
 
     /// Replaces an existing blob while keeping the vault id, type, and file format.
     @discardableResult
-    func replaceItemFile(from url: URL, for item: VaultItem) async throws -> VaultItem {
+    func replaceItemFile(from url: URL, for item: VaultItem, displayName: String? = nil) async throws -> VaultItem {
         let values = try url.resourceValues(forKeys: [.fileSizeKey])
         let size = Int64(values.fileSize ?? 0)
         let isLarge = size >= largeThreshold || item.mediaType == .video
@@ -426,6 +426,12 @@ actor VaultStore {
         var updated = item
         updated.byteSize = size
         updated.isLarge = isLarge
+        if let displayName {
+            let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                updated.displayName = trimmed
+            }
+        }
 
         try await mutateManifest { manifest in
             if let index = manifest.items.firstIndex(where: { $0.id == item.id }) {
@@ -460,6 +466,8 @@ actor VaultStore {
             return await videoThumbnail(at: url)
         case .audio:
             return await audioArtworkThumbnail(at: url)
+        case .password:
+            return nil
         case .file:
             guard uti.conforms(to: .pdf),
                   let document = PDFDocument(url: url),

@@ -141,7 +141,7 @@ struct MetadataEditView: View {
                 let url = try await VaultTempExport.decryptToTempFile(item, store: store)
                 defer { VaultTempExport.removeTempFile(url) }
                 draft = await VideoMetadataWriter.draft(from: url)
-            case .file:
+            case .file, .password:
                 throw SecurityError.invalidMetadata(String(localized: "Details for this file type can’t be edited."))
             }
             includeDate = draft.takenAt != nil
@@ -174,7 +174,7 @@ struct MetadataEditView: View {
                 try await saveImage()
             case .video, .audio:
                 try await saveAudiovisual()
-            case .file:
+            case .file, .password:
                 throw SecurityError.invalidMetadata(String(localized: "Details for this file type can’t be edited."))
             }
             Haptics.success()

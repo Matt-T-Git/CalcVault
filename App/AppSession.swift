@@ -36,6 +36,8 @@ final class AppSession {
     var panicTriggers: Set<PanicTrigger> = Set(PanicTrigger.allCases)
     var panicDestination: PanicDestination = .calculator
     var scientificModeEnabled = false
+    var omitCaptureDetails = true
+    var photoSlideshowTransition: PhotoSlideshowTransition = .cut
     var decoyModeEnabled = false
     var decoyConfigured = false
     var iCloudBackupEnabled = false
@@ -109,6 +111,8 @@ final class AppSession {
         panicTriggers = config.panicTriggers
         panicDestination = config.panicDestination
         scientificModeEnabled = config.scientificModeEnabled
+        omitCaptureDetails = config.omitCaptureDetails
+        photoSlideshowTransition = config.photoSlideshowTransition
         decoyModeEnabled = primaryConfig.decoyModeEnabled
         decoyConfigured = VaultConfig.load(from: VaultPaths(kind: .decoy)).isSetup
         hasCompletedVaultIntro = primaryConfig.hasCompletedVaultIntro

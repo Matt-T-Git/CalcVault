@@ -15,6 +15,7 @@ enum VaultTempExport {
                     case .video: "mov"
                     case .audio: audioFallbackExtension(for: item.uti)
                     case .file: "bin"
+                    case .password: "json"
                     }
                 }()
             filename = (filename as NSString).appendingPathExtension(fallbackExtension) ?? filename

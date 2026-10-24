@@ -110,7 +110,7 @@ struct ImageInfoView: View {
     private var canEditDetails: Bool {
         switch item.mediaType {
         case .image, .video, .audio: true
-        case .file: false
+        case .file, .password: false
         }
     }
 
@@ -132,7 +132,7 @@ struct ImageInfoView: View {
                         ? String(localized: "Audio")
                         : String(localized: "Video")
                 )
-            case .file:
+            case .file, .password:
                 sections = try await documentSections()
             }
         } catch {
@@ -148,6 +148,7 @@ struct ImageInfoView: View {
                 case .video: "Video"
                 case .audio: "Audio"
                 case .file: "File"
+                case .password: "Password"
                 }
             }()
     }

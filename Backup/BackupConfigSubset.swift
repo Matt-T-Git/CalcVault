@@ -30,6 +30,8 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
     var panicTriggers: Set<PanicTrigger>
     var panicDestination: PanicDestination
     var scientificModeEnabled: Bool
+    var omitCaptureDetails: Bool
+    var photoSlideshowTransition: PhotoSlideshowTransition
     var decoyModeEnabled: Bool
 
     init(from config: VaultConfig) {
@@ -48,6 +50,8 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         panicTriggers = config.panicTriggers
         panicDestination = config.panicDestination
         scientificModeEnabled = config.scientificModeEnabled
+        omitCaptureDetails = config.omitCaptureDetails
+        photoSlideshowTransition = config.photoSlideshowTransition
         decoyModeEnabled = config.decoyModeEnabled
     }
 
@@ -57,7 +61,7 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         case pictureInPictureEnabled, autoPictureInPictureEnabled, airPlayEnabled
         case tiltHideEnabled, tiltHideStyle
         case panicModeEnabled, panicTriggers, panicDestination
-        case scientificModeEnabled, decoyModeEnabled
+        case scientificModeEnabled, omitCaptureDetails, photoSlideshowTransition, decoyModeEnabled
     }
 
     init(from decoder: Decoder) throws {
@@ -80,6 +84,11 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         panicTriggers = try values.decode(Set<PanicTrigger>.self, forKey: .panicTriggers)
         panicDestination = try values.decode(PanicDestination.self, forKey: .panicDestination)
         scientificModeEnabled = try values.decode(Bool.self, forKey: .scientificModeEnabled)
+        omitCaptureDetails = try values.decodeIfPresent(Bool.self, forKey: .omitCaptureDetails) ?? true
+        photoSlideshowTransition = try values.decodeIfPresent(
+            PhotoSlideshowTransition.self,
+            forKey: .photoSlideshowTransition
+        ) ?? .cut
         decoyModeEnabled = try values.decode(Bool.self, forKey: .decoyModeEnabled)
     }
 
@@ -100,6 +109,8 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         try values.encode(panicTriggers, forKey: .panicTriggers)
         try values.encode(panicDestination, forKey: .panicDestination)
         try values.encode(scientificModeEnabled, forKey: .scientificModeEnabled)
+        try values.encode(omitCaptureDetails, forKey: .omitCaptureDetails)
+        try values.encode(photoSlideshowTransition, forKey: .photoSlideshowTransition)
         try values.encode(decoyModeEnabled, forKey: .decoyModeEnabled)
     }
 
@@ -121,6 +132,8 @@ struct BackupConfigSubset: Codable, Sendable, Equatable {
         config.panicTriggers = panicTriggers
         config.panicDestination = panicDestination
         config.scientificModeEnabled = scientificModeEnabled
+        config.omitCaptureDetails = omitCaptureDetails
+        config.photoSlideshowTransition = photoSlideshowTransition
         config.decoyModeEnabled = decoyModeEnabled
     }
 }
